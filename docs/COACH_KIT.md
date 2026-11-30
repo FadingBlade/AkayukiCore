@@ -2,6 +2,10 @@
 
 Everything from the design work, ready to drop into your project for Claude Code.
 
+> **Installed (30 Nov 2026):** the kit has been moved out of `akayuki_coach_kit/` into the project root:
+> `CLAUDE.md`, `PROMPTS.md`, `docs/akayuki_design.md`, `docs/game_notes.md`, `reference_code/`, `tests/verify/`.
+> This file was the kit's README. Steps 1 and 2 below are done; next is Prompt 0.
+
 ## What's inside
 
 | Path | What it is |
