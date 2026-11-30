@@ -1,0 +1,13 @@
+{
+  "controls": {
+    "attack": "mouse_left",
+    "kick": "f",
+    "dash": "shift",
+    "jump": "space",
+    "lock_on": "q",
+    "cycle_lock": "mouse_right",
+    "sheathe": "e",
+    "wipe_blood": "r"
+  },
+  "extra_basics": []
+}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Large / generated data (kept locally, not in git)
+data/
+models/
+dist/
+backups/
+debug/
+
+# Model weights and recordings anywhere
+*.pth
+*.pt
+*.onnx
+*.npz
+*.mp4
+
+# Secrets
+.env
+*.key
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

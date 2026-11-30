@@ -1,0 +1,70 @@
+"""
+Where everything lives. Every AKAYUKI script takes its file locations from here, so the folder
+layout is defined in one place:
+
+    Akayuki AI/
+      akayuki_*.py          the programs (run from this folder)
+      game_knowledge.json   your key bindings / game basics (edit freely)
+      models/               trained networks: blade_net.pt, range_net.pt, model.pt, duel.pt, agent.pt
+        depth_anything/     the depth model that teaches RangeNet
+        laptop/             FP16 ONNX copies for laptop mode
+      data/
+        sessions/           one .npz per coach session (what the models train on)
+        video/              the footage of each session (for re-reading)
+        blade_frames/       frames for the blade labeller + labels.json (+ motion/ maps)
+        range/              distance learning: depth teacher, RangeNet samples, helper frames
+      reports/              session reports + advice_log.json (night/, profiles/)
+      assets/calib/         calibration screenshots + expected.json
+      assets/templates/     image templates the vision matches (death screen, your state text)
+      docs/                 notes and guides
+      backups/              older models and label files kept just in case
+      dist/                 the laptop bundle zip
+      debug/                check images the tools write (safe to delete)
+      outbox/               laptop mode only: sessions waiting to go to the desktop
+"""
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent
+
+MODELS = ROOT / "models"
+BLADE_NET = MODELS / "blade_net.pt"
+COACH_NET = MODELS / "model.pt"
+DUEL_NET = MODELS / "duel.pt"
+AGENT_NET = MODELS / "agent.pt"
+LAPTOP_MODELS = MODELS / "laptop"
+DEPTH_MODEL = MODELS / "depth_anything"     # Depth Anything V2 Small (Apache-2.0): distance teacher
+
+DATA = ROOT / "data"
+SESSIONS = DATA / "sessions"
+VIDEO = DATA / "video"
+FRAMES = DATA / "blade_frames"
+RANGE_DATA = DATA / "range"                       # distance learning: depth teacher, RangeNet samples
+DEPTH_TEACHER = RANGE_DATA / "depth_teacher.json"  # nearness of each labelled enemy sword (akayuki_depth.py)
+
+REPORTS = ROOT / "reports"                         # session reports
+ADVICE_LOG = REPORTS / "advice_log.json"
+REPORTS_NIGHT = REPORTS / "night"                  # akayuki_night.py
+REPORTS_PROFILES = REPORTS / "profiles"            # akayuki_check.py --profile flame graphs
+
+ASSETS = ROOT / "assets"
+CALIB = ASSETS / "calib"
+TEMPLATES = ASSETS / "templates"
+
+KNOWLEDGE = ROOT / "game_knowledge.json"
+DOCS = ROOT / "docs"
+BACKUPS = ROOT / "backups"
+DIST = ROOT / "dist"
+LAPTOP_BUNDLE = DIST / "akayuki_laptop_bundle.zip"
+DEBUG = ROOT / "debug"
+
+# laptop mode keeps the same layout inside outbox/ (sessions, video, blade_frames)
+OUTBOX = ROOT / "outbox"
+OUTBOX_SESSIONS = OUTBOX / "sessions"
+OUTBOX_VIDEO = OUTBOX / "video"
+OUTBOX_FRAMES = OUTBOX / "blade_frames"
+
+
+def debug_file(name):
+    """path for a check image a tool writes (debug/ is created on first use)"""
+    DEBUG.mkdir(exist_ok=True)
+    return DEBUG / name

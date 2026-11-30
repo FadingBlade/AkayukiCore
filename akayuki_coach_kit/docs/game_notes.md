@@ -1,0 +1,52 @@
+# Akayuki game notes (game version 1.4.4)
+
+Source: official Trello board (https://trello.com/b/MI7oM9YQ/akayuki-steel-blossoms-red-trello), read 28 Nov 2026,
+plus the user's footage and confirmations. Design section 0d has the full table.
+
+## Controls (PC)
+E grab/sheathe · Z unequip · left click: hold + swipe = draw-cut, blade out = thrust · X calm draw (no poise cost)
+R wipe blade · K hip swap · Q lock on/off · right click cycle lock target · F kick · Shift dash · Space jump
+L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to arena (dojo) · H hide UI · mouse steers the blade · WASD move
+
+## Combat
+- Clashing: blades touching; can lead to a parry; costs poise.
+- Poise (exhaustion): filled by jumping, dashing, draw-cuts, swinging, kicking (maybe parrying). Lowered by wiping, waiting, poise passives.
+- Stagger at full poise: much slower walk, shorter dash, no jump, limited visibility, weapon briefly stuck.
+- Wipe (R): lowers poise, unstoppable animation that stuns you. Unsafe near an opponent.
+- Dashes stored: 1-3 depending on blade and upgrades.
+- Hitboxes follow the body since 1.4.2; fast swings miss less.
+- Quitting or resetting while bleeding gives the kill to whoever cut you.
+
+## Blades
+| Blade | Notes |
+| --- | --- |
+| Katana | Default, 5% walk speed. Upgrades stack: blade 2.9 -> 3.1 studs, up to 3 dashes, +25% poise recovery at rank 8 |
+| Katana: Dual blades | Two katanas, more poise use; 1.4.2: swings cost more poise |
+| Katana: Iai | Draw-cuts only; cuts through blades; a miss can be parried; 35% longer dash; faster draw |
+| Tachi | Longer, heavier, slower, most bleed, cannot draw-cut. Stages don't stack: 3.20 -> 3.45 studs, up to 30% poise recovery |
+| Tachi: One Hand | Quicker on foot, longer dash, K swaps sword hand |
+| Tanto (1.4.3) | Short one-handed blade; can be thrown, then picked up again. Throw key not yet documented. 1.4.4: flies at what the aim dot is on; walk into a landed tanto to pick it up |
+
+## 1.4.3 changes that matter (design 0e)
+- PvE arena (south of the forest): bots only. Use it for sparring, recording and checks.
+- Smarter bots show where their next cut comes from: a free zone label in PvE recordings.
+- 1v1 rating from level 20, shown on name tags. Track it per session.
+- Control mode: swing without lock-on (Settings > Controls). Record which mode you use.
+- Other players pass through the two duelists; safe zones no longer count in 1v1s.
+- Text size 70-200%: keep it at 100% for recording and live use. Chat bubbles appear above name tags.
+
+## 1.4.4 settings to lock (design 0f)
+- Aim dot: default size, fully opaque. TANTO OUTLINE: on. Invert look and invert swing: off.
+- Re-run the px_per_count calibration whenever sensitivity or throw sensitivity changes.
+- 1v1 rating: a pair's games within 24 h are rated by the overall record, so track rating weekly.
+- Christmas skins until 25 Dec: include some in the training set.
+
+## HUD
+Score banner (top) · event feed (right) · 20-segment health bar (bottom) · orange poise line above it · dash pills · ping (bottom right)
+
+## Still to check in-game
+- [ ] Does the camera turn while locked on, or does the mouse only steer the blade?
+- [ ] How exactly does a clash become a parry (timing, angle)?
+- [ ] Exact pixel position and colour of the poise bar at your resolution.
+- [ ] Tanto throw key, and what a thrown tanto looks like in flight.
+- [ ] What the bots' "next cut" indicator looks like on screen.

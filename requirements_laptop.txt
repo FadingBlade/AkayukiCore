@@ -1,0 +1,13 @@
+# AKAYUKI coach, LAPTOP MODE (no NVIDIA GPU). Use Python 3.13: onnxruntime-directml has no
+# builds for newer Pythons yet. Install in this order:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements_laptop.txt
+torch                    # CPU build (see above): the image maths in the vision
+onnxruntime-directml     # runs the FP16 networks on the Radeon iGPU (DirectML); do NOT also install plain onnxruntime
+numpy
+mss
+pillow
+pynput
+opencv-python-headless   # session video + fast blob finding
+dxcam                    # fast screen capture (DXGI works on AMD too)
+imageio-ffmpeg           # ffmpeg: H.264 session video on the Radeon (AMF) or CPU; optional: falls back to mp4v

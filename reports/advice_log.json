@@ -1,0 +1,171 @@
+{
+ "sessions": [
+  {
+   "stamp": "20261125_195556",
+   "stats": {
+    "minutes": 26.65648193359375,
+    "reward_per_min": 1.0335198440810753,
+    "deaths_per_min": 1.6131160933810018,
+    "landed_per_min": 22.020910391038324,
+    "key_rate": {
+     "w": 11.85452756996271,
+     "a": 6.302407062511821,
+     "s": 8.628295383200706,
+     "d": 16.918961816623995,
+     "space": 3.0386605479967708,
+     "shift": 6.790093323301426,
+     "e": 0.4876862607896052,
+     "q": 0.18757163876523275,
+     "r": 6.452464373524007,
+     "f": 0.03751432775304655,
+     "mouse_left": 1.5756017656279553,
+     "mouse_right": 1.763173404393188
+    },
+    "openings": {
+     "hold / wait": 0.24902723735408516,
+     "attack": 0.6770428015564183,
+     "dash": 0.042801556420233464,
+     "back off": 0.0311284046692607
+    }
+   },
+   "tips": [
+    {
+     "id": "more:mouse_left",
+     "text": "use more Left click (attack)"
+    },
+    {
+     "id": "more:w",
+     "text": "use more W"
+    },
+    {
+     "id": "more:q",
+     "text": "use more Q (lock on)"
+    },
+    {
+     "id": "less:e",
+     "text": "rely less on E (sheathe)"
+    },
+    {
+     "id": "less:a",
+     "text": "rely less on A"
+    },
+    {
+     "id": "open:dash",
+     "text": "open exchanges with dash"
+    }
+   ]
+  },
+  {
+   "stamp": "20261126_011156",
+   "stats": {
+    "minutes": 10.529697672526042,
+    "reward_per_min": 5.718112804090458,
+    "deaths_per_min": 1.139633859698579,
+    "landed_per_min": 17.09450789547869,
+    "key_rate": {
+     "w": 12.630941944992585,
+     "a": 4.558535438794316,
+     "s": 8.357314971122914,
+     "d": 17.56935533701976,
+     "space": 2.944054137554663,
+     "shift": 7.12271162311612,
+     "e": 0.18993897661642986,
+     "q": 0.2849084649246448,
+     "r": 5.413260833568251,
+     "f": 0.0,
+     "mouse_left": 0.47484744154107467,
+     "mouse_right": 1.8044202778560838
+    },
+    "openings": {
+     "hold / wait": 0.17821782178217824,
+     "attack": 0.742574257425743,
+     "dash": 0.04950495049504951,
+     "jump": 0.009900990099009901,
+     "back off": 0.019801980198019802
+    }
+   },
+   "tips": [
+    {
+     "id": "more:q",
+     "text": "use more Q (lock on)"
+    },
+    {
+     "id": "more:w",
+     "text": "use more W"
+    },
+    {
+     "id": "more:mouse_left",
+     "text": "use more Left click (attack)"
+    },
+    {
+     "id": "less:e",
+     "text": "rely less on E (sheathe)"
+    },
+    {
+     "id": "less:a",
+     "text": "rely less on A"
+    },
+    {
+     "id": "open:dash",
+     "text": "open exchanges with dash"
+    }
+   ]
+  }
+ ],
+ "tips": {
+  "more:mouse_left": {
+   "text": "use more Left click (attack)",
+   "history": [
+    {
+     "followed": false,
+     "delta": 4.6845929600093825
+    }
+   ]
+  },
+  "more:w": {
+   "text": "use more W",
+   "history": [
+    {
+     "followed": false,
+     "delta": 4.6845929600093825
+    }
+   ]
+  },
+  "more:q": {
+   "text": "use more Q (lock on)",
+   "history": [
+    {
+     "followed": false,
+     "delta": 4.6845929600093825
+    }
+   ]
+  },
+  "less:e": {
+   "text": "rely less on E (sheathe)",
+   "history": [
+    {
+     "followed": true,
+     "delta": 4.6845929600093825
+    }
+   ]
+  },
+  "less:a": {
+   "text": "rely less on A",
+   "history": [
+    {
+     "followed": true,
+     "delta": 4.6845929600093825
+    }
+   ]
+  },
+  "open:dash": {
+   "text": "open exchanges with dash",
+   "history": [
+    {
+     "followed": false,
+     "delta": 4.6845929600093825
+    }
+   ]
+  }
+ }
+}

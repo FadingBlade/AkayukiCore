@@ -1,0 +1,18 @@
+{
+  "_about": "What each calibration image really shows (checked by eye). Run: python akayuki_vision.py --calib",
+  "day_1v1_banner": {"death": false, "arrows": 0},
+  "day_armour_close": {"death": false, "arrows": 0, "feed": 2},
+  "day_blade": {"death": false, "arrows": 0},
+  "day_fight": {"blade": true, "death": false, "arrows": 1, "feed": 2},
+  "day_scabbard": {"death": false, "arrows": 0},
+  "death_day": {"death": true, "blade": false, "arrows": 0},
+  "death_fog": {"death": true, "blade": false, "arrows": 0},
+  "death_redflash": {"blade": true, "arrows": 0, "_note": "a faint glowing blade lower-left of the body, hidden by the red flash (found by BladeNet, checked by eye 25/11)"},
+  "night_arrow": {"blade": true, "death": false, "arrows": 1},
+  "night_death": {"death": true, "arrows": 0},
+  "night_feed_blade": {"blade": true, "death": false, "arrows": 0},
+  "snow_blade": {"blade": true, "death": false, "arrows": 0},
+  "snow_feed_kill": {"death": false, "arrows": 0, "feed": 3},
+  "snow_fight": {"death": false, "arrows": 0, "feed": 1},
+  "sunset_arrowless": {"death": false, "arrows": 0}
+}
