@@ -59,7 +59,8 @@ Score banner (top) · event feed (right) · 20-segment health bar (bottom) · or
 - Held-out legacy session: 20261126_011156. The first 1.4.4 recorder-v2 session becomes the main held-out set.
 
 ## Still to check in-game
-- [ ] Is Windows HDR on? (With HDR on, capture falls back to the slower WinRT path.)
+- [x] Is Windows HDR on? **No** (user, 30 Nov): capture uses DXcam's DXGI path (no yellow border).
+- [x] May the bot press Q (lock on/off)? **Yes** (user, 30 Nov): Q and right click are on the whitelist.
 - [ ] Is Roblox's own frame-rate cap at 180 or higher?
 - [ ] Does the camera turn while locked on, or does the mouse only steer the blade?
 - [ ] How exactly does a clash become a parry (timing, angle)?

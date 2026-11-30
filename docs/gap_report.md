@@ -35,8 +35,8 @@ new feature:
 | 5 | First "stay on 3.15"; then (same day) **go with the design: live on 3.13, training on 3.15** | Why 3.13 is the right call, checked with dry runs on 30 Nov: on 3.15 there are no wheels for onnxruntime / onnxruntime-gpu or for TensorRT's Python bindings (`tensorrt` only resolves to a 10.0.0b6 beta stub); on 3.13 there are (onnxruntime-gpu 1.32.0, `tensorrt_cu13_bindings` 11.5.0.63), and torch 2.15.0+cu134 exists for both. All `akayuki_*.py` files compile on 3.13; the only 3.15-only feature is the sampling profiler (`akayuki_check.py --profile`), which now tells you to start a 3.15 coach session for profiling. `.venv-live` (3.13.17) was created on 30 Nov with torch 2.15.0+cu134 (CUDA works), requirements.txt and your local DXcam 0.3.0. In it, `akayuki_check.py --quick` gives the same result as on 3.15 (7 pass, 1 warning: the laptop bundle is older than `model.pt`/`duel.pt`; BladeNet held-out F1 0.49 on both, lower than the 0.54 stored in the checkpoint because the check uses today's label set), and `akayuki_vision.py --calib` passes 15/15 on both. Not tested on 3.13 yet: a live coach session with the game (needs Roblox open). Prompt 1 pins it and adds `.venv-lab`. ultralytics pulls in `opencv-python`, which clashes with `opencv-python-headless`: install it with care in Prompt 1. |
 | 6 | Hold out `20261126_011156` if I'm sure | Yes, with two caveats. (a) It's the right choice among the old sessions: newest, after the kill-feed glyph fix (its wound / sever / kill counts are plausible), and it has video. (b) BladeNet already trained on frames collected during it (`live_20261126_01*.jpg`), so BladeNet's score on it isn't clean; new models must exclude those frames. (c) It's 1.4.2 footage, so it's the held-out set for legacy data only; the first recorder-v2 session on 1.4.4 becomes the main held-out session. The file is not moved yet: task 5d moves it, because moving it now would change what the current coach trains on. |
 | 7 | Yes, live help is practice-only | Task 8a (practice-only switch for PARRY HERE, threat radar, best-move advice) moves to the front: it's the first code change, before Prompt 1. |
-| 8 | 2560x1440 at 180 fps | A frame every 5.6 ms, so "±1 frame" checks become ±5.6 ms. Your game currently runs windowed (2552x1377 game area); play borderless at 2560x1440 so HUD fractions stay fixed. Capture can run at 180 for the cheap readers (cursor dot, blood bar, flash), while the detector and anticipation net run at whatever rate fits the bench budget; recorder v2 logs states every captured frame, images only around attacks. If Roblox's own frame-rate cap is below 180, set it to at least 180 or the game renders fewer frames than the monitor shows. HDR is still open: with HDR on, capture uses the slower WinRT path. |
-| 9 | Right click (switch between enemies) is allowed | Right click joins the whitelist. Q (lock on / off) wasn't part of the answer, so it stays off the list until you say yes; until then the bot asks you to lock on. |
+| 8 | 2560x1440 at 180 fps | A frame every 5.6 ms, so "±1 frame" checks become ±5.6 ms. Your game currently runs windowed (2552x1377 game area); play borderless at 2560x1440 so HUD fractions stay fixed. Capture can run at 180 for the cheap readers (cursor dot, blood bar, flash), while the detector and anticipation net run at whatever rate fits the bench budget; recorder v2 logs states every captured frame, images only around attacks. If Roblox's own frame-rate cap is below 180, set it to at least 180 or the game renders fewer frames than the monitor shows. HDR is off (answered later on 30 Nov), so capture uses DXcam's faster DXGI path. |
+| 9 | Right click (switch between enemies) is allowed | Right click joins the whitelist. Q (lock on / off) was approved later on 30 Nov, so the bot uses the game's lock-on itself. |
 | 10 | The bot has never controlled your inputs | No risk from past runs. `agent.pt` doesn't exist; leave `akayuki_agent.py play` unused until Prompt 11. |
 
 ### New: wounds and bleeding (from answer 2)
@@ -332,7 +332,7 @@ extra and noted). Task IDs map onto PROMPTS.md.
 
 | # | Task | Files | Check |
 | --- | --- | --- | --- |
-| A | Questions answered (30 Nov, see the top). Still open: HDR on or off; Q in the whitelist; the remaining `docs/game_notes.md` in-game checks | `docs/game_notes.md` | |
+| A | Questions answered (30 Nov, see the top). All answered (HDR off, Q allowed). Still open: the remaining `docs/game_notes.md` in-game checks | `docs/game_notes.md` | |
 | B | Do not run `akayuki_agent.py play` without `--dry-run` until task 11a passes | none | |
 | 8a | **Moved here (answer 7):** practice-only switch, off by default, for PARRY HERE, the threat radar and live best-move advice; the report and recording are unchanged | `akayuki_coach.py` (`Hud`, `Session.live`), `game_knowledge.json` or a CLI flag | start the coach without the switch on the calibration images / `--demo` | none of the live layers drawn; `akayuki_check.py` still 11/11 |
 
@@ -366,8 +366,8 @@ extra and noted). Task IDs map onto PROMPTS.md.
 
 | # | Prompt | Task | Files touched | How it's tested | Check |
 | --- | --- | --- | --- | --- | --- |
-| 11a | 11 | One input module with the whitelist (W A S D Shift F E X Space, left click, right click, mouse movement; refuse R, Z, M and Q until you allow Q), F10 stop + release-all, F9 pause, manual marks off while the bot runs, focus guard, watchdog, sanity limits; the existing agent routes through it | new `safety.py`, `inputs.py`; `akayuki_agent.py` (`Hands` calls the new module) | t10 + a refused-key unit test | non-whitelisted key refused; release within 250 ms of a simulated crash; 5-minute manual test script |
-| 12a | 12 | Lock-on (Q only if whitelisted, else you lock on), right click to cycle targets, lead aim fallback, ping from 4b, defence scheduler firing a cursor move with head/chest threats first, PvE-arena calibration | new `defence.py`, `aim.py` | bench vs labelled contacts; t11-t13 | timing error p50/p90 reported; dojo test plan |
+| 11a | 11 | One input module with the whitelist (W A S D Shift F E X Space, left click, right click, mouse movement; Q, refuse R, Z, M and everything else), F10 stop + release-all, F9 pause, manual marks off while the bot runs, focus guard, watchdog, sanity limits; the existing agent routes through it | new `safety.py`, `inputs.py`; `akayuki_agent.py` (`Hands` calls the new module) | t10 + a refused-key unit test | non-whitelisted key refused; release within 250 ms of a simulated crash; 5-minute manual test script |
+| 12a | 12 | Q lock-on, right click to cycle targets, lead aim fallback, ping from 4b, defence scheduler firing a cursor move with head/chest threats first, PvE-arena calibration | new `defence.py`, `aim.py` | bench vs labelled contacts; t11-t13 | timing error p50/p90 reported; dojo test plan |
 | 13a | 13 | GRU policy with 20-bin dx/dy, label shift by your measured reaction time, anticipation summary as input; new file next to `akayuki_agent.py` | new `policy/*`, `models/policy_v1/` | held-out session | mean \|dx\| within 15% of yours; per-key F1 |
 | 13b | 13 | Difficulty levels and drills (with "miss reading" instead of "feint reading") | `policy/*` | unit tests on the wrapper | levels change delay / noise as in 7.4 |
 | 14a | 14 | Override key, intervention frames ×3, one-command loop, experiment logging | `policy/*`, new `loop.py` | one full loop | record → retrain → held-out comparison from one command |
@@ -387,7 +387,7 @@ extra and noted). Task IDs map onto PROMPTS.md.
 | 9 | Keep | Add all 6 blades; SwingLibrary needs 6a's labels. |
 | 10 | **Change** | Several 14.x items are done (CUDA graph BladeNet, FP16, OpenCV resize, passive threads); start from the bench numbers. TensorRT runs in `.venv-live` (3.13). |
 | 11 | Keep, **urgent before any agent run** | Wrap `akayuki_agent.Hands` too, not only new code. Hotkeys: your scheme (F9 pause, F10 stop), not F7/F8. Right click is whitelisted. |
-| 12 | Change | Q still needs your yes; head/chest threats come first in the scheduler. |
+| 12 | Change | Q is whitelisted; head/chest threats come first in the scheduler. |
 | 13 | Keep | New policy next to `akayuki_agent.Policy`; don't overwrite `agent.pt` paths. |
 | 14 | Keep | MLflow isn't installed; add it to `.venv-lab`. |
 
@@ -442,9 +442,8 @@ cd "C:\Users\korpf\Downloads\Akayuki AI\tests\verify"; & "$env:TEMP\akayuki-sk\S
 
 ## 6. Questions for you
 
-**Answered on 30 Nov: see "Your answers" at the top.** Still open: HDR on or off (part of 8), and
-whether Q (lock on / off) may go on the bot's whitelist (part of 9). The original questions are
-kept below for reference.
+**Answered on 30 Nov: see "Your answers" at the top.** HDR is off and Q is allowed, so nothing is open.
+The original questions are kept below for reference.
 
 1. **Game version and control mode of the 8 recorded sessions (24-26 Nov).** 1.4.2 or 1.4.3? Lock-on
    or swing without lock-on? Text size, aim dot settings? (CLAUDE.md wants every session tagged.)

@@ -12,9 +12,8 @@
 - Keep my existing trained models and pipeline working. New versions go next to the old ones
   (new file names, a config switch); never overwrite model files or delete working code.
 - Never send keyboard/mouse input outside the key whitelist in design section 9
-  (W, A, S, D, Shift, F, E, X, Space, left click, right click = cycle lock target, mouse movement).
-  Never press Z, R or M (R = weapon wipe, an unstoppable stunning animation). Q (lock on/off)
-  stays off the list until I approve it.
+  (W, A, S, D, Shift, F, E, X, Space, Q = lock on/off, left click, right click = cycle lock target,
+  mouse movement). Never press Z, R or M (R = weapon wipe, an unstoppable stunning animation).
 - Hotkeys are mine: coach F7 = HUD toggle, F8/F9 = manual good/bad marks, F10 = stop. The bot uses
   F9 = pause and F10 = stop + release all (manual marks off while the bot runs).
 - Live help (PARRY HERE ring, threat radar, live best-move advice, audio cues) is practice-only:
