@@ -1578,6 +1578,14 @@ def swing_ticks(vis):
 # mp4v 32 MB/min 70; NVENC cq22 25 MB/min 68, cq30 8 MB/min 56. Fragmented MP4: a crash
 # still leaves a readable video (mp4v's index is only written at the end).
 VIDEO_CQ = 22
+# Encoders tried in this order (the first that works is used). The coach's light GPU mode
+# (--gpu light, its default) puts libx264 first and leaves NVENC out, so the NVIDIA card only
+# renders Roblox and runs BladeNet. 30/11: two hard freezes with the new 617.42 driver while
+# Roblox, BladeNet, the depth helper and NVENC all shared the card.
+VIDEO_ENCODERS = ("h264_nvenc", "h264_amf", "h264_qsv", "libx264")
+# libx264 threads (0 = ffmpeg's choice). Measured 30/11 on 30 s of 960x518 session video:
+# 2 threads ~4.7 s CPU per 30 s (~16% of one core), 15x faster than real time.
+X264_THREADS = 0
 _ENCODER = "unprobed"
 
 
@@ -1587,7 +1595,8 @@ def _encoder_args(name, cq):
             "h264_amf": ["-c:v", "h264_amf", "-quality", "balanced", "-rc", "cqp", "-qp_i", str(cq),
                          "-qp_p", str(cq + 2)],
             "h264_qsv": ["-c:v", "h264_qsv", "-global_quality", str(cq)],
-            "libx264": ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(max(0, cq - 2))]}[name]
+            "libx264": ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(max(0, cq - 2))]
+            + (["-threads", str(X264_THREADS)] if X264_THREADS else [])}[name]
 
 
 def video_encoder():
@@ -1602,7 +1611,7 @@ def video_encoder():
         import imageio_ffmpeg
         ff = imageio_ffmpeg.get_ffmpeg_exe()
         test = np.zeros((144, 256, 3), np.uint8)
-        for name in ("h264_nvenc", "h264_amf", "h264_qsv", "libx264"):
+        for name in VIDEO_ENCODERS:
             out = pathlib.Path(tempfile.gettempdir()) / f"akayuki_enc_{name}.mp4"
             try:
                 r = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",

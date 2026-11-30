@@ -1148,6 +1148,7 @@ class Session:
         self.record_video = True  # save the session's footage (data/video/) for re-reading
         self.stamp = None       # session name stamp, shared by the .npz and its video
         self.video_note = ""
+        self.gpu_note = ""      # --gpu light / full (apply_gpu_mode), shown in the feed and report
         self.duel = DUEL.load() if (DUEL and not laptop) else None
         self.duel_ok, self.duel_note = False, ""
         self.duel_hist = []     # recent duel-model input rows
@@ -1580,6 +1581,8 @@ class Session:
                     if len(frames) == 8 and self.source is not None:
                         post(f"[screen capture: {self.source.backend}, {self.source.fps:.0f} grabs/s"
                              + (f"; {self.source.note}" if self.source.note else "") + "]")
+                        if self.gpu_note:
+                            post(f"[GPU mode: {self.gpu_note}]")
                         if self.vision is not None:
                             post(f"[enemy blades: {self.vision.reader.steel_mode}"
                                  + ("" if self.vision.reader.blade_det else
@@ -1854,6 +1857,8 @@ class Session:
             if self.video_note:
                 L.append(f"- Session video: {self.video_note}. Re-read it after a better BladeNet "
                          "with  python akayuki_reread.py")
+            if self.gpu_note:
+                L.append(f"- GPU mode: {self.gpu_note}.")
             now_stats = session_stats(acts, ev_k, float(times[-1]) / 60.0, open_share)
             advice_log = _load_advice()
             judged, bad_tips = judge_advice(advice_log, now_stats)
@@ -2878,6 +2883,24 @@ def run_demo(args):
 
 
 # ------------------------------------------------------------------- main
+def apply_gpu_mode(mode, laptop=False):
+    """light: keep the NVIDIA card to Roblox + BladeNet. The session video is encoded on the CPU
+    (libx264, 2 threads; then the AMD/Intel media engines; never NVENC) and the depth helper (a
+    second CUDA process running Depth Anything) stays off; RangeNet still gives distances.
+    full: the old setup. Laptop mode keeps its own settings (no NVIDIA card there).
+    -> a one-line description for the feed and the report"""
+    if VIS is None:
+        return "vision not loaded"
+    if laptop:
+        return "laptop mode (its own settings)"
+    if mode == "light":
+        VIS.DEPTH_HELPER = False
+        VIS.VIDEO_ENCODERS = ("libx264", "h264_amf", "h264_qsv")
+        VIS.X264_THREADS = 2
+        return "light (video encoded on the CPU, depth helper off; --gpu full for the old setup)"
+    return "full (NVENC video + depth helper on the GPU)"
+
+
 def main():
     ap = argparse.ArgumentParser(description="AKAYUKI coach: learns from your play")
     ap.add_argument("--minutes", type=float, default=0,
@@ -2898,6 +2921,10 @@ def main():
     ap.add_argument("--no-video", action="store_true",
                     help="don't save the session's footage to data/video/ (it lets "
                          "akayuki_reread.py redo old sessions when the vision improves)")
+    ap.add_argument("--gpu", choices=("light", "full"), default="light",
+                    help="light (default): the NVIDIA card only renders Roblox and runs BladeNet; the "
+                         "session video is encoded on the CPU and the depth helper is off. full: the "
+                         "old setup (NVENC video + depth helper on the GPU)")
     ap.add_argument("--laptop", action="store_true",
                     help="laptop mode: frozen FP16 ONNX models on DirectML (models/laptop/), lighter "
                          "reading, NO training; sessions saved to outbox/ for the desktop "
@@ -2947,6 +2974,7 @@ def main():
         print("Laptop mode never trains: send your sessions to the desktop instead "
               "(python akayuki_laptop.py pack).")
         return
+    gpu_note = apply_gpu_mode(args.gpu, args.laptop)
     try:
         sess = Session(args.monitor, args.epochs, args.advice_every, not args.no_auto_marks,
                        laptop=args.laptop)
@@ -2955,6 +2983,8 @@ def main():
         return
     sess.collect = not args.no_collect
     sess.record_video = not args.no_video
+    sess.gpu_note = gpu_note
+    print(f"GPU: {gpu_note}")
     if args.laptop:
         args.no_train = True                  # frozen models; the desktop trains on what's sent back
         print(f"LAPTOP MODE: models exported {sess.laptop_meta['exported']}, vision "
