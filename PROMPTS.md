@@ -29,7 +29,7 @@ Report:    what to show me, then stop
 ### Prompt 0: gap report (effort: HIGH, no code changes)
 ```
 Context: Read CLAUDE.md, docs/akayuki_design.md (all of it) and my whole codebase, including how
-my trained models are loaded and what their inputs/outputs are. My recordings are in <C:\Users\korpf\Downloads\Akayuki AI\data\sessions>.
+my trained models are loaded and what their inputs/outputs are. My recordings are in data/sessions (one .npz per session) and data/video (session video + .times.npy).
 
 Task: Write docs/gap_report.md. Don't change any code.
 1. What my current AI already does, mapped to the design's sections (cite files and functions).
@@ -56,8 +56,9 @@ Context: design sections 3, 10 and 12.1; reference_code/setup_envs.bat, replay_b
 Task: Pin .venv-live (3.13, created 30 Nov with torch 2.15.0+cu134) and set up .venv-lab (3.15), keeping
 one OpenCV package (see docs/gap_report.md), with pinned versions in requirements-live.txt
 and requirements-lab.txt. Wire my existing pipeline into the replay bench as stages, add
-StageTimer to the live loop, and record a baseline on <one or two recording paths>.
-Done when: `python replay_bench.py <recording>` runs my current pipeline end to end and saves
+StageTimer to the live loop, and record a baseline on data/video/session_20261126_011156.mp4 and data/video/session_20261125_195556.mp4
+(each with its .times.npy next to it; 960x518, ~25-27 fps).
+Done when: `python replay_bench.py data/video/session_20261126_011156.mp4` runs my current pipeline end to end and saves
 p50/p95 per stage to bench/baseline.json.
 Report: the baseline table, then stop.
 ```
@@ -75,7 +76,8 @@ Report: before/after table, then stop.
 
 ### Prompt 3: detector with blade keypoints (effort: HIGH)
 ```
-Context: design sections 4.2, 0b and 0c; my current detector; recordings in <path>.
+Context: design sections 4.2, 0b and 0c; my current detector (akayuki_bladenet.py, models/blade_net.pt) and its
+labels (data/blade_frames/labels.json, 628 frames); recordings in data/video/ and any raw clips in bench/.
 Task: Plan and build the YOLO26n-pose 'fighter' model with 7 keypoints (head, chest, hips,
 left hand, right hand, hilt, blade tip), a 6-way blade-type classifier (incl. Tanto), and
 'thrown_tanto' and 'landed_tanto' classes (design 0e-0f; TANTO OUTLINE on). Include Christmas skins:
@@ -97,7 +99,8 @@ bar (own and opponent's) with a stagger flag, ping and score digits by template 
 and an offline event-feed reader (OCR + fuzzy match + voting across frames). Detect mirrored
 or cut footage and skip it. Assume in-game text size 100% and warn if it differs; read the 1v1
 rating from name tags.
-Done when: on <recording> with hand-checked events in <events.csv>, hits taken and hits dealt
+Done when: on data/video/session_20261126_011156.mp4 with hand-checked events in
+data/heldout/session_20261126_011156_events.csv (I write this file first: time, kind, side), hits taken and hits dealt
 are each >= 90% found with no more than 1 false event per minute, and the live readers cost
 < 1 ms per frame together.
 Report: the accuracy table and timings, then stop.
