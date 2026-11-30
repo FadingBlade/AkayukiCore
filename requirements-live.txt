@@ -1,0 +1,31 @@
+# .venv-live (Python 3.13.17): live coach and bot. Pinned with pip freeze on 2026-11-30; do not upgrade.
+# torch comes from the CUDA index:  pip install -r requirements-live.txt --extra-index-url https://download.pytorch.org/whl/cu134
+# dxcam is installed from the local source folder (PhantomHUD\DXcam-0.3.0).
+comtypes==1.5.0
+dxcam @ file:///C:/Users/korpf/Downloads/PhantomHUD/DXcam-0.3.0
+filelock==4.2.4
+fsspec==2026.9.0
+imageio-ffmpeg==0.8.2
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+mpmath==1.3.0
+mss==10.2.0
+networkx==3.7
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+pynput==1.8.2
+setuptools==78.1.0
+six==1.17.0
+sympy==1.14.0
+torch==2.15.0+cu134
+typing_extensions==4.16.0
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Graphics==4!10.0.28000.2957.1
+winrt-Windows.Graphics.Capture==4!10.0.28000.2957
+winrt-Windows.Graphics.Capture.Interop==4.0.0
+winrt-Windows.Graphics.DirectX==4!10.0.28000.2957.1
+winrt-Windows.Graphics.DirectX.Direct3D11==4!10.0.28000.2957
+winrt-Windows.Graphics.DirectX.Direct3D11.Interop==4.1.0

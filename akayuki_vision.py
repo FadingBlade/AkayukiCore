@@ -1761,8 +1761,17 @@ class VisionTrack(threading.Thread):
     """Reads frames from a ScreenSource ~20 times a second and keeps a Tracker up to date."""
 
     def __init__(self, monitor=1, hz=30, source=None, collect_dir=None, collect_every=4.0,
-                 collect_max=1500, video_path=None, video_width=960):
+                 collect_max=1500, video_path=None, video_width=960, stage_timer=None):
         super().__init__(daemon=True)
+        # per-stage times (read / track / loop), printed once a second; off unless asked for
+        # (stage_timer=True or AKAYUKI_STAGE_TIMER=1). See akayuki_timing.py and bench/.
+        if stage_timer is None:
+            import os
+            stage_timer = os.environ.get("AKAYUKI_STAGE_TIMER", "") not in ("", "0")
+        self.timer = None
+        if stage_timer:
+            import akayuki_timing
+            self.timer = akayuki_timing.StageTimer(("read", "track", "loop"))
         self.hz = hz                      # 30 readings/s, steady (tracking fills short gaps)
         # the session's footage, so readings can be redone when the vision improves
         self.video = VideoRecorder(video_path, video_width, hz) if video_path else None
@@ -1811,8 +1820,15 @@ class VisionTrack(threading.Thread):
                         raise self.source.error
                     continue
                 self.rect = rect
+                tm = self.timer
+                if tm is not None:
+                    c0 = time.perf_counter()
                 res = self.reader.read(arr[..., 2::-1], bgra=arr if arr.flags.c_contiguous else None, t=t)
+                if tm is not None:
+                    c1 = time.perf_counter()
                 self.track.feed(t, res)
+                if tm is not None:
+                    c2 = time.perf_counter()
                 if self.helper is not None:
                     self._ask_helper(t)
                 if self.video is not None:
@@ -1824,6 +1840,11 @@ class VisionTrack(threading.Thread):
                         0 < t - self._prev_t <= MOTION_MAX_GAP else None
                     self._collect(arr, prev)
                 self._prev_arr, self._prev_t = arr, t     # the grabber hands out a new array per frame
+                if tm is not None:
+                    tm.add("read", (c1 - c0) * 1e3)
+                    tm.add("track", (c2 - c1) * 1e3)
+                    tm.add("loop", (time.perf_counter() - c0) * 1e3)
+                    tm.maybe_print()
                 n += 1
                 now = time.perf_counter()
                 if now - t0 > 2:

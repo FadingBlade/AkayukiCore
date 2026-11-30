@@ -1,0 +1,117 @@
+"""
+Bench stages = the live vision pipeline, exactly what VisionTrack.run calls per frame:
+
+    read   FrameReader.read(frame, t=t)      (screen reading: shrink, rule readers, BladeNet, RangeNet)
+    track  Tracker.feed(t, reading)          (smoothing, blade tracks, events)
+
+With split=True, parts of `read` are timed too, by wrapping the reader's own methods on this
+instance (the code itself is not changed):
+
+    read.prep      _prep            shrink to the 640-wide working image + upload
+    read.rules     _hit _death _feed _status _names _own_blade _arrows _steel   (colour / template rules)
+    read.bladenet  find_tensor _motion _enemy_crops _learned_steel              (the trained blade net)
+    read.range     RangeEstimator.predict                                        (how near each enemy sword is)
+    read.other     the rest of read (dict building, glue)
+
+Split timing calls torch.cuda.synchronize() before and after each part so GPU work is billed to
+the part that queued it. That removes some CPU/GPU overlap, so read's total under --split can be
+a little higher than without it: compare like with like.
+"""
+import time
+
+import numpy as np
+
+RULES = ("_hit", "_death", "_feed", "_status", "_names", "_own_blade", "_arrows", "_steel")
+NET = ("_motion", "_enemy_crops", "_learned_steel")
+
+
+class Pipeline:
+    def __init__(self, split=False):
+        import akayuki_vision as V
+        import torch
+        self.V = V
+        V.DEPTH_HELPER = False                 # the bench never starts the depth helper process
+        self.reader = V.FrameReader()
+        self.track = V.Tracker()
+        # same coasting VisionTrack sets for its 30/s readings
+        self.track.blades.coast = max(V.TRACK_COAST, 2.0 / 30)
+        self.split = split
+        self.parts = {}                         # part -> ms in the current frame
+        cuda = torch.cuda.is_available() and str(self.reader.dev).startswith("cuda")
+        self._sync = torch.cuda.synchronize if cuda else (lambda: None)
+        if split:
+            self._wrap(self.reader, ("_prep",), "read.prep")
+            self._wrap(self.reader, RULES, "read.rules")
+            self._wrap(self.reader, NET, "read.bladenet")
+            if self.reader.blade_det is not None:
+                self._wrap(self.reader.blade_det, ("find_tensor",), "read.bladenet")
+            if self.reader.range is not None:
+                self._wrap(self.reader.range, ("predict",), "read.range")
+
+    def _wrap(self, obj, names, part):
+        sync, parts = self._sync, self.parts
+        for name in names:
+            fn = getattr(obj, name, None)
+            if fn is None:
+                continue
+
+            def timed(*a, _fn=fn, **k):
+                sync()
+                t0 = time.perf_counter()
+                try:
+                    return _fn(*a, **k)
+                finally:
+                    sync()
+                    parts[part] = parts.get(part, 0.0) + (time.perf_counter() - t0) * 1e3
+            setattr(obj, name, timed)
+
+    def info(self):
+        r = self.reader
+        return {"device": str(r.dev), "blade_mode": r.steel_mode, "own_mode": r.own_mode,
+                "bladenet": r.blade_det is not None, "rangenet": r.range is not None,
+                "close_ups": bool(r.use_crops), "work_w": self.V.WORK_W}
+
+    def step(self, rgb, t, bgr=None):
+        """rgb: RGB frame; t: its time (s); bgr: the same frame in B, G, R order, contiguous (as
+        VisionTrack passes the grabber's BGRA; only used by the live-size resize path).
+        -> (reading, {stage: ms})"""
+        self.parts.clear()
+        c0 = time.perf_counter()
+        res = self.reader.read(rgb, bgra=bgr, t=t)
+        c1 = time.perf_counter()
+        self.track.feed(t, res)
+        c2 = time.perf_counter()
+        ms = {"read": (c1 - c0) * 1e3, "track": (c2 - c1) * 1e3}
+        if self.split:
+            for k in ("read.prep", "read.rules", "read.bladenet", "read.range"):
+                ms[k] = self.parts.get(k, 0.0)
+            ms["read.other"] = ms["read"] - sum(self.parts.values())
+        return res, ms
+
+    def take_all_events(self):
+        """every new tracker event (clashes included), oldest first; clears them"""
+        with self.track.lock:
+            ev, self.track.fresh = list(self.track.fresh), []
+        return ev
+
+    def snapshot(self):
+        return self.track.snapshot()
+
+
+def frames(video, times):
+    """(index, time, RGB frame, BGR frame, decode ms) from the MP4, timed by its .times.npy (variable frame timing).
+    Frames past the end of the times file get none (the recorder writes one time per frame)."""
+    import cv2
+    cap = cv2.VideoCapture(str(video))
+    i = 0
+    try:
+        while i < len(times):
+            d0 = time.perf_counter()
+            ok, f = cap.read()
+            if not ok:
+                return
+            rgb = np.ascontiguousarray(f[..., ::-1])     # same as akayuki_reread (BGR -> RGB)
+            yield i, float(times[i]), rgb, f, (time.perf_counter() - d0) * 1e3
+            i += 1
+    finally:
+        cap.release()
