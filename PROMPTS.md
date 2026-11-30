@@ -29,7 +29,7 @@ Report:    what to show me, then stop
 ### Prompt 0: gap report (effort: HIGH, no code changes)
 ```
 Context: Read CLAUDE.md, docs/akayuki_design.md (all of it) and my whole codebase, including how
-my trained models are loaded and what their inputs/outputs are. My recordings are in <path>.
+my trained models are loaded and what their inputs/outputs are. My recordings are in <C:\Users\korpf\Downloads\Akayuki AI\data\sessions>.
 
 Task: Write docs/gap_report.md. Don't change any code.
 1. What my current AI already does, mapped to the design's sections (cite files and functions).
@@ -53,7 +53,8 @@ Done when: docs/gap_report.md exists and every tests/verify script was run or ex
 ### Prompt 1: environments and baseline (effort: MEDIUM)
 ```
 Context: design sections 3, 10 and 12.1; reference_code/setup_envs.bat, replay_bench.py, helpers.py.
-Task: Set up .venv-live (3.13) and .venv-lab (3.15) with pinned versions in requirements-live.txt
+Task: Pin .venv-live (3.13, created 30 Nov with torch 2.15.0+cu134) and set up .venv-lab (3.15), keeping
+one OpenCV package (see docs/gap_report.md), with pinned versions in requirements-live.txt
 and requirements-lab.txt. Wire my existing pipeline into the replay bench as stages, add
 StageTimer to the live loop, and record a baseline on <one or two recording paths>.
 Done when: `python replay_bench.py <recording>` runs my current pipeline end to end and saves
@@ -183,7 +184,8 @@ the camera, how a clash turns into a parry, and the exact HUD position of the po
 ### Prompt 11: safeguards (effort: MEDIUM)
 ```
 Context: design section 9; reference_code/safety.py; test t10.
-Task: Key whitelist at the SendInput wrapper (refuse everything else), F8 kill switch, F7 pause,
+Task: Key whitelist at the SendInput wrapper (refuse everything else), F10 stop + release all, F9 pause
+(my hotkey scheme, see CLAUDE.md; route akayuki_agent.py's Hands through it too),
 focus guard, watchdog, release-all on every exit path, config lock.
 Done when: an automated test shows a non-whitelisted key is refused, and the watchdog releases
 everything within 250 ms of a simulated thread crash. Give me a 5-minute manual test script for the game.

@@ -17,6 +17,13 @@ L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to a
 - Hitboxes follow the body since 1.4.2; fast swings miss less.
 - Quitting or resetting while bleeding gives the kill to whoever cut you.
 
+## Wounds and bleeding (confirmed by the user, 30 Nov 2026)
+- A slash to the head or chest kills at once.
+- A slash to one arm or one leg makes you bleed. With two limbs cut you bleed out.
+- A graze to the head or chest makes you bleed. A stab makes you bleed.
+- The 20-segment bar is blood: it drains while you bleed, and you die when it is empty.
+- So a death is either "killed outright" (head/chest slash, bar still high) or "bled out" (bar empty).
+
 ## Blades
 | Blade | Notes |
 | --- | --- |
@@ -36,7 +43,8 @@ L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to a
 - Text size 70-200%: keep it at 100% for recording and live use. Chat bubbles appear above name tags.
 
 ## 1.4.4 settings to lock (design 0f)
-- Aim dot: default size, fully opaque. TANTO OUTLINE: on. Invert look and invert swing: off.
+- Aim dot: each player customises it in settings; use your own setting, record it in meta.json and
+  recalibrate the dot finder when it changes. TANTO OUTLINE: on. Invert look and invert swing: off.
 - Re-run the px_per_count calibration whenever sensitivity or throw sensitivity changes.
 - 1v1 rating: a pair's games within 24 h are rated by the overall record, so track rating weekly.
 - Christmas skins until 25 Dec: include some in the training set.
@@ -44,7 +52,15 @@ L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to a
 ## HUD
 Score banner (top) · event feed (right) · 20-segment health bar (bottom) · orange poise line above it · dash pills · ping (bottom right)
 
+## Your recordings and setup (user, 30 Nov 2026)
+- The 8 sessions in data/sessions (24-26 Nov) were recorded on 1.4.2, in the default control mode
+  (swing without lock-on, text size and aim-dot settings didn't exist yet).
+- Monitor: 2560x1440 at 180 Hz. Play borderless at native resolution for recording.
+- Held-out legacy session: 20261126_011156. The first 1.4.4 recorder-v2 session becomes the main held-out set.
+
 ## Still to check in-game
+- [ ] Is Windows HDR on? (With HDR on, capture falls back to the slower WinRT path.)
+- [ ] Is Roblox's own frame-rate cap at 180 or higher?
 - [ ] Does the camera turn while locked on, or does the mouse only steer the blade?
 - [ ] How exactly does a clash become a parry (timing, angle)?
 - [ ] Exact pixel position and colour of the poise bar at your resolution.

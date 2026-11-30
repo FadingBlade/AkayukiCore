@@ -1504,7 +1504,8 @@ class Session:
     def run(self, stop, post, minutes=0):
         tracker = InputTracker()
         tracker.start()
-        # so  python akayuki_check.py --profile  can find this session (Python 3.15 profiler)
+        # so  python akayuki_check.py --profile  can find this session (Python 3.15 profiler: the
+        # session itself must run on 3.15 for that; normal live use is 3.13 in .venv-live)
         try:
             import atexit
             pid_file = P.debug_file("coach.pid")

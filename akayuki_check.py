@@ -290,7 +290,12 @@ def profile(seconds=30):
     try:
         import profiling.sampling  # noqa: F401  (Python 3.15+)
     except ImportError:
-        print("The sampling profiler needs Python 3.15 (python -m profiling.sampling).")
+        # The live coach runs on Python 3.13 (.venv-live); profiling.sampling only exists in 3.15 and
+        # reads the target interpreter's internals, so profile a coach session started on 3.15.
+        print("The sampling profiler needs Python 3.15, and the coach must run on 3.15 too while you "
+              "profile it. Start it with the lab environment for that session:\n"
+              "    .venv-lab\\Scripts\\python akayuki_coach.py      (or py -3.15 akayuki_coach.py)\n"
+              "then run  py -3.15 akayuki_check.py --profile")
         return
     pid = pid_file.read_text().strip()
     P.REPORTS_PROFILES.mkdir(parents=True, exist_ok=True)
