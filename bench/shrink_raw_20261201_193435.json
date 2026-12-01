@@ -1,0 +1,175 @@
+{
+ "clip": "raw_20261201_193435.mkv",
+ "frames": 3600,
+ "limit": null,
+ "original": {
+  "gb": 10.503,
+  "estimated_for_limit": false,
+  "bench": {
+   "decode (bench only)": {
+    "p50": 18.281,
+    "p95": 22.171
+   },
+   "read": {
+    "p50": 16.011,
+    "p95": 20.733
+   },
+   "track": {
+    "p50": 0.038,
+    "p95": 0.089
+   },
+   "read+track": {
+    "p50": 16.063,
+    "p95": 20.796
+   }
+  },
+  "outputs": {
+   "events": 40,
+   "event_counts": {
+    "death": 1,
+    "hit": 2,
+    "kill": 25,
+    "parry": 6,
+    "wound": 6
+   },
+   "events_sha1": "f1ce0e8b015d",
+   "rows": 480,
+   "rows_sha1_3dp": "ba2387c50780"
+  }
+ },
+ "copies": {
+  "ffv1": {
+   "file": "raw_20261201_193435__ffv1.mkv",
+   "gb": 8.033,
+   "times_smaller": 1.31,
+   "encode_seconds": 44.8,
+   "pixels": {
+    "frames_checked": 360,
+    "max_levels": 0,
+    "mean_levels": 0.0,
+    "share_changed": 0.0
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 20.115,
+     "p95": 26.437
+    },
+    "read": {
+     "p50": 17.168,
+     "p95": 21.998
+    },
+    "track": {
+     "p50": 0.039,
+     "p95": 0.094
+    },
+    "read+track": {
+     "p50": 17.212,
+     "p95": 22.075
+    }
+   },
+   "outputs": {
+    "events": 40,
+    "event_counts": {
+     "death": 1,
+     "hit": 2,
+     "kill": 25,
+     "parry": 6,
+     "wound": 6
+    },
+    "events_sha1": "f1ce0e8b015d",
+    "rows": 480,
+    "rows_sha1_3dp": "ba2387c50780"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": true,
+   "rows_max_abs_diff": 0.0,
+   "event_diff": null,
+   "can_replace_original": true
+  },
+  "crf14": {
+   "file": "raw_20261201_193435__crf14.mkv",
+   "gb": 1.953,
+   "times_smaller": 5.38,
+   "encode_seconds": 100.8,
+   "pixels": {
+    "frames_checked": 360,
+    "max_levels": 112,
+    "mean_levels": 0.6689,
+    "share_changed": 0.43313
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 17.023,
+     "p95": 20.323
+    },
+    "read": {
+     "p50": 16.788,
+     "p95": 22.089
+    },
+    "track": {
+     "p50": 0.038,
+     "p95": 0.092
+    },
+    "read+track": {
+     "p50": 16.822,
+     "p95": 22.142
+    }
+   },
+   "outputs": {
+    "events": 39,
+    "event_counts": {
+     "death": 1,
+     "hit": 2,
+     "kill": 25,
+     "parry": 5,
+     "wound": 6
+    },
+    "events_sha1": "052dc7f0eb42",
+    "rows": 480,
+    "rows_sha1_3dp": "c59f5ed4b618"
+   },
+   "events_identical": false,
+   "rows_identical_3dp": false,
+   "rows_max_abs_diff": 22.051013946533203,
+   "event_diff": {
+    "only_original": [
+     [
+      53.368,
+      "parry"
+     ],
+     [
+      112.133,
+      "wound"
+     ],
+     [
+      116.788,
+      "parry"
+     ]
+    ],
+    "only_copy": [
+     [
+      53.383,
+      "parry"
+     ],
+     [
+      69.534,
+      "wound"
+     ]
+    ],
+    "n_only_original": 3,
+    "n_only_copy": 2
+   },
+   "can_replace_original": false
+  }
+ },
+ "env": {
+  "python": "3.13.17",
+  "torch": "2.15.0+cu134",
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "cuda": true,
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+ },
+ "date": "2026-12-01 20:01"
+}

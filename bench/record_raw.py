@@ -19,6 +19,8 @@ see exact pixels), raw_<time>.times.npy (perf_counter time per frame, like the c
 recorder) and raw_<time>.meta.json (settings, game version, control mode, drops).
 Lossless 1440p is large (measured: 10.5 GB for 2 minutes, ~5 GB per minute) and needs CPU; if frames drop
 (printed at the end), try --codec nvenc (NVENC lossless, 4:4:4) or --hz 20.
+--codec ffv1 is also lossless and ~1.3x smaller. Near-lossless (CRF 14) was 5.4x smaller but changed
+the bench's events, so it is not offered here; bench/shrink_clip.py tests that for a clip.
 """
 import argparse
 import json
@@ -36,6 +38,9 @@ sys.path.insert(0, str(ROOT))
 
 CODECS = {
     "x264rgb": ["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0", "-pix_fmt", "bgr24"],
+    # lossless too, 1.3x smaller than x264rgb ultrafast on the 2-minute clip (8.0 vs 10.5 GB) and
+    # encoded 80 frames/s on 24 threads offline (bench/shrink_clip.py); not yet tried while playing
+    "ffv1": ["-c:v", "ffv1", "-level", "3", "-slices", "24", "-slicecrc", "0", "-g", "30", "-pix_fmt", "bgr0"],
     "nvenc": ["-c:v", "h264_nvenc", "-preset", "p1", "-tune", "lossless", "-pix_fmt", "yuv444p"],
 }
 

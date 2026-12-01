@@ -1,0 +1,274 @@
+{
+ "clip": "raw_20261201_193435.mkv",
+ "frames": 600,
+ "limit": 600,
+ "original": {
+  "gb": 1.75,
+  "estimated_for_limit": true,
+  "bench": {
+   "decode (bench only)": {
+    "p50": 18.306,
+    "p95": 22.216
+   },
+   "read": {
+    "p50": 15.953,
+    "p95": 20.536
+   },
+   "track": {
+    "p50": 0.035,
+    "p95": 0.083
+   },
+   "read+track": {
+    "p50": 16.001,
+    "p95": 20.606
+   }
+  },
+  "outputs": {
+   "events": 6,
+   "event_counts": {
+    "kill": 4,
+    "parry": 2
+   },
+   "events_sha1": "1b11cf737e75",
+   "rows": 80,
+   "rows_sha1_3dp": "4c0e76f5288a"
+  }
+ },
+ "copies": {
+  "x264-slow": {
+   "file": "raw_20261201_193435__x264-slow.mkv",
+   "gb": 1.433,
+   "times_smaller": 1.22,
+   "encode_seconds": 30.2,
+   "pixels": {
+    "frames_checked": 60,
+    "max_levels": 0,
+    "mean_levels": 0.0,
+    "share_changed": 0.0
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 18.133,
+     "p95": 23.726
+    },
+    "read": {
+     "p50": 16.712,
+     "p95": 21.167
+    },
+    "track": {
+     "p50": 0.037,
+     "p95": 0.085
+    },
+    "read+track": {
+     "p50": 16.766,
+     "p95": 21.268
+    }
+   },
+   "outputs": {
+    "events": 6,
+    "event_counts": {
+     "kill": 4,
+     "parry": 2
+    },
+    "events_sha1": "1b11cf737e75",
+    "rows": 80,
+    "rows_sha1_3dp": "4c0e76f5288a"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": true,
+   "rows_max_abs_diff": 0.0,
+   "event_diff": null,
+   "can_replace_original": true
+  },
+  "ffv1": {
+   "file": "raw_20261201_193435__ffv1.mkv",
+   "gb": 1.383,
+   "times_smaller": 1.27,
+   "encode_seconds": 7.7,
+   "pixels": {
+    "frames_checked": 60,
+    "max_levels": 0,
+    "mean_levels": 0.0,
+    "share_changed": 0.0
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 17.136,
+     "p95": 22.908
+    },
+    "read": {
+     "p50": 16.405,
+     "p95": 21.181
+    },
+    "track": {
+     "p50": 0.037,
+     "p95": 0.085
+    },
+    "read+track": {
+     "p50": 16.443,
+     "p95": 21.259
+    }
+   },
+   "outputs": {
+    "events": 6,
+    "event_counts": {
+     "kill": 4,
+     "parry": 2
+    },
+    "events_sha1": "1b11cf737e75",
+    "rows": 80,
+    "rows_sha1_3dp": "4c0e76f5288a"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": true,
+   "rows_max_abs_diff": 0.0,
+   "event_diff": null,
+   "can_replace_original": true
+  },
+  "crf6": {
+   "file": "raw_20261201_193435__crf6.mkv",
+   "gb": 0.917,
+   "times_smaller": 1.91,
+   "encode_seconds": 22.8,
+   "pixels": {
+    "frames_checked": 60,
+    "max_levels": 65,
+    "mean_levels": 0.2699,
+    "share_changed": 0.24856
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 16.692,
+     "p95": 21.027
+    },
+    "read": {
+     "p50": 16.691,
+     "p95": 21.889
+    },
+    "track": {
+     "p50": 0.037,
+     "p95": 0.087
+    },
+    "read+track": {
+     "p50": 16.728,
+     "p95": 21.957
+    }
+   },
+   "outputs": {
+    "events": 6,
+    "event_counts": {
+     "kill": 4,
+     "parry": 2
+    },
+    "events_sha1": "1b11cf737e75",
+    "rows": 80,
+    "rows_sha1_3dp": "c7507bb3cc9a"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": false,
+   "rows_max_abs_diff": 11.336328506469727,
+   "event_diff": null,
+   "can_replace_original": false
+  },
+  "crf10": {
+   "file": "raw_20261201_193435__crf10.mkv",
+   "gb": 0.602,
+   "times_smaller": 2.91,
+   "encode_seconds": 21.6,
+   "pixels": {
+    "frames_checked": 60,
+    "max_levels": 66,
+    "mean_levels": 0.4508,
+    "share_changed": 0.35645
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 16.121,
+     "p95": 20.227
+    },
+    "read": {
+     "p50": 16.789,
+     "p95": 21.633
+    },
+    "track": {
+     "p50": 0.037,
+     "p95": 0.087
+    },
+    "read+track": {
+     "p50": 16.843,
+     "p95": 21.685
+    }
+   },
+   "outputs": {
+    "events": 6,
+    "event_counts": {
+     "kill": 4,
+     "parry": 2
+    },
+    "events_sha1": "1b11cf737e75",
+    "rows": 80,
+    "rows_sha1_3dp": "bae616af18cb"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": false,
+   "rows_max_abs_diff": 11.039908409118652,
+   "event_diff": null,
+   "can_replace_original": false
+  },
+  "crf14": {
+   "file": "raw_20261201_193435__crf14.mkv",
+   "gb": 0.366,
+   "times_smaller": 4.78,
+   "encode_seconds": 17.8,
+   "pixels": {
+    "frames_checked": 60,
+    "max_levels": 68,
+    "mean_levels": 0.6875,
+    "share_changed": 0.43323
+   },
+   "bench": {
+    "decode (bench only)": {
+     "p50": 15.669,
+     "p95": 19.338
+    },
+    "read": {
+     "p50": 16.276,
+     "p95": 20.923
+    },
+    "track": {
+     "p50": 0.037,
+     "p95": 0.087
+    },
+    "read+track": {
+     "p50": 16.32,
+     "p95": 20.955
+    }
+   },
+   "outputs": {
+    "events": 6,
+    "event_counts": {
+     "kill": 4,
+     "parry": 2
+    },
+    "events_sha1": "1b11cf737e75",
+    "rows": 80,
+    "rows_sha1_3dp": "ae7f6dfd979c"
+   },
+   "events_identical": true,
+   "rows_identical_3dp": false,
+   "rows_max_abs_diff": 7.931410789489746,
+   "event_diff": null,
+   "can_replace_original": false
+  }
+ },
+ "env": {
+  "python": "3.13.17",
+  "torch": "2.15.0+cu134",
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "cuda": true,
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+ },
+ "date": "2026-12-01 19:55"
+}
