@@ -58,6 +58,7 @@ markdown-it-py==4.3.0
 MarkupSafe==2.1.5
 matplotlib==3.11.2
 mdurl==0.1.2
+ml_dtypes==0.7.0
 mlflow==3.18.0
 mlflow-skinny==3.18.0
 mlflow-tracing==3.18.0
@@ -68,6 +69,7 @@ narwhals==2.30.0
 networkx==3.7
 numpy==2.5.4
 nvidia-ml-py==13.615.71
+onnx==1.23.2
 opencv-python-headless==5.1.0.95
 opentelemetry-api==1.45.2
 opentelemetry-proto==1.45.2

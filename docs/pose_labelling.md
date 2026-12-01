@@ -1,0 +1,147 @@
+# Fighter pose model: labelling guide and plan for the full set (Prompt 3, tasks 3a and 3b)
+
+Written 1 Dec 2026. The scripts are in `pose/`. Training on your labels, the held-out evaluation
+and the comparison with BladeNet are task 3c, in a later session.
+
+## What the model learns
+
+YOLO26n-pose with 9 box classes and 7 keypoints (design 4.2, 0d, 0e and 0f):
+
+| Box class | What it is | Keypoints used |
+| --- | --- | --- |
+| `fighter_katana`, `fighter_katana_dual`, `fighter_katana_iai`, `fighter_tachi`, `fighter_tachi_onehand`, `fighter_tanto` | a fighter (player or NPC, you included), labelled by the blade they hold. This is the 6-way blade-type classifier | all 7 |
+| `fighter_unknown` | a fighter whose blade you can't see or can't name, or who is unarmed (after a tanto throw, unequipped, death animation) | all 7 |
+| `thrown_tanto` | a tanto in flight (TANTO OUTLINE on) | hilt, tip |
+| `landed_tanto` | a tanto lying on the ground | hilt, tip |
+
+Keypoints, in this order: `head`, `chest`, `hips`, `left_hand`, `right_hand`, `hilt`, `tip`.
+`left_hand` and `right_hand` are the character's own left and right hands, not the left or right
+side of the screen. For someone facing you, their right hand is on your left. `flip_idx [0,1,2,4,3,5,6]`
+depends on this.
+
+## Is a COCO pose model any use on Roblox R15 bodies? Mostly not
+
+I checked this on 1 Dec 2026 with `yolo26x-pose.pt`, the largest COCO pose model, at confidence 0.15:
+
+- **Raw 1.4.4 clip** (`raw_20261201_193435.mkv`), 11 gameplay frames spread over the clip,
+  each with 1 to 4 fighters in view: **3 detections in total.** One was your own character
+  (conf 0.65); the other two were small, upright fighters (conf 0.20 and 0.29).
+- **960-wide frames** (`data/blade_frames`), 24 frames from 6 sources (rec1124, rec1125, live
+  25/11, live 30/11, self_session, clip): **5 detections**, all on upright fighters at mid
+  distance (conf 0.22 to 0.68). No fighter in a fight pose, close up, dark or ghosted was found.
+- On the 20-frame trial below, the pre-labeller got 4 fighter boxes from it.
+
+Where it does fire, the body points it gives (head, shoulders, hips, wrists) sit roughly in the
+right places. So `prelabel.py` keeps it as a hint, but **you label body points by hand on almost
+every fighter.** The drawings are in `debug/pose_prelabel/pose_trial/`.
+
+## What is pre-filled, and how good it is
+
+| Keypoint | Pre-filled from | Expect |
+| --- | --- | --- |
+| hilt, tip | frames copied from `data/blade_frames`: **your own clicks** in `labels.json` | correct; add the box and body points |
+| hilt, tip | all other frames: BladeNet, read like the coach does (whole frame plus close-ups at name tags), your own blade included (group 99) | sparse on raw 1.4.4 footage: in the final trial, 2 enemy blades and 4 of your blades in 6 raw frames. BladeNet was trained on 960-wide 1.4.2 frames. On legacy video: 3 enemy blades and 8 of yours in 10 frames |
+| head, chest, hips, hands, box | COCO pose model, where it fires | rare (see above) |
+
+Every pre-labelled box is `fighter_unknown`; you set the blade type. Blades with no box around
+them get a group of their own, so you draw that fighter's box in the same group.
+
+## Labelling by hand
+
+**Tool: X-AnyLabeling** (free, runs locally on Windows, reads and writes the LabelMe JSON that
+`prelabel.py` writes). Get the Windows release from its GitHub releases page
+(github.com/CVHub520/X-AnyLabeling) and install it outside `.venv-live` and `.venv-lab`.
+labelme reads the same files if you prefer it. I couldn't open either program here, so check the
+round trip on the first 5 frames (step 4 below) before doing the rest.
+
+1. *File > Open Dir*: `data/pose/frames`. Each image opens with its `.json` pre-labels.
+   Load `pose/labels.txt` as the label list so names are picked, not typed.
+2. For **every fighter whose body is at least about half visible**, you included:
+   - a **rectangle** around the whole body including the head, without the blade, labelled with
+     the blade type (`fighter_katana` ... `fighter_unknown`);
+   - **points** `head` (centre of the head), `chest` (centre of the torso between the shoulders),
+     `hips` (centre of the pelvis), `left_hand`, `right_hand` (centre of each hand), `hilt`
+     (where the blade meets the guard) and `tip` (end of the steel, **not** the trail);
+   - put the **same Group ID** on the rectangle and all of its points (the label dialog has a
+     Group ID field). Each fighter gets its own number; your own blade's pre-label uses 99;
+   - a point that is hidden but whose place you can judge (behind the body, inside a blur):
+     place it and tick **difficult**. If you can't judge it, leave the point out.
+   - Dual wield: hilt and tip of the blade in the **right** hand only.
+3. Tantos: a `thrown_tanto` or `landed_tanto` rectangle with `hilt` and `tip` points in the same group.
+4. **Save every frame with Ctrl+S, even when you changed nothing.** A frame counts as labelled
+   once its `.json` has been saved after pre-labelling. After the first 5 frames, run
+   `.venv-lab\Scripts\python pose\build_dataset.py` and check that it reports 5 labelled frames,
+   the boxes you drew and no warnings.
+5. A frame that isn't gameplay (menu, desktop, loading screen, white flash): move its `.jpg` and
+   `.json` to `data/pose/frames_skipped/`. The sampler already drops death screens, white
+   flashes and the M menu. The menu check is a template of its AKAYUKI logo
+   (`assets/templates/menu_logo.png`): on the raw clip it scored 1.0 on the menu frames
+   (3180-3450) and at most 0.26 elsewhere. It has never seen a menu in 960-wide legacy video,
+   so look out for menus there.
+6. Skip fighters smaller than about 20 pixels tall (2560-wide frames). They are too small to label
+   reliably, and the live detector reads them through the crop around the opponent anyway.
+
+**How long:** this is an estimate, not a measurement. A fighter with a box and 7 points takes
+about 30 to 60 s, and most frames have 2 to 3 fighters (you plus an opponent, and bystanders in
+the main arena). That is roughly 1.5 to 2 minutes per frame, or **15 to 20 hours for 600 frames**:
+several evenings, as the gap report expected. Time your first 20 frames and rescale.
+
+## Plan for the full set (600 frames)
+
+1. **Record raw footage** with `bench/record_raw.py` (native resolution, game 1.4.4,
+   fixed settings in `meta.json`). Cover: the main arena, the beginners arena and the PvE arena;
+   day, night and fog; many outfits; **Christmas skins (only until 25 Dec)**; all 6 blades, with
+   tanto throws and landed tantos; lock-on and free mode. Add tags to each clip's `meta.json`,
+   e.g. `"tags": ["christmas", "main arena", "day", "tanto"]`.
+   Disk: a lossless 2-minute clip is about 8 GB, and 67 GB is free. Record in batches of 3 to 4
+   clips. After sampling (step 2), shrink each clip with `bench/shrink_clip.py --settings crf14`
+   (about 5x smaller; fine for labelling) or delete it.
+2. **Sample:** `.venv-lab\Scripts\python pose\sample_frames.py --n 600 --blade-frames 100 --want christmas=80 tanto=40`
+   (frames: about 0.66 MB each at 2552x1432, so about 0.4 GB). The held-out session
+   `20261126_011156` and its BladeNet frames are always left out. Legacy 960-wide session videos
+   are scanned too; leave them out with `--videos data/video/raw_*.mkv ...` once you have enough
+   raw footage.
+3. **Pre-label:** `.venv-lab\Scripts\python pose\prelabel.py` (about 0.2 s per frame), then look
+   at `debug/pose_prelabel/pose/_contact_sheet.jpg`.
+4. **Label** as described above.
+5. **Task 3c (next session):** `pose\train.py` (lab) → `models/fighter_v1/`;
+   `pose\export.py onnx` (lab) and `pose\export.py engine` (live) → FP16 engine; evaluate on
+   `data/heldout` against BladeNet (tip within 10 px), with a config switch so BladeNet stays the
+   default unless the new model wins.
+
+## Scripts
+
+| Script | Env | What it does |
+| --- | --- | --- |
+| `pose/sample_frames.py` | lab | picks varied gameplay frames → `data/pose/frames/`, `sample.json` |
+| `pose/prelabel.py` | lab | BladeNet / `labels.json` hilt+tip, COCO pose hints → `<frame>.json`, drawings in `debug/pose_prelabel/` |
+| `pose/build_dataset.py` | lab | your labels → YOLO pose dataset: whole frames plus native 640 crops around fighters (design 4.3), val = 1 in 5 recording blocks of 20 s |
+| `pose/dataset.yaml` | | `kpt_shape [7,3]`, `flip_idx [0,1,2,4,3,5,6]`, the 9 classes |
+| `pose/train.py` | lab | fine-tunes `weights/yolo26n-pose.pt` at 640 → a new `models/fighter_v<k>/` (never overwrites) |
+| `pose/export.py onnx` | lab | `.pt` → ONNX with the NMS-free head (`[1, 300, 27]`), plus PyTorch reference outputs |
+| `pose/export.py engine` | live | ONNX → FP16 TensorRT engine, compared with PyTorch, latency p50/p95 |
+
+## The 20-frame dry run (1 Dec 2026)
+
+`data/pose_trial/` (71 MB): 20 frames (6 raw 1.4.4, 10 from `session_20261130_212108.mp4`,
+4 labelled BladeNet frames) → pre-labels → dataset with pre-labels as if checked (22 train /
+2 val images) → 1 training epoch (7 s, lab) → FP16 ONNX (lab) → TensorRT engine (live). The
+mAP of this run is 0 and means nothing: there are only 4 pre-labelled boxes.
+
+What the export check showed (TensorRT 11.5.0.63, RTX 4070 SUPER, Python 3.13):
+- **TensorRT 11 has no FP16 builder flag** (weak typing is gone). The engine is built from an
+  FP16 ONNX as a strongly typed network: input `images [1,3,640,640]` float16, output
+  `output0 [1,300,27]` float32. Engine 47 MB, about 1.5 to 2.5 minutes to build.
+- **Engine vs PyTorch**, checked with the trained COCO `yolo26n-pose.pt` (the 1-epoch model gives
+  no detection above 0.1): 3 of 3 detections above 0.1 matched, boxes within 6.1 px, keypoints
+  within 4.1 px (640 input pixels), scores within 0.10. An FP32 TensorRT engine was off by the
+  same amounts (score 0.105, keypoints 4.06 px), so that gap is PyTorch vs TensorRT, not FP16.
+  Re-check it on `fighter_v1` in task 3c, since a 0.10 score shift matters near the 0.30 threshold.
+- **Bug found and fixed:** copying the input on PyTorch's stream while TensorRT ran on another
+  one made the engine read the previous frame's input. Both now run on one stream.
+- **Latency** at batch 1 (copy in, run, sync, from Python; not the replay bench): p50 1.5 to
+  4.6 ms, p95 2.3 to 6.5 ms over 8 runs of 300 (fighter and COCO engines). It varies with what else is using the GPU. Measure it
+  on the replay bench in task 3c / Prompt 10 before relying on it.
+
+Ultralytics is kept from auto-installing packages and from sending usage analytics in all of
+these scripts. That is set in the process only; your Ultralytics `settings.json` is unchanged.

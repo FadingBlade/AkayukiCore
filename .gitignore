@@ -16,6 +16,9 @@ debug/
 # Model weights and recordings anywhere
 *.pth
 *.pt
+*.engine
+weights/
+runs/
 *.onnx
 *.npz
 *.mp4

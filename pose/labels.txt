@@ -1,0 +1,16 @@
+fighter_katana
+fighter_katana_dual
+fighter_katana_iai
+fighter_tachi
+fighter_tachi_onehand
+fighter_tanto
+fighter_unknown
+thrown_tanto
+landed_tanto
+head
+chest
+hips
+left_hand
+right_hand
+hilt
+tip

@@ -18,6 +18,9 @@ pynput==1.8.2
 setuptools==78.1.0
 six==1.17.0
 sympy==1.14.0
+# TensorRT 11 for the fighter pose engine (Prompt 3, pose/export.py), added 2026-12-01; imports as tensorrt_bindings
+tensorrt_cu13_bindings==11.5.0.63
+tensorrt_cu13_libs==11.5.0.63
 torch==2.15.0+cu134
 typing_extensions==4.16.0
 winrt-runtime==4.2.1
