@@ -9,7 +9,7 @@ Sends no input to the game (it only grabs the screen, like coach mode).
 
     .venv-live\\Scripts\\python bench\\record_raw.py                       2 minutes, 30 frames/s
     .venv-live\\Scripts\\python bench\\record_raw.py --seconds 60 --lock-on
-    then:  python replay_bench.py data/video/raw_<time>.mkv
+    then:  python replay_bench.py "data/video/raw_<time>.mkv"
 
 Before recording: Roblox borderless 2560x1440 at 180 fps, TEXT SIZE 100%, your own aim dot,
 TANTO OUTLINE on, invert look/swing off. Play ~2 minutes in the PvE arena. Ctrl+C stops early.
@@ -17,7 +17,7 @@ TANTO OUTLINE on, invert look/swing off. Play ~2 minutes in the PvE arena. Ctrl+
 Output in data/video/: raw_<time>.mkv (libx264rgb, CRF 0 = lossless RGB, so the colour rules
 see exact pixels), raw_<time>.times.npy (perf_counter time per frame, like the coach's
 recorder) and raw_<time>.meta.json (settings, game version, control mode, drops).
-Lossless 1440p is large (roughly 0.5-1.5 GB per minute) and needs CPU; if frames drop
+Lossless 1440p is large (measured: 10.5 GB for 2 minutes, ~5 GB per minute) and needs CPU; if frames drop
 (printed at the end), try --codec nvenc (NVENC lossless, 4:4:4) or --hz 20.
 """
 import argparse
@@ -132,7 +132,11 @@ def main():
     (out_dir / f"{stem}.meta.json").write_text(json.dumps(meta, indent=1))
     print(f"saved {video} ({len(times)} frames; dropped {stats['dropped_queue']}, "
           f"size changes {stats['size_changed']})")
-    print(f"bench it:  python replay_bench.py {video}")
+    try:
+        shown = video.relative_to(pathlib.Path.cwd())
+    except ValueError:
+        shown = video
+    print(f'bench it:  python replay_bench.py "{shown}"')
 
 
 if __name__ == "__main__":

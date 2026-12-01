@@ -109,11 +109,12 @@ def table(res):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("video")
+    ap.add_argument("video", nargs="+", help="video path (quotes optional: a path with spaces is joined back)")
     ap.add_argument("--split", action="store_true", help="also time the parts of FrameReader.read")
     ap.add_argument("--limit", type=int, help="only the first N frames")
     ap.add_argument("--out", default=str(ROOT / "bench" / "baseline.json"))
     a = ap.parse_args(argv)
+    a.video = " ".join(a.video)
 
     res, events, rows = run(a.video, a.limit, a.split)
     print(f"\n{res['video']}: {res['frames']} frames {res['frame_size']}, "
