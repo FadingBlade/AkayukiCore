@@ -21,10 +21,20 @@ Lossless 1440p is large (measured: 10.5 GB for 2 minutes, ~5 GB per minute) and 
 (printed at the end), try --codec nvenc (NVENC lossless, 4:4:4) or --hz 20.
 --codec ffv1 is also lossless and ~1.3x smaller. Near-lossless (CRF 14) was 5.4x smaller but changed
 the bench's events, so it is not offered here; bench/shrink_clip.py tests that for a clip.
+
+Shrink right after recording (footage for labelling, Prompt 3; NOT for bench clips):
+    .venv-live\\Scripts\\python bench\\record_raw.py --shrink crf14               keep both files
+    .venv-live\\Scripts\\python bench\\record_raw.py --shrink crf14 --drop-raw    keep only the copy
+--shrink encodes raw_<time>__<setting>.mkv with bench/shrink_clip.py's settings (crf14: measured
+1.95 GB instead of 10.5 GB for 2 minutes, ~100 s to encode on the CPU) plus its own .times.npy and
+.meta.json. --drop-raw then deletes the lossless original, but only after checking the copy has
+the same frame count and its first and last frames decode. The bench needs lossless clips
+(crf14 changed its events), so don't use --drop-raw on a clip meant for the bench.
 """
 import argparse
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import threading
@@ -35,6 +45,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "bench"))
 
 CODECS = {
     "x264rgb": ["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0", "-pix_fmt", "bgr24"],
@@ -43,6 +54,50 @@ CODECS = {
     "ffv1": ["-c:v", "ffv1", "-level", "3", "-slices", "24", "-slicecrc", "0", "-g", "30", "-pix_fmt", "bgr0"],
     "nvenc": ["-c:v", "h264_nvenc", "-preset", "p1", "-tune", "lossless", "-pix_fmt", "yuv444p"],
 }
+
+
+def _frames(path):
+    """(frame count, first and last frame decode) of a video, read with OpenCV"""
+    import cv2
+    cap = cv2.VideoCapture(str(path))
+    try:
+        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        ok_first = cap.read()[0]
+        cap.set(cv2.CAP_PROP_POS_FRAMES, max(n - 1, 0))
+        ok_last = cap.read()[0]
+        return n, bool(ok_first and ok_last)
+    finally:
+        cap.release()
+
+
+def shrink(video, meta, setting, drop_raw):
+    """encode <video>__<setting>.mkv (+ .times.npy, .meta.json); with drop_raw, delete the
+    original only if the copy has the same number of frames and decodes. -> the copy's path"""
+    import shrink_clip
+    dst = video.with_name(f"{video.stem}__{setting}.mkv")
+    print(f"shrinking ({setting}) -> {dst.name} ...")
+    enc_s = shrink_clip.encode(video, dst, setting, None)
+    shutil.copyfile(video.with_suffix(".times.npy"), dst.with_suffix(".times.npy"))
+    dst.with_suffix(".meta.json").write_text(json.dumps(
+        dict(meta, video=dst.name, codec=setting, shrunk_from=video.name), indent=1))
+    raw_gb, copy_gb = video.stat().st_size / 1e9, dst.stat().st_size / 1e9
+    print(f"copy: {copy_gb:.2f} GB instead of {raw_gb:.2f} GB ({raw_gb / max(copy_gb, 1e-9):.1f}x smaller) in {enc_s:.0f} s")
+    if not drop_raw:
+        return dst
+    n_raw, ok_raw = _frames(video)
+    n_copy, ok_copy = _frames(dst)
+    if n_copy != n_raw or not ok_copy:
+        print(f"NOT deleting the original: the copy has {n_copy} frames (original {n_raw}), "
+              f"decodes: {ok_copy}. Both files are kept.")
+        return dst
+    video.unlink()
+    for p in (video.with_suffix(".times.npy"), video.with_suffix(".meta.json")):
+        p.unlink(missing_ok=True)              # the copy has its own
+    note = dict(meta, video=dst.name, codec=setting, shrunk_from=video.name,
+                raw_deleted=f"{time.strftime('%Y-%m-%d %H:%M')} after a {n_copy}-frame check")
+    dst.with_suffix(".meta.json").write_text(json.dumps(note, indent=1))
+    print(f"deleted the lossless original ({raw_gb:.2f} GB freed); kept {dst.name}")
+    return dst
 
 
 def main():
@@ -54,7 +109,15 @@ def main():
     ap.add_argument("--game-version", default="1.4.4")
     ap.add_argument("--lock-on", action="store_true", help="you play with lock-on (Q) for this clip")
     ap.add_argument("--note", default="PvE arena")
+    ap.add_argument("--tags", nargs="*", default=[], help='meta.json tags, e.g. christmas "main arena" night')
+    ap.add_argument("--shrink", metavar="SETTING", help="after recording, encode a smaller copy (crf14, ffv1, x264-slow)")
+    ap.add_argument("--drop-raw", action="store_true", help="with --shrink: delete the lossless original once the copy checks out")
     a = ap.parse_args()
+    if a.drop_raw and not a.shrink:
+        sys.exit("--drop-raw needs --shrink")
+    if a.shrink:
+        import shrink_clip
+        shrink_clip.codec_args(a.shrink)           # unknown setting: stop before recording
 
     import akayuki_vision as V
     import akayuki_paths as P
@@ -130,13 +193,17 @@ def main():
     np.save(out_dir / f"{stem}.times.npy", np.asarray(times, np.float64))
     meta = {"video": video.name, "width": w, "height": h, "hz": a.hz, "frames": len(times),
             "codec": a.codec, "backend": src.backend, "game_version": a.game_version,
-            "control_mode": "lock-on" if a.lock_on else "free", "note": a.note,
+            "control_mode": "lock-on" if a.lock_on else "free", "note": a.note, "tags": a.tags,
             "settings": {"text_size": "100%", "aim_dot": "custom (own)", "tanto_outline": True,
                          "invert_look_swing": False, "display": "borderless 2560x1440", "fps_cap": 180},
             **stats, "date": time.strftime("%Y-%m-%d %H:%M")}
     (out_dir / f"{stem}.meta.json").write_text(json.dumps(meta, indent=1))
     print(f"saved {video} ({len(times)} frames; dropped {stats['dropped_queue']}, "
           f"size changes {stats['size_changed']})")
+    if a.shrink:
+        copy = shrink(video, meta, a.shrink, a.drop_raw)
+        if a.drop_raw and not video.exists():
+            video = copy
     try:
         shown = video.relative_to(pathlib.Path.cwd())
     except ValueError:

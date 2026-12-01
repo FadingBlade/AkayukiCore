@@ -50,7 +50,16 @@ def default_videos():
     for ext in ("mkv", "mp4"):
         vids += sorted(glob.glob(str(C.P.SESSIONS / "*" / f"*.{ext}")))
     vids += sorted(glob.glob(str(C.P.VIDEO / "session_*.mp4")))
-    return [pathlib.Path(v) for v in vids if not C.is_heldout(v)]
+    # a clip and its shrunk copy (raw_<time>__crf14.mkv, bench/record_raw.py --shrink) are the
+    # same footage: keep one of them, the original while it exists
+    out, seen = [], set()
+    for v in sorted((pathlib.Path(v) for v in vids), key=lambda p: ("__" in p.stem, str(p))):
+        key = (v.parent, v.stem.split("__")[0])
+        if key in seen or C.is_heldout(v):
+            continue
+        seen.add(key)
+        out.append(v)
+    return out
 
 
 def describe(rgb):

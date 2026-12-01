@@ -92,10 +92,15 @@ several evenings, as the gap report expected. Time your first 20 frames and resc
    fixed settings in `meta.json`). Cover: the main arena, the beginners arena and the PvE arena;
    day, night and fog; many outfits; **Christmas skins (only until 25 Dec)**; all 6 blades, with
    tanto throws and landed tantos; lock-on and free mode. Add tags to each clip's `meta.json`,
-   e.g. `"tags": ["christmas", "main arena", "day", "tanto"]`.
-   Disk: a lossless 2-minute clip is about 8 GB, and 67 GB is free. Record in batches of 3 to 4
-   clips. After sampling (step 2), shrink each clip with `bench/shrink_clip.py --settings crf14`
-   (about 5x smaller; fine for labelling) or delete it.
+   e.g. `"tags": ["christmas", "main arena", "day", "tanto"]`. `record_raw.py --tags` writes
+   them for you.
+   Disk: a lossless 2-minute clip is about 8-10 GB, and 67 GB is free. For labelling footage, let
+   the recorder shrink it straight away:
+   `.venv-live\Scripts\python bench\record_raw.py --shrink crf14 --drop-raw --tags christmas night`
+   keeps only a near-lossless copy, measured at 1.95 GB for 2 minutes and about 100 s of CPU
+   encoding after you stop. The lossless original is deleted only if the copy has the same frame
+   count and decodes. Leave out `--drop-raw` for clips meant for the replay bench, which needs
+   lossless footage.
 2. **Sample:** `.venv-lab\Scripts\python pose\sample_frames.py --n 600 --blade-frames 100 --want christmas=80 tanto=40`
    (frames: about 0.66 MB each at 2552x1432, so about 0.4 GB). The held-out session
    `20261126_011156` and its BladeNet frames are always left out. Legacy 960-wide session videos
