@@ -26,7 +26,6 @@ sys.path.insert(0, str(HERE))
 import akayuki_paths as P  # noqa: E402
 
 HELPER_HZ = 3.0          # at most this many depth readings a second
-HOLD = 1.0               # s: a helper answer replaces RangeNet's for this long
 SAVE_MAX = 4000          # frames kept in data/range/helper/ (training data for RangeNet)
 UNSURE = 0.06            # RangeNet nearness this close to a near/mid/far boundary = unsure
 EXTRA = P.RANGE_DATA / "helper"

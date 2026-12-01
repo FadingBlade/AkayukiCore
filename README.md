@@ -31,8 +31,10 @@ report after every session.
 
 | What | Command |
 |---|---|
-| Play with the coach (Roblox open) | `python akayuki_coach.py` |
-| Stop a session | F10 (or close the overlay). It trains and writes a report |
+| Play with the coach (Roblox open) | `.venv-live\Scripts\python akayuki_coach.py` (feed prints in the terminal) |
+| Practice with the live HUD over the game (dojo / private servers only) | add `--overlay` |
+| Old GPU setup (NVENC video, depth helper, advice models on the GPU) | add `--gpu full` |
+| Stop a session | F10 (or Ctrl+C in the terminal, or close the overlay). It trains and writes a report |
 | See the HUD with fake data | `python akayuki_coach.py --demo` |
 | Label swords to improve BladeNet | `python akayuki_label.py` (hardest frames first) |
 | Retrain BladeNet after labelling | `python akayuki_bladenet.py train` (or T in the labeller) |
@@ -47,7 +49,10 @@ report after every session.
 | Where does the time go? (coach running) | `python akayuki_check.py --profile` (flame graph in reports/profiles/) |
 
 Useful coach options: `--no-video` (don't save footage), `--no-collect` (don't save frames for
-labelling), `--minutes N` (auto-stop), `--no-overlay` (terminal only).
+labelling), `--minutes N` (auto-stop).
+
+Since 1 Dec 2026 the coach starts light: no overlay, and only the vision uses the GPU (after
+three hard freezes on 30 Nov, see docs/DEVELOPMENT_NOTES.md).
 
 Your key bindings live in `game_knowledge.json`.
 

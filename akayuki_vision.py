@@ -1266,10 +1266,6 @@ class Tracker:
         return ev
 
     @property
-    def hits_taken(self):
-        return self.counts["hit"]
-
-    @property
     def parries(self):
         return self.counts["parry"]
 

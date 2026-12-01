@@ -572,3 +572,23 @@ carries the modules the health check imports; light blur training (15%) no bette
 | UTF-8 mode on by default | open() is UTF-8 now; the code still names the encoding (the laptop runs 3.13) |
 | lazy import | only start-up time; not used |
 | free-threaded (no GIL) | not this build (and torch would need its own build) |
+
+## GPU freezes (30 Nov 2026) and the light defaults (1 Dec)
+
+Three hard freezes while the coach ran (20:56, 21:09, 21:24): fans to 100%, black screen, reboot
+needed. Windows logged only "rebooted without cleanly shutting down" (Kernel-Power 41, bugcheck 0),
+no driver-reset event, no crash dump. The third had nvidia-smi logging every second: at most
+69 °C and 152 W (limit 245 W), ~55% busy, then "GPU is lost". The coach's vision ran at a steady
+~29 readings/s right up to each freeze. OCCT power and 3D adaptive tests passed (user, 1 Dec).
+An NVIDIA driver update (617.42) was installed at 20:40 that evening.
+
+What the coach does that a stress test doesn't, and what changed:
+
+| Suspect | Before | Now (default) |
+| --- | --- | --- |
+| Live HUD: full-monitor, topmost, see-through layered window (colour key + alpha), redrawn ~8x/s, excluded from capture (WDA_EXCLUDEFROMCAPTURE), over a borderless game | always on | off; `--overlay` for practice |
+| Several CUDA users at once: vision thread (BladeNet in a CUDA graph), main thread (coach + sword models), depth-helper process (Depth Anything) | all on the GPU | only the vision thread; models on the CPU, helper off (`--gpu full` = old) |
+| NVENC session video | on | libx264 on 2 CPU threads (~16% of one core) |
+| Global pynput mouse hook logging every mouse move into Python, never read | on | removed; buttons read with GetAsyncKeyState per tick |
+
+Still to check: whether the freezes stop (needs a session), and the 20:40 driver update.

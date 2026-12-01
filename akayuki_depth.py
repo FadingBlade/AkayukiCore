@@ -19,7 +19,6 @@ relative within one picture).
 """
 import argparse
 import json
-import math
 import pathlib
 import sys
 

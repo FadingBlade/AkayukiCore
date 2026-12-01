@@ -43,11 +43,9 @@ import datetime
 import json
 import math
 import os
-import pathlib
 import queue
 import re
 import sys
-import textwrap
 import threading
 import time
 import traceback
@@ -207,15 +205,6 @@ FLASH_HZ = 40            # how many times a second the fast watcher looks for im
 # The flash and cursor watchers run in their own processes (no competing with the vision for
 # Python's lock); False = the old threads inside this process.
 WATCH_PROCESSES = True
-
-
-def frame_stats(shot):
-    """Stats from a full-resolution mss grab, sampled every 8th pixel so it is cheap."""
-    arr = np.frombuffer(shot.bgra, np.uint8).reshape(shot.height, shot.width, 4)
-    return stats_from_rgb(arr[::8, ::8, :3])
-
-
-flash_like = impact_like
 
 
 class EventDetector:
@@ -678,42 +667,30 @@ def test_image(path):
 
 
 # ------------------------------------------------------------ input tracking
-class MouseTrack:
-    """Cursor position and movement between ticks. Fed by a pynput on_move listener."""
-
-    def __init__(self):
-        self.lock = threading.Lock()
-        self.pos = None
-        self.dx = self.dy = self.path = 0.0
-
-    def moved(self, x, y):
-        with self.lock:
-            if self.pos is not None:
-                ddx, ddy = x - self.pos[0], y - self.pos[1]
-                self.dx += ddx
-                self.dy += ddy
-                self.path += abs(ddx) + abs(ddy)
-            self.pos = (x, y)
-
-    def snapshot(self, mon):
-        """[x, y, dx, dy, path] and resets the movement counters. x, y = cursor position
-        0..1 on the monitor; dx, dy = net movement since the last call as a fraction of the
-        monitor width/height; path = total distance travelled (it stays large even if the
-        game keeps re-centring the cursor so that dx and dy cancel out)."""
-        w, h = max(mon["width"], 1), max(mon["height"], 1)
-        with self.lock:
-            pos, dx, dy, path = self.pos, self.dx, self.dy, self.path
-            self.dx = self.dy = self.path = 0.0
-        if pos is None:
-            x = y = 0.5
-        else:
-            x = min(1.0, max(0.0, (pos[0] - mon["left"]) / w))
-            y = min(1.0, max(0.0, (pos[1] - mon["top"]) / h))
-        return np.array([x, y, dx / w, dy / h, path / w], np.float32)
+def _button_reader():
+    """Windows: a function that says whether the left / right mouse button is held right now
+    (GetAsyncKeyState), so no global mouse hook is needed. None elsewhere."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        gks = u.GetAsyncKeyState
+        # GetAsyncKeyState reads the PHYSICAL buttons; with "switch primary and secondary
+        # buttons" on, the logical left click is the physical right one (SM_SWAPBUTTON = 23)
+        swap = bool(u.GetSystemMetrics(23))
+        return lambda vk: bool(gks({1: 2, 2: 1}.get(vk, vk) if swap else vk) & 0x8000)
+    except Exception:
+        return None
 
 
 class InputTracker:
-    """Passively notes which keys/buttons are held and optional F8/F9 marks. Sends nothing."""
+    """Passively notes which keys/buttons are held and optional F8/F9 marks. Sends nothing.
+
+    Mouse buttons on Windows are read with GetAsyncKeyState at each tick (the held state at
+    that moment, same as before). Until 1 Dec a pynput mouse listener also logged every mouse
+    MOVE through a global low-level hook into Python, and nothing ever read those numbers (the
+    cursor data comes from the on-screen dot): a Python callback on every mouse event, for nothing."""
 
     def __init__(self):
         from pynput import keyboard, mouse
@@ -723,12 +700,8 @@ class InputTracker:
         self.flags = {"stop": False, "toggle": 0}   # F10 = stop & report, F7 = show/hide HUD
         self.lock = threading.Lock()
         self.kb = keyboard.Listener(on_press=self._press, on_release=self._release)
-        self.mt = MouseTrack()
-        try:
-            self.mt.pos = tuple(mouse.Controller().position)
-        except Exception:
-            pass
-        self.ms = mouse.Listener(on_click=self._click, on_move=self._move)
+        self._btn = _button_reader()
+        self.ms = None if self._btn else mouse.Listener(on_click=self._click)
 
     def _name(self, key):
         if isinstance(key, self._kbmod.Key):
@@ -762,19 +735,15 @@ class InputTracker:
             if n in KEYS:
                 (self.held.add if pressed else self.held.discard)(n)
 
-    def _move(self, x, y):
-        self.mt.moved(x, y)
-
-    def mouse_snapshot(self, mon):
-        return self.mt.snapshot(mon)
-
     def start(self):
         self.kb.start()
-        self.ms.start()
+        if self.ms is not None:
+            self.ms.start()
 
     def stop(self):
         self.kb.stop()
-        self.ms.stop()
+        if self.ms is not None:
+            self.ms.stop()
 
     def take_toggle(self):
         with self.lock:
@@ -782,6 +751,11 @@ class InputTracker:
         return n
 
     def snapshot(self):
+        if self._btn is not None:                     # VK_LBUTTON 0x01, VK_RBUTTON 0x02
+            down = {"mouse_left": self._btn(0x01), "mouse_right": self._btn(0x02)}
+            with self.lock:
+                for k, v in down.items():
+                    (self.held.add if v else self.held.discard)(k)
         with self.lock:
             a = np.array([1.0 if k in self.held else 0.0 for k in KEYS], np.float32)
             m = 0
@@ -891,6 +865,8 @@ def analyse(net, prev, cur, act, device, chunk=128):
     """Predicted outcome (-1 bad .. +1 good) of every candidate move at every tick,
     and of the move actually made. Moves with keys you never use score -2 (never advised)."""
     net.eval()
+    if isinstance(net, nn.Module):         # wherever the model actually is (live CPU / training GPU)
+        device = next(net.parameters()).device
     C = CAND_MAT.to(device)
     M = C.shape[0]
     qa, qc = [], []
@@ -1233,6 +1209,15 @@ class Session:
             pass
         self.duel_ok, self.duel_note = DUEL.ready() if DUEL else (False, "")
 
+    def live_models_to_cpu(self):
+        """Light GPU mode: the coach network (advice every 10 s) and the sword model (one GRU step
+        per 0.25 s tick) run on the CPU while you play, so only the vision thread uses CUDA.
+        Both are tiny (0.35 M / 0.13 M weights). Training after the session moves them back."""
+        for name in ("net", "duel"):
+            m = getattr(self, name, None)
+            if isinstance(m, nn.Module):
+                setattr(self, name, m.float().to("cpu").eval())
+
     # ---- data
     def save_session(self, frames, acts, marks, mouse=None, vision=None, tick_pc=None):
         y = np.zeros(len(frames), np.float32)
@@ -1288,14 +1273,6 @@ class Session:
             return None
         return (torch.from_numpy(np.concatenate(fr)), torch.from_numpy(np.concatenate(idx)),
                 torch.from_numpy(np.concatenate(acts)), torch.from_numpy(np.concatenate(ys)))
-
-    def load_all(self):
-        """(prev, cur, next, actions, y) - kept for old callers; uses 3x the memory."""
-        d = self.load_frames()
-        if d is None:
-            return None
-        f, i, a, y = d
-        return f[i - 1], f[i], f[i + 1], a, y
 
     # ---- training
     def retrain(self, post):
@@ -2886,8 +2863,9 @@ def run_demo(args):
 def apply_gpu_mode(mode, laptop=False):
     """light: keep the NVIDIA card to Roblox + BladeNet. The session video is encoded on the CPU
     (libx264, 2 threads; then the AMD/Intel media engines; never NVENC) and the depth helper (a
-    second CUDA process running Depth Anything) stays off; RangeNet still gives distances.
-    full: the old setup. Laptop mode keeps its own settings (no NVIDIA card there).
+    second CUDA process running Depth Anything) stays off; RangeNet still gives distances. The
+    coach and sword models run on the CPU while you play (Session.live_models_to_cpu), so the
+    vision thread is the only CUDA user. full: the old setup. Laptop mode keeps its own settings (no NVIDIA card there).
     -> a one-line description for the feed and the report"""
     if VIS is None:
         return "vision not loaded"
@@ -2897,7 +2875,8 @@ def apply_gpu_mode(mode, laptop=False):
         VIS.DEPTH_HELPER = False
         VIS.VIDEO_ENCODERS = ("libx264", "h264_amf", "h264_qsv")
         VIS.X264_THREADS = 2
-        return "light (video encoded on the CPU, depth helper off; --gpu full for the old setup)"
+        return ("light (only the vision uses the GPU: video encoded and advice models run on the CPU, "
+                "depth helper off; --gpu full for the old setup)")
     return "full (NVENC video + depth helper on the GPU)"
 
 
@@ -2915,7 +2894,13 @@ def main():
                     help="turn off automatic flash/death labels (use F8/F9 only)")
     ap.add_argument("--test-image", metavar="PNG",
                     help="check how the detector classifies a screenshot, then exit")
-    ap.add_argument("--no-overlay", action="store_true", help="terminal output only")
+    ap.add_argument("--overlay", action="store_true",
+                    help="PRACTICE ONLY (dojo / private servers): show the live HUD over the game "
+                         "(PARRY HERE ring, threat radar, best move). Off by default: the full-screen "
+                         "see-through window is suspected in the 30 Nov GPU freezes, and live help "
+                         "against real opponents breaks the rules. Without it the feed prints here")
+    ap.add_argument("--no-overlay", action="store_true",
+                    help="terminal output only (the default now; kept so old commands still work)")
     ap.add_argument("--no-collect", action="store_true",
                     help="don't save frames with enemies to data/blade_frames/ for the blade labeller")
     ap.add_argument("--no-video", action="store_true",
@@ -2984,6 +2969,8 @@ def main():
     sess.collect = not args.no_collect
     sess.record_video = not args.no_video
     sess.gpu_note = gpu_note
+    if args.gpu == "light" and not args.laptop and not args.train_only:
+        sess.live_models_to_cpu()
     print(f"GPU: {gpu_note}")
     if args.laptop:
         args.no_train = True                  # frozen models; the desktop trains on what's sent back
@@ -2995,7 +2982,8 @@ def main():
 
     stop = threading.Event()
     ov = None
-    if not args.no_overlay and tk is not None:
+    want_overlay = args.overlay and not args.no_overlay
+    if want_overlay and tk is not None:
         if sys.platform == "win32" and not args.classic:
             try:
                 hud = Hud()
@@ -3010,12 +2998,13 @@ def main():
                          on_ask=lambda: ov.post("COACH: " + sess.best_now()))
         post = ov.post
     else:
-        if not args.no_overlay:
+        if want_overlay:
             print("tkinter isn't installed, so no overlay (Linux: sudo apt install python3-tk).")
 
         def post(text):
             print("\n" + text + "\n", flush=True)
-        print("Press Ctrl+C in this terminal to stop.")
+        print("Press F10 in game (or Ctrl+C in this terminal) to stop and write the report."
+              + ("" if want_overlay else " Live HUD off: add --overlay for practice."))
 
     def worker():
         try:
