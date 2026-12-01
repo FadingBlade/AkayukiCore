@@ -592,3 +592,33 @@ What the coach does that a stress test doesn't, and what changed:
 | Global pynput mouse hook logging every mouse move into Python, never read | on | removed; buttons read with GetAsyncKeyState per tick |
 
 Still to check: whether the freezes stop (needs a session), and the 20:40 driver update.
+
+# Folder tidy-up and launcher (1 Dec 2026)
+
+The root held 20 `akayuki_*.py` scripts, four requirements files, the setup script, the PDF and
+`game_knowledge.json`. Moved (git mv, nothing deleted except the 5-line `replay_bench.py` shim):
+
+| Was | Now |
+|---|---|
+| `akayuki_*.py` | `tools/akayuki_*.py` (run as `python tools/akayuki_coach.py ...`) |
+| `game_knowledge.json` | `assets/game_knowledge.json` |
+| `requirements*.txt`, `setup_envs.bat` | `setup/` (the .bat switches to the project folder itself) |
+| the design PDF, `PROMPTS.md` | `docs/` |
+| `replay_bench.py` (shim) | removed: run `bench/replay_bench.py` |
+
+Code changes: `akayuki_paths.ROOT` is now `tools/..` (new `TOOLS`, `SETUP`); messages that showed
+paths relative to the script folder now use `ROOT`; the coach puts its own folder on `sys.path`;
+`bench/*.py` and `pose/common.py` add `tools/` to `sys.path`; the laptop bundle stores
+`tools/...`, `assets/game_knowledge.json` and `setup/requirements_laptop.txt` at the same paths.
+Older entries above use the old script paths.
+
+New: `akayuki.py`, one window for every tool (Play, Label & train, Check, Laptop, Reports). Each
+card runs its tool in `.venv-live` (3.13) or `.venv-lab` (3.15), shows the output and can be
+stopped. Stop is Ctrl+C for the tool (`tools/launcher_site/sitecustomize.py` waits for a stop file
+and raises KeyboardInterrupt, which works without a console window), so the coach still trains and
+writes its report; a second press force-stops. `py akayuki.py --smoke` starts every card's
+command with `--help` (44/44 parse).
+
+Checked after the move, both envs: `tools/akayuki_check.py --quick` 7 pass / 1 warn / 0 fail and
+`tools/akayuki_vision.py --calib` 15/15, the same as before it. No timings changed (no code in the
+read path moved or changed), so the replay bench wasn't re-run.

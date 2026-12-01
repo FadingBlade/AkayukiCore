@@ -4,6 +4,9 @@
 - Deep learning coach for the Roblox game Akayuki. Job 1: coach me (analysis, reports, drills).
   Job 2: a sparring/auto-play bot, used only in private servers, the dojo, or with friends who know.
 - Design reference: docs/akayuki_design.md. Task prompts cite its section numbers.
+- Layout: akayuki.py (launcher) at the root; the programs in tools/ (akayuki_paths.py defines every
+  path); setup/ (requirements, setup_envs.bat); bench/, pose/, docs/, assets/. Run tools as
+  python tools/akayuki_X.py from the project folder.
 - Reference code from the design is in reference_code/. Treat it as a starting point, not as tested
   production code: each file's first line says what was and wasn't tested.
 - Verification scripts are in tests/verify/ (t1-t21). They run without the game unless noted.

@@ -7,9 +7,9 @@ the exact time of every frame) next to the session data (data/sessions/session_<
 BladeNet gets better (more labels, self-training), run this and your old sessions get the
 better readings too, so all your history trains the sword model, not just new sessions.
 
-    python akayuki_reread.py            every session whose video was read with an older BladeNet
-    python akayuki_reread.py --all      every session that has a video
-    python akayuki_reread.py --session 20261125_133353
+    python tools/akayuki_reread.py            every session whose video was read with an older BladeNet
+    python tools/akayuki_reread.py --all      every session that has a video
+    python tools/akayuki_reread.py --session 20261125_133353
 
 Only the blade columns are replaced (your blade, enemy blades, tracking, gap, clashes). The
 kill feed, death screen, red flash and threat arrows were read at full resolution live and
@@ -113,7 +113,7 @@ def main():
         r = reread(f, force=a.all)
         print(f"{f.name}: {r}")
         n += r.startswith("updated")
-    print(f"\n{n} session(s) updated." + ("  Retrain to use them:  python akayuki_coach.py --train-only"
+    print(f"\n{n} session(s) updated." + ("  Retrain to use them:  python tools/akayuki_coach.py --train-only"
                                          if n else ""))
 
 

@@ -13,7 +13,7 @@ On the laptop, ONNX Runtime runs them with DirectML (the Radeon iGPU), falling b
 The classes at the bottom stand in for the PyTorch models, so the coach and vision code use
 them unchanged. Nothing is trained on the laptop: the models are frozen at export time.
 
-    python akayuki_laptop.py export     (desktop) export + verify + make the laptop bundle
+    python tools/akayuki_laptop.py export     (desktop) export + verify + make the laptop bundle
 """
 import json
 import os
@@ -198,7 +198,7 @@ def load_meta():
     p = MODELS / "meta.json"
     if not p.exists():
         raise FileNotFoundError("models/laptop/meta.json missing: on the desktop run  "
-                                "python akayuki_laptop.py export  and copy the bundle over")
+                                "python tools/akayuki_laptop.py export  and copy the bundle over")
     return json.loads(p.read_text(encoding="utf-8"))
 
 

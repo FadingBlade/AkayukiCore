@@ -9,15 +9,15 @@ session goes to `outbox/`, and you send that back to the desktop.
 2. Unzip `akayuki_laptop_bundle.zip` (made on the desktop in `dist/`) into a folder, open a terminal there, and run:
    ```
    pip install torch --index-url https://download.pytorch.org/whl/cpu
-   pip install -r requirements_laptop.txt
-   python akayuki_laptop.py check
+   pip install -r setup/requirements_laptop.txt
+   python tools/akayuki_laptop.py check
    ```
    `check` shows whether DirectML is working, how long one reading takes against the budget
    (12 readings/s = 83 ms), and runs the calibration images.
 
 ## Playing
 ```
-python akayuki_coach.py --laptop
+python tools/akayuki_coach.py --laptop
 ```
 Compared with the desktop: 12 readings/s instead of 30, no close-ups of far enemies, slower
 cursor / flash watchers, and 2 CPU cores left for Roblox. Live advice still works (coach and
@@ -29,12 +29,12 @@ the desktop can't re-read the session with its better vision.
 
 ## Sending sessions back
 ```
-python akayuki_laptop.py pack
+python tools/akayuki_laptop.py pack
 ```
 That makes `dist/akayuki_sessions_<time>.zip` with everything recorded since the last pack. Copy
 it to the desktop and run there (with the path to where you copied it):
 ```
-python akayuki_laptop.py import akayuki_sessions_<time>.zip --train
+python tools/akayuki_laptop.py import akayuki_sessions_<time>.zip --train
 ```
 It goes into the desktop's `data/sessions`, `data/video` and `data/blade_frames`.
 The desktop re-reads the sessions with its full vision, retrains, and builds a new

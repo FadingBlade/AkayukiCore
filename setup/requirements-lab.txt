@@ -1,5 +1,5 @@
 # .venv-lab (Python 3.15.2): training / lab. Pinned with pip freeze on 2026-11-30.
-# torch from the CUDA index:  pip install -r requirements-lab.txt --extra-index-url https://download.pytorch.org/whl/cu134
+# torch from the CUDA index:  pip install -r setup/requirements-lab.txt --extra-index-url https://download.pytorch.org/whl/cu134
 # ONE OpenCV only: ultralytics pulls opencv-python; setup_envs.bat removes it and keeps opencv-python-headless
 # (pip check then reports 'ultralytics requires opencv-python': expected, cv2 is the same module).
 aiohappyeyeballs==2.7.1

@@ -19,13 +19,13 @@ On Windows the overlay is a game-style HUD (transparent, click-through, over the
 monitor): F10 stops and writes the report, F7 cycles full HUD -> focus (best move,
 swords, hits only) -> hidden.
 
-    python akayuki_coach.py                      play with the HUD on
-    python akayuki_coach.py --demo               see the HUD with fake data for 20 s
-    python akayuki_coach.py --preview shot.png   draw the HUD over a screenshot (no game needed)
-    python akayuki_coach.py --check-capture      check the HUD isn't recorded by the coach
-    python akayuki_coach.py --test-image death.png   check what the detector thinks of a screenshot
-    python akayuki_coach.py --train-only         retrain on saved sessions
-    python akayuki_coach.py --check-mouse        check the cursor dot is being found and tracked
+    python tools/akayuki_coach.py                      play with the HUD on
+    python tools/akayuki_coach.py --demo               see the HUD with fake data for 20 s
+    python tools/akayuki_coach.py --preview shot.png   draw the HUD over a screenshot (no game needed)
+    python tools/akayuki_coach.py --check-capture      check the HUD isn't recorded by the coach
+    python tools/akayuki_coach.py --test-image death.png   check what the detector thinks of a screenshot
+    python tools/akayuki_coach.py --train-only         retrain on saved sessions
+    python tools/akayuki_coach.py --check-mouse        check the cursor dot is being found and tracked
 
 Each session also saves the in-game cursor (the cyan dot with the red outline that your
 sword follows): where it is, how far it moved and how fast, 30 times a second.
@@ -36,7 +36,7 @@ threat arrows (enemies locked on from behind; redder = closer), hits you take (r
 glow) and parries. After each session it trains a sword model (duel.pt) that learns the
 enemies' swing patterns and which sword moves lead to impacts, parries or getting hit. The
 HUD then shows a THREATS radar, the best sword move, and a "PARRY HERE" ring.
-    python akayuki_vision.py --video clip.mp4 --sheet   check the vision on a recording
+    python tools/akayuki_vision.py --video clip.mp4 --sheet   check the vision on a recording
 """
 import argparse
 import datetime
@@ -63,7 +63,7 @@ try:
     import torch.nn.functional as F
     import pynput  # noqa: F401  (key/mouse reading; checked here so the error is friendly)
 except ImportError as e:
-    print(f"Missing package ({e}). Run: pip install -r requirements.txt")
+    print(f"Missing package ({e}). Run: pip install -r setup/requirements.txt")
     sys.exit(1)
 
 try:
@@ -114,7 +114,7 @@ def vec_name(v):
 # Basic rules of AKAYUKI: Steel Blossoms Red that the coach starts with.
 # A neural network can't read rules, so they live in a rules layer next to it:
 # they label your keys, are shown in the overlay/report, and drive the RULE checks
-# below. Edit game_knowledge.json (created on first run) to fix any of it.
+# below. Edit assets/game_knowledge.json (created on first run) to fix any of it.
 KNOWLEDGE_FILE = P.KNOWLEDGE
 DEFAULT_KNOWLEDGE = {
     "controls": {
@@ -181,8 +181,8 @@ KNOWLEDGE["basics"] += [
 ]
 # ==== KNOWLEDGE END ========================================================
 
-# sword / enemy / threat vision and the sword-fighting model (separate files next to this one)
-sys.path.insert(0, str(HERE))
+# sword / enemy / threat vision and the sword-fighting model (separate files next to this one, in tools/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import akayuki_vision as VIS
     import akayuki_duel as DUEL
@@ -1482,7 +1482,7 @@ class Session:
     def run(self, stop, post, minutes=0):
         tracker = InputTracker()
         tracker.start()
-        # so  python akayuki_check.py --profile  can find this session (Python 3.15 profiler: the
+        # so  python tools/akayuki_check.py --profile  can find this session (Python 3.15 profiler: the
         # session itself must run on 3.15 for that; normal live use is 3.13 in .venv-live)
         try:
             import atexit
@@ -1520,7 +1520,7 @@ class Session:
         unset = [r.replace("_", " ") for r, k in KNOWLEDGE["controls"].items() if k not in KEYS]
         if unset:
             post("(Controls not set yet: " + ", ".join(unset) + ". Fill them in "
-                 "game_knowledge.json so the rule checks and advice can name them.)")
+                 "assets/game_knowledge.json so the rule checks and advice can name them.)")
         frames, acts, marks, times, mouse, vision = [], [], [], [], [], []
         tick_pc = []            # exact clock of each tick: lets akayuki_reread.py line video up
         self._vis_list = vision
@@ -1773,7 +1773,7 @@ class Session:
             if self.laptop:
                 L.append(f"Model: LAPTOP MODE, frozen FP16 ONNX models exported "
                          f"{self.laptop_meta['exported']} from the desktop (no training here). This "
-                         f"session is saved in outbox/: send it with  python akayuki_laptop.py pack")
+                         f"session is saved in outbox/: send it with  python tools/akayuki_laptop.py pack")
             else:
                 L.append(f"Model: {self.last_train or 'not retrained this session'}")
             if self.mouse_note:
@@ -1833,7 +1833,7 @@ class Session:
             L += [f"- {t}" for t in chk] or ["- Not enough events to cross-check."]
             if self.video_note:
                 L.append(f"- Session video: {self.video_note}. Re-read it after a better BladeNet "
-                         "with  python akayuki_reread.py")
+                         "with  python tools/akayuki_reread.py")
             if self.gpu_note:
                 L.append(f"- GPU mode: {self.gpu_note}.")
             now_stats = session_stats(acts, ev_k, float(times[-1]) / 60.0, open_share)
@@ -2913,7 +2913,7 @@ def main():
     ap.add_argument("--laptop", action="store_true",
                     help="laptop mode: frozen FP16 ONNX models on DirectML (models/laptop/), lighter "
                          "reading, NO training; sessions saved to outbox/ for the desktop "
-                         "(python akayuki_laptop.py pack)")
+                         "(python tools/akayuki_laptop.py pack)")
     ap.add_argument("--opacity", type=float, default=0.85, help="overlay opacity 0.3-1.0")
     ap.add_argument("--corner", default="top-right",
                     choices=["top-right", "top-left", "bottom-right", "bottom-left"])
@@ -2957,7 +2957,7 @@ def main():
 
     if args.laptop and args.train_only:
         print("Laptop mode never trains: send your sessions to the desktop instead "
-              "(python akayuki_laptop.py pack).")
+              "(python tools/akayuki_laptop.py pack).")
         return
     gpu_note = apply_gpu_mode(args.gpu, args.laptop)
     try:

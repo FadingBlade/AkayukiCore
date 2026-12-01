@@ -10,8 +10,9 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _d in (ROOT, ROOT / "tools"):   # tools/: the akayuki_*.py programs
+    if str(_d) not in sys.path:
+        sys.path.insert(0, str(_d))
 
 import akayuki_paths as P  # noqa: E402
 

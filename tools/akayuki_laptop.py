@@ -7,19 +7,19 @@ ONNX files on DirectML, and never trains. Everything it records goes to outbox/,
 back, and the desktop trains on it and makes a new bundle.
 
 ON THE DESKTOP
-    python akayuki_laptop.py export          export the current models (FP16 ONNX), check them,
+    python tools/akayuki_laptop.py export          export the current models (FP16 ONNX), check them,
                                              and build dist/akayuki_laptop_bundle.zip
-    python akayuki_laptop.py import FILE.zip add sessions sent back from the laptop to
+    python tools/akayuki_laptop.py import FILE.zip add sessions sent back from the laptop to
                                              data/sessions, data/video and data/blade_frames
-    python akayuki_laptop.py import FILE.zip --train
+    python tools/akayuki_laptop.py import FILE.zip --train
                                              ...then re-read them with the desktop vision,
                                              retrain the coach + sword model, and export a new
                                              bundle for the laptop
 
-ON THE LAPTOP (unzip the bundle into a folder, install requirements_laptop.txt)
-    python akayuki_laptop.py check           is DirectML working, and how fast is everything
-    python akayuki_coach.py --laptop         play with the coach (no training)
-    python akayuki_laptop.py pack            zip what outbox/ recorded since the last pack
+ON THE LAPTOP (unzip the bundle into a folder, install setup/requirements_laptop.txt)
+    python tools/akayuki_laptop.py check           is DirectML working, and how fast is everything
+    python tools/akayuki_coach.py --laptop         play with the coach (no training)
+    python tools/akayuki_laptop.py pack            zip what outbox/ recorded since the last pack
                                              -> dist/akayuki_sessions_<time>.zip: send it to the desktop
 """
 import argparse
@@ -36,12 +36,15 @@ import akayuki_paths as P  # noqa: E402
 
 OUTBOX = P.OUTBOX
 BUNDLE = P.LAPTOP_BUNDLE
-CODE = ["akayuki_paths.py", "akayuki_coach.py", "akayuki_watch.py", "akayuki_vision.py", "akayuki_duel.py",
-        "akayuki_range.py", "models/range_net.pt",          # enemy distance (tiny: runs on the CPU)
-        "akayuki_depth.py", "akayuki_depthhelp.py", "akayuki_night.py",   # (desktop jobs; imported by the check)
-        "akayuki_bladenet.py", "akayuki_onnx.py", "akayuki_laptop.py", "akayuki_check.py",
-        "akayuki_reread.py", "akayuki_agent.py", "akayuki_label.py", "akayuki_autolabel.py",
-        "game_knowledge.json", "requirements_laptop.txt", "README.md"]
+# paths relative to the project folder (P.ROOT); the bundle keeps the same layout
+CODE = [f"tools/{f}" for f in (
+            "akayuki_paths.py", "akayuki_coach.py", "akayuki_watch.py", "akayuki_vision.py", "akayuki_duel.py",
+            "akayuki_range.py", "akayuki_timing.py",
+            "akayuki_depth.py", "akayuki_depthhelp.py", "akayuki_night.py",   # (desktop jobs; imported by the check)
+            "akayuki_bladenet.py", "akayuki_onnx.py", "akayuki_laptop.py", "akayuki_check.py",
+            "akayuki_reread.py", "akayuki_agent.py", "akayuki_label.py", "akayuki_autolabel.py")] + [
+        "models/range_net.pt",                               # enemy distance (tiny: runs on the CPU)
+        "akayuki.py", "assets/game_knowledge.json", "setup/requirements_laptop.txt", "README.md"]
 # bundle folders (laptop needs no .pt files, data or backups)
 BUNDLE_DIRS = [P.LAPTOP_MODELS, P.TEMPLATES, P.CALIB]
 # what goes laptop -> desktop: outbox/<name> on the laptop -> its folder on the desktop
@@ -62,16 +65,16 @@ def export_bundle():
         BUNDLE.unlink()
     with zipfile.ZipFile(BUNDLE, "w", zipfile.ZIP_DEFLATED) as z:
         for f in CODE:
-            if (HERE / f).exists():
-                z.write(HERE / f, f)
+            if (P.ROOT / f).exists():
+                z.write(P.ROOT / f, f)
         guide = P.DOCS / "LAPTOP.md"
         if guide.exists():
             z.write(guide, "docs/LAPTOP.md")
         for folder in BUNDLE_DIRS:
             for p in sorted(folder.rglob("*")):
                 if p.is_file() and not p.name.startswith("_"):
-                    z.write(p, p.relative_to(HERE).as_posix())
-    print(f"\nBundle: {BUNDLE.relative_to(HERE).as_posix()} ({BUNDLE.stat().st_size / 1e6:.1f} MB). Copy it "
+                    z.write(p, p.relative_to(P.ROOT).as_posix())
+    print(f"\nBundle: {BUNDLE.relative_to(P.ROOT).as_posix()} ({BUNDLE.stat().st_size / 1e6:.1f} MB). Copy it "
           "to the laptop, unzip it into a folder, and follow docs/LAPTOP.md.")
 
 
@@ -131,7 +134,7 @@ def import_sessions(zpath, train=False):
         d = np.load(p)
         print(f"  {p.name}: {len(d['actions'])} moments ({len(d['actions']) * 0.25 / 60:.1f} min)")
     if not train:
-        print("\nNext:  python akayuki_laptop.py import FILE.zip --train   (or by hand: "
+        print("\nNext:  python tools/akayuki_laptop.py import FILE.zip --train   (or by hand: "
               "akayuki_reread.py, akayuki_coach.py --train-only, akayuki_laptop.py export)")
         return
     if new_sessions:
@@ -165,7 +168,7 @@ def pack(all_files=False):
     log_p.write_text(json.dumps(sorted(done)))
     n = sum(1 for p in new if p.suffix == ".npz")
     print(f"Packed {n} session(s), {len(new)} files -> dist/{out.name} ({out.stat().st_size / 1e6:.0f} MB).")
-    print("Send that file to the desktop and run there:  python akayuki_laptop.py import "
+    print("Send that file to the desktop and run there:  python tools/akayuki_laptop.py import "
           f"{out.name} --train")
 
 

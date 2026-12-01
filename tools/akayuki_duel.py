@@ -11,8 +11,8 @@ and learns three things at once:
     2. ENEMY      how the enemy blade moves next (their swing patterns), so it can warn you
     3. STYLE      how YOU move the sword in the moments that went well
 
-    python akayuki_duel.py train        train on data/sessions/*.npz that have vision data
-    python akayuki_duel.py info         what the saved model knows
+    python tools/akayuki_duel.py train        train on data/sessions/*.npz that have vision data
+    python tools/akayuki_duel.py info         what the saved model knows
 
 The coach imports this file; you normally don't run it by hand.
 """

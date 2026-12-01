@@ -2,8 +2,8 @@
 """
 AKAYUKI health check - run after any change, or when something seems off.
 
-    python akayuki_check.py          everything (~1 min)
-    python akayuki_check.py --quick  skip the slow parts (calibration, report test)
+    python tools/akayuki_check.py          everything (~1 min)
+    python tools/akayuki_check.py --quick  skip the slow parts (calibration, report test)
 
 Checks: every module imports; the vision calibration images; BladeNet's held-out scores;
 that labels can be SAVED (a temp copy, with the numpy numbers that broke saving on 25/11);
@@ -265,7 +265,7 @@ def c_laptop():
              if p.exists() and p.stat().st_mtime > exported + 60]
     if newer:
         return "WARN", (f"exported {meta['exported']}, but {', '.join(newer)} trained since: run  "
-                        "python akayuki_laptop.py export  and copy the new bundle to the laptop")
+                        "python tools/akayuki_laptop.py export  and copy the new bundle to the laptop")
     return "PASS", f"FP16 ONNX models exported {meta['exported']}, up to date"
 
 
@@ -274,7 +274,7 @@ def c_disk():
     vd = P.VIDEO
     mb = sum(f.stat().st_size for f in vd.glob("*.mp4")) / 1e6 if vd.exists() else 0
     dd = sum(f.stat().st_size for f in P.SESSIONS.glob("*.npz")) / 1e6 if P.SESSIONS.exists() else 0
-    free = shutil.disk_usage(HERE).free / 1e9
+    free = shutil.disk_usage(P.ROOT).free / 1e9
     return ("WARN" if free < 5 else "PASS",
             f"session data {dd:.0f} MB, session video {mb:.0f} MB, {free:.0f} GB free")
 
@@ -285,7 +285,7 @@ def profile(seconds=30):
     import subprocess
     pid_file = P.DEBUG / "coach.pid"
     if not pid_file.exists():
-        print("Start the coach first (python akayuki_coach.py); it notes its process id in debug/coach.pid.")
+        print("Start the coach first (python tools/akayuki_coach.py); it notes its process id in debug/coach.pid.")
         return
     try:
         import profiling.sampling  # noqa: F401  (Python 3.15+)
@@ -294,8 +294,8 @@ def profile(seconds=30):
         # reads the target interpreter's internals, so profile a coach session started on 3.15.
         print("The sampling profiler needs Python 3.15, and the coach must run on 3.15 too while you "
               "profile it. Start it with the lab environment for that session:\n"
-              "    .venv-lab\\Scripts\\python akayuki_coach.py      (or py -3.15 akayuki_coach.py)\n"
-              "then run  py -3.15 akayuki_check.py --profile")
+              "    .venv-lab\\Scripts\\python tools\\akayuki_coach.py      (or py -3.15 tools/akayuki_coach.py)\n"
+              "then run  py -3.15 tools/akayuki_check.py --profile")
         return
     pid = pid_file.read_text().strip()
     P.REPORTS_PROFILES.mkdir(parents=True, exist_ok=True)
@@ -307,7 +307,7 @@ def profile(seconds=30):
         print(f"Couldn't profile process {pid}: is the coach still running? (an old debug/coach.pid "
               "is left behind if the coach crashed)")
         return
-    print(f"Flame graph: {out.relative_to(HERE).as_posix()}  (open it in a browser)")
+    print(f"Flame graph: {out.relative_to(P.ROOT).as_posix()}  (open it in a browser)")
     print("\nWho held Python's lock (the vision waits while someone else does):")
     subprocess.run(base[:-2] + ["-d", str(min(seconds, 10)), "--mode", "gil", "--pstats", "--sort", "tottime",
                                 "-l", "15", pid])

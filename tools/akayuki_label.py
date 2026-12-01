@@ -2,14 +2,14 @@
 """
 AKAYUKI blade labeller - click the swords, press Confirm, next frame.
 
-    python akayuki_label.py            hardest frames first (where BladeNet is least sure);
+    python tools/akayuki_label.py            hardest frames first (where BladeNet is least sure);
                                        dashed suggestions come from BladeNet / self-training
-    python akayuki_label.py --newest   newest first (what the coach saved last)
-    python akayuki_label.py --oldest   oldest first
-    python akayuki_label.py --review   also show frames you already confirmed
-    python akayuki_label.py --clip     the tracking-test clip, every frame in order
-                                       (make it with  python akayuki_bladenet.py clip)
-    python akayuki_label.py --distance add near / mid / far to enemy swords already labelled
+    python tools/akayuki_label.py --newest   newest first (what the coach saved last)
+    python tools/akayuki_label.py --oldest   oldest first
+    python tools/akayuki_label.py --review   also show frames you already confirmed
+    python tools/akayuki_label.py --clip     the tracking-test clip, every frame in order
+                                       (make it with  python tools/akayuki_bladenet.py clip)
+    python tools/akayuki_label.py --distance add near / mid / far to enemy swords already labelled
 
 Enemy distance: point the mouse at an enemy sword and press N (near), M (mid) or F (far).
 Swords show "N?" / "M?" / "F?" until you choose: a guess from the sword's length, which
@@ -67,9 +67,9 @@ class Labeller:
             files.sort(key=lambda p: p.name)
             hard, oldest, review = False, True, True
         if clip:
-            # a tracking-test clip: every frame, in time order (python akayuki_bladenet.py clip)
+            # a tracking-test clip: every frame, in time order (python tools/akayuki_bladenet.py clip)
             if not files:
-                print("No clip frames yet. Make one:  python akayuki_bladenet.py clip")
+                print("No clip frames yet. Make one:  python tools/akayuki_bladenet.py clip")
                 sys.exit(0)
             hard, oldest = False, True
         if not files:
@@ -570,7 +570,7 @@ if __name__ == "__main__":
     ap.add_argument("--newest", action="store_true", help="newest first instead of hardest first")
     ap.add_argument("--review", action="store_true", help="also show frames you already confirmed")
     ap.add_argument("--clip", action="store_true",
-                    help="only the tracking-test clip frames, in time order (python akayuki_bladenet.py clip)")
+                    help="only the tracking-test clip frames, in time order (python tools/akayuki_bladenet.py clip)")
     ap.add_argument("--distance", action="store_true",
                     help="add near / mid / far to enemy swords you already labelled")
     a = ap.parse_args()

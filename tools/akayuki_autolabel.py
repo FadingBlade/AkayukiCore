@@ -7,9 +7,9 @@ is a blade, and the one that is YOURS is the one touching your cursor dot (the c
 on your sword's guard) or reaching in from the bottom of the screen near your hands.
 Everything else is an enemy blade. The hilt is the end with the dark handle next to it.
 
-    python akayuki_autolabel.py              label every frame not checked by you yet
-    python akayuki_autolabel.py --sheet      also save autolabel_sheet.png to eyeball them
-    python akayuki_autolabel.py --train      label, then train BladeNet straight away
+    python tools/akayuki_autolabel.py              label every frame not checked by you yet
+    python tools/akayuki_autolabel.py --sheet      also save autolabel_sheet.png to eyeball them
+    python tools/akayuki_autolabel.py --train      label, then train BladeNet straight away
 
 Frames you labelled by hand (done: true, source not "auto") are never overwritten. Auto
 labels are marked source: "auto"; open akayuki_label.py to check or fix them (frames you

@@ -12,18 +12,18 @@ For every frame it predicts six maps at half its input resolution:
 and turns them into blade segments (hilt -> tip, confidence). Learning your own blade as a
 separate thing is what teaches it NOT to call your (also red) blade an enemy one.
 
-    python akayuki_bladenet.py train            train on data/blade_frames/labels.json -> models/blade_net.pt
-    python akayuki_bladenet.py train --epochs 160
-    python akayuki_bladenet.py check            how well the saved model does on held-out frames
-    python akayuki_bladenet.py show FRAME.jpg   draw what it finds (saves debug/bladenet_check.png)
-    python akayuki_bladenet.py selftrain        label frames from the coach's session videos
+    python tools/akayuki_bladenet.py train            train on data/blade_frames/labels.json -> models/blade_net.pt
+    python tools/akayuki_bladenet.py train --epochs 160
+    python tools/akayuki_bladenet.py check            how well the saved model does on held-out frames
+    python tools/akayuki_bladenet.py show FRAME.jpg   draw what it finds (saves debug/bladenet_check.png)
+    python tools/akayuki_bladenet.py selftrain        label frames from the coach's session videos
                                                 automatically (sure + steady finds only; menus,
                                                 death screens and other games are skipped)
-    python akayuki_bladenet.py train --no-pseudo   train on your own labels only
-    python akayuki_bladenet.py train --motion   with the motion channel (see TRAIN_MOTION)
-    python akayuki_bladenet.py motion           motion maps for collected frames from session videos
-    python akayuki_bladenet.py clip             cut a 10 s tracking-test clip for labelling
-    python akayuki_bladenet.py trackcheck       score the tracking on the labelled clip
+    python tools/akayuki_bladenet.py train --no-pseudo   train on your own labels only
+    python tools/akayuki_bladenet.py train --motion   with the motion channel (see TRAIN_MOTION)
+    python tools/akayuki_bladenet.py motion           motion maps for collected frames from session videos
+    python tools/akayuki_bladenet.py clip             cut a 10 s tracking-test clip for labelling
+    python tools/akayuki_bladenet.py trackcheck       score the tracking on the labelled clip
 
 Motion: besides the picture, the network gets how much each pixel changed since the previous
 reading (camera turn and flashes taken out), so a swinging blade stands out from still poles
@@ -51,7 +51,7 @@ try:
     import torch.nn.functional as F
     from PIL import Image, ImageDraw, ImageEnhance
 except ImportError as e:
-    print(f"Missing package ({e}). Run: pip install -r requirements.txt")
+    print(f"Missing package ({e}). Run: pip install -r setup/requirements.txt")
     sys.exit(1)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -67,12 +67,12 @@ OUT_W, OUT_H = IN_W // 2, IN_H // 2
 N_IN = 3                         # input channels: RGB, or RGB + motion (4)
 # what `train` builds. 640x352 was tried (25/11, 472 frames): held-out whole-frame F1 0.42 vs
 # 0.53 at 384x208 (it memorised: training loss half as low) and 3x slower. Try again with
-# many more labels:  python akayuki_bladenet.py train --size 640x352
+# many more labels:  python tools/akayuki_bladenet.py train --size 640x352
 TRAIN_SIZE = (384, 208)
 # ...with the motion channel? Tried 25/11 (628 frames, 167 with a motion map): held-out F1 with
 # close-ups 0.50 with motion vs 0.49 without vs 0.52 for the model in use: no gain yet. The coach
 # keeps saving a motion map with every collected frame; try again when most labels have one:
-#   python akayuki_bladenet.py train            (add --no-motion for RGB only)
+#   python tools/akayuki_bladenet.py train            (add --no-motion for RGB only)
 TRAIN_MOTION = False
 # Motion channel: how much each pixel changed since the previous reading (grey levels),
 # m = clip((|now - before| - FLOOR) * GAIN / 255, 0, 1). A swinging blade lights up; still
@@ -521,7 +521,7 @@ BLUR_LEN = (3, 11)       # its length in network pixels (384 wide)
 # ------------------------------------------------------------------------- train
 def _with_nearness(items):
     """training items whose enemy swords carry the depth teacher's nearness as a 5th number
-    (only where the teacher read exactly these swords: python akayuki_depth.py label)"""
+    (only where the teacher read exactly these swords: python tools/akayuki_depth.py label)"""
     try:
         import akayuki_depth
         T = akayuki_depth.load_teacher()
@@ -550,7 +550,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     items = dataset()
     if len(items) < 30:
         post(f"Only {len(items)} labelled frames. Label at least ~100 (300 is better) with:  "
-             "python akayuki_label.py")
+             "python tools/akayuki_label.py")
         return None
     random.seed(0)
     torch.manual_seed(0)
@@ -1163,7 +1163,7 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
     shown as suggestions in the labeller, never mixed up with what you clicked."""
     det = load_detector(require_good=False)
     if det is None:
-        post("Train BladeNet first (python akayuki_bladenet.py train).")
+        post("Train BladeNet first (python tools/akayuki_bladenet.py train).")
         return 0
     try:
         import cv2
@@ -1249,7 +1249,7 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
             added += 1
     save_labels(labels)
     post(f"Self-training labelled {added} frames (pseudo labels; check any of them in the "
-         "labeller to turn them into real ones). Retrain to use them:  python akayuki_bladenet.py train")
+         "labeller to turn them into real ones). Retrain to use them:  python tools/akayuki_bladenet.py train")
     return added
 
 
@@ -1372,7 +1372,7 @@ def make_motion(post=print, redo=False):
             save_motion(p.name, motion_np(a, b))
             made += 1
         post(f"    placed {len(targets)} of {len(mine)} (clock offset {off:+.2f} s), saved {made} motion maps so far")
-    post(f"Made {made} motion maps in {MOTION_DIR.relative_to(HERE).as_posix()}/.")
+    post(f"Made {made} motion maps in {MOTION_DIR.relative_to(P.ROOT).as_posix()}/.")
     return made
 
 
@@ -1384,7 +1384,7 @@ def make_clip(stamp=None, seconds=10.0, fps=6.0, post=print):
     """Cut a tracking-test clip out of a session video: `fps` frames a second for `seconds`,
     from the stretch with the most enemy blades (and no death screen). The frames go into
     data/blade_frames as clip_<session>_<n>.jpg (with motion maps) for the labeller
-    (python akayuki_label.py --clip); once labelled, `trackcheck` scores the tracking."""
+    (python tools/akayuki_label.py --clip); once labelled, `trackcheck` scores the tracking."""
     import cv2
     import akayuki_vision as V
     vids = _video_sessions()
@@ -1436,8 +1436,8 @@ def make_clip(stamp=None, seconds=10.0, fps=6.0, post=print):
     clips[clip_id] = {"video": video.name, "frames": entries, "fps": fps}
     CLIPS.write_text(json.dumps(clips, indent=1), encoding="utf-8")
     post(f"Saved {saved} frames ({seconds:.0f} s of {video.name} from {(t0 - tick_pc[0]) / 60:.1f} min, "
-         f"{fps:g}/s) as {clip_id}_*.jpg. Label them in order:  python akayuki_label.py --clip\n"
-         f"then score the tracking:  python akayuki_bladenet.py trackcheck")
+         f"{fps:g}/s) as {clip_id}_*.jpg. Label them in order:  python tools/akayuki_label.py --clip\n"
+         f"then score the tracking:  python tools/akayuki_bladenet.py trackcheck")
     return clip_id
 
 
@@ -1466,7 +1466,7 @@ def trackcheck(post=print, tag_coasts=(0.0, 0.5)):
     import cv2
     import akayuki_vision as V
     if not CLIPS.exists():
-        post("No clips yet:  python akayuki_bladenet.py clip")
+        post("No clips yet:  python tools/akayuki_bladenet.py clip")
         return None
     labels = load_labels()
     clips = json.loads(CLIPS.read_text(encoding="utf-8"))
@@ -1476,7 +1476,7 @@ def trackcheck(post=print, tag_coasts=(0.0, 0.5)):
         lab = {e[1]: labels.get(e[0], {}) for e in fr}
         n_done = sum(1 for v in lab.values() if v.get("done"))
         if n_done < len(fr):
-            post(f"{cid}: {n_done}/{len(fr)} frames labelled; label the rest with  python akayuki_label.py --clip")
+            post(f"{cid}: {n_done}/{len(fr)} frames labelled; label the rest with  python tools/akayuki_label.py --clip")
             continue
         video = SESSION_VIDEO / c["video"]
         times = np.load(video.with_suffix(".times.npy"))
@@ -1596,7 +1596,7 @@ def main():
     else:
         det = load_detector(require_good=False)
         if det is None:
-            print("No blade_net.pt yet: label frames, then  python akayuki_bladenet.py train")
+            print("No blade_net.pt yet: label frames, then  python tools/akayuki_bladenet.py train")
             return
         im = Image.open(a.frame).convert("RGB")
         x = to_input(im)[None].to(DEV)

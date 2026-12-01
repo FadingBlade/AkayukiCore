@@ -1,7 +1,7 @@
 # Gap report: your AI vs the design (Prompt 0)
 
 Written 30 Nov 2026. No code was changed. Sources: `docs/akayuki_design.md` (all sections),
-`CLAUDE.md`, `PROMPTS.md`, `docs/game_notes.md`, every `akayuki_*.py` file, `docs/DEVELOPMENT_NOTES.md`,
+`CLAUDE.md`, `docs/PROMPTS.md`, `docs/game_notes.md`, every `tools/akayuki_*.py` file, `docs/DEVELOPMENT_NOTES.md`,
 the checkpoints in `models/`, and the 8 recordings in `data/sessions/`.
 
 **Short version.** You already have a working coach: shared screen capture, BladeNet (your
@@ -12,10 +12,10 @@ pose keypoints, body zones, the HUD bars (health, poise, dashes, ping, score), p
 logging, the anticipation network, and the input safeguards. Two things need attention before any
 new feature:
 
-1. **`akayuki_agent.py` can press keys that CLAUDE.md forbids.** Its key list includes `r` (wipe)
-   and `mouse_right`, and only `e` and `q` are masked by default (`akayuki_agent.py:88`,
+1. **`tools/akayuki_agent.py` can press keys that CLAUDE.md forbids.** Its key list includes `r` (wipe)
+   and `mouse_right`, and only `e` and `q` are masked by default (`tools/akayuki_agent.py:88`,
    `Hands._do` at `:348`). It has no whitelist at the input call, no F8 kill switch, and no
-   watchdog. Don't run `akayuki_agent.py play` without `--dry-run` until Prompt 11 is done.
+   watchdog. Don't run `tools/akayuki_agent.py play` without `--dry-run` until Prompt 11 is done.
 2. **Your recorded data is too coarse for the design's timing work.** States are saved 4 times a
    second (0.25 s ticks); swings last 50 to 170 ms. Only 2 of 8 sessions have video, at 960x518 and
    about 24 to 27 frames/s. The design's reaction-time, label-shift and time-to-contact numbers all
@@ -32,12 +32,12 @@ new feature:
 | 2 | A slash to the chest or head kills at once. A slashed arm or leg makes you bleed; two cut limbs bleed you out. A graze to chest or head bleeds, and so does a stab. You die when the 20 segments are empty from blood loss | The 20-segment bar is a **blood** bar that drains while you bleed, not a per-hit damage bar. See "New: wounds and bleeding" below. |
 | 3 | The aim dot is customised by each player in settings | No fixed colour anywhere in the code. `DotFinder` (cyan dot, red ring) matches your current setting; it becomes a calibrated profile stored in `meta.json`, and a calibration step rebuilds it whenever you change the setting. Only your own dot is ever on your screen, so opponents' settings don't matter. |
 | 4 | Keep your own hotkeys | The coach keeps F7 = HUD toggle, F8 / F9 = manual good / bad marks, F10 = stop. The bot uses the agent's existing F9 = pause and F10 = stop (stop = release everything and end), and manual marks are switched off while the bot runs so F9 means one thing at a time. The design's F7 pause / F8 kill switch are dropped. |
-| 5 | First "stay on 3.15"; then (same day) **go with the design: live on 3.13, training on 3.15** | Why 3.13 is the right call, checked with dry runs on 30 Nov: on 3.15 there are no wheels for onnxruntime / onnxruntime-gpu or for TensorRT's Python bindings (`tensorrt` only resolves to a 10.0.0b6 beta stub); on 3.13 there are (onnxruntime-gpu 1.32.0, `tensorrt_cu13_bindings` 11.5.0.63), and torch 2.15.0+cu134 exists for both. All `akayuki_*.py` files compile on 3.13; the only 3.15-only feature is the sampling profiler (`akayuki_check.py --profile`), which now tells you to start a 3.15 coach session for profiling. `.venv-live` (3.13.17) was created on 30 Nov with torch 2.15.0+cu134 (CUDA works), requirements.txt and your local DXcam 0.3.0. In it, `akayuki_check.py --quick` gives the same result as on 3.15 (7 pass, 1 warning: the laptop bundle is older than `model.pt`/`duel.pt`; BladeNet held-out F1 0.49 on both, lower than the 0.54 stored in the checkpoint because the check uses today's label set), and `akayuki_vision.py --calib` passes 15/15 on both. Not tested on 3.13 yet: a live coach session with the game (needs Roblox open). Prompt 1 pins it and adds `.venv-lab`. ultralytics pulls in `opencv-python`, which clashes with `opencv-python-headless`: install it with care in Prompt 1. |
+| 5 | First "stay on 3.15"; then (same day) **go with the design: live on 3.13, training on 3.15** | Why 3.13 is the right call, checked with dry runs on 30 Nov: on 3.15 there are no wheels for onnxruntime / onnxruntime-gpu or for TensorRT's Python bindings (`tensorrt` only resolves to a 10.0.0b6 beta stub); on 3.13 there are (onnxruntime-gpu 1.32.0, `tensorrt_cu13_bindings` 11.5.0.63), and torch 2.15.0+cu134 exists for both. All `tools/akayuki_*.py` files compile on 3.13; the only 3.15-only feature is the sampling profiler (`tools/akayuki_check.py --profile`), which now tells you to start a 3.15 coach session for profiling. `.venv-live` (3.13.17) was created on 30 Nov with torch 2.15.0+cu134 (CUDA works), setup/requirements.txt and your local DXcam 0.3.0. In it, `tools/akayuki_check.py --quick` gives the same result as on 3.15 (7 pass, 1 warning: the laptop bundle is older than `model.pt`/`duel.pt`; BladeNet held-out F1 0.49 on both, lower than the 0.54 stored in the checkpoint because the check uses today's label set), and `tools/akayuki_vision.py --calib` passes 15/15 on both. Not tested on 3.13 yet: a live coach session with the game (needs Roblox open). Prompt 1 pins it and adds `.venv-lab`. ultralytics pulls in `opencv-python`, which clashes with `opencv-python-headless`: install it with care in Prompt 1. |
 | 6 | Hold out `20261126_011156` if I'm sure | Yes, with two caveats. (a) It's the right choice among the old sessions: newest, after the kill-feed glyph fix (its wound / sever / kill counts are plausible), and it has video. (b) BladeNet already trained on frames collected during it (`live_20261126_01*.jpg`), so BladeNet's score on it isn't clean; new models must exclude those frames. (c) It's 1.4.2 footage, so it's the held-out set for legacy data only; the first recorder-v2 session on 1.4.4 becomes the main held-out session. The file is not moved yet: task 5d moves it, because moving it now would change what the current coach trains on. |
 | 7 | Yes, live help is practice-only | Task 8a (practice-only switch for PARRY HERE, threat radar, best-move advice) moves to the front: it's the first code change, before Prompt 1. |
 | 8 | 2560x1440 at 180 fps | A frame every 5.6 ms, so "±1 frame" checks become ±5.6 ms. Your game currently runs windowed (2552x1377 game area); play borderless at 2560x1440 so HUD fractions stay fixed. Capture can run at 180 for the cheap readers (cursor dot, blood bar, flash), while the detector and anticipation net run at whatever rate fits the bench budget; recorder v2 logs states every captured frame, images only around attacks. If Roblox's own frame-rate cap is below 180, set it to at least 180 or the game renders fewer frames than the monitor shows. HDR is off (answered later on 30 Nov), so capture uses DXcam's faster DXGI path. |
 | 9 | Right click (switch between enemies) is allowed | Right click joins the whitelist. Q (lock on / off) was approved later on 30 Nov, so the bot uses the game's lock-on itself. |
-| 10 | The bot has never controlled your inputs | No risk from past runs. `agent.pt` doesn't exist; leave `akayuki_agent.py play` unused until Prompt 11. |
+| 10 | The bot has never controlled your inputs | No risk from past runs. `agent.pt` doesn't exist; leave `tools/akayuki_agent.py play` unused until Prompt 11. |
 
 ### New: wounds and bleeding (from answer 2)
 
@@ -105,7 +105,7 @@ version, control mode or settings record. `data/heldout/` and `data/synth/` don'
 **Live loop as it runs today** (`akayuki_coach.Session.run`): one `ScreenSource` thread grabs the
 Roblox client area (DXcam DXGI, WinRT with HDR on, or mss); `VisionTrack` reads it 30 times a
 second on a 640-wide working image; flash and cursor watchers run as separate processes on a
-shared-memory ring (`akayuki_watch.py`); the main loop samples everything every 0.25 s into one
+shared-memory ring (`tools/akayuki_watch.py`); the main loop samples everything every 0.25 s into one
 row. Measured in your notes: 28.7 readings/s, 25 ms median, 42 ms p95 per reading on the desktop
 (2552x1377 game area, RTX 4070 SUPER).
 
@@ -115,14 +115,14 @@ row. Measured in your notes: 28.7 readings/s, 25 ms median, 42 ms p95 per readin
 
 | Design section | Your code | Status |
 | --- | --- | --- |
-| 1 Session report | `Session.write_report` (`akayuki_coach.py:1781`): rule checks, cursor stats (`dot_insights`), sword insights (`akayuki_duel.sword_insights`), exchanges and openers (`akayuki_duel.exchanges`, `exchange_insights`: "opening with dash won 97% vs 80%"), event-reading accuracy (`event_check`), advice judged against last session (`judge_advice`, `reports/advice_log.json`) | Partly. No reaction time, timing error per zone, poise timeline, stagger punishes, or clips |
-| 1 Mistake clips | Session video + times (`VideoRecorder`, `akayuki_vision.py:1628`); report lists mistakes with timestamps | Partly: timestamps, no cut clips with the tell marked |
+| 1 Session report | `Session.write_report` (`tools/akayuki_coach.py:1781`): rule checks, cursor stats (`dot_insights`), sword insights (`akayuki_duel.sword_insights`), exchanges and openers (`akayuki_duel.exchanges`, `exchange_insights`: "opening with dash won 97% vs 80%"), event-reading accuracy (`event_check`), advice judged against last session (`judge_advice`, `reports/advice_log.json`) | Partly. No reaction time, timing error per zone, poise timeline, stagger punishes, or clips |
+| 1 Mistake clips | Session video + times (`VideoRecorder`, `tools/akayuki_vision.py:1628`); report lists mistakes with timestamps | Partly: timestamps, no cut clips with the tell marked |
 | 1 Tells library | none | Missing (needs the anticipation net) |
 | 1 Drill recommendations | advice lines from `Session._advise` / `allowed_candidates` / `MIN_GAIN`, tracked across sessions | Partly: key-combination advice, not drills |
 | 1 Practice cues | live HUD (`Hud`, `HudOverlay`): best move, threat radar, "PARRY HERE" ring (`VIS.parry_point`) | Visual, not audio, and on in every match (see 2.12) |
 | 1 Progress tracking | `advice_log.json`, `session_stats` per session | Partly |
-| 2 Architecture: threads + newest-item mailbox | `ScreenSource` (`akayuki_vision.py:261`) is a newest-frame mailbox (`wait_new`, Condition + seq); `VisionTrack` is a separate thread; the video encoder drops frames instead of queueing; watchers in processes | Mostly done |
-| 2 `StageTimer`, latency budget | readings/s on the HUD; `akayuki_check.py --profile` flame graphs | Partly: no per-stage p50/p95 |
+| 2 Architecture: threads + newest-item mailbox | `ScreenSource` (`tools/akayuki_vision.py:261`) is a newest-frame mailbox (`wait_new`, Condition + seq); `VisionTrack` is a separate thread; the video encoder drops frames instead of queueing; watchers in processes | Mostly done |
+| 2 `StageTimer`, latency budget | readings/s on the HUD; `tools/akayuki_check.py --profile` flame graphs | Partly: no per-stage p50/p95 |
 | 3 Two environments | global Python 3.15.2 (torch 2.15.0+cu134, desktop) and 3.13 (laptop DirectML) | Different (see 2.1) |
 | 4.1 Capture | `ScreenSource`, `roblox_rect` (finds the "Roblox" client area every second), DXcam colour check for HDR | Done, and more robust than the design's |
 | 4.2 Detection: opponent box + 7 keypoints | BladeNet gives hilt and tip of every blade (2 of the 7 points), no body, no boxes | Partly |
@@ -146,9 +146,9 @@ row. Measured in your notes: 28.7 readings/s, 25 ms median, 42 ms p95 per readin
 | 8.4 Offline RL | coach `Net.q` head learns discounted reward (kill 1.0, sever 0.3, wound 0.1, parry 0.15, hit -0.3, death -1) | Similar in spirit (an outcome model, not IQL) |
 | 8.6 / 14.5 Training speed | AMP FP16/bf16, channels-last, one-cycle LR, early stopping, data on the GPU, DataLoader workers | Done |
 | 9 Safeguards | coach: sends nothing (pynput listeners only). Agent: focus check by window title (`roblox_in_front`), F9 pause, F10 stop, release-all on crash, `--mask` | Partly; whitelist and watchdog missing |
-| 10 Verification | `akayuki_check.py` (11 health checks), `akayuki_vision.py --calib` (15 calibration images), `bladenet check` / `trackcheck`, `range check` | Your own test suite; the design's t1-t21 are separate |
-| 12 idea 1 Replay bench | `akayuki_vision.py --video`, `akayuki_reread.py` re-run the vision over session video | Partly (no stage timing) |
-| 12 idea 3 Pre-label then correct | BladeNet suggestions in the labeller, `akayuki_autolabel.py`, `bladenet selftrain` | Done for blades |
+| 10 Verification | `tools/akayuki_check.py` (11 health checks), `tools/akayuki_vision.py --calib` (15 calibration images), `bladenet check` / `trackcheck`, `range check` | Your own test suite; the design's t1-t21 are separate |
+| 12 idea 1 Replay bench | `tools/akayuki_vision.py --video`, `tools/akayuki_reread.py` re-run the vision over session video | Partly (no stage timing) |
+| 12 idea 3 Pre-label then correct | BladeNet suggestions in the labeller, `tools/akayuki_autolabel.py`, `bladenet selftrain` | Done for blades |
 | 12 idea 12 Experiment tracking | night-school reports, model backups | Partly |
 | 13 Studio recreation | none | Missing |
 | 14.1/14.2 Fast inference | BladeNet FP16 in a CUDA graph per batch size (`BladeDetector._prob`), OpenCV resize path, CPU blob finding, `OMP_WAIT_POLICY=PASSIVE`, fixed-deadline pacing | Partly done (no TensorRT, no GC control) |
@@ -166,7 +166,7 @@ nightly retraining with "install only if at least as good", laptop mode, and adv
 Yours: everything on global 3.15.2 (torch 2.15.0+cu134, DXcam, WinRT) on the desktop; 3.13 only for
 the laptop's onnxruntime-directml. *Unclear.* The design's reason (TensorRT and DXcam reach new
 Pythons late) applies only once you use TensorRT, which isn't installed. Your 3.15 setup works today
-and `akayuki_check.py --profile` uses 3.15's `profiling.sampling`, which 3.13 lacks. CLAUDE.md makes
+and `tools/akayuki_check.py --profile` uses 3.15's `profiling.sampling`, which 3.13 lacks. CLAUDE.md makes
 3.13 a hard rule, so this is your call (question 5). **Decided 30 Nov: the design's way (3.13 live,
 3.15 lab); see answer 5 at the top.**
 
@@ -205,7 +205,7 @@ one `.npz` with 112x64 thumbnails and one vision row per 0.25 s, plus full video
 *Design better for the timing work:* a 0.25 s tick is longer than most swings, so reaction time,
 the label shift (12 frames = 0.2 s) and time to contact can't be measured from your rows, and the
 video is shrunk and re-encoded. *Yours better for re-reading:* keeping the whole video lets every new
-model re-label old sessions (`akayuki_reread.py`), which the design's attack-only clips can't do.
+model re-label old sessions (`tools/akayuki_reread.py`), which the design's attack-only clips can't do.
 Recommendation: recorder v2 writes the design's per-frame folder *and* keeps your video, in a new
 folder layout that the current `session_*.npz` glob doesn't pick up. Keep the old `.npz` writer for
 `model.pt` and `duel.pt` until they're retrained on the new format.
@@ -326,25 +326,25 @@ timers. Prompt 10 should start from these, not repeat them.
 ## 4. Task list (follows design section 11: coach first)
 
 Each task is sized to under 2 hours of Claude Code work (your own recording and labelling time is
-extra and noted). Task IDs map onto PROMPTS.md.
+extra and noted). Task IDs map onto docs/PROMPTS.md.
 
 ### Before Prompt 1
 
 | # | Task | Files | Check |
 | --- | --- | --- | --- |
 | A | Questions answered (30 Nov, see the top). All answered (HDR off, Q allowed). Still open: the remaining `docs/game_notes.md` in-game checks | `docs/game_notes.md` | |
-| B | Do not run `akayuki_agent.py play` without `--dry-run` until task 11a passes | none | |
-| 8a | **Moved here (answer 7):** practice-only switch, off by default, for PARRY HERE, the threat radar and live best-move advice; the report and recording are unchanged | `akayuki_coach.py` (`Hud`, `Session.live`), `game_knowledge.json` or a CLI flag | start the coach without the switch on the calibration images / `--demo` | none of the live layers drawn; `akayuki_check.py` still 11/11 |
+| B | Do not run `tools/akayuki_agent.py play` without `--dry-run` until task 11a passes | none | |
+| 8a | **Moved here (answer 7):** practice-only switch, off by default, for PARRY HERE, the threat radar and live best-move advice; the report and recording are unchanged | `tools/akayuki_coach.py` (`Hud`, `Session.live`), `assets/game_knowledge.json` or a CLI flag | start the coach without the switch on the calibration images / `--demo` | none of the live layers drawn; `tools/akayuki_check.py` still 11/11 |
 
 ### Phase 1: the coach
 
 | # | Prompt | Task | Files touched | How it's tested | Check that proves it worked |
 | --- | --- | --- | --- | --- | --- |
-| 1a | 1 | Pin `.venv-live` (3.13, already created) and create `.venv-lab` (3.15); install ultralytics without adding a second OpenCV; scikit-learn, transformers, MLflow in lab; TensorRT bindings in live; the old global setup keeps working | new `requirements-live.txt`, `requirements-lab.txt`, `setup_envs.bat` | `akayuki_check.py --quick` in each env | 11/11 health checks in the env that runs the coach; `import ultralytics, sklearn` works; only one OpenCV package installed |
-| 1b | 1 | Replay bench for **your** footage: reads `session_*.mp4` + `.times.npy` (variable fps); stages wrap `FrameReader.read` and `Tracker.feed`; `StageTimer` in `VisionTrack.run` | new `bench/replay_bench.py`, `bench/stages.py`; `akayuki_vision.py` (timer only, off by default) | run on `session_20261126_011156.mp4` twice | identical event lists on both runs; `bench/baseline.json` with p50/p95 per stage |
+| 1a | 1 | Pin `.venv-live` (3.13, already created) and create `.venv-lab` (3.15); install ultralytics without adding a second OpenCV; scikit-learn, transformers, MLflow in lab; TensorRT bindings in live; the old global setup keeps working | new `setup/requirements-live.txt`, `setup/requirements-lab.txt`, `setup/setup_envs.bat` | `tools/akayuki_check.py --quick` in each env | 11/11 health checks in the env that runs the coach; `import ultralytics, sklearn` works; only one OpenCV package installed |
+| 1b | 1 | Replay bench for **your** footage: reads `session_*.mp4` + `.times.npy` (variable fps); stages wrap `FrameReader.read` and `Tracker.feed`; `StageTimer` in `VisionTrack.run` | new `bench/replay_bench.py`, `bench/stages.py`; `tools/akayuki_vision.py` (timer only, off by default) | run on `session_20261126_011156.mp4` twice | identical event lists on both runs; `bench/baseline.json` with p50/p95 per stage |
 | 1c | 1 | Record one short raw clip at native resolution (lossless or high-bitrate) for the bench, because the 960-wide videos take a different resize path from live frames | new `bench/record_raw.py` | you record 2 minutes in the PvE arena | bench runs on the raw clip; baseline numbers for both clips |
-| 5a | 5 (moved up) | Recorder v2, part 1: per-frame `states.npz` (float16 vision row + packed keys incl. X and G, timestamps, intervention flag) at the vision rate, written next to the existing `.npz` and video | new `recorder.py`; `akayuki_coach.py` (one call per reading, behind a flag) | t6 sizes; a reload checker | 20-minute session: sizes within 8.1 scaled to your rate; checker reloads everything; < 1 ms per frame added (bench) |
-| 5b | 5 | Recorder v2, part 2: `meta.json` (game version, control mode, text size, aim-dot profile, tanto outline, sensitivity, `px_per_count`, model versions, capture fps); aim-dot calibration that builds the `DotFinder` colour profile from your current setting (answer 3); raw mouse counts via `WM_INPUT` vs pynput compared | `recorder.py`; new `mouse_raw.py`, `dot_calib.py`; `akayuki_watch.py` (profile loaded, current values as the default) | move the mouse a known distance in game; change the dot setting and recalibrate | raw counts match the known move within 2%; dot found on ≥ 95% of frames after recalibration; `meta.json` in every new session |
+| 5a | 5 (moved up) | Recorder v2, part 1: per-frame `states.npz` (float16 vision row + packed keys incl. X and G, timestamps, intervention flag) at the vision rate, written next to the existing `.npz` and video | new `recorder.py`; `tools/akayuki_coach.py` (one call per reading, behind a flag) | t6 sizes; a reload checker | 20-minute session: sizes within 8.1 scaled to your rate; checker reloads everything; < 1 ms per frame added (bench) |
+| 5b | 5 | Recorder v2, part 2: `meta.json` (game version, control mode, text size, aim-dot profile, tanto outline, sensitivity, `px_per_count`, model versions, capture fps); aim-dot calibration that builds the `DotFinder` colour profile from your current setting (answer 3); raw mouse counts via `WM_INPUT` vs pynput compared | `recorder.py`; new `mouse_raw.py`, `dot_calib.py`; `tools/akayuki_watch.py` (profile loaded, current values as the default) | move the mouse a known distance in game; change the dot setting and recalibrate | raw counts match the known move within 2%; dot found on ≥ 95% of frames after recalibration; `meta.json` in every new session |
 | 5c | 5 | Recorder v2, part 3: attack clips (30-frame ring + 15 after contact, JPEG q90 tar shards) and hard frames | `recorder.py` | t6 | clips open; sizes within 8.1 |
 | 5d | 5 | Pick and move the held-out session; tag the 8 old sessions with what you remember (meta only, files not changed) | new `data/heldout/`, `data/sessions/legacy_meta.json` | listing | held-out session excluded from every training script's glob |
 | 4a | 4 | HUD readers, part 1: 20-segment **blood** bar (vectorised) with bleed-start / bled-out / killed-outright events (see "wounds and bleeding"), poise bars (own + opponent) with stagger flag, dash pills; all as screen fractions | new `hud.py` | your frames at 2560x1440 from task 1c; hand-checked values on 30 frames; 10 wounds you mark by hand | ≥ 29/30 frames right per reader; ≥ 9/10 bleed starts found within 2 frames; deaths split correctly; < 1 ms together on the bench |
@@ -352,11 +352,11 @@ extra and noted). Task IDs map onto PROMPTS.md.
 | 4c | 4 | Offline event-feed OCR with voting (body part), merged with your live "+XP" reader | new `feed_ocr.py` | events.csv you write for one session | hits dealt and taken ≥ 90% found, ≤ 1 false event per minute |
 | 3a | 3 | Frame sampler + pre-labelling: 600 varied frames from raw recordings; hilt/tip pre-filled from BladeNet and your `labels.json`, body points from a large pose model (check it works on R15 avatars first) | new `pose/sample_frames.py`, `pose/prelabel.py` | 20-frame sample | pre-labels drawn on 20 frames look right to you |
 | 3b | 3 | Dataset YAML (`kpt_shape [7,3]`, `flip_idx [0,1,2,4,3,5,6]`), training script for lab, FP16 export for live | `pose/dataset.yaml`, `pose/train.py`, `pose/export.py` | 20-frame dry run | scripts run end to end; labelling instructions written (your labelling: several evenings) |
-| 3c | 3 | After you label: train, evaluate on held-out frames, compare with BladeNet on blade-tip accuracy; switch by config | `pose/train.py`, `models/fighter_v1/metrics.json`, config switch in `akayuki_vision.py` | held-out frames | tip within 10 px: new ≥ BladeNet, or BladeNet stays |
-| 2a | 2 (reduced) | Frame age and opponent crop: add present timestamps, measure frame age, 640 crop around the fighter box from 3c (fallback after 5 lost frames) | `akayuki_vision.py` (new code path behind a flag) | bench `--realtime` | frame age < 2 frames at p95; same detections as full frame on the same frames |
+| 3c | 3 | After you label: train, evaluate on held-out frames, compare with BladeNet on blade-tip accuracy; switch by config | `pose/train.py`, `models/fighter_v1/metrics.json`, config switch in `tools/akayuki_vision.py` | held-out frames | tip within 10 px: new ≥ BladeNet, or BladeNet stays |
+| 2a | 2 (reduced) | Frame age and opponent crop: add present timestamps, measure frame age, 640 crop around the fighter box from 3c (fallback after 5 lost frames) | `tools/akayuki_vision.py` (new code path behind a flag) | bench `--realtime` | frame age < 2 frames at p95; same detections as full frame on the same frames |
 | 6a | 6 | Auto-labeller on per-frame data: contact (bar drop or blade meet), zone from keypoints, time to contact, miss, dash masking (t9c logic) | new `labeller.py` | t9c + 10 contacts you check | 10/10 contacts on the right frame ±1 |
 | 6b | 6 | Anticipation net (5.1), training with clips cut short, AdamW warm-up + cosine; one-off comparison of 4 encoders | new `anticip/model.py`, `anticip/train.py`, `models/anticip_v1/` | held-out session | `metrics.json` vs 5.5: zone ≥ 90%, TTI median ≤ 40 ms, miss recall ≥ 60% with ≤ 10% false |
-| 7a | 7 | Extend your report (don't replace it): poise timeline, stagger punish rate, reaction time from the tell, timing error per zone, zones hit / hit in, blade at contact, distance and dashes | `akayuki_coach.py` (`write_report` calls a new module), new `report_v2.py` | 10 exchanges you check frame by frame | reaction times within ±1 frame |
+| 7a | 7 | Extend your report (don't replace it): poise timeline, stagger punish rate, reaction time from the tell, timing error per zone, zones hit / hit in, blade at contact, distance and dashes | `tools/akayuki_coach.py` (`write_report` calls a new module), new `report_v2.py` | 10 exchanges you check frame by frame | reaction times within ±1 frame |
 | 7b | 7 | 5 costliest exchanges as clips with the tell and ideal reaction drawn; trend over 5 sessions; HTML output next to the Markdown | `report_v2.py` | open the HTML | 5 clips play, marks on the right frames |
 | 8b | 8 | Audio cue from the anticipation net; tells library page | new `cues.py`, `report_v2.py` | PvE arena | cue before contact on ≥ 90% of swings, ≤ 1 false per minute |
 | 9 | 9 | Studio checklist, Luau review, `overlay_check.py`, SwingLibrary from 6a's labels, A/B/C/D script, all 6 blades | `reference_code/studio/*`, new `synth/*` | scripts that don't need Studio | they run; checklist covers 13.7 |
@@ -366,9 +366,9 @@ extra and noted). Task IDs map onto PROMPTS.md.
 
 | # | Prompt | Task | Files touched | How it's tested | Check |
 | --- | --- | --- | --- | --- | --- |
-| 11a | 11 | One input module with the whitelist (W A S D Shift F E X Space, left click, right click, mouse movement; Q, refuse R, Z, M and everything else), F10 stop + release-all, F9 pause, manual marks off while the bot runs, focus guard, watchdog, sanity limits; the existing agent routes through it | new `safety.py`, `inputs.py`; `akayuki_agent.py` (`Hands` calls the new module) | t10 + a refused-key unit test | non-whitelisted key refused; release within 250 ms of a simulated crash; 5-minute manual test script |
+| 11a | 11 | One input module with the whitelist (W A S D Shift F E X Space, left click, right click, mouse movement; Q, refuse R, Z, M and everything else), F10 stop + release-all, F9 pause, manual marks off while the bot runs, focus guard, watchdog, sanity limits; the existing agent routes through it | new `safety.py`, `inputs.py`; `tools/akayuki_agent.py` (`Hands` calls the new module) | t10 + a refused-key unit test | non-whitelisted key refused; release within 250 ms of a simulated crash; 5-minute manual test script |
 | 12a | 12 | Q lock-on, right click to cycle targets, lead aim fallback, ping from 4b, defence scheduler firing a cursor move with head/chest threats first, PvE-arena calibration | new `defence.py`, `aim.py` | bench vs labelled contacts; t11-t13 | timing error p50/p90 reported; dojo test plan |
-| 13a | 13 | GRU policy with 20-bin dx/dy, label shift by your measured reaction time, anticipation summary as input; new file next to `akayuki_agent.py` | new `policy/*`, `models/policy_v1/` | held-out session | mean \|dx\| within 15% of yours; per-key F1 |
+| 13a | 13 | GRU policy with 20-bin dx/dy, label shift by your measured reaction time, anticipation summary as input; new file next to `tools/akayuki_agent.py` | new `policy/*`, `models/policy_v1/` | held-out session | mean \|dx\| within 15% of yours; per-key F1 |
 | 13b | 13 | Difficulty levels and drills (with "miss reading" instead of "feint reading") | `policy/*` | unit tests on the wrapper | levels change delay / noise as in 7.4 |
 | 14a | 14 | Override key, intervention frames ×3, one-command loop, experiment logging | `policy/*`, new `loop.py` | one full loop | record → retrain → held-out comparison from one command |
 
@@ -466,5 +466,5 @@ The original questions are kept below for reference.
    at native resolution? Is HDR staying on? (It forces the WinRT capture path.)
 9. **Q lock-on and right click.** Add Q (and right click to cycle targets) to the bot's whitelist, or
    should the bot ask you to lock on?
-10. **`akayuki_agent.py`.** Has it ever been run for real (not `--dry-run`)? `agent.pt` isn't in
+10. **`tools/akayuki_agent.py`.** Has it ever been run for real (not `--dry-run`)? `agent.pt` isn't in
     `models/`. Agree to leave it unused until Prompt 11?

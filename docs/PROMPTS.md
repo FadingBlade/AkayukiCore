@@ -39,7 +39,7 @@ Task: Write docs/gap_report.md. Don't change any code.
    resolution, keys).
 4. A task list that follows design section 11 (coach first), each task under 2 hours, each with
    files touched, how it's tested, and the check that proves it worked. Map it onto Prompts 1-14
-   in PROMPTS.md and tell me where my code means a prompt should change or be skipped.
+   in docs/PROMPTS.md and tell me where my code means a prompt should change or be skipped.
 5. Run every script in tests/verify that works without the game; report the results.
 
 Ask me anything you can't work out from the code instead of guessing.
@@ -54,11 +54,11 @@ Done when: docs/gap_report.md exists and every tests/verify script was run or ex
 ```
 Context: design sections 3, 10 and 12.1; reference_code/setup_envs.bat, replay_bench.py, helpers.py.
 Task: Pin .venv-live (3.13, created 30 Nov with torch 2.15.0+cu134) and set up .venv-lab (3.15), keeping
-one OpenCV package (see docs/gap_report.md), with pinned versions in requirements-live.txt
-and requirements-lab.txt. Wire my existing pipeline into the replay bench as stages, add
+one OpenCV package (see docs/gap_report.md), with pinned versions in setup/requirements-live.txt
+and setup/requirements-lab.txt. Wire my existing pipeline into the replay bench as stages, add
 StageTimer to the live loop, and record a baseline on data/video/session_20261126_011156.mp4 and data/video/session_20261125_195556.mp4
 (each with its .times.npy next to it; 960x518, ~25-27 fps).
-Done when: `python replay_bench.py data/video/session_20261126_011156.mp4` runs my current pipeline end to end and saves
+Done when: `python bench/replay_bench.py data/video/session_20261126_011156.mp4` runs my current pipeline end to end and saves
 p50/p95 per stage to bench/baseline.json.
 Report: the baseline table, then stop.
 ```
@@ -76,7 +76,7 @@ Report: before/after table, then stop.
 
 ### Prompt 3: detector with blade keypoints (effort: HIGH)
 ```
-Context: design sections 4.2, 0b and 0c; my current detector (akayuki_bladenet.py, models/blade_net.pt) and its
+Context: design sections 4.2, 0b and 0c; my current detector (tools/akayuki_bladenet.py, models/blade_net.pt) and its
 labels (data/blade_frames/labels.json, 628 frames); recordings in data/video/ and any raw clips in bench/.
 Task: Plan and build the YOLO26n-pose 'fighter' model with 7 keypoints (head, chest, hips,
 left hand, right hand, hilt, blade tip), a 6-way blade-type classifier (incl. Tanto), and
@@ -188,7 +188,7 @@ the camera, how a clash turns into a parry, and the exact HUD position of the po
 ```
 Context: design section 9; reference_code/safety.py; test t10.
 Task: Key whitelist at the SendInput wrapper (refuse everything else), F10 stop + release all, F9 pause
-(my hotkey scheme, see CLAUDE.md; route akayuki_agent.py's Hands through it too),
+(my hotkey scheme, see CLAUDE.md; route tools/akayuki_agent.py's Hands through it too),
 focus guard, watchdog, release-all on every exit path, config lock.
 Done when: an automated test shows a non-whitelisted key is refused, and the watchdog releases
 everything within 250 ms of a simulated thread crash. Give me a 5-minute manual test script for the game.

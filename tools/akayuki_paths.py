@@ -3,8 +3,9 @@ Where everything lives. Every AKAYUKI script takes its file locations from here,
 layout is defined in one place:
 
     Akayuki AI/
-      akayuki_*.py          the programs (run from this folder)
-      game_knowledge.json   your key bindings / game basics (edit freely)
+      akayuki.py            the launcher (one window for every tool below)
+      tools/akayuki_*.py    the programs (python tools/akayuki_coach.py ...; this file is tools/akayuki_paths.py)
+      setup/                requirements files + setup_envs.bat (.venv-live / .venv-lab)
       models/               trained networks: blade_net.pt, range_net.pt, model.pt, duel.pt, agent.pt
         depth_anything/     the depth model that teaches RangeNet
         laptop/             FP16 ONNX copies for laptop mode
@@ -16,6 +17,8 @@ layout is defined in one place:
       reports/              session reports + advice_log.json (night/, profiles/)
       assets/calib/         calibration screenshots + expected.json
       assets/templates/     image templates the vision matches (death screen, your state text)
+      assets/game_knowledge.json   your key bindings / game basics (edit freely)
+      bench/                replay bench (design 12.1), pose/ fighter-pose detector, tests/verify/ checks
       docs/                 notes and guides
       backups/              older models and label files kept just in case
       dist/                 the laptop bundle zip
@@ -24,7 +27,8 @@ layout is defined in one place:
 """
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent
+TOOLS = pathlib.Path(__file__).resolve().parent   # tools/: the akayuki_*.py programs
+ROOT = TOOLS.parent                               # the project folder
 
 MODELS = ROOT / "models"
 BLADE_NET = MODELS / "blade_net.pt"
@@ -50,7 +54,8 @@ ASSETS = ROOT / "assets"
 CALIB = ASSETS / "calib"
 TEMPLATES = ASSETS / "templates"
 
-KNOWLEDGE = ROOT / "game_knowledge.json"
+KNOWLEDGE = ASSETS / "game_knowledge.json"
+SETUP = ROOT / "setup"                             # requirements files, setup_envs.bat
 DOCS = ROOT / "docs"
 BACKUPS = ROOT / "backups"
 DIST = ROOT / "dist"

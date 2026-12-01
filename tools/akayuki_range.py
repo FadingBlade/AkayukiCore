@@ -11,9 +11,9 @@ close-up of the sword and its position on screen. Live it costs well under a mil
 for the 0-4 swords of a frame, on the GPU or a laptop CPU. Kept apart from BladeNet so
 learning distance can't make sword finding worse (it did when it was a 7th BladeNet output).
 
-    python akayuki_range.py data     depth teacher on every saved frame -> data/range/samples.json
-    python akayuki_range.py train    -> models/range_net.pt (held-out frames checked)
-    python akayuki_range.py check    held-out agreement with the depth teacher (and your N/M/F)
+    python tools/akayuki_range.py data     depth teacher on every saved frame -> data/range/samples.json
+    python tools/akayuki_range.py train    -> models/range_net.pt (held-out frames checked)
+    python tools/akayuki_range.py check    held-out agreement with the depth teacher (and your N/M/F)
 
 The depth helper (akayuki_depthhelp.py) adds frames from confusing live moments to the data.
 """
@@ -135,7 +135,7 @@ def build_data(post=print):
     SAMPLES.write_text(json.dumps(out), encoding="utf-8")
     n = sum(len(v["segs"]) for v in out.values())
     post(f"Saved {n} swords in {len(out)} frames ({sum(len(v['segs']) for v in out.values() if v['src'] == 'label')} "
-         f"from your labels) to {SAMPLES.relative_to(HERE).as_posix()}")
+         f"from your labels) to {SAMPLES.relative_to(P.ROOT).as_posix()}")
     return n
 
 
@@ -276,7 +276,7 @@ def train(epochs=60, post=print, path=None):
     path = pathlib.Path(path) if path else NET_PATH
     samples = _all_samples()
     if len(samples) < 200:
-        post(f"Only {len(samples)} swords with a depth teacher value: run  python akayuki_range.py data")
+        post(f"Only {len(samples)} swords with a depth teacher value: run  python tools/akayuki_range.py data")
         return None
     random.seed(0)
     torch.manual_seed(0)
@@ -360,7 +360,7 @@ def main():
     else:
         est = load()
         if est is None:
-            print("No range_net.pt yet:  python akayuki_range.py data, then train")
+            print("No range_net.pt yet:  python tools/akayuki_range.py data, then train")
             return
         tr, val = _split(_all_samples())
         m = evaluate(est.net, val, {}, est.dev)

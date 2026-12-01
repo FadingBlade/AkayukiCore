@@ -17,53 +17,81 @@ report after every session.
 
 ## Setup (desktop, NVIDIA GPU)
 
-1. Python 3.15, plus PyTorch with CUDA from pytorch.org.
-2. In this folder:
+1. Python 3.13 and 3.15 (`py -3.13`, `py -3.15`).
+2. Make the two environments (double-click it, or run it from anywhere):
    ```
-   pip install -r requirements.txt
+   setup\setup_envs.bat
    ```
-3. Check everything works:
+   `.venv-live` (Python 3.13) runs the live coach and bot; `.venv-lab` (Python 3.15) trains.
+   It ends with the health check in both.
+3. Open the launcher:
    ```
-   python akayuki_check.py
+   py akayuki.py
    ```
+   (`pyw akayuki.py` opens it without a console window.)
 
-## Everyday use
+## The launcher
+
+`akayuki.py` is one window for everything below. Pick a group on the left, set the switches on a
+card, press **Run**. Each card runs its tool in the right Python (`.venv-live` 3.13 for playing,
+`.venv-lab` 3.15 for labelling and training; the health check, calibration and replay bench let
+you pick either or both), and the output shows in the console on the right. **Stop** works like
+Ctrl+C in a terminal (the coach still trains and writes its report); press it again to force-stop.
+
+| Group | Cards |
+|---|---|
+| Play | Play with the coach (GPU light / full, live HUD overlay, footage / frame saving, record-only, auto-stop), HUD demo, HUD over a screenshot, Laptop mode |
+| Label & train | Sword labeller (swords / distance / tracking clip), BladeNet train / check / self-train, tracking test, re-read old sessions, RangeNet, depth teacher, retrain the coach, night school |
+| Check | Health check (quick / full / profile), vision calibration, replay bench, record a raw clip |
+| Laptop | Export bundle, check DirectML, pack sessions, import from the laptop |
+| Reports | Latest session report, latest night-school report, latest flame graph, the reports folder |
+
+Badges: **NEEDS GAME** (Roblox must be open), **GPU** (heavy GPU work), **LAPTOP** (meant for the
+laptop). `py akayuki.py --list` prints every card's command; `py akayuki.py --smoke` starts each
+one with `--help` to check they all still start.
+
+## Everyday use (commands)
+
+The same tools from a terminal, in the project folder. `live` = `.venv-live\Scripts\python`,
+`lab` = `.venv-lab\Scripts\python`.
 
 | What | Command |
 |---|---|
-| Play with the coach (Roblox open) | `.venv-live\Scripts\python akayuki_coach.py` (feed prints in the terminal) |
+| Play with the coach (Roblox open) | `live tools\akayuki_coach.py` (feed prints in the terminal) |
 | Practice with the live HUD over the game (dojo / private servers only) | add `--overlay` |
 | Old GPU setup (NVENC video, depth helper, advice models on the GPU) | add `--gpu full` |
-| Stop a session | F10 (or Ctrl+C in the terminal, or close the overlay). It trains and writes a report |
-| See the HUD with fake data | `python akayuki_coach.py --demo` |
-| Label swords to improve BladeNet | `python akayuki_label.py` (hardest frames first) |
-| Retrain BladeNet after labelling | `python akayuki_bladenet.py train` (or T in the labeller) |
-| How good is BladeNet | `python akayuki_bladenet.py check` |
-| Redo old sessions with a better BladeNet | `python akayuki_reread.py` |
-| Retrain the coach without playing | `python akayuki_coach.py --train-only` |
-| **Learn while you're away** (re-read, self-label, retrain everything, laptop bundle) | `python akayuki_night.py` (`--schedule` prints the nightly Windows task) |
-| Give enemy swords a distance (N / M / F keys) | `python akayuki_label.py --distance` |
-| Enemy distance network (taught by the depth model) | `python akayuki_range.py data`, then `train` / `check` |
-| Tracking test: cut a clip, label it, score it | `python akayuki_bladenet.py clip`, `python akayuki_label.py --clip`, `python akayuki_bladenet.py trackcheck` |
-| Health check after any change | `python akayuki_check.py` |
-| Where does the time go? (coach running) | `python akayuki_check.py --profile` (flame graph in reports/profiles/) |
+| Stop a session | F10 (or Ctrl+C in the terminal, Stop in the launcher, or close the overlay). It trains and writes a report |
+| See the HUD with fake data | `live tools\akayuki_coach.py --demo` |
+| Label swords to improve BladeNet | `lab tools\akayuki_label.py` (hardest frames first; `--newest`, `--oldest`, `--review`) |
+| Retrain BladeNet after labelling | `lab tools\akayuki_bladenet.py train` (or T in the labeller) |
+| How good is BladeNet | `lab tools\akayuki_bladenet.py check` |
+| Redo old sessions with a better BladeNet | `lab tools\akayuki_reread.py` (`--all`) |
+| Retrain the coach without playing | `lab tools\akayuki_coach.py --train-only` |
+| **Learn while you're away** (re-read, self-label, retrain everything, laptop bundle) | `lab tools\akayuki_night.py` (`--quick`; `--schedule` prints the nightly Windows task) |
+| Give enemy swords a distance (N / M / F keys) | `lab tools\akayuki_label.py --distance` |
+| Enemy distance network (taught by the depth model) | `lab tools\akayuki_range.py data`, then `train` / `check` |
+| Tracking test: cut a clip, label it, score it | `lab tools\akayuki_bladenet.py clip`, `lab tools\akayuki_label.py --clip`, `lab tools\akayuki_bladenet.py trackcheck` |
+| Health check after any change | `live tools\akayuki_check.py` (`--quick` skips the slow parts) |
+| Vision calibration (15 screenshots) | `live tools\akayuki_vision.py --calib` |
+| Replay bench (p50 / p95 per stage, design 12.1) | `live bench\replay_bench.py data\video\session_....mp4` (`--split`, `--limit N`) |
+| Where does the time go? (coach running) | `lab tools\akayuki_check.py --profile` (flame graph in reports/profiles/) |
 
 Useful coach options: `--no-video` (don't save footage), `--no-collect` (don't save frames for
-labelling), `--minutes N` (auto-stop).
+labelling), `--no-train` (record only), `--minutes N` (auto-stop).
 
 Since 1 Dec 2026 the coach starts light: no overlay, and only the vision uses the GPU (after
 three hard freezes on 30 Nov, see docs/DEVELOPMENT_NOTES.md).
 
-Your key bindings live in `game_knowledge.json`.
+Your key bindings live in `assets/game_knowledge.json`.
 
 ### The improvement loop
 1. Play sessions with the coach. It saves data, footage and frames with enemies.
-2. Label swords in a few hundred frames (`akayuki_label.py`) and retrain BladeNet.
-3. `akayuki_reread.py` re-reads old sessions with the better BladeNet, and
-   `akayuki_coach.py --train-only` retrains the coach on them.
-4. Optional: `python akayuki_bladenet.py selftrain` labels extra frames from your session
-   videos automatically (only confident, steady finds; you can review them in the labeller).
-5. Or let `python akayuki_night.py` do 3-4 (and RangeNet, and the laptop bundle) while you're
+2. Label swords in a few hundred frames (the labeller) and retrain BladeNet.
+3. Re-read old sessions with the better BladeNet (`tools/akayuki_reread.py`), and
+   retrain the coach on them (`tools/akayuki_coach.py --train-only`).
+4. Optional: BladeNet self-train (`tools/akayuki_bladenet.py selftrain`) labels extra frames from
+   your session videos automatically (only confident, steady finds; you can review them in the labeller).
+5. Or let night school (`tools/akayuki_night.py`) do 3-4 (and RangeNet, and the laptop bundle) while you're
    away. It only installs a new BladeNet / RangeNet when it scores at least as well on held-out
    frames. It never plays the game for you (Roblox forbids automated play).
 
@@ -78,42 +106,49 @@ and your state from the text above the poise bar: **Staggered** (sword won't fol
 On a laptop without an NVIDIA GPU, the coach runs the desktop's trained models as FP16 ONNX on
 DirectML, never trains, and saves sessions for the desktop:
 
-| Where | Command |
+| Where | Command (or the launcher's Laptop cards) |
 |---|---|
-| Desktop: build the laptop bundle | `python akayuki_laptop.py export` → `dist/akayuki_laptop_bundle.zip` |
-| Laptop: check DirectML and speed | `python akayuki_laptop.py check` |
-| Laptop: play | `python akayuki_coach.py --laptop` |
-| Laptop: pack sessions to send back | `python akayuki_laptop.py pack` |
-| Desktop: import, re-read, retrain, re-export | `python akayuki_laptop.py import FILE.zip --train` |
+| Desktop: build the laptop bundle | `lab tools\akayuki_laptop.py export` → `dist/akayuki_laptop_bundle.zip` |
+| Laptop: check DirectML and speed | `python tools\akayuki_laptop.py check` |
+| Laptop: play | `python tools\akayuki_coach.py --laptop` |
+| Laptop: pack sessions to send back | `python tools\akayuki_laptop.py pack` |
+| Desktop: import, re-read, retrain, re-export | `lab tools\akayuki_laptop.py import FILE.zip --train` |
 
-Full setup steps: [docs/LAPTOP.md](docs/LAPTOP.md).
+The bundle has the same folder layout (`tools/`, `assets/`, `setup/`, `models/laptop/`) and the
+launcher; on the laptop it uses the laptop's own Python. Full setup steps: [docs/LAPTOP.md](docs/LAPTOP.md).
 
 ## Folder layout
 
 ```
 Akayuki AI/
-│  ── what you run ──
-├─ akayuki_coach.py        the coach: HUD, recording, training, reports
-├─ akayuki_label.py        the sword labeller (also --distance, --clip)
-├─ akayuki_check.py        health check (and --profile)
-├─ akayuki_night.py        night school: learn from your footage while you're away
-├─ akayuki_laptop.py       laptop mode: export / check / pack / import
-│  ── training & tools ──
-├─ akayuki_bladenet.py     the sword finder: train / check / selftrain / motion / clip / trackcheck
-├─ akayuki_range.py        RangeNet, how near each enemy sword is: data / train / check
-├─ akayuki_depth.py        the depth model that teaches RangeNet: label / check
-├─ akayuki_reread.py       redo old sessions from their footage
-├─ akayuki_autolabel.py    automatic first-guess labels
-├─ akayuki_agent.py        an agent that plays from what the coach learned (not for unattended use)
-│  ── used by the others ──
-├─ akayuki_vision.py       everything it sees on screen, tracking, session video
-├─ akayuki_duel.py         the sword-fighting model (outcomes, enemy swings, exchanges)
-├─ akayuki_watch.py        flash + cursor watchers (run as separate processes)
-├─ akayuki_depthhelp.py    the depth model as a live helper in unsure moments (desktop)
-├─ akayuki_onnx.py         ONNX export + DirectML runtime for laptop mode
-├─ akayuki_paths.py        where every file lives (change the layout here)
-├─ game_knowledge.json     your key bindings / game basics
-├─ requirements.txt, requirements_laptop.txt
+├─ akayuki.py              the launcher: one window for every tool below
+├─ README.md, CLAUDE.md
+│
+├─ tools/                  the programs (run from the project folder: python tools\akayuki_X.py)
+│  │  ── what you run ──
+│  ├─ akayuki_coach.py        the coach: HUD, recording, training, reports
+│  ├─ akayuki_label.py        the sword labeller (also --distance, --clip)
+│  ├─ akayuki_check.py        health check (and --profile)
+│  ├─ akayuki_night.py        night school: learn from your footage while you're away
+│  ├─ akayuki_laptop.py       laptop mode: export / check / pack / import
+│  │  ── training & tools ──
+│  ├─ akayuki_bladenet.py     the sword finder: train / check / selftrain / motion / clip / trackcheck
+│  ├─ akayuki_range.py        RangeNet, how near each enemy sword is: data / train / check
+│  ├─ akayuki_depth.py        the depth model that teaches RangeNet: label / check
+│  ├─ akayuki_reread.py       redo old sessions from their footage
+│  ├─ akayuki_autolabel.py    automatic first-guess labels
+│  ├─ akayuki_agent.py        an agent that plays from what the coach learned (not for unattended use)
+│  │  ── used by the others ──
+│  ├─ akayuki_vision.py       everything it sees on screen, tracking, session video
+│  ├─ akayuki_duel.py         the sword-fighting model (outcomes, enemy swings, exchanges)
+│  ├─ akayuki_watch.py        flash + cursor watchers (run as separate processes)
+│  ├─ akayuki_depthhelp.py    the depth model as a live helper in unsure moments (desktop)
+│  ├─ akayuki_onnx.py         ONNX export + DirectML runtime for laptop mode
+│  ├─ akayuki_timing.py       per-stage timers for the replay bench
+│  ├─ akayuki_paths.py        where every file lives (change the layout here)
+│  └─ launcher_site/          the launcher's Stop button (Ctrl+C for a tool it started)
+├─ setup/                  setup_envs.bat, requirements-live.txt (3.13), requirements-lab.txt (3.15),
+│                          requirements.txt (old single-Python setup), requirements_laptop.txt
 │
 ├─ models/                 trained networks: blade_net.pt, range_net.pt, model.pt (coach), duel.pt
 │  ├─ depth_anything/      Depth Anything V2 Small (Apache-2.0), RangeNet's teacher
@@ -127,11 +162,17 @@ Akayuki AI/
 │                          video/ (frames from footage), helper/ (unsure live moments)
 ├─ reports/                session reports + advice_log.json
 │  ├─ night/               night-school reports
-│  └─ profiles/            flame graphs from  akayuki_check.py --profile
+│  └─ profiles/            flame graphs from  tools/akayuki_check.py --profile
 ├─ assets/
+│  ├─ game_knowledge.json  your key bindings / game basics
 │  ├─ calib/               calibration screenshots + expected.json
 │  └─ templates/           image templates: death screen, Staggered / Weakened / Safe zone
-├─ docs/                   DEVELOPMENT_NOTES.md (what changed and why, with measurements), LAPTOP.md
+├─ bench/                  replay bench (design 12.1), raw-clip recorder, bench runs
+├─ pose/, weights/         fighter-pose detector (Prompt 3) and its Ultralytics weights
+├─ tests/verify/           verification scripts t1-t21
+├─ reference_code/         reference code from the design (a starting point, not tested code)
+├─ docs/                   akayuki_design.md, game_notes.md, PROMPTS.md, gap_report.md,
+│                          DEVELOPMENT_NOTES.md (what changed and why), LAPTOP.md, the design PDF
 ├─ backups/                previous models and label files
 ├─ dist/                   laptop bundle / packed laptop sessions
 └─ debug/                  check images and candidates the tools write (safe to delete)

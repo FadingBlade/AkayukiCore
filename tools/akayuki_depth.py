@@ -7,11 +7,11 @@ how far away it is (it depends mostly on the angle), but a general depth network
 Depth Anything V2 Small (models/depth_anything/, Apache-2.0) agreed with near / mid / far
 judged by eye 80% of the time (sword length alone: 57%). It is far too slow to run live
 (~63 ms a frame), so it runs here, offline, once per labelled frame, and BladeNet learns a
-"nearness" output from it (python akayuki_bladenet.py train): free live.
+"nearness" output from it (python tools/akayuki_bladenet.py train): free live.
 
-    python akayuki_depth.py label          nearness of every labelled enemy sword -> depth_teacher.json
-    python akayuki_depth.py label --redo   all frames again
-    python akayuki_depth.py check          how the teacher agrees with the N / M / F you labelled
+    python tools/akayuki_depth.py label          nearness of every labelled enemy sword -> depth_teacher.json
+    python tools/akayuki_depth.py label --redo   all frames again
+    python tools/akayuki_depth.py check          how the teacher agrees with the N / M / F you labelled
 
 Nearness: 0 = as far as the farthest part of that frame, 1 = as near as the nearest part
 (the depth at the sword, scaled to the frame's own depth range: the model's depth is only
@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE))
 import akayuki_paths as P  # noqa: E402
 
 # near / mid / far from nearness (cut points fitted to 40 swords judged by eye, 25/11: 85% agree
-# there, 80% leave-one-out). Your own N / M / F labels refine this:  python akayuki_depth.py check
+# there, 80% leave-one-out). Your own N / M / F labels refine this:  python tools/akayuki_depth.py check
 NEAR_CUTS = (0.10, 0.45)
 _MODEL = None
 
@@ -122,7 +122,7 @@ def label(redo=False, post=print):
                                            "frames": out}, indent=0), encoding="utf-8")
     n_sw = sum(len(v["near"]) for v in out.values())
     post(f"Saved nearness for {n_sw} enemy swords in {len(out)} frames to "
-         f"{P.DEPTH_TEACHER.relative_to(HERE).as_posix()}.")
+         f"{P.DEPTH_TEACHER.relative_to(P.ROOT).as_posix()}.")
     return len(todo)
 
 
@@ -139,7 +139,7 @@ def check(post=print):
             if d in ("near", "mid", "far"):
                 pairs.append((d, x))
     if not pairs:
-        post("No enemy swords with a distance from you yet:  python akayuki_label.py --distance")
+        post("No enemy swords with a distance from you yet:  python tools/akayuki_label.py --distance")
         return None
     agree = np.mean([near_class(x) == d for d, x in pairs])
     post(f"{len(pairs)} swords you gave a distance: the depth teacher agrees on {agree * 100:.0f}% "

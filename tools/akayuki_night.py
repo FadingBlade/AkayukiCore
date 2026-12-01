@@ -15,9 +15,9 @@ didn't sign up to fight one). Instead, while the PC is idle, it works through yo
 and writes reports/night/night_<date>.md. A new BladeNet or RangeNet is only installed if it does at
 least as well on the held-out frames as the one in use (the old one goes to backups/models/).
 
-    python akayuki_night.py              run it now
-    python akayuki_night.py --quick      skip BladeNet retraining (~15 min instead of ~35)
-    python akayuki_night.py --schedule   print the Windows command that runs it every night
+    python tools/akayuki_night.py              run it now
+    python tools/akayuki_night.py --quick      skip BladeNet retraining (~15 min instead of ~35)
+    python tools/akayuki_night.py --schedule   print the Windows command that runs it every night
 
 Don't play while it runs: it uses the GPU.
 """
@@ -164,7 +164,7 @@ def run(quick=False, keep_videos=None):
     P.REPORTS_NIGHT.mkdir(parents=True, exist_ok=True)
     out = P.REPORTS_NIGHT / f"night_{datetime.datetime.now():%Y%m%d_%H%M}.md"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
-    print(f"\nReport: {out.relative_to(HERE).as_posix()}")
+    print(f"\nReport: {out.relative_to(P.ROOT).as_posix()}")
     return out
 
 

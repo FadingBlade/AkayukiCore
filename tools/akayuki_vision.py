@@ -22,10 +22,10 @@ it finds:
     LANDED HITS     new gold "+XP" lines in the kill feed: +8 wounded, +25 severed, +100 kill.
     CLASH / PARRY   both blades touching while one moves fast; a parry if you aren't hit after.
 
-    python akayuki_vision.py --calib                   check every image in assets/calib/ (pass/fail)
-    python akayuki_vision.py --image shot.png          what it sees in one screenshot
-    python akayuki_vision.py --video clip.mp4 --sheet  analyse a recording (needs opencv)
-    python akayuki_vision.py --live                    10 s of live readings from the game
+    python tools/akayuki_vision.py --calib                   check every image in assets/calib/ (pass/fail)
+    python tools/akayuki_vision.py --image shot.png          what it sees in one screenshot
+    python tools/akayuki_vision.py --video clip.mp4 --sheet  analyse a recording (needs opencv)
+    python tools/akayuki_vision.py --live                    10 s of live readings from the game
 """
 import argparse
 import json
@@ -44,7 +44,7 @@ try:
     import mss
     from PIL import Image, ImageDraw
 except ImportError as e:
-    print(f"Missing package ({e}). Run: pip install -r requirements.txt")
+    print(f"Missing package ({e}). Run: pip install -r setup/requirements.txt")
     sys.exit(1)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -130,7 +130,7 @@ MOTION_MAX_GAP = 0.25         # s: an older previous frame isn't compared (motio
 # A confirmed blade next to a visible enemy name tag may stay tracked (held still) this long
 # when BladeNet misses it: the enemy is still there. 0 = off. Labelled clip (25/11, 60 frames,
 # 71 blades): tracker F1 0.52 -> 0.55 (found 46% -> 49%, real 60% -> 62%), same id kept 13/14;
-# 0.5 / 1 s no better. Re-check with  python akayuki_bladenet.py trackcheck
+# 0.5 / 1 s no better. Re-check with  python tools/akayuki_bladenet.py trackcheck
 TRACK_TAG_COAST = 0.3
 TAG_NEAR = 0.12               # "next to a tag": within this of the body under it (screen widths)
 DUAL_HILT = 0.06              # no tag: two blades whose hilts are this close = one player's pair

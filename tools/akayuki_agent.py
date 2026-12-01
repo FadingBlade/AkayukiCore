@@ -3,10 +3,10 @@
 AKAYUKI Agent - a separate AI that learns to play from the sessions the coach recorded,
 then plays by pressing keys itself and records NEW sessions the coach can train on.
 
-    python akayuki_agent.py train                   learn from data/sessions/*.npz -> models/agent.pt
-    python akayuki_agent.py play --dry-run          watch what it WOULD press (sends nothing)
-    python akayuki_agent.py play                    play for real (F9 pause, F10 stop)
-    python akayuki_agent.py play --follow           also steer the mouse to follow the cursor dot
+    python tools/akayuki_agent.py train                   learn from data/sessions/*.npz -> models/agent.pt
+    python tools/akayuki_agent.py play --dry-run          watch what it WOULD press (sends nothing)
+    python tools/akayuki_agent.py play                    play for real (F9 pause, F10 stop)
+    python tools/akayuki_agent.py play --follow           also steer the mouse to follow the cursor dot
 
 The in-game cursor (cyan dot, red outline) is found on screen by the coach's DotTrack. The
 agent sees where the dot is and how fast it is moving, predicts where the dot should be next
@@ -19,7 +19,7 @@ How it learns (behaviour cloning, weighted by outcome):
     * sessions the agent recorded itself are used only for their good (pre-impact) moments,
       so it doesn't just copy its own mistakes
 Everything it plays is saved as data/sessions/session_agent_*.npz in the coach's own format, so
-`python akayuki_coach.py --train-only` learns from it too (and agent play is more varied
+`python tools/akayuki_coach.py --train-only` learns from it too (and agent play is more varied
 than human play, which helps the coach's "what does each key do" model).
 
 Safety: it only presses keys while a window titled "Roblox" is in front, F10 releases every
@@ -45,7 +45,7 @@ try:
     from PIL import Image
     from pynput import keyboard, mouse
 except ImportError as e:
-    print(f"Missing package ({e}). Run: pip install -r requirements.txt")
+    print(f"Missing package ({e}). Run: pip install -r setup/requirements.txt")
     sys.exit(1)
 
 def _load_coach():
@@ -456,13 +456,13 @@ def follow_step(target, cur, speed, W, H, args):
 
 def play(args):
     if not AGENT_PATH.exists():
-        print("No agent.pt yet. Run:  python akayuki_agent.py train")
+        print("No agent.pt yet. Run:  python tools/akayuki_agent.py train")
         return
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     ck = torch.load(AGENT_PATH, map_location="cpu")
     if ck.get("version") != AGENT_VERSION or ck.get("nf") != NF:
         print("agent.pt is from an older version (before vision support). Retrain it:  "
-              "python akayuki_agent.py train")
+              "python tools/akayuki_agent.py train")
         return
     if (args.look or args.follow) and not ck.get("has_mouse"):
         print("Note: this agent was trained without cursor-dot data, so --look / --follow "
@@ -625,7 +625,7 @@ def play(args):
                                 vis_rec if len(vis_rec) == len(frames) else None)
             print(f"\nSaved {len(frames)} moments to {path}")
             print(f"{counts['good']} impacts, {counts['bad']} deaths. Retrain the coach with:  "
-                  "python akayuki_coach.py --train-only")
+                  "python tools/akayuki_coach.py --train-only")
         else:
             print("Too short to save.")
 
