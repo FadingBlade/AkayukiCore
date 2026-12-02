@@ -123,7 +123,8 @@ to the sampler with `--videos`. For clips below 2560 wide add `--upscale-to 2560
 upscale of the saved frames only, so fighters have their live size in the 640 crops.
 AI super-resolution is not used, because it invents blade edges.
 
-Added 2 Dec 2026 (a pro's clips, shared with permission; game version and settings unknown):
+Added 2 Dec 2026 (a pro's clips, shared with permission; settings unknown; the render and Medal
+clips are game 1.4.3):
 
 | File | Size | Use |
 | --- | --- | --- |
