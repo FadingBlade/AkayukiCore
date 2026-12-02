@@ -48,7 +48,8 @@ them get a group of their own, so you draw that fighter's box in the same group.
 
 ## Labelling with label_tool (recommended)
 
-**`pose\label_tool.bat`** (or `pose\label_tool.bat data\pose_trial\frames`) opens
+**`pose\label_tool.bat`** (or `pose\label_tool.bat data\pose_trial\frames`, or the **Pose labeller**
+card under Label & train in the launcher, `akayuki.py`) opens
 `pose/label_tool.py`, a small labeller made for this dataset (PySide6, runs on `.venv-live` or
 `.venv-lab`). It reads and writes the same `.json` files as X-AnyLabeling, so you can switch
 between the two at any time. It works one fighter at a time and always shows the next step in
