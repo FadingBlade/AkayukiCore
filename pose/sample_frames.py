@@ -38,6 +38,7 @@ import argparse
 import glob
 import json
 import math
+import os
 import pathlib
 import random
 import shutil
@@ -45,6 +46,20 @@ import sys
 import time
 
 import numpy as np
+
+# FFmpeg's own messages (e.g. "Invalid NAL unit size ... partial file" on a video whose end is cut
+# off) go straight to the console. OpenCV's prebuilt FFmpeg plugin only reads its log level from
+# the environment the process started with (setting it here, before import cv2, had no effect on
+# Windows, tested 2 Dec), so start once more with it set. Unreadable frames are counted and
+# reported by scan_video instead.
+if __name__ == "__main__" and "OPENCV_FFMPEG_LOGLEVEL" not in os.environ:
+    import subprocess
+    child = subprocess.Popen([sys.executable, *sys.argv], env=dict(os.environ, OPENCV_FFMPEG_LOGLEVEL="-8"))
+    while True:
+        try:
+            sys.exit(child.wait())
+        except KeyboardInterrupt:      # Ctrl+C reaches the child too; wait for it to stop
+            pass
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common as C  # noqa: E402
@@ -136,12 +151,13 @@ def scan_video(path, every, per_video, count, post):
         idx = [idx[round(i)] for i in np.linspace(0, len(idx) - 1, per_video)]
     meta = C.video_meta(path)
     tags = C.video_tags(meta)
-    out, dropped = [], 0
+    out, dropped, unreadable = [], 0, []
     t0 = time.perf_counter()
     for i in idx:
         cap.set(cv2.CAP_PROP_POS_FRAMES, i)
         ok, bgr = cap.read()
         if not ok:
+            unreadable.append(i)
             continue
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         if not C.is_gameplay(rgb):
@@ -155,6 +171,10 @@ def scan_video(path, every, per_video, count, post):
                     "busy": count(rgb), "feat": describe(rgb)})
     post(f"  {path.name}: {len(out)} gameplay candidates, {dropped} menu/death/desktop frames "
          f"dropped ({time.perf_counter() - t0:.0f} s)")
+    if unreadable:
+        post(f"    {len(unreadable)} of {len(idx)} sampled frames could not be read (from frame "
+             f"{unreadable[0]} of {n}): the file is probably cut off there; the frames before it are used")
+    cap.release()
     return out
 
 
