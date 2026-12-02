@@ -93,6 +93,8 @@ pydantic_core==2.50.5
 Pygments==2.21.0
 pynput==1.8.2
 pyparsing==3.3.3
+# PySide6 for the new launcher (akayuki_qt.py), added 2026-12-02; one abi3 wheel for 3.13 and 3.15
+PySide6_Essentials==6.12.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 python-multipart==0.0.34
@@ -106,6 +108,7 @@ scikit-learn==1.9.1
 scipy==1.18.1
 setuptools==78.1.0
 shellingham==1.5.4
+shiboken6==6.12.1
 six==1.17.0
 skops==0.16.0
 smmap==5.0.3
