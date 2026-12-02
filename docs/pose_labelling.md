@@ -48,14 +48,20 @@ them get a group of their own, so you draw that fighter's box in the same group.
 
 ## Labelling by hand
 
-**Tool: X-AnyLabeling** (free, runs locally on Windows, reads and writes the LabelMe JSON that
-`prelabel.py` writes). Get the Windows release from its GitHub releases page
-(github.com/CVHub520/X-AnyLabeling) and install it outside `.venv-live` and `.venv-lab`.
-labelme reads the same files if you prefer it. I couldn't open either program here, so check the
-round trip on the first 5 frames (step 4 below) before doing the rest.
+**Tool: X-AnyLabeling 4.3.4** (free, runs locally, reads and writes the LabelMe JSON that
+`prelabel.py` writes). Installed 2 Dec 2026: the Windows **CPU** build
+(`X-AnyLabeling-v4.3.4-Windows-CPU-Setup.exe`, SHA-256 checked against the release's
+SHA256SUMS.txt), per user, no admin, in `%LOCALAPPDATA%\Programs\X-AnyLabeling`, outside both
+venvs. CPU because our pre-labels come from `prelabel.py`; the CUDA builds only speed up
+X-AnyLabeling's own auto-label models. Uninstall: Windows Settings > Apps > X-AnyLabeling.
+Checked here on the 20 trial frames: the pre-labels open, and its save format (rectangles as 4
+corners, a top-level `"checked"`) builds the same YOLO labels as the pre-label files.
 
-1. *File > Open Dir*: `data/pose/frames`. Each image opens with its `.json` pre-labels.
-   Load `pose/labels.txt` as the label list so names are picked, not typed.
+1. Open it with **`pose\label.bat`** (or `pose\label.bat data\pose_trial\frames`): it opens
+   `data/pose/frames` with `pose/labels.txt` as the label list (names are picked, not typed; other
+   names are refused), doesn't copy images into the `.json` (`--nodata`) and doesn't update
+   itself. Each image opens with its `.json` pre-labels. Opening and flipping through frames saves
+   nothing; auto-save (on by default) only saves a frame you changed.
 2. For **every fighter whose body is at least about half visible**, you included:
    - a **rectangle** around the whole body including the head, without the blade, labelled with
      the blade type (`fighter_katana` ... `fighter_unknown`);
@@ -68,8 +74,10 @@ round trip on the first 5 frames (step 4 below) before doing the rest.
      place it and tick **difficult**. If you can't judge it, leave the point out.
    - Dual wield: hilt and tip of the blade in the **right** hand only.
 3. Tantos: a `thrown_tanto` or `landed_tanto` rectangle with `hilt` and `tip` points in the same group.
-4. **Save every frame with Ctrl+S, even when you changed nothing.** A frame counts as labelled
-   once its `.json` has been saved after pre-labelling. After the first 5 frames, run
+4. **Save every frame with Ctrl+S, even when you changed nothing**, or set its Status (bottom
+   left) to **Passed** (Ctrl+Alt+K toggles it). A frame counts as labelled once its `.json` has
+   been saved after pre-labelling or is marked Passed. Ctrl+Shift+D jumps to the next frame that
+   isn't marked yet. After the first 5 frames, run
    `.venv-lab\Scripts\python pose\build_dataset.py` and check that it reports 5 labelled frames,
    the boxes you drew and no warnings.
 5. A frame that isn't gameplay (menu, desktop, loading screen, white flash): move its `.jpg` and

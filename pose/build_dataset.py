@@ -60,7 +60,9 @@ def parse(doc, name, warn):
         if r["label"] not in C.CLASSES:
             warn(f"{name}: unknown box label '{r['label']}': skipped")
             continue
-        (ax, ay), (bx, by) = r["points"][:2]
+        # 2 points (LabelMe, prelabel.py) or 4 corners (X-AnyLabeling saves rectangles that way)
+        xs, ys = [q[0] for q in r["points"]], [q[1] for q in r["points"]]
+        ax, ay, bx, by = min(xs), min(ys), max(xs), max(ys)
         k = np.zeros((len(C.KPTS), 3), np.float32)
         for p in pts:
             if p["label"] not in C.KPTS:

@@ -141,13 +141,15 @@ def shapes_hash(shapes):
 
 def reviewed(json_path, state):
     """Has a labelling tool saved this .json since pre-labelling? (its time stamp or shapes
-    changed, or flags.checked is true). state = prelabel.json's entry for the frame (or None:
-    not written by prelabel.py, so it's yours)."""
+    changed, or it is marked checked: X-AnyLabeling's top-level "checked": true from
+    Ctrl+Alt+K, or the image flag flags.checked). state = prelabel.json's entry for the frame
+    (or None: not written by prelabel.py, so it's yours)."""
     if state is None:
         return True
     doc = json.loads(pathlib.Path(json_path).read_text(encoding="utf-8"))
     return (pathlib.Path(json_path).stat().st_mtime_ns != state.get("mtime_ns")
             or shapes_hash(doc.get("shapes", [])) != state.get("hash")
+            or doc.get("checked") is True
             or bool((doc.get("flags") or {}).get("checked")))
 
 
