@@ -46,6 +46,66 @@ every fighter.** The drawings are in `debug/pose_prelabel/pose_trial/`.
 Every pre-labelled box is `fighter_unknown`; you set the blade type. Blades with no box around
 them get a group of their own, so you draw that fighter's box in the same group.
 
+## Labelling with label_tool (recommended)
+
+**`pose\label_tool.bat`** (or `pose\label_tool.bat data\pose_trial\frames`) opens
+`pose/label_tool.py`, a small labeller made for this dataset (PySide6, runs on `.venv-live` or
+`.venv-lab`). It reads and writes the same `.json` files as X-AnyLabeling, so you can switch
+between the two at any time. It works one fighter at a time and always shows the next step in
+big text at the top. The panel on the right lists the fighters in the frame and which points each
+one has. What to label (which fighters, where each point goes) is the same as in the
+X-AnyLabeling section below.
+
+![label_tool on a real frame](img/label_tool_window.png)
+
+For each fighter:
+1. **Drag a box** around the whole body and head, **not** the blade.
+2. **Pick the class** with a number key (table below).
+3. **Click the points** in the order asked: head, chest, hips, left hand, right hand, hilt, tip
+   (left and right are the character's own). Pre-labelled points show a yellow ring: Enter or S
+   keeps them, a click puts the point where you clicked, and dragging adjusts it.
+4. **N** goes to the next fighter. **Enter** marks the frame done and opens the next one.
+
+Group IDs are set for you: new fighters get 1, 2, 3...; **M** makes the fighter yours (group 99,
+the group your pre-labelled blade is already in). A pre-labelled blade with no box around it
+shows a red **"needs a box"** ring. N highlights it, and the next box you draw goes to that blade's
+group. A box drawn around a pre-labelled hilt joins that blade's group automatically. Right
+after drawing, G moves the box to another group.
+
+| Key | What it does |
+| --- | --- |
+| drag | box around a fighter (whole body + head, not the blade) |
+| 1 2 3 4 5 6 7 | `fighter_katana`, `_katana_dual`, `_katana_iai`, `_tachi`, `_tachi_onehand`, `_tanto`, `_unknown` |
+| T / L | `thrown_tanto` / `landed_tanto` (then only hilt + tip) |
+| click | place the point asked for; **Shift+click** = hidden (saved as `difficult`, drawn hollow) |
+| H | hidden: the next click places the point as hidden (or marks the ringed point hidden) |
+| S / Enter | keep the ringed pre-labelled point, or skip a point you can't place (left out) |
+| Backspace | undo the last step |
+| Esc | stop this fighter (a box with no class keeps `fighter_unknown`) |
+| M | this fighter is me (group 99) / not me |
+| G | right after drawing: move the box to another group |
+| N | next fighter (goes to a blade that needs a box first) |
+| click a shape, drag | select; move a point; resize a box by an edge or corner; Ctrl+drag moves a whole box |
+| 1-7 / T / L on a selected box | set its class and walk its points again |
+| Delete / Shift+Delete | remove the selected shape / the whole fighter |
+| Ctrl+Z | undo |
+| **Enter** | **frame done**: saves and marks it checked, then the next frame |
+| PgDn / PgUp | next / previous frame (saves changes, doesn't mark the frame done) |
+| J | jump to the next frame not done yet |
+| X X | not gameplay: moves the `.jpg` and `.json` to `frames_skipped/` |
+| wheel, right drag, F | zoom at the cursor, pan, fit |
+| V | magnifier around the cursor on / off |
+| F1 | all keys |
+
+The tool writes a `.json` only when you changed something, or when you press Enter on a frame
+that isn't done yet. A frame with nothing to fix becomes done with Enter (top-level
+`"checked": true`), and flipping through frames with PgDn writes nothing. The bottom line shows
+"123 / 601 done", counted the same way `build_dataset.py` counts them. If a blade still has no
+box, the first Enter warns you; press Enter again to finish anyway (those points stay out of
+the dataset). Rectangles are saved as 2 corners, or as 4 if the file came from X-AnyLabeling;
+both build the same labels (checked with `tests/verify/label_tool_check.py`, which labels a copy
+of the trial set with scripted clicks and keys).
+
 ## Labelling by hand
 
 **Tool: X-AnyLabeling 4.3.4** (free, runs locally, reads and writes the LabelMe JSON that
