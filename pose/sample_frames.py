@@ -22,6 +22,7 @@ meta.json ("tags": ["christmas"]) and ask for them with --want christmas=80.
     python pose/sample_frames.py                           # 600 frames -> data/pose/
     python pose/sample_frames.py --n 20 --out data/pose_trial --per-video 60 --blade-frames 4
     python pose/sample_frames.py --want christmas=80 --blade-frames 100
+    python pose/sample_frames.py --videos data/video/ext_*.mp4 --upscale-to 2560   # small clips
 
 Output: <out>/frames/*.jpg (native resolution, JPEG q95; a 2552x1432 frame is ~0.5-1 MB, so 600
 frames are well under 1 GB) and <out>/sample.json (where each frame came from, its tags,
@@ -222,7 +223,17 @@ def select(cands, n, max_share, min_gap, empty_share, want, blade_limit, rng):
     return [cands[i] for i in chosen]
 
 
-def save(sel, out, paths, post):
+def upscale(bgr, width):
+    """Lanczos up to `width` (only if smaller): fighters then appear at the size they have in your
+    2560-wide live frames, so the native 640 crops of build_dataset.py match the live detector.
+    No AI super-resolution: it would invent blade edges that you'd then label and train on."""
+    h, w = bgr.shape[:2]
+    if not width or w >= width:
+        return bgr, None
+    return cv2.resize(bgr, (width, round(h * width / w)), interpolation=cv2.INTER_LANCZOS4), [w, h]
+
+
+def save(sel, out, paths, post, upscale_to=0):
     fdir = out / "frames"
     fdir.mkdir(parents=True, exist_ok=True)
     caps, total = {}, 0
@@ -237,15 +248,21 @@ def save(sel, out, paths, post):
             if not ok:
                 post(f"  could not re-read {c['source']} frame {c['frame']}, skipped")
                 continue
+            bgr, small = upscale(bgr, upscale_to)
             cv2.imwrite(str(fdir / name), bgr, [cv2.IMWRITE_JPEG_QUALITY, 95])
             meta = C.video_meta(vp)
         else:
             name = "bf_" + c["source"]
-            shutil.copy2(C.P.FRAMES / c["source"], fdir / name)
+            bgr, small = upscale(cv2.imread(str(C.P.FRAMES / c["source"])), upscale_to)
+            if small:
+                cv2.imwrite(str(fdir / name), bgr, [cv2.IMWRITE_JPEG_QUALITY, 95])
+            else:
+                shutil.copy2(C.P.FRAMES / c["source"], fdir / name)
             meta = {"game_version": "1.4.2", "note": "BladeNet labelled frame (960 wide)"}
         total += (fdir / name).stat().st_size
         items.append({"name": name, "kind": c["kind"], "source": c["source"], "frame": c["frame"],
-                      "t": c["t"], "tags": c["tags"], "width": c["width"], "height": c["height"],
+                      "t": c["t"], "tags": c["tags"], "width": bgr.shape[1], "height": bgr.shape[0],
+                      "upscaled_from": small,
                       "fighters_seen": c["busy"], "game_version": meta.get("game_version"),
                       "control_mode": meta.get("control_mode"), "settings": meta.get("settings")})
     return items, total
@@ -264,6 +281,8 @@ def main():
     ap.add_argument("--empty-share", type=float, default=0.1, help="most frames with no fighter found")
     ap.add_argument("--want", nargs="*", default=[], help="TAG=N, e.g. christmas=80")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--upscale-to", type=int, default=0, metavar="WIDTH",
+                    help="Lanczos-upscale saved frames narrower than this (e.g. 2560); 0 = off")
     ap.add_argument("--force", action="store_true", help="replace an existing sample.json")
     a = ap.parse_args()
 
@@ -292,7 +311,7 @@ def main():
     if len(sel) < a.n:
         print(f"only {len(sel)} frames fit the caps (asked for {a.n}): record more varied footage, "
               f"or loosen --max-share / --min-gap")
-    items, total = save(sel, out, {v.name: v for v in vids}, print)
+    items, total = save(sel, out, {v.name: v for v in vids}, print, a.upscale_to)
     tag_count = {}
     for it in items:
         for t in it["tags"]:

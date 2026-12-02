@@ -114,6 +114,28 @@ several evenings, as the gap report expected. Time your first 20 frames and resc
    `data/heldout` against BladeNet (tip within 10 px), with a config switch so BladeNet stays the
    default unless the new model wins.
 
+## Other people's footage
+
+Any `.mp4` or `.mkv` works: unedited gameplay, HUD visible, not mirrored, ideally 1080p or more
+from the original file (not a YouTube download). Put it in `data\video\ext_<who>_<what>.mp4`
+with a `.meta.json` next to it (`game_version`, `control_mode`, `tags`, or "unknown"), and pass it
+to the sampler with `--videos`. For clips below 2560 wide add `--upscale-to 2560`: a Lanczos
+upscale of the saved frames only, so fighters have their live size in the 640 crops.
+AI super-resolution is not used, because it invents blade edges.
+
+Added 2 Dec 2026 (a pro's clips, shared with permission; game version and settings unknown):
+
+| File | Size | Use |
+| --- | --- | --- |
+| `ext_pro_render_1080p60.mp4` | 1920x1080, 60 fps, 15 Mbit/s, 23 s | good; exported from an editor (94 near-repeated frames and a doubled name tag): skip frames where blades look doubled |
+| `ext_pro_medal_20261130_720p60.mp4` | 1280x720, 60 fps, 10 Mbit/s, 9 s | good |
+| `ext_pro_yt0..3_360p.mp4` | 640x360, 22.5-30 fps, 0.24-0.5 Mbit/s, 1-7 min | YouTube downloads: day/fog/pink maps and new outfits (good variety), but blades are a few pixels wide. Body points are fine; label blade tips only where you can see them. Ask the pro for the original files if they have them |
+
+Take frames from the two good clips with
+`--want 1920x1080=8 1280x720=4`: they are short, so the variety rule otherwise prefers the long
+YouTube clips. The gameplay check lets Roblox's own Esc menu through (seen once in yt0): skip
+such frames when labelling.
+
 ## Scripts
 
 | Script | Env | What it does |
