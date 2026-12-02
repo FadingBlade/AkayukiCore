@@ -1233,7 +1233,9 @@ Run the same comparison for the anticipation net: pretrain on synthetic swing cl
 - [ ] Timing check: `phase` turns 2 exactly when the arc starts on screen, and `tti_ms` reaches 0 at contact.
 - [ ] CRC rejection rate under 1%. If it's higher, check display scaling and turn off any Studio overlay covering the corner.
 
-The Python side (barcode encode/decode, CRC, label format) is tested (test 20: 1,999 of 2,000 noisy frames decoded exactly, 1 rejected, 0 silently wrong). The Luau scripts were written for this doc but could not be run here. The four checks above are how you verify them in Studio.
+The Python side (barcode encode/decode, CRC, label format) was tested in v1 (test 20: 1,999 of 2,000 noisy frames decoded exactly, 1 rejected, 0 silently wrong). The Luau scripts were written for this doc but could not be run here. The four checks above are how you verify them in Studio.
+
+**Implemented (Prompt 9, 2 Dec 2026):** `studio/` holds the reviewed Luau (`studio/lua/`), barcode v2 (12-bit coordinates for a 2560-wide screen, blade type per fighter, clip/arena ids; `studio/framecode.py`, test 20 now also checks 61 vectors encoded by the Luau in Studio), capture, overlay check, dataset build in the `pose/` layout, the seed SwingLibrary generator and the A/B/C/D script. The step-by-step list, with all four checks above and all 6 blades, is `studio/CHECKLIST.md`. The code blocks in 13.2-13.5 are the design versions (also in `reference_code/`).
 
 ## 14. Code optimisation
 
