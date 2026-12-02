@@ -21,12 +21,13 @@ import json
 import math
 import pathlib
 import shutil
+import signal
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 
-from PySide6.QtCore import QPointF, QRectF, Qt  # noqa: E402
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer  # noqa: E402
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap  # noqa: E402
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow,  # noqa: E402
                                QVBoxLayout, QWidget)
@@ -381,7 +382,7 @@ class Labeller(QMainWindow):
         self.setCentralWidget(w)
         self.resize(1600, 950)
 
-        self.i, self.fr, self.W, self.H = -1, None, 1, 1
+        self.i, self.fr, self.W, self.H, self.img_ok = -1, None, 1, 1, False
         self.reset_steps()
         if self.names:
             j = None
@@ -423,8 +424,9 @@ class Labeller(QMainWindow):
         self.fr = Frame(self.fdir / self.names[j])
         img = QImage(str(self.fr.img))
         self.reset_steps()
-        if img.isNull():
-            self.msg = f"{self.fr.img.name} can't be opened"
+        self.img_ok = not img.isNull()
+        if not self.img_ok:
+            self.msg = f"{self.fr.img.name} can't be opened: X X moves it to frames_skipped"
             self.canvas.set_image(None)
         else:
             self.W, self.H = img.width(), img.height()
@@ -447,8 +449,8 @@ class Labeller(QMainWindow):
         self.load(j)
 
     def done_next(self):
-        if self.fr.error:
-            self.msg = self.fr.error
+        if self.fr.error or not self.img_ok:
+            self.msg = self.fr.error or f"{self.fr.img.name} can't be opened: X X moves it to frames_skipped"
             return
         nb = [g for g in self.boxless() if g is not None]
         if nb and not self.enter_armed:
@@ -519,7 +521,7 @@ class Labeller(QMainWindow):
 
     def boxless(self):
         return sorted((k for k, d in self.groups().items() if d["box"] is None and d["pts"] and k is not None),
-                      key=lambda k: (k == OWN, k))
+                      key=lambda k: (k == OWN, not isinstance(k, int), k if isinstance(k, int) else 0, str(k)))
 
     def new_gid(self):
         ids = [s.get("group_id") for s in self.shapes]
@@ -909,7 +911,9 @@ class Labeller(QMainWindow):
             self.enter_armed = False
         if self.drag is not None:
             return                                    # finish the drag first
-        if k == Qt.Key_F1:
+        if k == Qt.Key_Escape and self.canvas.help.isVisible():
+            self.canvas.help.hide()
+        elif k == Qt.Key_F1:
             self.canvas.help.setVisible(not self.canvas.help.isVisible())
             self.canvas.place_help()
         elif self.fr is None:
@@ -934,6 +938,8 @@ class Labeller(QMainWindow):
             self.canvas.fit()
         elif k == Qt.Key_V:
             self.canvas.mag = not self.canvas.mag
+        elif k == Qt.Key_X:
+            self.skip_frame()
         elif self.fr.error:
             self.msg = self.fr.error
         elif k in (Qt.Key_Return, Qt.Key_Enter):
@@ -961,8 +967,6 @@ class Labeller(QMainWindow):
             self.skip()
         elif k == Qt.Key_Delete:
             self.delete(shift)
-        elif k == Qt.Key_X:
-            self.skip_frame()
         else:
             return
         self.refresh()
@@ -1157,6 +1161,13 @@ def main(argv=None):
     app = QApplication.instance() or QApplication(sys.argv[:1])
     w = Labeller(fdir, a.start)
     w.showMaximized()
+    # Ctrl+C in a terminal, or Stop in the launcher (akayuki.py; its sitecustomize sends the same
+    # interrupt): close the window, which saves a changed frame. The timer lets Python run the
+    # handler while Qt's event loop waits.
+    signal.signal(signal.SIGINT, lambda *_: w.close())
+    tick = QTimer()
+    tick.timeout.connect(lambda: None)
+    tick.start(250)
     return app.exec()
 
 

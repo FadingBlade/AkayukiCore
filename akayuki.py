@@ -190,6 +190,12 @@ GROUPS = [
                                    ("tracking clip", ["--clip"])]),
                    Choice("Order", [("hardest", []), ("newest", ["--newest"]), ("oldest", ["--oldest"])]),
                    Flag("Also show frames you already confirmed", ["--review"])]),
+        Card("pose_label", "Pose labeller",
+             "Label fighters for the pose model: box, blade type, 7 points, one fighter at a time. "
+             "Enter = frame done; F1 lists the keys.",
+             "pose/label_tool.py", env="lab",
+             opts=[Choice("Frames", [("full set", ["data/pose/frames"]),
+                                     ("trial set", ["data/pose_trial/frames"])])]),
         Card("bn_train", "BladeNet: train", "Retrain the sword finder after labelling.",
              "tools/akayuki_bladenet.py", ["train"], env="lab", needs={"gpu"},
              opts=[Flag("Ignore self-training labels", ["--no-pseudo"]),
