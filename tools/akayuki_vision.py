@@ -1239,6 +1239,10 @@ class Tracker:
         self.en_track = deque(maxlen=12)
         self.blades = BladeTracks()       # every enemy blade, followed frame to frame
         self.ema_turn = 0.0
+        # recorder v2 (akayuki_recorder.py): also pack a VIS_DIM row for EVERY reading (not only
+        # the 4/s coach tick). Off unless a recorder switches it on, so the tick rows don't change.
+        self.per_frame = False
+        self.frame_row = None
         self._reset()
 
     def _reset(self):
@@ -1482,9 +1486,60 @@ class Tracker:
                        "own_turn": own_turn, "own_turn_smooth": self.ema_turn,
                        "en_turn": en_turn, "dead": dead, "t": t, "names": r.get("names", []),
                        "tag_bare": bare, "status": status}
+        if self.per_frame:
+            self.frame_row = self._frame_row(own, en, en2, focus, seen_now, names, bare, status, own_turn,
+                                             tip_v, en_turn, en_v, r["hit"], clash, conf, death_now, landed_now)
         self.prev_own = own or (self.prev_own if ok_dt else None)
         self.prev_en = en
         self.prev_t = t
+
+    @staticmethod
+    def _frame_row(own, en, en2, focus, seen_now, names, bare, status, own_turn, tip_v, en_turn, en_v,
+                   hit, clash, conf, death_now, landed_now):
+        """one VIS_DIM row for this reading alone: the same columns as snapshot(), as if the
+        tick held just this reading (seen = 0/1, peaks = this reading's values)"""
+        a = np.zeros(VIS_DIM, np.float32)
+        if own:
+            a[VI["own_seen"]] = 1.0
+            a[VI["own_tip_x"]], a[VI["own_tip_y"]] = own["tip"]
+            a[VI["own_hilt_x"]], a[VI["own_hilt_y"]] = own["hilt"]
+            a[VI["own_sin"]], a[VI["own_cos"]] = math.sin(own["angle"]), math.cos(own["angle"])
+            a[VI["own_turn_mean"]] = own_turn
+        gap = 1.0
+        if en:
+            a[VI["en_seen"]] = 1.0
+            a[VI["en_x"]], a[VI["en_y"]] = en["x"], en["y"]
+            a[VI["en_sin"]], a[VI["en_cos"]] = math.sin(2 * en["angle"]), math.cos(2 * en["angle"])
+            a[VI["en_tip_x"]], a[VI["en_tip_y"]] = en["tip"]
+            a[VI["en_hilt_x"]], a[VI["en_hilt_y"]] = en["hilt"]
+            a[VI["en_tip_vx"]], a[VI["en_tip_vy"]] = en["v_tip"]
+            a[VI["en_track_age"]] = min(en["age"], 10.0)
+            if en.get("near") is not None:
+                a[VI["en_near"]] = en["near"]
+            if en.get("gap") is not None:
+                gap = min(gap, en["gap"])
+        a[VI["blade_gap"]] = gap
+        if focus is not None:
+            a[VI["tag_x"]], a[VI["tag_y"]] = focus
+        if en2 is not None:
+            a[VI["en2_seen"]] = 1.0
+            a[VI["en2_x"]], a[VI["en2_y"]] = en2["x"], en2["y"]
+            a[VI["en2_sin"]], a[VI["en2_cos"]] = math.sin(2 * en2["angle"]), math.cos(2 * en2["angle"])
+        a[VI["own_turn_peak"]], a[VI["own_tip_speed"]] = own_turn, tip_v
+        a[VI["en_turn_peak"]], a[VI["en_speed_peak"]] = en_turn, en_v
+        a[VI["hit"]], a[VI["clash"]], a[VI["death"]], a[VI["landed"]] = hit, clash, death_now, landed_now
+        a[VI["thr_count"]] = len(conf)
+        a[VI["en_count"]] = len(seen_now)
+        a[VI["tag_count"]] = min(1.0, len(names) / 6.0)
+        a[VI["tag_bare"]] = bare
+        for th in conf:
+            s = VI["thr_0"] + int(((th["angle"] + math.pi / 8) % (2 * math.pi)) // (math.pi / 4))
+            a[s] = max(a[s], th["close"])
+        a[VI["thr_max"]] = a[VI["thr_0"]:VI["thr_7"] + 1].max()
+        if status in STATUS_NAMES.values():
+            a[VI[status]] = 1.0
+        a[VI["tags_known"]] = 1.0
+        return a
 
     def snapshot(self):
         with self.lock:
@@ -1757,7 +1812,7 @@ class VisionTrack(threading.Thread):
     """Reads frames from a ScreenSource ~20 times a second and keeps a Tracker up to date."""
 
     def __init__(self, monitor=1, hz=30, source=None, collect_dir=None, collect_every=4.0,
-                 collect_max=1500, video_path=None, video_width=960, stage_timer=None):
+                 collect_max=1500, video_path=None, video_width=960, stage_timer=None, recorder=None):
         super().__init__(daemon=True)
         # per-stage times (read / track / loop), printed once a second; off unless asked for
         # (stage_timer=True or AKAYUKI_STAGE_TIMER=1). See akayuki_timing.py and bench/.
@@ -1783,6 +1838,10 @@ class VisionTrack(threading.Thread):
         self.halt = threading.Event()
         self.reader = FrameReader()
         self.track = Tracker()
+        # recorder v2 (akayuki_recorder.Recorder, coach --rec-v2): one on_reading() call per
+        # reading, with that reading's own VIS_DIM row. None = off (nothing changes).
+        self.recorder = recorder
+        self.track.per_frame = recorder is not None
         # a blade may go unseen for ~2 readings before its track ends, however slow the rate
         self.track.blades.coast = max(TRACK_COAST, 2.0 / hz)
         # the full depth model, asked only in confusing moments (desktop NVIDIA GPU only)
@@ -1825,6 +1884,12 @@ class VisionTrack(threading.Thread):
                 self.track.feed(t, res)
                 if tm is not None:
                     c2 = time.perf_counter()
+                rec = self.recorder
+                if rec is not None:
+                    rec.on_reading(t, arr, res, self.track.frame_row, self.track.latest)
+                    if tm is not None:
+                        c3 = time.perf_counter()
+                        tm.add("record", (c3 - c2) * 1e3)
                 if self.helper is not None:
                     self._ask_helper(t)
                 if self.video is not None:

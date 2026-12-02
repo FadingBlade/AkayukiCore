@@ -1124,6 +1124,12 @@ class Session:
         self.record_video = True  # save the session's footage (data/video/) for re-reading
         self.stamp = None       # session name stamp, shared by the .npz and its video
         self.video_note = ""
+        # recorder v2 (--rec-v2, akayuki_recorder.py): per-reading states.npz, attack clips, hard
+        # frames, meta.json in data/sessions/<date>_<n>/, NEXT TO the .npz + video above
+        self.rec_v2 = False
+        self.rec_meta = {}        # control_mode / game_version from the command line
+        self.rec = None
+        self.rec_note = ""
         self.gpu_note = ""      # --gpu light / full (apply_gpu_mode), shown in the feed and report
         self.duel = DUEL.load() if (DUEL and not laptop) else None
         self.duel_ok, self.duel_note = False, ""
@@ -1499,9 +1505,23 @@ class Session:
             self.source = VIS.ScreenSource(self.monitor)
             self.source.start()
             vid = self.video_dir / f"session_{self.stamp}.mp4" if self.record_video else None
+            if self.rec_v2:
+                try:
+                    import akayuki_recorder as REC
+                    meta = REC.session_meta(control_mode=self.rec_meta.get("control_mode"),
+                                            game_version=self.rec_meta.get("game_version"),
+                                            vision_hz=self.vision_hz)
+                    meta["legacy"] = {"npz": f"session_{self.stamp}.npz",
+                                      "video": vid.name if vid else None, "laptop": self.laptop}
+                    self.rec = REC.Recorder(REC.new_folder(DATA_DIR), meta, vis_hz=self.vision_hz)
+                    post(f"[recorder v2: {self.rec.dir.relative_to(HERE)}"
+                         + (f"; raw mouse off ({self.rec.mouse_error})" if self.rec.mouse_error else "") + "]")
+                except Exception as e:
+                    self.rec = None
+                    post(f"[recorder v2 not started ({e})]")
             self.vision = VIS.VisionTrack(self.monitor, hz=self.vision_hz, source=self.source,
                                           collect_dir=self.frames_dir if self.collect else None,
-                                          video_path=vid)
+                                          video_path=vid, recorder=self.rec)
             self.vision.start()
         # cursor tracker and (impact frames last only ~0.1 s) a fast flash watcher ~40x/s, each
         # in its own process so they don't hold up the vision
@@ -1573,6 +1593,8 @@ class Session:
                             vis_warned = True
                             post(f"[vision stopped ({self.vision.error})]")
                         for ev_t, kind in self.vision.take_events():
+                            if self.rec is not None:
+                                self.rec.event(ev_t, kind)
                             i_ev = int(round((ev_t - start_pc) / TICK))
                             if kind == "death":
                                 # the death's own flash is not a hit you landed
@@ -1586,6 +1608,8 @@ class Session:
                                 self._add_event(i_ev, 1, f"landed: {kind}", marks, times, post)
                         self._duel_step(vrow, a, mouse[-1])
                     if m:
+                        if self.rec is not None:
+                            self.rec.event(time.perf_counter(), "mark_good" if m > 0 else "mark_bad")
                         self._count(m)
                         self.events.append((len(frames) - 1, m, "manual"))
                         post(f"[{fmt(t)}] marked {'GOOD' if m > 0 else 'BAD'} (manual)")
@@ -1665,6 +1689,19 @@ class Session:
                         self.video_note = f"not saved ({rec.error})"
                 except Exception as e:
                     self.video_note = f"not saved ({e})"
+            if self.rec is not None:
+                try:
+                    self.vision.join(timeout=2)       # no reading may arrive while it closes
+                    src = self.source
+                    s = self.rec.close({"capture": dict(self.rec.meta.get("capture", {}),
+                                        backend=getattr(src, "backend", None),
+                                        grab_fps=round(float(getattr(src, "fps", 0) or 0), 1))})
+                    self.rec_note = (f"{s['readings']} readings in {self.rec.dir.relative_to(HERE)}: "
+                                     f"states {s['states_bytes'] / 1e6:.1f} MB, {s['clips']} attack clips "
+                                     f"{s['clips_bytes'] / 1e6:.0f} MB, {s['hard_frames']} hard frames "
+                                     f"{s['hard_bytes'] / 1e6:.0f} MB" + (f"; error: {s['error']}" if s['error'] else ""))
+                except Exception as e:
+                    self.rec_note = f"not saved ({e})"
             if self.source is not None:
                 self.source.stop()
         if len(frames) >= 10:
@@ -1831,6 +1868,8 @@ class Session:
             L += ["", "## How reliable this session's readings were"]
             chk, _ = event_check(ev_k, self.vision_arr)
             L += [f"- {t}" for t in chk] or ["- Not enough events to cross-check."]
+            if self.rec_note:
+                L.append(f"- Recorder v2: {self.rec_note}.")
             if self.video_note:
                 L.append(f"- Session video: {self.video_note}. Re-read it after a better BladeNet "
                          "with  python tools/akayuki_reread.py")
@@ -2903,6 +2942,12 @@ def main():
                     help="terminal output only (the default now; kept so old commands still work)")
     ap.add_argument("--no-collect", action="store_true",
                     help="don't save frames with enemies to data/blade_frames/ for the blade labeller")
+    ap.add_argument("--rec-v2", action="store_true",
+                    help="recorder v2 (design 8.1): also save per-reading states.npz, attack clips, hard "
+                         "frames and meta.json in data/sessions/<date>_<n>/ (the .npz and video are unchanged)")
+    ap.add_argument("--control-mode", choices=("free", "lock-on"),
+                    help="with --rec-v2: the control mode you play in (free = swing without lock-on)")
+    ap.add_argument("--game-version", help="with --rec-v2: game version (default: assets/recorder_profile.json)")
     ap.add_argument("--no-video", action="store_true",
                     help="don't save the session's footage to data/video/ (it lets "
                          "akayuki_reread.py redo old sessions when the vision improves)")
@@ -2968,6 +3013,15 @@ def main():
         return
     sess.collect = not args.no_collect
     sess.record_video = not args.no_video
+    if args.rec_v2:
+        import akayuki_recorder as REC
+        mode = args.control_mode or REC.load_profile().get("control_mode")
+        if not mode:
+            print("--rec-v2 needs the control mode: add --control-mode free (swing without lock-on) "
+                  "or --control-mode lock-on, or set control_mode in assets/recorder_profile.json.")
+            return
+        sess.rec_v2 = True
+        sess.rec_meta = {"control_mode": mode, "game_version": args.game_version}
     sess.gpu_note = gpu_note
     if args.gpu == "light" and not args.laptop and not args.train_only:
         sess.live_models_to_cpu()

@@ -1,0 +1,27 @@
+{
+ "about": "Recorder v2 settings copied into every session's meta.json (tools/akayuki_recorder.py). Edit when anything changes; coach flags --control-mode / --game-version override. control_mode: 'free' (swing without lock-on) or 'lock-on'; null = the coach asks for --control-mode.",
+ "game_version": "1.4.4",
+ "control_mode": null,
+ "settings": {
+  "text_size": "100%",
+  "aim_dot": "custom (own); colour profile in assets/dot_profile.json (python tools/akayuki_dot_calib.py)",
+  "tanto_outline": true,
+  "invert_look": false,
+  "invert_swing": false,
+  "display": "borderless 2560x1440",
+  "fps_cap": 180
+ },
+ "sensitivity": {
+  "mouse_dpi": 3600,
+  "roblox_camera": 0.33,
+  "akayuki_mouse": 1.40,
+  "akayuki_side_to_side": 1.40,
+  "akayuki_up_down": 1.40,
+  "akayuki_draw": 1.30,
+  "akayuki_throw": null,
+  "source": "user, 2 Dec 2026 (in-game SENSITIVITY screen)"
+ },
+ "px_per_count": null,
+ "ping_ms": null,
+ "parry_offset_ms": null
+}

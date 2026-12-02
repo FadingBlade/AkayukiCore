@@ -99,7 +99,7 @@ bar (own and opponent's) with a stagger flag, ping and score digits by template 
 and an offline event-feed reader (OCR + fuzzy match + voting across frames). Detect mirrored
 or cut footage and skip it. Assume in-game text size 100% and warn if it differs; read the 1v1
 rating from name tags.
-Done when: on data/video/session_20261126_011156.mp4 with hand-checked events in
+Done when: on data/heldout/session_20261126_011156.mp4 (moved there in task 5d) with hand-checked events in
 data/heldout/session_20261126_011156_events.csv (I write this file first: time, kind, side), hits taken and hits dealt
 are each >= 90% found with no more than 1 false event per minute, and the live readers cost
 < 1 ms per frame together.

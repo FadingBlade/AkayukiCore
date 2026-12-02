@@ -3,6 +3,8 @@ Bench stages = the live vision pipeline, exactly what VisionTrack.run calls per 
 
     read   FrameReader.read(frame, t=t)      (screen reading: shrink, rule readers, BladeNet, RangeNet)
     track  Tracker.feed(t, reading)          (smoothing, blade tracks, events)
+    record Recorder.on_reading(...)          (recorder v2, only with recorder=...: per-reading row,
+                                              keys, raw mouse, clip ring crop, hard-frame check)
 
 With split=True, parts of `read` are timed too, by wrapping the reader's own methods on this
 instance (the code itself is not changed):
@@ -26,7 +28,7 @@ NET = ("_motion", "_enemy_crops", "_learned_steel")
 
 
 class Pipeline:
-    def __init__(self, split=False):
+    def __init__(self, split=False, recorder=None):
         import akayuki_vision as V
         import torch
         self.V = V
@@ -36,6 +38,8 @@ class Pipeline:
         # same coasting VisionTrack sets for its 30/s readings
         self.track.blades.coast = max(V.TRACK_COAST, 2.0 / 30)
         self.split = split
+        self.recorder = recorder                # akayuki_recorder.Recorder or None
+        self.track.per_frame = recorder is not None
         self.parts = {}                         # part -> ms in the current frame
         cuda = torch.cuda.is_available() and str(self.reader.dev).startswith("cuda")
         self._sync = torch.cuda.synchronize if cuda else (lambda: None)
@@ -82,6 +86,11 @@ class Pipeline:
         self.track.feed(t, res)
         c2 = time.perf_counter()
         ms = {"read": (c1 - c0) * 1e3, "track": (c2 - c1) * 1e3}
+        if self.recorder is not None:
+            # live passes the grabber's BGRA frame; the bench has the decoded BGR one
+            self.recorder.on_reading(t, bgr if bgr is not None else rgb[..., ::-1], res,
+                                     self.track.frame_row, self.track.latest)
+            ms["record"] = (time.perf_counter() - c2) * 1e3
         if self.split:
             for k in ("read.prep", "read.rules", "read.bladenet", "read.range"):
                 ms[k] = self.parts.get(k, 0.0)

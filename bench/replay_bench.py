@@ -5,7 +5,7 @@ Tracker.feed, see bench/stages.py) over a recorded session video, as fast as it 
 reports p50 / p95 per stage. Also saves what the pipeline produced (events + one row per 0.25 s
 coach tick) so a speed change can be checked for "outputs match".
 
-    python replay_bench.py data/video/session_20261126_011156.mp4
+    python replay_bench.py data/heldout/session_20261126_011156.mp4      (held-out session, moved there in task 5d)
     python replay_bench.py <video> --split            also time the parts of read (prep, rules, BladeNet, RangeNet)
     python replay_bench.py <video> --limit 600        first 600 frames only (quick try)
     python replay_bench.py <video> --out bench/after.json
@@ -49,12 +49,18 @@ def env_info():
     return info
 
 
-def run(video, limit=None, split=False, post=print):
+def run(video, limit=None, split=False, post=print, record_dir=None):
     video = pathlib.Path(video)
     times = np.load(video.with_suffix(".times.npy"))
     if limit:
         times = times[:limit]
-    pipe = S.Pipeline(split=split)
+    rec = None
+    if record_dir is not None:
+        import akayuki_recorder as R
+        meta = R.session_meta(control_mode="bench", game_version="bench")
+        meta["bench_video"] = video.name
+        rec = R.Recorder(record_dir, meta, vis_hz=30)
+    pipe = S.Pipeline(split=split, recorder=rec)
     timer = T.StageTimer(keep_all=True)
     events, rows = [], []
     t_first = float(times[0])
@@ -69,13 +75,22 @@ def run(video, limit=None, split=False, post=print):
         for k, v in ms.items():
             timer.add(k, v)
         timer.add("read+track", ms["read"] + ms["track"])
+        if rec is not None:
+            timer.add("read+track+record", ms["read"] + ms["track"] + ms["record"])
         for et, kind in pipe.take_all_events():
             events.append([round(et - t_first, 3), kind])
+            if rec is not None and kind != "clash":      # the coach hands the recorder the same events
+                rec.event(et, kind)
         n = i + 1
         if n % 1000 == 0:
             post(f"  {n}/{len(times)} frames, {n / (time.perf_counter() - w0):.0f} frames/s")
     rows.append(pipe.snapshot())
     wall = time.perf_counter() - w0
+    rec_sum = None
+    if rec is not None:
+        c0 = time.perf_counter()
+        rec_sum = rec.close()
+        rec_sum["close_s"] = round(time.perf_counter() - c0, 2)
     rows = np.asarray(rows, np.float32)
     rows_q = np.round(rows, 3)
     out = {
@@ -97,6 +112,8 @@ def run(video, limit=None, split=False, post=print):
         },
         "date": time.strftime("%Y-%m-%d %H:%M"),
     }
+    if rec_sum is not None:
+        out["recorder"] = rec_sum
     return out, events, rows
 
 
@@ -114,10 +131,20 @@ def main(argv=None):
     ap.add_argument("--split", action="store_true", help="also time the parts of FrameReader.read")
     ap.add_argument("--limit", type=int, help="only the first N frames")
     ap.add_argument("--out", default=str(ROOT / "bench" / "baseline.json"))
+    ap.add_argument("--record", action="store_true", help="also run recorder v2 (tasks 5a-5c) per frame")
     a = ap.parse_args(argv)
     a.video = " ".join(a.video)
+    key = f"py{'.'.join(platform.python_version().split('.')[:2])}" + ("+split" if a.split else "") + \
+        (f"+limit{a.limit}" if a.limit else "")
+    rec_dir = None
+    if a.record:
+        rec_dir = pathlib.Path(a.out).parent / "runs" / f"rec_{pathlib.Path(a.video).stem}_{key}"
+        if rec_dir.exists():
+            import shutil
+            shutil.rmtree(rec_dir)
+        rec_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    res, events, rows = run(a.video, a.limit, a.split)
+    res, events, rows = run(a.video, a.limit, a.split, record_dir=rec_dir)
     print(f"\n{res['video']}: {res['frames']} frames {res['frame_size']}, "
           f"{res['video_seconds']} s of video in {res['wall_seconds']} s  (Python {res['env']['python']})")
     print(f"pipeline: {res['pipeline']}")
@@ -131,10 +158,11 @@ def main(argv=None):
     data = json.loads(out.read_text()) if out.exists() else {}
     data.setdefault("about", "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session "
                              "video (PyTorch resize path), not live 2560-wide frames")
-    key = f"py{'.'.join(res['env']['python'].split('.')[:2])}" + ("+split" if a.split else "") + \
-        (f"+limit{a.limit}" if a.limit else "")
     slot = data.setdefault("videos", {}).setdefault(pathlib.Path(a.video).stem, {})
-    prev = slot.get(key)
+    prev = slot.get(key)                # without --record: the same run last time
+    if a.record:
+        print(f"recorder: {res['recorder']}")
+        key += "+rec"                   # stored apart; compared with the run WITHOUT the recorder
     if prev:
         same = prev["outputs"]["events_sha1"] == o["events_sha1"] and \
             prev["outputs"]["rows_sha1_3dp"] == o["rows_sha1_3dp"]

@@ -11,6 +11,9 @@ layout is defined in one place:
         laptop/             FP16 ONNX copies for laptop mode
       data/
         sessions/           one .npz per coach session (what the models train on)
+          <date>_<n>/       recorder v2 (coach --rec-v2): states.npz, clips/, hard_frames/, meta.json
+          legacy_meta.json  game version / control mode of the sessions recorded before recorder v2
+        heldout/            sessions NEVER trained on (npz + video + times); training globs skip it
         video/              the footage of each session (for re-reading)
         blade_frames/       frames for the blade labeller + labels.json (+ motion/ maps)
         range/              distance learning: depth teacher, RangeNet samples, helper frames
@@ -40,6 +43,8 @@ DEPTH_MODEL = MODELS / "depth_anything"     # Depth Anything V2 Small (Apache-2.
 
 DATA = ROOT / "data"
 SESSIONS = DATA / "sessions"
+HELDOUT = DATA / "heldout"                         # held-out sessions: never train on these
+LEGACY_META = SESSIONS / "legacy_meta.json"        # tags of the pre-recorder-v2 sessions
 VIDEO = DATA / "video"
 FRAMES = DATA / "blade_frames"
 RANGE_DATA = DATA / "range"                       # distance learning: depth teacher, RangeNet samples

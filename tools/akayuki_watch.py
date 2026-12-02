@@ -115,14 +115,55 @@ def _dot_masks(a):
     return fill, ring
 
 
+# The aim dot is customised by each player (1.4.4), so its colours can come from a calibrated
+# profile: assets/dot_profile.json, written by tools/akayuki_dot_calib.py from YOUR current dot.
+# No profile file = the constants above (cyan fill, red ring), exactly as before.
+
+def load_dot_profile(path=None):
+    """the calibrated profile dict, or None (then the built-in colours are used)"""
+    import json
+    import pathlib
+    p = pathlib.Path(path) if path else pathlib.Path(__file__).resolve().parent.parent / "assets" / "dot_profile.json"
+    try:
+        prof = json.loads(p.read_text(encoding="utf-8"))
+        return prof if prof.get("colors") else None
+    except Exception:
+        return None
+
+
+def _profile_masks(a, prof):
+    """masks from a calibrated profile: (fill, ring or None). a: B, G, R order."""
+    out = {}
+    for c in prof["colors"]:
+        lo = np.array([max(0, v - c["tol"]) for v in c["bgr"]], np.int16)
+        hi = np.array([min(255, v + c["tol"]) for v in c["bgr"]], np.int16)
+        m = (a[..., 0] >= lo[0]) & (a[..., 0] <= hi[0]) & (a[..., 1] >= lo[1]) & (a[..., 1] <= hi[1])             & (a[..., 2] >= lo[2]) & (a[..., 2] <= hi[2])
+        out[c["role"]] = m if c["role"] not in out else (out[c["role"]] | m)
+    return out.get("fill"), out.get("ring")
+
+
 class DotFinder:
     """Finds the cursor dot in one full-resolution BGR(A) frame. Looks near where it last
-    was first (fast), then falls back to scanning the whole frame."""
+    was first (fast), then falls back to scanning the whole frame.
 
-    def __init__(self):
+    profile: a calibrated colour profile (akayuki_dot_calib.py); "auto" (default) loads
+    assets/dot_profile.json if it exists, else the built-in cyan / red colours are used."""
+
+    def __init__(self, profile="auto"):
         self.last = None            # (x, y) in pixels
+        self.profile = load_dot_profile() if profile == "auto" else profile
+        if self.profile is not None:
+            pr = self.profile
+            area = float(pr.get("fill_area_px", 40))
+            # sampled every 2nd pixel: a quarter of the fill area; accept 30% .. 3x of it
+            self._min_pix = max(3, int(0.3 * area / 4))
+            self._max_pix = max(self._min_pix + 4, int(3.0 * area / 4))
+            self._need_ring = any(c["role"] == "ring" for c in pr["colors"])
+            self._min_ring = max(2, int(0.25 * float(pr.get("ring_area_px", 16)) / 4))
 
     def find(self, arr):
+        if self.profile is not None:
+            return self._find_profile(arr)
         h, w = arr.shape[:2]
         if self.last is not None:
             r = max(80, int(0.18 * w))
@@ -168,6 +209,70 @@ class DotFinder:
             if len(fx) >= DOT_MIN_PIX:
                 return float(fx.mean() + fx0), float(fy.mean() + fy0)
             return float(cx), float(cy)
+        return None
+
+    # ---- calibrated profile (any colours; ring optional)
+    def _find_profile(self, arr):
+        h, w = arr.shape[:2]
+        if self.last is not None:
+            r = max(80, int(0.18 * w))
+            x0, y0 = max(0, int(self.last[0]) - r), max(0, int(self.last[1]) - r)
+            x1, y1 = min(w, int(self.last[0]) + r), min(h, int(self.last[1]) + r)
+            hit = self._scan_profile(arr[y0:y1, x0:x1])
+            if hit is not None:
+                self.last = (hit[0] + x0, hit[1] + y0)
+                return self.last
+        hit = self._scan_profile(arr)
+        self.last = hit
+        return hit
+
+    def _scan_profile(self, sub):
+        pr = self.profile
+        step = 2
+        s = sub[::step, ::step]
+        fill, _ = _profile_masks(s, pr)
+        ys, xs = np.nonzero(fill)
+        if len(xs) < self._min_pix:
+            return None
+        rad = max(2.0, float(pr.get("radius_px", 6)))
+        cs = max(3, int(round(rad / step)))           # grid cell: about half a dot across (sampled px)
+        gh, gw = s.shape[0] // cs + 2, s.shape[1] // cs + 2
+        grid = np.bincount((ys // cs) * gw + (xs // cs), minlength=gh * gw).reshape(gh, gw)
+        # every 3x3-cell window (holds a whole dot wherever it falls) and the 7x7 cells around it:
+        # a dot is a dot-sized blob of its colour with (almost) nothing of that colour around it,
+        # so colour that also fills the scenery (big patches) is skipped
+        c = np.pad(np.cumsum(np.cumsum(grid, 0), 1), ((1, 0), (1, 0)))
+
+        def box(k):
+            out = np.zeros_like(grid)
+            r = k // 2
+            y0 = np.clip(np.arange(gh) - r, 0, gh)
+            y1 = np.clip(np.arange(gh) + r + 1, 0, gh)
+            x0 = np.clip(np.arange(gw) - r, 0, gw)
+            x1 = np.clip(np.arange(gw) + r + 1, 0, gw)
+            out[:] = c[y1][:, x1] - c[y0][:, x1] - c[y1][:, x0] + c[y0][:, x0]
+            return out
+        near, wide = box(3), box(7)
+        ok = (near >= self._min_pix) & (near <= self._max_pix) & (wide <= 1.3 * near + 2) & (grid > 0)
+        cand = np.argwhere(ok)
+        if not len(cand):
+            return None
+        cand = cand[np.argsort(-near[ok])][:12]
+        pad = max(8, int(3 * rad))
+        for gy, gx in cand:
+            sel = (np.abs(ys // cs - gy) <= 1) & (np.abs(xs // cs - gx) <= 1)
+            if not sel.any():
+                continue
+            ix, iy = int(xs[sel].mean() * step), int(ys[sel].mean() * step)
+            fy0, fx0 = max(0, iy - pad), max(0, ix - pad)
+            win = sub[fy0:iy + pad, fx0:ix + pad]
+            f2, ring = _profile_masks(win, pr)
+            if self._need_ring and (ring is None or int(ring.sum()) < 4 * self._min_ring):
+                continue
+            fy, fx = np.nonzero(f2)
+            if len(fx) < self._min_pix:
+                continue
+            return float(fx.mean() + fx0), float(fy.mean() + fy0)
         return None
 
 
