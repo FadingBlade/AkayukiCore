@@ -317,6 +317,34 @@ def save(sel, out, paths, post, upscale_to=0, upscale_external=0):
     return items, total
 
 
+def set_aside_old(out, keep, post):
+    """--force over an earlier sample: frames of the old sample that aren't in the new one move to
+    <out>/frames_old_sample/ (with their .json), unless you already worked on them (saved or
+    marked Passed since pre-labelling): those stay and are still labelled and trained on."""
+    fdir, dst = out / "frames", out / "frames_old_sample"
+    state = {}
+    if (out / "prelabel.json").exists():
+        state = json.loads((out / "prelabel.json").read_text(encoding="utf-8"))["frames"]
+    moved, kept = 0, []
+    for img in sorted(fdir.glob("*.jpg")):
+        if img.name in keep:
+            continue
+        jp = img.with_suffix(".json")
+        if jp.exists() and C.reviewed(jp, state.get(img.name)):
+            kept.append(img.name)
+            continue
+        dst.mkdir(exist_ok=True)
+        for p in (img, jp):
+            if p.exists():
+                shutil.move(str(p), str(dst / p.name))
+        moved += 1
+    if moved:
+        post(f"{moved} frames of the earlier sample moved to {dst}")
+    if kept:
+        post(f"{len(kept)} frames of the earlier sample kept because you worked on them: "
+             + ", ".join(kept[:5]) + (" ..." if len(kept) > 5 else ""))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n", type=int, default=600)
@@ -368,6 +396,7 @@ def main():
         print(f"only {len(sel)} frames fit the caps (asked for {a.n}): record more varied footage, "
               f"or loosen --max-share / --min-gap")
     items, total = save(sel, out, {v.name: v for v in vids}, print, a.upscale_to, a.upscale_external)
+    set_aside_old(out, {it["name"] for it in items}, print)
     tag_count = {}
     for it in items:
         for t in it["tags"]:
