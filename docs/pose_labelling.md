@@ -129,7 +129,7 @@ Added 2 Dec 2026 (a pro's clips, shared with permission; game version and settin
 | --- | --- | --- |
 | `ext_pro_render_1080p60.mp4` | 1920x1080, 60 fps, 15 Mbit/s, 23 s | good; exported from an editor (94 near-repeated frames and a doubled name tag): skip frames where blades look doubled |
 | `ext_pro_medal_20261130_720p60.mp4` | 1280x720, 60 fps, 10 Mbit/s, 9 s | good |
-| `ext_pro_yt0..3_360p.mp4` | 640x360, 22.5-30 fps, 0.24-0.5 Mbit/s, 1-7 min | YouTube downloads: day/fog/pink maps and new outfits (good variety), but blades are a few pixels wide. Body points are fine; label blade tips only where you can see them. Ask the pro for the original files if they have them |
+| `ext_pro_yt0..3_360p.mp4` | 640x360, 22.5-30 fps, 0.24-0.5 Mbit/s, 1-7 min; yt0 "Katana vs Iai 2" and yt1 "KATANA vs IAI 1" = game 1.4.0, yt2 "Ya" and yt3 "Ya 2" = game 1.4.1 | YouTube downloads: day/fog/pink maps and new outfits (good variety), but blades are a few pixels wide. Body points are fine; label blade tips only where you can see them. Ask the pro for the original files if they have them |
 
 Take frames from the two good clips with
 `--want 1920x1080=8 1280x720=4`: they are short, so the variety rule otherwise prefers the long
