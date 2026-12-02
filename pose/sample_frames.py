@@ -22,7 +22,13 @@ meta.json ("tags": ["christmas"]) and ask for them with --want christmas=80.
     python pose/sample_frames.py                           # 600 frames -> data/pose/
     python pose/sample_frames.py --n 20 --out data/pose_trial --per-video 60 --blade-frames 4
     python pose/sample_frames.py --want christmas=80 --blade-frames 100
-    python pose/sample_frames.py --videos data/video/ext_*.mp4 --upscale-to 2560   # small clips
+    python pose/sample_frames.py --videos "data/video/raw_*.mkv" "data/video/ext_*.mp4"   # * works in PowerShell too
+    python pose/sample_frames.py --no-external             # leave other people's clips out
+
+Other people's footage (data/video/ext_*.mp4 / .mkv, shared with permission) is part of the default
+set when the clip has a .meta.json (game version, permission note). Its frames are Lanczos-upscaled
+to --upscale-external wide (default 2560) so fighters have the size they have in your live frames;
+your own footage is only upscaled with --upscale-to.
 
 Output: <out>/frames/*.jpg (native resolution, JPEG q95; a 2552x1432 frame is ~0.5-1 MB, so 600
 frames are well under 1 GB) and <out>/sample.json (where each frame came from, its tags,
@@ -46,11 +52,34 @@ import common as C  # noqa: E402
 import cv2  # noqa: E402
 
 
-def default_videos():
+def is_external(path):
+    """someone else's clip (data/video/ext_*), shared with permission"""
+    return pathlib.Path(path).name.startswith("ext_")
+
+
+def expand(patterns):
+    """--videos entries: paths or * patterns (PowerShell passes * to Python unexpanded)"""
+    out = []
+    for p in patterns:
+        hits = sorted(glob.glob(p)) if glob.has_magic(p) else [p]
+        if not hits:
+            print(f"no video matches {p}")
+        out += [h for h in hits if not h.endswith((".json", ".npy"))]
+    return out
+
+
+def default_videos(external=True):
     vids = sorted(glob.glob(str(C.P.VIDEO / "raw_*.mkv")) + glob.glob(str(C.P.VIDEO / "raw_*.mp4")))
     for ext in ("mkv", "mp4"):
         vids += sorted(glob.glob(str(C.P.SESSIONS / "*" / f"*.{ext}")))
     vids += sorted(glob.glob(str(C.P.VIDEO / "session_*.mp4")))
+    if external:
+        for ext in ("mp4", "mkv"):
+            for v in sorted(glob.glob(str(C.P.VIDEO / f"ext_*.{ext}"))):
+                if pathlib.Path(v).with_suffix(".meta.json").exists():
+                    vids.append(v)
+                else:
+                    print(f"{pathlib.Path(v).name}: no .meta.json (permission, game version), skipped")
     # a clip and its shrunk copy (raw_<time>__crf14.mkv, bench/record_raw.py --shrink) are the
     # same footage: keep one of them, the original while it exists
     out, seen = [], set()
@@ -233,7 +262,7 @@ def upscale(bgr, width):
     return cv2.resize(bgr, (width, round(h * width / w)), interpolation=cv2.INTER_LANCZOS4), [w, h]
 
 
-def save(sel, out, paths, post, upscale_to=0):
+def save(sel, out, paths, post, upscale_to=0, upscale_external=0):
     fdir = out / "frames"
     fdir.mkdir(parents=True, exist_ok=True)
     caps, total = {}, 0
@@ -248,7 +277,7 @@ def save(sel, out, paths, post, upscale_to=0):
             if not ok:
                 post(f"  could not re-read {c['source']} frame {c['frame']}, skipped")
                 continue
-            bgr, small = upscale(bgr, upscale_to)
+            bgr, small = upscale(bgr, max(upscale_to, upscale_external if is_external(vp) else 0))
             cv2.imwrite(str(fdir / name), bgr, [cv2.IMWRITE_JPEG_QUALITY, 95])
             meta = C.video_meta(vp)
         else:
@@ -283,6 +312,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--upscale-to", type=int, default=0, metavar="WIDTH",
                     help="Lanczos-upscale saved frames narrower than this (e.g. 2560); 0 = off")
+    ap.add_argument("--upscale-external", type=int, default=2560, metavar="WIDTH",
+                    help="Lanczos-upscale frames of other people's clips (ext_*) narrower than this; 0 = off")
+    ap.add_argument("--no-external", action="store_true", help="leave other people's clips (ext_*) out")
     ap.add_argument("--force", action="store_true", help="replace an existing sample.json")
     a = ap.parse_args()
 
@@ -295,7 +327,11 @@ def main():
     for w in a.want:
         k, _, v = w.partition("=")
         want[k] = int(v or 0)
-    vids = [pathlib.Path(v) for v in a.videos] if a.videos else default_videos()
+    vids = [pathlib.Path(v) for v in (expand(a.videos) if a.videos else default_videos(not a.no_external))]
+    if a.videos and a.no_external:
+        vids = [v for v in vids if not is_external(v)]
+    if not vids and not a.blade_frames:
+        sys.exit("no videos to scan")
     held = [v for v in vids if C.is_heldout(v)]
     vids = [v for v in vids if not C.is_heldout(v)]
     if held:
@@ -311,7 +347,7 @@ def main():
     if len(sel) < a.n:
         print(f"only {len(sel)} frames fit the caps (asked for {a.n}): record more varied footage, "
               f"or loosen --max-share / --min-gap")
-    items, total = save(sel, out, {v.name: v for v in vids}, print, a.upscale_to)
+    items, total = save(sel, out, {v.name: v for v in vids}, print, a.upscale_to, a.upscale_external)
     tag_count = {}
     for it in items:
         for t in it["tags"]:

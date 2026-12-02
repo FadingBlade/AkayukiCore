@@ -112,8 +112,11 @@ several evenings, as the gap report expected. Time your first 20 frames and resc
 2. **Sample:** `.venv-lab\Scripts\python pose\sample_frames.py --n 600 --blade-frames 100 --want christmas=80 tanto=40`
    (frames: about 0.66 MB each at 2552x1432, so about 0.4 GB). The held-out session
    `20261126_011156` and its BladeNet frames are always left out. Legacy 960-wide session videos
-   are scanned too; leave them out with `--videos data/video/raw_*.mkv ...` once you have enough
-   raw footage.
+   are scanned too; leave them out once you have enough raw footage with
+   `--videos "data/video/raw_*.mkv" "data/video/ext_*.mp4"` (quotes keep the `*` for the script,
+   which expands it itself, so it works in PowerShell). The pro clips (`data\video\ext_*`) are in
+   the default set and upscaled to 2560 wide; `--no-external` leaves them out. Sampling again
+   over an existing set needs `--force`, which replaces it: only do that before you label.
 3. **Pre-label:** `.venv-lab\Scripts\python pose\prelabel.py` (about 0.2 s per frame), then look
    at `debug/pose_prelabel/pose/_contact_sheet.jpg`.
 4. **Label** as described above.
@@ -126,9 +129,11 @@ several evenings, as the gap report expected. Time your first 20 frames and resc
 
 Any `.mp4` or `.mkv` works: unedited gameplay, HUD visible, not mirrored, ideally 1080p or more
 from the original file (not a YouTube download). Put it in `data\video\ext_<who>_<what>.mp4`
-with a `.meta.json` next to it (`game_version`, `control_mode`, `tags`, or "unknown"), and pass it
-to the sampler with `--videos`. For clips below 2560 wide add `--upscale-to 2560`: a Lanczos
-upscale of the saved frames only, so fighters have their live size in the 640 crops.
+with a `.meta.json` next to it (`game_version`, `control_mode`, `tags`, or "unknown"). The
+sampler then takes it by default (a clip without `.meta.json` is skipped with a note) and
+Lanczos-upscales its saved frames to 2560 wide (`--upscale-external`, 0 = off), so fighters have
+their live size in the 640 crops. Checked 2 Dec on all 6 pro clips: the gameplay check reads them
+(4-23 menu/death frames dropped per YouTube clip), and 24 sampled 640x360 frames came out 2560x1440.
 AI super-resolution is not used, because it invents blade edges.
 
 Added 2 Dec 2026 (a pro's clips, shared with permission; settings unknown; the render and Medal
