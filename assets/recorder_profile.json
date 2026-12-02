@@ -13,6 +13,8 @@
  },
  "sensitivity": {
   "mouse_dpi": 3600,
+  "counts_per_inch": 3600,
+  "counts_per_inch_source": "best estimate = the G HUB setting (Logitech G502 HERO at 3600 DPI), not measured. Two hand ruler runs (2 Dec: -4.3% at 10 cm, -14.4% at 20 cm) disagreed with each other, so they were hand error, not the mouse; the ruler check (akayuki_mouse_raw.py --known-cm) is optional.",
   "roblox_camera": 0.33,
   "akayuki_mouse": 1.40,
   "akayuki_side_to_side": 1.40,

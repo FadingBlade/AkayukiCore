@@ -43,10 +43,12 @@ All in `.venv-live`, Roblox borderless 2560x1440, TEXT SIZE 100%, TANTO OUTLINE 
    First 5 s on the desktop (counts and pynput should agree if Windows pointer speed is 10/20 with
    "Enhance pointer precision" off), then click into Roblox and keep moving: pynput goes wrong when
    the game locks the cursor, the raw counts keep counting.
-   ```powershell
-   .venv-live\Scripts\python tools\akayuki_mouse_raw.py --known-cm 10 --dpi 3600
-   ```
-   Move exactly 10 cm right along a ruler and stop: the result must be within 2%.
+
+   Counts per inch are NOT calibrated: `assets/recorder_profile.json` uses the G HUB setting (3600)
+   as the best estimate (your 2 Dec ruler runs disagreed with each other, so they measured the hand,
+   not the mouse). The ruler check stays available but is optional:
+   `.venv-live\Scripts\python tools\akayuki_mouse_raw.py --known-cm 10 --dpi 3600 --runs 3`
+   (one steady slide per run, hold still 4 s, lift back to 0).
 2. **Aim-dot calibration** (and again whenever you change the dot):
    ```powershell
    .venv-live\Scripts\python tools\akayuki_dot_calib.py --live --seconds 6

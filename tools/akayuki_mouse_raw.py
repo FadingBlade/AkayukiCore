@@ -21,6 +21,8 @@ import sys
 import threading
 import time
 
+import numpy as np
+
 WM_INPUT = 0x00FF
 RIDEV_INPUTSINK = 0x00000100
 RID_INPUT = 0x10000003
@@ -197,27 +199,58 @@ def compare(seconds):
               "(1.000 with pointer speed 10/20 and Enhance pointer precision off, on the desktop)")
 
 
-def known(cm, dpi):
+STILL_S = 4.0            # known-distance check: this long without movement = the move is over
+
+
+def known(cm, dpi, run=None):
+    """one known-distance run -> counts along x (sign dropped), or None if no move came"""
     raw = RawMouse().start()
     if raw.error:
         sys.exit(f"raw input: {raw.error}")
-    print(f"move the mouse {cm} cm to the right along a ruler, then hold still for 2 s ...")
-    still, lastx = 0.0, None
+    expect = cm / 2.54 * dpi
+    tag = f"run {run}: " if run else ""
+    print(f"{tag}move the mouse {cm:g} cm to the right along a ruler in one steady slide, "
+          f"then hold still for {STILL_S:g} s ...")
+    still, lastx, t0 = 0.0, None, time.time()
     while True:
         time.sleep(0.25)
         tx, ty = raw.total
-        if tx != 0 and tx == lastx:
+        if time.time() - t0 > 180:
+            raw.stop()
+            print(f"{tag}no {cm:g} cm move seen in 3 minutes (counts so far x {tx}, y {ty})")
+            return None
+        # a small bump while lining the mouse up doesn't end it: wait for at least half the distance
+        if abs(tx) >= 0.5 * expect and tx == lastx:
             still += 0.25
-            if still >= 2.0:
+            if still >= STILL_S:
                 break
         else:
             still = 0.0
         lastx = tx
     raw.stop()
-    expect = cm / 2.54 * dpi
-    err = (tx - expect) / expect * 100
-    print(f"counts x {tx}, y {ty}; expected {expect:.0f} for {cm} cm at {dpi} DPI: {err:+.1f}% "
-          f"({'OK, within 2%' if abs(err) <= 2 else 'more than 2% off: check DPI and the distance'})")
+    err = (abs(tx) - expect) / expect * 100
+    print(f"{tag}counts x {tx}, y {ty}; expected {expect:.0f} for {cm:g} cm at {dpi:g} DPI: {err:+.1f}% "
+          f"({'OK, within 2%' if abs(err) <= 2 else 'more than 2% off'}); "
+          f"= {abs(tx) / (cm / 2.54):.0f} counts per inch")
+    return abs(tx)
+
+
+def known_runs(cm, dpi, runs):
+    got = []
+    for k in range(1, runs + 1):
+        if k > 1:
+            print("lift the mouse back to the 0 mark (lifting doesn't count) ...")
+            time.sleep(4.0)
+        c = known(cm, dpi, k if runs > 1 else None)
+        if c is not None:
+            got.append(c)
+    if len(got) > 1:
+        cpi = np.array(got) / (cm / 2.54)
+        spread = (cpi.max() - cpi.min()) / cpi.mean() * 100
+        print()
+        print(f"{len(got)} runs: {', '.join(f'{v:.0f}' for v in cpi)} counts per inch; "
+              f"median {np.median(cpi):.0f} ({(np.median(cpi) - dpi) / dpi * 100:+.1f}% vs {dpi:g} DPI), "
+              f"spread {spread:.1f}% ({'consistent' if spread <= 2 else 'runs disagree: the moves differ, not the mouse'})")
 
 
 def main():
@@ -226,10 +259,11 @@ def main():
     ap.add_argument("--seconds", type=float, default=10)
     ap.add_argument("--known-cm", type=float, help="known distance check (cm along a ruler)")
     ap.add_argument("--dpi", type=float, default=3600)
+    ap.add_argument("--runs", type=int, default=1, help="with --known-cm: repeat the move this many times")
     ap.add_argument("--selftest", action="store_true", help="register, run 1 s, stop (no movement needed)")
     a = ap.parse_args()
     if a.known_cm:
-        known(a.known_cm, a.dpi)
+        known_runs(a.known_cm, a.dpi, a.runs)
     elif a.compare:
         compare(a.seconds)
     else:
