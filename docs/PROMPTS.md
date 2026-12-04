@@ -50,6 +50,14 @@ Done when: docs/gap_report.md exists and every tests/verify script was run or ex
 
 ## Phase 1: the coach (nothing sent to the game)
 
+**Status and order (4 Dec 2026).** Done: 0, 1, 3a-3b (labelling tools; training waits for my
+labels), 5, 9. Open: 3c (train the fighter model once I've labelled), 4, 2 (reduced, after 3c),
+6, 7, 8. Order from here: **4 now** (in parallel with my labelling), then 3c, then 6, then 7 and 8.
+Prompt 6 needs 3c (keypoints for zones) and 4 (blood bar and poise for contact labels); Prompt 7
+needs 4 and 6; Prompt 8 needs 6. Code for 6 can be written before then, but its metrics can't.
+Training, the replay bench and anything with my recordings run on my PC (GPU, data, Studio);
+cloud threads get the code and the LFS data except the videos (see .lfsconfig).
+
 ### Prompt 1: environments and baseline (effort: MEDIUM)
 ```
 Context: design sections 3, 10 and 12.1; reference_code/setup_envs.bat, replay_bench.py, helpers.py.
@@ -120,7 +128,11 @@ Report: sizes and timings, then stop.
 ### Prompt 6: labeller and anticipation network (effort: HIGH)
 ```
 Context: design sections 5, 0c, 13.6 and tests t9c, t17, t18; sessions in data/sessions,
-held-out session in data/heldout.
+held-out session in data/heldout. Needs Prompt 3c (fighter keypoints) and Prompt 4 (blood bar,
+poise). Contacts follow docs/game_notes.md: bleed start, killed outright (head/chest), bled out,
+clash. A swing with no contact is a miss (not a feint). Gate first: tests/verify/t9c passes on
+the real labeller. Training in .venv-lab with bfloat16 autocast; torch.compile only if
+bench/compile.json-style checks show it helps.
 Task: Run the auto-labeller (contact, zone, time to contact, miss, dash masking) over my
 sessions, then train the anticipation net (zone, tip path 150 ms ahead, time to contact,
 16-number summary) in .venv-lab, with training on clips cut short so it answers early.
@@ -132,7 +144,9 @@ Report: metrics table and what to do about any failures, then stop.
 
 ### Prompt 7: session report (effort: MEDIUM)
 ```
-Context: design sections 1 (priority 1), 8.5 and 12 (idea 5).
+Context: design sections 1 (priority 1), 8.5 and 12 (idea 5). Needs Prompts 4 and 6. Extend my
+existing report (tools/akayuki_coach.py write_report, advice_log, exchanges) rather than replacing it;
+add how I died (killed outright vs bled out) and limbs cut per opponent (docs/game_notes.md).
 Task: Build report.py that turns a session folder into an HTML report: a poise timeline per round
 (red-zone time, which actions filled it, wipes near the opponent), stagger punish rate, reaction time from the
 opponent's readable tell to my defence, timing error per zone, zones I hit and get hit in,

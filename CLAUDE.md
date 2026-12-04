@@ -24,7 +24,7 @@
 - Game facts come from docs/game_notes.md and design sections 0d-0f (official Trello and patch notes, game v1.4.4).
   Tag every recorded session with the game version and control mode (lock-on or not).
 - Record and test with fixed settings: TEXT SIZE 100%, my own custom aim dot (never assume a
-  colour; recalibrate the dot finder whenever I change it), TANTO OUTLINE on, invert look/swing off,
+  colour; recalibrate the dot finder whenever I change it), TANTO OUTLINE on, chat bubbles off, invert look/swing off,
   borderless 2560x1440 at 180 fps. Store all of them in meta.json. The bot never throws the Tanto until its key is
   confirmed and added to the whitelist.
 - Coach mode sends no input to the game at all.
