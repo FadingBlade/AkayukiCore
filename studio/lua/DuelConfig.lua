@@ -48,6 +48,8 @@ C.WALK = 14                           -- GUESS: base walk speed (studs/s)
 C.DASH = {speed = 52, time = 0.16, recharge = 2.6}                        -- GUESS
 C.KICK = {range = 3.6, push = 7, stun = 0.35, cooldown = 0.9}             -- GUESS
 C.WIPE_STUN = 1.3                     -- NOTES: wipe = unstoppable stunning animation (length GUESS)
+C.WIPE_RAISE = 0.45                   -- GUESS: the blade is raised high this long at the start of a wipe
+C.BOW = {time = 1.4, lean = 0.55}     -- GUESS: G bow, seconds and waist lean (rad)
 C.THRUST = {time = 0.16, reach = 1.6}                                     -- GUESS
 C.DRAW_CUT = {time = 0.14, minSwipe = 140}                                -- GUESS: swipe px needed to start a draw-cut
 C.CALM_DRAW = 0.6                     -- NOTES: X calm draw, no poise cost (time GUESS)
@@ -92,7 +94,15 @@ C.LOOK = {
 	trailLife = 0.28, trailFrom = 0.12, trailColor = Color3.fromRGB(255, 40, 40),   -- GUESS by eye
 	sayaColor = Color3.fromRGB(80, 14, 18),
 	bloodColor = Color3.fromRGB(190, 10, 20),
+	spurt = 2.5,              -- GUESS: seconds a fresh stump spurts
 }
+-- fluid steering (GUESS, tune by feel): turn rate aims for gain x remaining angle (rad/s per rad), capped at
+-- the blade's turn; reaches the cap in `rise` s and brakes `brake` times faster than it speeds up
+C.STEER = {gain = 14, rise = 0.06, brake = 2.5}
+-- body animation in code (GUESS, radians / studs): stance knee bend, torso twist toward the blade, leans
+C.ANIM = {hip = 0.3, knee = 0.6, drop = 0.12, stagger = 0.1, relaxed = 0.25, twist = 0.7, lean = 0.06,
+	swingLean = 0.1, dashLean = 0.22, flinch = 0.3, wobble = 0.12, kick = 1.25, kickTime = 0.35,
+	fall = 0.5}               -- fall = seconds of the death fall
 -- kill feed XP as shown in the footage (Wounded +8XP, Severed +25XP, Killed +200XP); cosmetic only
 C.XP = {wounded = 8, severed = 25, killed = 200}
 -- bot names: common Japanese family names (the game's NPCs use clan-style names)

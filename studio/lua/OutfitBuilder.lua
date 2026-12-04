@@ -18,6 +18,10 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local rng = Random.new(7)
 local COUNT = 48
+-- BODY (4 Dec 2026): "classic" = the blocky proportions the fighters have in your recording
+-- (raw_20261204_181428: square torso, 1-stud limbs, default head; BodyTypeScale 0, ProportionScale 0,
+-- all scales 1). "varied" = the earlier mix (default body type, height / width / depth varied).
+local BODY = "classic"
 
 local SHIRTS = { --[[ catalog shirt IDs ]] }
 local PANTS = { --[[ catalog pants IDs ]] }
@@ -42,9 +46,14 @@ for i = 1, COUNT do
 		local cloth = Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0, 0.7), rng:NextNumber(0.1, 0.9))
 		d.TorsoColor, d.LeftLegColor, d.RightLegColor = cloth, cloth, cloth
 	end
-	d.HeightScale = rng:NextNumber(0.95, 1.05)
-	d.WidthScale = rng:NextNumber(0.9, 1.0)
-	d.DepthScale = rng:NextNumber(0.9, 1.0)
+	if BODY == "classic" then
+		d.BodyTypeScale, d.ProportionScale = 0, 0
+		d.HeightScale, d.WidthScale, d.DepthScale, d.HeadScale = 1, 1, 1, 1
+	else
+		d.HeightScale = rng:NextNumber(0.95, 1.05)
+		d.WidthScale = rng:NextNumber(0.9, 1.0)
+		d.DepthScale = rng:NextNumber(0.9, 1.0)
+	end
 	local shirt, pants, hair = pick(SHIRTS), pick(PANTS), pick(HAIR)
 	if shirt then d.Shirt = shirt end
 	if pants then d.Pants = pants end

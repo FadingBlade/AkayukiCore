@@ -22,7 +22,8 @@ Baseplate template):
 | --- | --- |
 | Barcode encoder (v2) | `ReplicatedStorage.SynthCode` (ModuleScript) |
 | Seed swing library (300 rows, marked SEED) | `ReplicatedStorage.SwingLibrary` (ModuleScript) |
-| 6 generic blade models | `ReplicatedStorage.Blades`: Katana, KatanaDual, KatanaIai, Tachi, TachiOneHand, Tanto |
+| 6 generic blade models | `ReplicatedStorage.Blades`: Katana, KatanaDual, KatanaIai, Tachi, TachiOneHand, Tanto (rebuilt 4 Dec evening in the "detailed" style) |
+| Duel clothing (4 Dec evening) | `ReplicatedStorage.DuelOutfit` (ModuleScript); test-hook attributes Claude set were cleared again |
 | Outfit builder (reviewed) | `ServerScriptService.OutfitBuilder` (Script) |
 | Synth driver (reviewed) | `StarterPlayer.StarterPlayerScripts.SynthDriver` (LocalScript) |
 | ~~Plain test arena~~ | `Arena0_Test` / `Weather.TestSnow`: removed 4 Dec, replaced by the 4 arenas below |
@@ -101,7 +102,10 @@ model each (`studio/lua/BladeBuilder.lua`; re-run it to rebuild).
 
 - [ ] Fill `SHIRTS`, `PANTS`, `HAIR`, `HATS`, `FACE` in `studio/lua/OutfitBuilder.lua` with catalog
       IDs you pick (kimonos, armour, plain clothes, masks; some Christmas items until 25 Dec), then
-      reinstall (step 0). With empty lists the 48 rigs differ only in skin, clothes colour and scale.
+      reinstall (step 0). With empty lists the 48 rigs differ only in skin and clothes colour.
+- [ ] Body proportions: `BODY = "classic"` (4 Dec, matched to your recording) gives every rig the
+      blocky proportions, in Synth mode too (no scale variety any more). For more variety in the
+      synthetic data set `BODY = "varied"` (the earlier body type and scales).
 - [ ] Done when: Output says `OutfitBuilder: 48 outfits ..., 0 failed` and 40+ look distinct.
 
 ## 5. SwingLibrary (13.1 step 4)
@@ -245,13 +249,48 @@ render), after "this doesn't feel like the game at all":
 | HUD: 20 dark squares, orange poise line, white dash bars, opponent name at the top, STREAK / BEST, red name tag | Same layout, own plain look |
 | Open snowy plain, tumbled-cube trees (pink and snow-laden), multi-tier castle and halls, grey faceted mountains, overcast day / deep-blue night, pink petals in the air | WorldBuilder arenas above, lighting per arena (attribute `Look`), petals round the camera |
 
+**Third pass, 4 Dec evening** (from `data/video/raw_20261204_181428__crf14.mkv`, 2 min, plus a key log
+of the same 2 minutes: W/A/S/D, Shift x19, R x9, RMB x7, LMB x7, F x4, X x2, Q x2, Space x2, **E x0**):
+
+| In the recording | Now in the trainer |
+| --- | --- |
+| Prompts over the blood bar: "Q lock on to draw" (sheathed, nothing locked), "E take hold of the sword", "calm draw" (X); at the top "Lock-on: looking for an opponent" / "Q lock on" (blade out, no lock), else the target's name | Same prompts and places (`DuelClient` ctx / top text) |
+| You fought for 2 minutes without pressing E; X drew with no E before it | E is optional (hand on the hilt); a draw-cut or X needs lock-on, as the prompt says |
+| Death: the world goes grey, KILLED BY name, YOU a : b THEM | Grey screen (ColorCorrection), plain text card; no copy of the game's brush artwork |
+| Feed: "X is on a 5 streak", "Y ended X's 9 streak" | "You are on a N streak" (3+), "Bot ended your N streak" |
+| Fighters: classic blocky bodies (square torso, 1-stud limbs, default head), dark flat clothes | `OutfitBuilder` BODY = "classic" (BodyTypeScale 0, ProportionScale 0, scales 1; "varied" = before), `DuelOutfit` near-flush kimono, collar, obi, hakama, hair / headband / hood |
+
+Also new:
+- **Keys:** E grab / let go / sheathe, Z unequip, K hip swap (one-handed blades: sword hand and scabbard side
+  swap), L front view, G bow (both bow each round; starts a match from the menu), Tab board (while held),
+  P next arena, H hide the HUD (dot and menu stay). R wipe raises the blade first, then lowers it.
+- **Blades:** `BladeBuilder.lua` STYLE = "detailed" (curved steel in segments, light edge line, habaki,
+  iron tsuba, wrapped grip, pommel; "plain" = before). Same attachments and attributes: SynthDriver
+  and the labels are unchanged. Re-run it in Edit mode after changing it. Scabbards have a mouth ring,
+  end cap and cord.
+- **Animation (code, no uploaded animations, `DuelConfig.ANIM`):** low stance with the blade out, torso
+  turns with the blade, leans into swings and dashes, kick leg, flinch when hit, stagger wobble,
+  breathing, bow, a falling death. The outfit rigs use AnimationConstraint joints: the trainer moves
+  their Attachment0 (same as a Motor6D's C0).
+- **Fluid blade (`DuelConfig.STEER`):** the blade speeds up and slows down instead of turning at one
+  constant rate, and its edge leads the cut.
+- **Clean cuts:** a limb comes off at the part hit (forearm or whole arm), red caps on stump and piece,
+  the stump spurts for 2.5 s, a cut line stays on the body, a bright streak flashes along a slash, the
+  view shakes a little when a cut lands.
+
+Checked in Studio on 4 Dec: everything compiles; bot vs bot and you vs bot run with no errors (kills,
+severs, parries, prompts on screen); 7 joints animated per rig; screen grabs of the side view. **Not**
+checked: the feel with your mouse and keys (the MCP cannot press them), so E / Z / K / L / Tab / P / H
+are tested only as code paths, not by hand. The ANIM and STEER numbers are first guesses.
+
 **Switch mode:** select Workspace, Properties > Attributes > `AkaMode`: `Duel` = the trainer (set now),
 `Synth` = SynthDriver films bot clips (sections 6-9). Then press Play.
 
 **Controls** (game notes): mouse moves the aim dot, the blade follows it, push the dot to the screen edge
-to turn; hold LMB + swipe = draw-cut from the sheath; LMB click with the blade out = thrust; E sheathe /
-draw; X calm draw (no poise cost); Shift dash; F kick; Q or right click lock-on; R wipe; Space jump;
-mouse wheel zoom; G start; M menu (frees the cursor).
+to turn; Q or right click lock-on (needed to draw); hold LMB + swipe = draw-cut from the sheath; LMB
+click with the blade out = thrust; E take hold of the hilt / let go / sheathe; X calm draw (no poise
+cost); Z unequip; K hip swap; R wipe; Shift dash; F kick; Space jump; L front view; Tab board; P next
+arena; H hide UI; mouse wheel zoom; G bow / start; M menu (frees the cursor).
 
 **Menu (M):** your blade, the bot's blade (or random), difficulty Easy / Normal / Hard, first to
 1 / 3 / 5 / 10, You vs bot or Bot vs bot (watch), arena (or random), bot cue (where the bot's next cut
@@ -276,10 +315,12 @@ speed are fitted from one recording by eye.
       poise costs, dash, kick, parry, bot presets). Blade speed counts relative to your body.
 - [ ] Known limits: the left blade of the dual katanas only guards (it never cuts); hits are local
       raycasts, not the game's hitboxes; outfits are plain colours (the footage has dark clothes, masks,
-      hair); the bot's swings come from the SEED SwingLibrary until your Prompt 6 labels exist.
+      hair: now generic kimono / hakama / hair parts, Duel mode only; Synth outfits stay bare); the bot's
+      swings come from the SEED SwingLibrary until your Prompt 6 labels exist. No tanto throw (key unknown).
 - [ ] Test hook (for Claude's checks): workspace attributes `DuelAuto` = `you` / `watch` start a match
       without the menu; `DuelMyBlade`, `DuelBotBlade`, `DuelFirstTo`, `DuelRecord`, `DuelArena`,
-      `DuelDifficulty`, `DuelDebug` (prints hit speeds). Leave them unset for normal play.
+      `DuelDifficulty`, `DuelDebug` (prints hit speeds), `DuelWatchCam` = `side` (watch mode from the
+      side). Leave them unset for normal play (Claude cleared the ones it set).
 
 ---
 

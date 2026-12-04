@@ -14,6 +14,7 @@ local TARGETS = {
 	{"LabelKit.lua", game:GetService("ReplicatedStorage"), "LabelKit", "ModuleScript"},
 	{"SynthDriver.lua", game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"), "SynthDriver", "LocalScript"},
 	{"DuelConfig.lua", game:GetService("ReplicatedStorage"), "DuelConfig", "ModuleScript"},
+	{"DuelOutfit.lua", game:GetService("ReplicatedStorage"), "DuelOutfit", "ModuleScript"},
 	{"DuelFighter.lua", game:GetService("ReplicatedStorage"), "DuelFighter", "ModuleScript"},
 	{"DuelCombat.lua", game:GetService("ReplicatedStorage"), "DuelCombat", "ModuleScript"},
 	{"DuelBot.lua", game:GetService("ReplicatedStorage"), "DuelBot", "ModuleScript"},

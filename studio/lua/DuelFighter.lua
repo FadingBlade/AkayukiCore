@@ -1,11 +1,19 @@
 -- ReplicatedStorage/DuelFighter (ModuleScript). One fighter in the duel trainer: the rig, its blade(s)
--- and the combat state (blood, bleeding, poise, stagger, dashes, sheathed / drawn).
--- The blade is steered by an aim direction (the mouse for you, the BotBrain for the bot); it turns
--- toward it at the blade's maximum turn rate, so fast swings come from the steering, as in the game.
+-- and the combat state (blood, bleeding, poise, stagger, dashes, sheathed / held / drawn / unequipped,
+-- which hip the blade sits on).
+-- The blade is steered by an aim direction (the mouse for you, the BotBrain for the bot); it eases
+-- toward it (accelerates, then slows near the target) up to the blade's maximum turn rate, so fast
+-- swings come from the steering, as in the game, and the edge leads the cut.
+-- The body is animated in code (no uploaded animations): low stance with the blade out, torso twist
+-- toward the blade, lean into swings and dashes, kick, flinch, stagger wobble, breathing, bow.
+-- Clothing comes from DuelOutfit; a slashed limb comes off at the part that was hit, with red stumps.
 -- Rules and numbers: DuelConfig (NOTES = game notes, GUESS = to tune).
 local RS = game:GetService("ReplicatedStorage")
 local Cfg = require(RS:WaitForChild("DuelConfig"))
 local Blades = RS:WaitForChild("Blades")
+local Outfit = require(RS:WaitForChild("DuelOutfit"))
+local Debris = game:GetService("Debris")
+local STUMP = Color3.fromRGB(120, 6, 14)
 
 local F = {}
 F.__index = F
@@ -31,12 +39,33 @@ local function styleTrail(sword, len)
 	if a and tip and hilt then a.Position = hilt.Position:Lerp(tip.Position, Cfg.LOOK.trailFrom) end
 end
 
+-- scabbard: lacquered body (anchored, placed each frame) with a horn mouth ring, an end cap and a cord,
+-- welded to it so they follow
 local function saya(len, parent)
 	local p = Instance.new("Part")
 	p.Name, p.Size, p.Color, p.Material = "Saya", Vector3.new(0.2, 0.24, len + 0.15), Cfg.LOOK.sayaColor, Enum.Material.SmoothPlastic
+	p.Reflectance = 0.12
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	local function deco(name, size, off, color, mat)
+		local d = Instance.new("Part")
+		d.Name, d.Size, d.Color, d.Material = name, size, color, mat or Enum.Material.SmoothPlastic
+		d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.Massless = false, false, false, false, true
+		d.CFrame = p.CFrame * off
+		local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = p, d, d
+		d.Parent = p
+	end
+	local z = p.Size.Z / 2
+	deco("Koiguchi", Vector3.new(0.23, 0.27, 0.08), CFrame.new(0, 0, z - 0.04), Color3.fromRGB(28, 24, 22))
+	deco("Kojiri", Vector3.new(0.22, 0.26, 0.07), CFrame.new(0, 0, -z + 0.035), Color3.fromRGB(40, 36, 32), Enum.Material.Metal)
+	deco("Sageo", Vector3.new(0.035, 0.035, 0.7), CFrame.new(0.11, -0.05, z - 0.45) * CFrame.Angles(0.25, 0, 0),
+		Color3.fromRGB(70, 40, 90), Enum.Material.Fabric)
 	p.Parent = parent
 	return p
+end
+local function showSaya(p, on)
+	if not p then return end
+	p.Transparency = on and 0 or 1
+	for _, d in ipairs(p:GetChildren()) do if d:IsA("BasePart") then d.Transparency = on and 0 or 1 end end
 end
 
 local function ik(hum, chainRoot, effector, target)
@@ -56,6 +85,21 @@ function F.new(rig, bladeKey, name, swordParent)
 	self.hum = rig:FindFirstChildOfClass("Humanoid")
 	self.root = rig:WaitForChild("HumanoidRootPart")
 	if not self.hum:FindFirstChildOfClass("Animator") then Instance.new("Animator").Parent = self.hum end
+	local seed = 0
+	for i = 1, #name do seed += name:byte(i) * i end
+	Outfit.dress(rig, seed + (rig:GetAttribute("OutfitSeed") or 0))   -- same name -> same clothes
+	-- procedural animation: the base offset of each joint. Outfit rigs use AnimationConstraint joints
+	-- (offset = Attachment0.CFrame); older rigs use Motor6D (offset = C0). Same meaning for both.
+	self.motors = {}
+	for _, pn in ipairs({"LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg"}) do
+		local part = rig:FindFirstChild(pn)
+		for _, m in ipairs(part and part:GetChildren() or {}) do
+			if m:IsA("Motor6D") then self.motors[m.Name] = {m, m.C0, "C0"}
+			elseif m:IsA("AnimationConstraint") and m.Attachment0 then
+				self.motors[m.Name] = {m.Attachment0, m.Attachment0.CFrame, "CFrame"}
+			end
+		end
+	end
 	local proto = Blades[self.cfg.model]
 	self.len = proto:GetAttribute("Length") or 3
 	self.sword = proto:Clone()
@@ -64,6 +108,11 @@ function F.new(rig, bladeKey, name, swordParent)
 	self.saya = saya(self.len, swordParent or rig)
 	self.target = Instance.new("Attachment"); self.target.Parent = workspace.Terrain
 	self.ikR = ik(self.hum, rig.RightUpperArm, rig.RightHand, self.target)
+	self.swappable = not proto:GetAttribute("Dual") and not proto:GetAttribute("TwoHanded")   -- K hip swap
+	if self.swappable then
+		self.ikSwap = ik(self.hum, rig.LeftUpperArm, rig.LeftHand, self.target)   -- sword in the left hand
+		self.ikSwap.Enabled = false
+	end
 	if proto:GetAttribute("Dual") then
 		self.sword2 = proto:Clone(); self.sword2.Parent = swordParent or rig
 		styleTrail(self.sword2, self.len)
@@ -75,11 +124,13 @@ function F.new(rig, bladeKey, name, swordParent)
 	end
 	self.body = {}
 	for _, p in ipairs(rig:GetDescendants()) do
-		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart"
+		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" and not p:GetAttribute("Cloth")
 			and not p:IsDescendantOf(self.sword) and not (self.sword2 and p:IsDescendantOf(self.sword2)) then
 			table.insert(self.body, p)
 		end
 	end
+	self.ghost = table.clone(self.body)              -- everything to see through on your own body
+	for _, c in ipairs(Outfit.parts(rig)) do table.insert(self.ghost, c) end
 	self.aim = self.root.CFrame.LookVector          -- current blade direction
 	self.want = self.aim                            -- steered direction
 	self:reset()
@@ -95,12 +146,19 @@ function F:reset()
 	self.staggerUntil, self.stunUntil, self.stuckUntil = 0, 0, 0
 	self.dead, self.deathKind = false, nil
 	self.sheathed = self.cfg.drawCutOnly == true   -- Iai starts in the sheath (draw-cuts only); others drawn
+	self.holding = false            -- E: hand on the hilt (optional before a draw)
+	self.unequipped = false         -- Z: blade put away (no scabbard on the hip, nothing to do)
+	self.side = self.side or 1      -- K: 1 = sword in the right hand (scabbard on the left hip), -1 = swapped
+	self.bowUntil = 0
 	self.drawCutUntil, self.thrustUntil, self.wipeUntil, self.calmUntil = 0, 0, 0, 0
 	self.dashes, self.dashTimer, self.dashUntil, self.dashDir = self.cfg.dashes, 0, 0, Vector3.zero
 	self.kickReady = 0
 	self.hitCooldown = {}
 	self.prevTip, self.prevMid, self.tipVel, self.tipSpeed = nil, nil, Vector3.zero, 0
 	self.turnSpeed = 0
+	self.flinchT = nil
+	if self.marks then for _, m in ipairs(self.marks) do m:Destroy() end end
+	self.marks = {}                 -- stumps, wound marks
 	self:rearm()
 	self.disarmed = false
 	self.lost = nil
@@ -112,8 +170,12 @@ function F:reset()
 	self.allBody = self.body
 	self.aim = self.root.CFrame.LookVector
 	self.want = self.aim
-	if self.ikR then self.ikR.Enabled = true end
+	if self.ikR then self.ikR.Enabled = self.side == 1 end
+	if self.ikSwap then self.ikSwap.Enabled = self.side == -1 end
 	if self.ikL then self.ikL.Enabled = true end
+	showSaya(self.saya, true); showSaya(self.saya2, true)
+	if self.motors then for _, m in pairs(self.motors) do m[1][m[3]] = m[2] end end
+	self.anim = nil
 end
 
 function F:destroy()
@@ -123,6 +185,9 @@ function F:destroy()
 	if self.target2 then self.target2:Destroy() end
 	if self.ikR then self.ikR:Destroy() end
 	if self.ikL then self.ikL:Destroy() end
+	if self.ikSwap then self.ikSwap:Destroy() end
+	if self.motors then for _, m in pairs(self.motors) do m[1][m[3]] = m[2] end end
+	if self.marks then for _, m in ipairs(self.marks) do m:Destroy() end end
 end
 
 function F:now() return os.clock() end
@@ -132,8 +197,10 @@ function F:busy()                                  -- can't swing or act
 	return self.dead or t < self.stunUntil or t < self.wipeUntil or t < self.stuckUntil
 end
 
-function F:shoulder() return self.rig.RightUpperArm.Position end
-function F:handPos() return self.rig.RightHand.Position end
+function F:shoulder() return (self.side == 1 and self.rig.RightUpperArm or self.rig.LeftUpperArm).Position end
+function F:handPos() return (self.side == 1 and self.rig.RightHand or self.rig.LeftHand).Position end
+function F:swordArm() return self.side == 1 and "right_arm" or "left_arm" end
+function F:armed() return not (self.sheathed or self.unequipped or self.disarmed or self.dead) end
 function F:tipPos() return self.sword.Handle.Tip.WorldPosition end
 function F:hiltPos() return self.sword.Handle.Hilt.WorldPosition end
 
@@ -155,49 +222,74 @@ function F:step(dt)
 	local root = self.root.CFrame
 	local t = self:now()
 	local want = self.want
-	if self:busy() and not self.dead then
+	local flourish = t < self.wipeUntil and t < self.wipeUntil - Cfg.WIPE_STUN + Cfg.WIPE_RAISE
+	if flourish then
+		want = (root.UpVector * 0.9 + root.LookVector * 0.35 + root.RightVector * 0.2 * self.side).Unit   -- wipe: blade raised high first
+	elseif self:busy() and not self.dead then
 		want = (root.LookVector * 0.6 - root.UpVector * 0.8).Unit            -- blade lowered while stunned / wiping
 	end
-	local maxTurn = self.cfg.turn * dt * (t < self.drawCutUntil and 1.8 or 1)
+	-- fluid steering: the turn rate rises toward (gain x remaining angle), capped at the blade's maximum,
+	-- and brakes near the target, so swings ease in and out instead of moving at one constant speed
+	local St = Cfg.STEER
+	local maxTurn = self.cfg.turn * (t < self.drawCutUntil and 1.8 or 1)
 	local ang = math.acos(math.clamp(self.aim:Dot(want), -1, 1))
-	if ang > 1e-4 then
-		local a = math.min(1, maxTurn / ang)
-		local newAim = self.aim:Lerp(want, a)
-		if newAim.Magnitude < 1e-3 then newAim = want end
-		newAim = newAim.Unit
-		self.turnSpeed = math.acos(math.clamp(self.aim:Dot(newAim), -1, 1)) / math.max(dt, 1e-3)
-		self.aim = newAim
+	local w = self.turnSpeed
+	local goal = math.min(maxTurn, ang * St.gain)
+	if goal > w then w = math.min(goal, w + maxTurn / St.rise * dt) else w = math.max(goal, w - maxTurn / St.rise * St.brake * dt) end
+	local stepA = math.min(ang, w * dt)
+	if ang > 1e-4 and stepA > 1e-6 then
+		local axis = self.aim:Cross(want)
+		if axis.Magnitude < 1e-4 then axis = root.UpVector:Cross(self.aim) end
+		if axis.Magnitude < 1e-4 then axis = root.RightVector end
+		axis = axis.Unit
+		self.aim = CFrame.fromAxisAngle(axis, stepA):VectorToWorldSpace(self.aim).Unit
+		self.swingDir = axis:Cross(self.aim).Unit                      -- where the blade is moving
+		self.turnSpeed = stepA / math.max(dt, 1e-3)
 	else
 		self.turnSpeed = 0
 	end
-	if self.turnSpeed > 6 then self:addPoise(Cfg.POISE.swingPerRad * self.turnSpeed * dt) end
+	self:animate(dt, t)
+	if self.turnSpeed > 6 and not self:busy() then self:addPoise(Cfg.POISE.swingPerRad * self.turnSpeed * dt) end
 
 	-- scabbards on the hips (always there; the blade goes in when sheathed)
 	local lt = self.rig.LowerTorso.CFrame
 	local sdir = (-lt.LookVector * 0.85 - lt.UpVector * 0.45).Unit
 	local function hip(x) local p = (lt * CFrame.new(x, -0.1, 0.25)).Position; return CFrame.lookAt(p, p + sdir) * CFrame.new(0, 0, 0.9) end
-	self.saya.CFrame = hip(-0.75) * CFrame.new(0, 0, -self.len / 2 + 0.1)
-	if self.saya2 then self.saya2.CFrame = hip(0.75) * CFrame.new(0, 0, -self.len / 2 + 0.1) end
-	if self.disarmed then
-		self.ikR.Enabled = false
-		if self.ikL then self.ikL.Enabled = false end
-	elseif self.dead then
-		self.ikR.Enabled = false
-		if self.ikL then self.ikL.Enabled = false end
+	local hx = -0.75 * self.side                       -- the scabbard sits on the hip opposite the sword hand
+	self.saya.CFrame = hip(hx) * CFrame.new(0, 0, -self.len / 2 + 0.1)
+	if self.saya2 then self.saya2.CFrame = hip(-hx) * CFrame.new(0, 0, -self.len / 2 + 0.1) end
+	local ikMain = self.side == 1 and self.ikR or self.ikSwap
+	local ikOff = self.side == 1 and self.ikSwap or self.ikR
+	if ikOff then ikOff.Enabled = false end
+	local function armsOff() ikMain.Enabled = false; if self.ikL then self.ikL.Enabled = false end end
+	if self.disarmed or self.dead then
+		armsOff()
+	elseif self.unequipped then
+		armsOff()
+		self.sword:PivotTo(CFrame.new(0, -500, 0))     -- put away (Z)
+		if self.sword2 then self.sword2:PivotTo(CFrame.new(0, -500, 0)) end
 	elseif self.sheathed then
-		self.ikR.Enabled = false
-		if self.ikL then self.ikL.Enabled = false end
-		self.sword:PivotTo(hip(-0.75))
-		if self.sword2 then self.sword2:PivotTo(hip(0.75)) end
+		armsOff()
+		self.sword:PivotTo(hip(hx))
+		if self.sword2 then self.sword2:PivotTo(hip(-hx)) end
+		if self.holding and not self:busy() then       -- E: sword hand across the body on the hilt
+			ikMain.Enabled = true
+			self.target.WorldPosition = (hip(hx) * CFrame.new(0, 0, -0.35)).Position
+		end
 	else
 		local noLeft = self.lost and self.lost.left_arm
-		self.ikR.Enabled = true
+		ikMain.Enabled = true
 		if self.ikL then self.ikL.Enabled = not noLeft end
 		local reach = Cfg.VIEW.reach
 		if t < self.thrustUntil then reach += Cfg.THRUST.reach end
 		self.target.WorldPosition = self:shoulder() + self.aim * reach + Vector3.new(0, -0.1, 0)
 		local hand = self:handPos()
-		self.sword:PivotTo(CFrame.lookAt(hand, hand + self.aim))
+		-- the edge (-Y of the blade model) leads a fast cut; at rest it faces down
+		local upGoal = (self.turnSpeed > 4 and self.swingDir) and -self.swingDir or root.UpVector
+		self.edgeUp = (self.edgeUp or upGoal):Lerp(upGoal, math.min(1, dt * 20))
+		local up = self.edgeUp - self.aim * self.edgeUp:Dot(self.aim)
+		if up.Magnitude < 0.1 then up = root.RightVector end
+		self.sword:PivotTo(CFrame.lookAt(hand, hand + self.aim, up.Unit))
 		if self.sword2 and not noLeft then
 			local mirror = (self.aim - 2 * self.aim:Dot(root.RightVector) * root.RightVector).Unit
 			local guardL = (mirror + root.LookVector * 0.5).Unit
@@ -215,6 +307,73 @@ function F:step(dt)
 	end
 	self.lastTip, self.lastMid = self.prevTip or tip, self.prevMid or mid
 	self.prevTip, self.prevMid = tip, mid
+end
+
+-- the body in code: joint offsets on top of the walk animation (values: DuelConfig.ANIM, GUESS)
+function F:animate(dt, t)
+	local M = self.motors
+	if not M then return end
+	local A = Cfg.ANIM
+	local root = self.root.CFrame
+	local st = self.anim or {}
+	self.anim = st
+	local function ease(cur, goal, rate) return (cur or 0) + (goal - (cur or 0)) * math.min(1, dt * rate) end
+	local alive, drawn = not self.dead, self:armed()
+	st.crouch = ease(st.crouch, (drawn and alive) and 1 or A.relaxed, 6)          -- low stance with the blade out
+	local yawTo = 0                                                              -- torso turns with the blade
+	local flat = Vector3.new(self.aim.X, 0, self.aim.Z)
+	if drawn and flat.Magnitude > 0.2 then
+		local l = root:VectorToObjectSpace(flat.Unit)
+		yawTo = math.clamp(math.atan2(-l.X, -l.Z), -A.twist, A.twist) * 0.6
+	end
+	st.yaw = ease(st.yaw, yawTo, 10)
+	local lean = A.lean * st.crouch + math.clamp(self.turnSpeed / 20, 0, 1) * A.swingLean
+	if t < self.bowUntil and alive then lean += Cfg.BOW.lean end                  -- G bow
+	local dashing = t < self.dashUntil + 0.08
+	local dl = dashing and root:VectorToObjectSpace(self.dashDir) or Vector3.zero
+	st.dashF = ease(st.dashF, -dl.Z, 14)
+	st.dashR = ease(st.dashR, dl.X, 14)
+	lean += st.dashF * A.dashLean
+	if self.flinchT then lean -= math.exp(-(t - self.flinchT) * 10) * A.flinch end  -- hit: jolt back
+	if t < self.stunUntil then lean -= 0.18 end
+	local roll = -st.dashR * A.dashLean * 0.7
+	if alive and self:staggered() then roll += math.sin(t * 9) * A.wobble; lean += 0.12 end
+	st.lean = ease(st.lean, lean, 12)
+	local breathe = math.sin(t * math.pi * 0.6) * 0.02
+	if self.kickReady ~= st.lastKick then                                         -- a kick just started
+		if st.lastKick ~= nil and self.kickReady > 0 then st.kickT = t end
+		st.lastKick = self.kickReady
+	end
+	local ku = st.kickT and (t - st.kickT) / A.kickTime or 2
+	local kick = (ku >= 0 and ku < 1) and math.sin(math.pi * ku) or 0
+	local c = st.crouch
+	local function set(n, cf) local m = M[n]; if m then m[1][m[3]] = m[2] * cf end end
+	set("Root", CFrame.new(0, -A.drop * c, 0))
+	set("Waist", CFrame.Angles(-(st.lean + breathe), st.yaw, roll))
+	set("Neck", CFrame.Angles(st.lean * 0.5, -st.yaw * 0.7, -roll * 0.5))
+	set("RightHip", CFrame.Angles(A.hip * c + A.stagger * c + kick * A.kick, 0, 0))
+	set("LeftHip", CFrame.Angles(A.hip * c - A.stagger * c, 0, 0))
+	set("RightKnee", CFrame.Angles(-A.knee * c * (1 - kick), 0, 0))
+	set("LeftKnee", CFrame.Angles(-A.knee * c, 0, 0))
+	if workspace:GetAttribute("DuelDebug") then
+		local n = 0; for _ in pairs(M) do n += 1 end
+		self.rig:SetAttribute("AnimDbg", ("motors %d crouch %.2f lean %.2f"):format(n, c, st.lean))
+	end
+end
+
+-- a mark welded to a body part (stump caps, wounds); removed by reset()
+function F:mark(host, size, cf, color, neon, shape)
+	local m = Instance.new("Part")
+	m.Name, m.Size, m.Color = "Wound", size, color
+	m.Material = neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+	if shape then m.Shape = shape end
+	m.CanCollide, m.CanQuery, m.CanTouch, m.Massless, m.Anchored = false, false, false, true, false
+	m.CFrame = cf
+	local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = host, m, m
+	m.Parent = host
+	table.insert(self.marks, m)
+	if neon then task.delay(0.25, function() if m.Parent then m.Material = Enum.Material.SmoothPlastic end end) end
+	return m
 end
 
 -- per-frame state: bleeding, poise decay, dash charges, death
@@ -265,11 +424,34 @@ local LIMB_PARTS = {left_arm = {"LeftUpperArm", "LeftLowerArm", "LeftHand"},
 	left_leg = {"LeftUpperLeg", "LeftLowerLeg", "LeftFoot"},
 	right_leg = {"RightUpperLeg", "RightLowerLeg", "RightFoot"}}
 
--- a slashed limb comes off (footage: "Severed ... left arm"); the right arm takes the blade with it
+local CHAIN = {UpperArm = {"UpperArm", "LowerArm", "Hand"}, LowerArm = {"LowerArm", "Hand"}, Hand = {"Hand"},
+	UpperLeg = {"UpperLeg", "LowerLeg", "Foot"}, LowerLeg = {"LowerLeg", "Foot"}, Foot = {"Foot"}}
+
+-- a slashed limb comes off (footage: "Severed ... left arm") at the part the blade hit: a cut through
+-- the forearm takes the forearm and hand, a cut through the upper arm the whole arm. Red caps close the
+-- stump and the falling piece; the stump spurts for a moment. The sword arm takes the blade with it
 -- (GUESS: in the trainer a fighter without a sword arm can only move, kick and bleed)
-function F:sever(limb)
+function F:sever(limb, hitName)
 	local names = LIMB_PARTS[limb]
 	if not names or (self.lost and self.lost[limb]) then return end
+	if hitName and LIMB[hitName] == limb then
+		local sideName, seg = hitName:match("^(%u%l+)(%u.*)$")
+		if sideName and CHAIN[seg] then
+			names = {}
+			for _, n in ipairs(CHAIN[seg]) do table.insert(names, sideName .. n) end
+		end
+	end
+	local firstOrig = self.rig:FindFirstChild(names[1])
+	-- the joint above the cut: host part, its frame on the host, its frame on the falling piece
+	local joint
+	if firstOrig then
+		local m6 = firstOrig:FindFirstChildOfClass("Motor6D")
+		local ac = firstOrig:FindFirstChildOfClass("AnimationConstraint")
+		if m6 and m6.Part0 then joint = {host = m6.Part0, wcf = m6.Part0.CFrame * m6.C0, c1 = m6.C1}
+		elseif ac and ac.Attachment0 and ac.Attachment1 then
+			joint = {host = ac.Attachment0.Parent, wcf = ac.Attachment0.WorldCFrame, c1 = ac.Attachment1.CFrame}
+		end
+	end
 	self.lost = self.lost or {}
 	self.lost[limb] = true
 	self.severed = self.severed or {}
@@ -279,20 +461,44 @@ function F:sever(limb)
 		local p = self.rig:FindFirstChild(n)
 		if p then
 			local c = p:Clone()
-			for _, d in ipairs(c:GetDescendants()) do
+			for _, d in ipairs(c:GetChildren()) do      -- body joints go; clothing / mark welds stay (cloned with it)
 				if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint") then d:Destroy() end
 			end
 			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = false, true, false, false
 			c.LocalTransparencyModifier = 0
+			for _, d in ipairs(c:GetDescendants()) do if d:IsA("BasePart") then d.LocalTransparencyModifier = 0 end end
 			c.Parent = model
 			if first then local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = first, c, c
 			else first = c end
-			if p:GetAttribute("T0") == nil then p:SetAttribute("T0", p.Transparency) end
-			p.Transparency = 1
-			table.insert(self.severed, p)
+			for _, q in ipairs({p, table.unpack(p:GetDescendants())}) do      -- hide the limb and its clothing
+				if q:IsA("BasePart") then
+					if q:GetAttribute("T0") == nil then q:SetAttribute("T0", q.Transparency) end
+					q.Transparency = 1
+					table.insert(self.severed, q)
+				end
+			end
 		end
 	end
 	model.Parent = workspace
+	if joint and joint.host and first then              -- clean cut: red caps on the stump and the piece
+		local d = math.min(firstOrig.Size.X, firstOrig.Size.Z) * 0.95
+		local cap = self:mark(joint.host, Vector3.new(0.08, d, d), joint.wcf * CFrame.Angles(0, 0, math.pi / 2),
+			STUMP, false, Enum.PartType.Cylinder)
+		local sp = Instance.new("ParticleEmitter")
+		sp.Color = ColorSequence.new(Cfg.LOOK.bloodColor)
+		sp.Size = NumberSequence.new(0.14, 0)
+		sp.Rate, sp.Lifetime, sp.Speed = 70, NumberRange.new(0.3, 0.6), NumberRange.new(5, 9)
+		sp.SpreadAngle, sp.Acceleration = Vector2.new(18, 18), Vector3.new(0, -40, 0)
+		sp.EmissionDirection = Enum.NormalId.Left
+		sp.Parent = cap
+		task.delay(Cfg.LOOK.spurt, function() sp.Enabled = false end)
+		local pc = Instance.new("Part")
+		pc.Name, pc.Shape, pc.Size, pc.Color, pc.Material = "Cut", Enum.PartType.Cylinder, Vector3.new(0.08, d, d), STUMP, Enum.Material.SmoothPlastic
+		pc.CanCollide, pc.CanQuery, pc.CanTouch, pc.Massless = false, false, false, true
+		pc.CFrame = first.CFrame * joint.c1 * CFrame.Angles(0, 0, math.pi / 2)
+		local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = first, pc, pc
+		pc.Parent = model
+	end
 	if first then
 		local e = Instance.new("ParticleEmitter")
 		e.Color = ColorSequence.new(Cfg.LOOK.bloodColor)
@@ -309,8 +515,9 @@ function F:sever(limb)
 	for _, n in ipairs(names) do gone[n] = true end
 	for _, p in ipairs(self.body) do if not gone[p.Name] then table.insert(keep, p) end end
 	self.body = keep
-	if limb == "right_arm" then self:disarm() end
-	if limb == "left_arm" then
+	if limb == self:swordArm() then self:disarm() end
+	if limb == "left_arm" and self.ikSwap and self.side == -1 then self.ikSwap.Enabled = false end
+	if limb == "left_arm" and self.side == 1 then
 		if self.ikL then self.ikL.Enabled = false end
 		if self.sword2 then                              -- dual: the left blade falls with the arm
 			for _, p in ipairs(self.sword2:GetDescendants()) do
@@ -341,8 +548,18 @@ function F:rearm()
 end
 
 -- a cut landed on this fighter: kind = "slash" | "graze" | "stab", part = the body part hit
-function F:takeHit(kind, part, attacker)
+-- pos / dir (optional): where the blade met the body and which way it was moving (for the wound mark)
+function F:takeHit(kind, part, attacker, pos, dir)
 	if self.dead then return nil end
+	self.flinchT = self:now()
+	if pos and part:IsA("BasePart") then                 -- a cut line where the blade went through
+		local d = (dir and dir.Magnitude > 0.1) and dir.Unit or self.root.CFrame.RightVector
+		local len = kind == "slash" and 1.3 or (kind == "stab" and 0.25 or 0.6)
+		local cf = CFrame.lookAt(pos, pos + d)
+		if math.abs(d:Dot(Vector3.yAxis)) > 0.98 then cf = CFrame.lookAt(pos, pos + d, Vector3.xAxis) end
+		self:mark(part, Vector3.new(0.07, 0.07, len), cf, kind == "slash" and Color3.fromRGB(200, 10, 20) or Cfg.LOOK.bloodColor,
+			kind == "slash")
+	end
 	local acc = part:FindFirstAncestorOfClass("Accessory")
 	local name = acc and "Head" or part.Name
 	local limb = LIMB[name]
@@ -354,7 +571,7 @@ function F:takeHit(kind, part, attacker)
 		return feed(attacker, self, "killed", nil)
 	elseif kind == "slash" and limb then
 		self.cuts[limb] = true                                               -- NOTES: limb cut = bleeding
-		self:sever(limb)
+		self:sever(limb, name)
 		return feed(attacker, self, "severed", zoneTxt)
 	else
 		self.grazes += 1                                                     -- graze head/chest, stab: bleeding
@@ -375,40 +592,77 @@ function F:dash(dir)
 end
 
 function F:thrust()
-	if self:busy() or self.sheathed then return false end
+	if self:busy() or not self:armed() then return false end
 	self.thrustUntil = self:now() + Cfg.THRUST.time
 	return true
 end
 
-function F:drawCut(dir)                     -- from the sheath, in one fast cut toward dir
-	if self:busy() or not self.sheathed or not self.cfg.drawCut then return false end
-	self.sheathed = false
+-- from the sheath, in one fast cut toward dir. E (hand on the hilt) is optional: your 4 Dec recording
+-- has fights with no E at all. The player needs lock-on to draw ("Q lock on to draw"): DuelClient checks that.
+function F:drawCut(dir)
+	if self:busy() or not self.sheathed or self.unequipped or not self.cfg.drawCut then return false end
+	self.sheathed, self.holding = false, false
 	local root = self.root.CFrame
-	self.aim = (-root.LookVector * 0.3 - root.RightVector * 0.6 - root.UpVector * 0.5).Unit   -- from the left hip
+	self.aim = (-root.LookVector * 0.3 - root.RightVector * 0.6 * self.side - root.UpVector * 0.5).Unit   -- from the scabbard hip
 	self.want = dir
 	self.drawCutUntil = self:now() + Cfg.DRAW_CUT.time
+	self.turnSpeed = self.cfg.turn * 1.8                 -- a draw-cut leaves the sheath at full speed
 	self:addPoise(Cfg.POISE.drawCut)
 	if self.cfg.drawCutOnly then
-		task.delay(0.65, function() if not self.dead then self.sheathed = true end end)   -- Iai: back in the sheath
+		task.delay(0.65, function() if not self.dead then self.sheathed, self.holding = true, true end end)   -- Iai: back in the sheath, hand stays on the hilt
 	end
 	return true
 end
 
+-- E: sheathed -> take hold of the hilt -> (E again lets go); drawn -> sheathe. Returns the new state name.
+function F:grab()
+	if self:busy() or self.unequipped or self.disarmed then return nil end
+	if not self.sheathed then
+		self.sheathed, self.holding = true, false
+		return "sheathed"
+	end
+	self.holding = not self.holding
+	return self.holding and "holding" or "let go"
+end
+
+-- X calm draw: out of the sheath with no poise cost; works without E first (your key log 4 Dec: X with
+-- no E before it). Also used by the bot.
 function F:toggleSheathe(calm)
-	if self:busy() then return false end
+	if self:busy() or self.unequipped or self.disarmed then return false end
 	if self.sheathed then
-		self.sheathed = false
+		self.sheathed, self.holding = false, false
 		self.aim = (self.root.CFrame.LookVector - self.root.CFrame.UpVector * 0.4).Unit
 		if calm then self.calmUntil = self:now() + Cfg.CALM_DRAW end         -- X: no poise cost
 	else
-		self.sheathed = true
+		self.sheathed, self.holding = true, false
 	end
 	return true
 end
 
+-- Z: put the blade away / take it out again (comes back sheathed)
+function F:toggleEquip()
+	if self:busy() or self.disarmed then return false end
+	self.unequipped = not self.unequipped
+	self.sheathed, self.holding = true, false
+	showSaya(self.saya, not self.unequipped); showSaya(self.saya2, not self.unequipped)
+	return true
+end
+
+-- K: swap the sword hand and the scabbard's hip (one-handed blades only in the trainer: GUESS)
+function F:hipSwap()
+	if not self.swappable or self:busy() or self.disarmed then return false end
+	local other = self.side == 1 and "left_arm" or "right_arm"
+	if self.lost and self.lost[other] then return false end
+	self.side = -self.side
+	return true
+end
+
+-- G: bow (both fighters bow at the start of a round)
+function F:bow(seconds) self.bowUntil = self:now() + (seconds or Cfg.BOW.time) end
+
 function F:wipe()
 	if self:busy() then return false end
-	self.wipeUntil = self:now() + Cfg.WIPE_STUN                             -- NOTES: unstoppable stun
+	self.wipeUntil = self:now() + Cfg.WIPE_STUN                             -- NOTES: unstoppable stun (blade raised, then lowered)
 	self:addPoise(-Cfg.POISE.wipe)
 	return true
 end

@@ -1,6 +1,9 @@
 -- ReplicatedStorage/DuelHud (ModuleScript). The duel trainer's screen: 20-segment blood bar with the
 -- poise line above it and dash pills (same information as the game's HUD, own plain look), score
 -- banner, event feed, centre messages, stagger vignette, the bot's next-cut cue, and the M menu.
+-- Also: the game's prompts over the bar ("Q lock on to draw", "E take hold of the sword", "calm draw")
+-- and at the top ("Q lock on"), "Staggered" over the bar, a grey death screen with KILLED BY and the
+-- score, the Tab board, and H to hide the HUD (the aim dot and the menu stay).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Cfg = require(RS:WaitForChild("DuelConfig"))
@@ -56,6 +59,10 @@ function H.new(settings, onStart)
 	gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "DuelHud", false, true, 10
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	self.gui = gui
+	local top = Instance.new("ScreenGui")                 -- aim dot and menu: still shown when H hides the HUD
+	top.Name, top.ResetOnSpawn, top.IgnoreGuiInset, top.DisplayOrder = "DuelHudTop", false, true, 12
+	top.Parent = gui.Parent
+	self.top = top
 	local vs = workspace.CurrentCamera.ViewportSize
 	local u = math.max(0.5, vs.Y / 1440)                  -- 1 at 1440p
 	self.u = u
@@ -127,15 +134,37 @@ function H.new(settings, onStart)
 	self.hint = label(gui, {AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, math.floor(16 * u), 1, -math.floor(10 * u)),
 		Size = UDim2.fromOffset(1400 * u, 22 * u), TextSize = math.floor(17 * u), Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left, TextTransparency = 0.35, TextStrokeTransparency = 1,
-		Text = "M menu  G start  mouse = aim dot  hold LMB + swipe = draw-cut  LMB = thrust  E sheathe  X calm draw  "
-		.. "Shift dash  F kick  Q / right click lock-on  R wipe  Space jump  wheel = zoom"})
+		Text = "M menu  G bow/start  E grab/sheathe  hold LMB + swipe = draw-cut  LMB = thrust  X calm draw  Z unequip  "
+		.. "R wipe  K hip swap  Q / RMB lock-on  F kick  Shift dash  Space jump  L front view  Tab board  P next arena  "
+		.. "H hide UI  wheel zoom"})
 	self.vignette = frame(gui, {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
 		BackgroundTransparency = 1, ZIndex = 0})
 	local grad = Instance.new("UIGradient")
 	grad.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 1),
 		NumberSequenceKeypoint.new(0.65, 1), NumberSequenceKeypoint.new(1, 0)})
 	grad.Parent = self.vignette
-	self.dotFrame = frame(gui, {AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(8, 8), Visible = false,
+	-- context hint and "Staggered" over the blood bar (footage: the game's prompts sit there)
+	local barTop = math.floor(40 * u) + seg + math.floor(30 * u)
+	self.ctx = label(gui, {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -barTop),
+		Size = UDim2.fromOffset(1000 * u, 28 * u), TextSize = math.floor(22 * u), Font = Enum.Font.GothamMedium,
+		TextTransparency = 0.1, Text = ""})
+	self.staggerLbl = label(gui, {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -barTop - math.floor(30 * u)),
+		Size = UDim2.fromOffset(400 * u, 30 * u), TextSize = math.floor(26 * u), Font = Enum.Font.GothamBold,
+		TextColor3 = Color3.fromRGB(255, 170, 60), Text = "Staggered", Visible = false})
+	self.flashFrame = frame(gui, {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(170, 0, 10),
+		BackgroundTransparency = 1, ZIndex = 15})
+	self.deathText = label(gui, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55),
+		Size = UDim2.fromOffset(700 * u, 150 * u), TextSize = math.floor(30 * u), Font = Enum.Font.GothamMedium,
+		TextStrokeTransparency = 1, ZIndex = 16, Visible = false, Text = ""})
+	-- Tab board (while held)
+	self.boardFrame = frame(gui, {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, math.floor(120 * u)),
+		Size = UDim2.fromOffset(math.floor(560 * u), math.floor(220 * u)), BackgroundColor3 = Color3.fromRGB(14, 14, 18),
+		BackgroundTransparency = 0.2, Visible = false, ZIndex = 16})
+	self.boardText = label(self.boardFrame, {Position = UDim2.fromOffset(math.floor(18 * u), math.floor(12 * u)),
+		Size = UDim2.new(1, -math.floor(36 * u), 1, -math.floor(24 * u)), TextSize = math.floor(20 * u), Font = Enum.Font.Code,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, RichText = true,
+		TextStrokeTransparency = 1, ZIndex = 17, Text = ""})
+	self.dotFrame = frame(top, {AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(8, 8), Visible = false,
 		BackgroundColor3 = Color3.fromRGB(70, 200, 255), ZIndex = 20})
 	local dc = Instance.new("UICorner"); dc.CornerRadius = UDim.new(1, 0); dc.Parent = self.dotFrame
 	local ds = Instance.new("UIStroke"); ds.Color, ds.Thickness, ds.Transparency = Color3.new(0, 0, 0), 1, 0.5; ds.Parent = self.dotFrame
@@ -146,7 +175,7 @@ end
 
 function H:buildMenu(onStart)
 	local s = self.settings
-	local m = frame(self.gui, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+	local m = frame(self.top, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(640, 470), BackgroundColor3 = Color3.fromRGB(20, 20, 26), BackgroundTransparency = 0.08})
 	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = m
 	self.menu = m
@@ -215,7 +244,9 @@ function H:showMenu(on) self.menu.Visible = on end
 
 -- record mode: keep the game-like HUD (blood, poise, dashes, score) but hide the trainer's own text
 function H:setRecord(on)
+	self.record = on
 	self.hint.Visible = not on
+	self.ctx.Visible = not on
 	for _, l in ipairs(self.feed) do l.Visible = not on end
 end
 
@@ -245,15 +276,51 @@ function H:update(f, score, msg)
 			p.BackgroundTransparency = i <= f.dashes and 0 or 0.7
 		end
 		local bleeding = next(f.cuts) ~= nil or f.grazes > 0
-		self.bladeName.Text = f.key:gsub("_", " ") .. (f.sheathed and "  sheathed" or "") .. (bleeding and "  BLEEDING" or "")
+		local st = f.unequipped and "  unequipped" or (f.sheathed and (f.holding and "  hand on hilt" or "  sheathed") or "")
+		self.bladeName.Text = f.key:gsub("_", " ") .. (f.side == -1 and " (swapped)" or "") .. st .. (bleeding and "  BLEEDING" or "")
 		self.vignette.BackgroundTransparency = f:staggered() and 0.35 or 1
+		self.staggerLbl.Visible = f:staggered() and not f.dead
 	end
 	if score then self.banner.Text = score end
 	if msg then self.center.Text = msg end
 end
 
-function H:foe(f)                                       -- the opponent at the top
-	self.foeName.Text = f and f.name or ""
+-- context hint over the bar (nil = none)
+function H:context(text) self.ctx.Text = text or "" end
+
+-- you died (footage): the world goes grey and dim, a card says who killed you and the score.
+-- Plain text card in the trainer's own look (no copy of the game's brush artwork).
+function H:death(killer, you, them)
+	local cc = self.grey
+	if not cc or not cc.Parent then
+		cc = Instance.new("ColorCorrectionEffect"); cc.Name = "DuelDeathGrey"
+		cc.Parent = workspace.CurrentCamera
+		self.grey = cc
+	end
+	cc.Enabled, cc.Saturation, cc.Brightness, cc.Contrast = true, -1, 0.08, 0.1
+	self.flashFrame.BackgroundColor3, self.flashFrame.BackgroundTransparency = Color3.new(0, 0, 0), 0.55
+	self.deathText.Text = ("KILLED BY\n%s\nYOU  %d : %d  THEM"):format(killer, you, them)
+	self.deathText.Visible = true
+end
+
+function H:clearDeath()
+	if self.grey then self.grey.Enabled = false end
+	self.flashFrame.BackgroundTransparency = 1
+	self.deathText.Visible = false
+end
+
+-- Tab board: lines of text (nil = hidden)
+function H:board(lines)
+	self.boardFrame.Visible = lines ~= nil
+	if lines then self.boardText.Text = table.concat(lines, "\n") end
+end
+
+-- H: hide the HUD (aim dot and menu stay)
+function H:setHidden(on) self.gui.Enabled = not on end
+
+function H:foe(f, alt)                                  -- the locked opponent at the top (or a prompt: alt)
+	self.foeName.Text = f and f.name or (alt or "")
+	self.foeName.TextColor3 = f and FEED_NAME or Color3.new(1, 1, 1)
 	self.foeBar.Visible = f ~= nil
 	if f then self.foePoise.Size = UDim2.fromScale(f.poise / 100, 1) end
 end

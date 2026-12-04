@@ -144,10 +144,13 @@ local function spawnCF(arena, which)
 	return CFrame.lookAt(p, Vector3.new(q.X, p.Y, q.Z))
 end
 
+-- death: the body falls backward over Cfg.ANIM.fall seconds (a cut can't stop it)
 local function setDead(f, dead)
 	f.root.Anchored = dead
 	if dead then
-		f.rig:PivotTo(f.root.CFrame * CFrame.new(0, -2, 0) * CFrame.Angles(math.rad(-80), 0, 0))
+		local goal = f.root.CFrame * CFrame.new(0, -2, 0) * CFrame.Angles(math.rad(-80), 0, 0)
+		game:GetService("TweenService"):Create(f.root, TweenInfo.new(Cfg.ANIM.fall, Enum.EasingStyle.Quad,
+			Enum.EasingDirection.In), {CFrame = goal}):Play()
 	end
 end
 
@@ -203,6 +206,7 @@ local function placeRound()
 	local arena = arenas[arenaIdx]
 	clipId = (clipId + 1) % 16383
 	labelShown = {phase = 0, zone = 0, tti = 1023}
+	if hud then hud:clearDeath() end
 	for _, f in ipairs({me, foe}) do
 		setDead(f, false)
 		f:reset()
@@ -213,6 +217,7 @@ local function placeRound()
 		f.root.AssemblyLinearVelocity = Vector3.zero
 		f.aim = f.root.CFrame.LookVector
 		f.want = f.aim
+		f:bow()                                            -- G: both bow before the round
 	end
 	yaw, pitch = yawOf(me.root.CFrame.LookVector), -0.12
 	dot = cam.ViewportSize / 2 + Vector2.new(cam.ViewportSize.X * 0.06, 0)
@@ -261,14 +266,38 @@ hud:update(nil, "Duel trainer  -  press G to start", "")
 -- input -----------------------------------------------------------------------
 -- the mouse moves the aim dot (cursor hidden and locked); the blade points at the dot
 local lmbDown, lmbAt, lmbPos = false, 0, Vector2.zero
+local frontView, tabHeld, uiHidden, calmShow, shake = false, false, false, 0, 0
 local function playing() return me and me.isPlayer and state ~= "menu" end
+pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) end)   -- Tab = our board
+
+local function nextArena()                               -- P: on to the next arena (the dojo's skip)
+	if state == "menu" or not me then return end
+	arenaIdx = arenaIdx % #arenas + 1
+	log("arena: " .. arenas[arenaIdx].Name)
+	state = "countdown"
+	placeRound()
+	stateUntil = os.clock() + Cfg.ROUND.countdown
+end
+
+local function boardLines()                              -- Tab: who is here and how it stands
+	local n = #(_G.AkaDuel and _G.AkaDuel.rounds or {})
+	return {
+		("<b>%s</b>   round %d   %s"):format((arenas[arenaIdx].Name:gsub("^Arena%d+_", "")), round, S.difficulty),
+		"",
+		("%-12s %-14s %5s %7s %5s"):format("NAME", "BLADE", "WINS", "STREAK", "BEST"),
+		("%-12s %-14s %5d %7d %5d"):format(me.name, me.key, score[1], streak, best),
+		("%-12s %-14s %5d %7s %5s"):format(foe.name, foe.key, score[2], "-", "-"),
+		"",
+		("rounds this session: %d   first to %d"):format(n, S.firstTo),
+	}
+end
 
 local function mouseAim()
 	if not me or not me.isPlayer then return end
 	local ray = cam:ViewportPointToRay(dot.X, dot.Y)
 	local sh = me:shoulder()
 	local n = cam.CFrame.LookVector
-	local p0 = sh + n * V.bladeAhead
+	local p0 = sh + n * (frontView and -V.bladeAhead or V.bladeAhead)   -- L front view: the camera faces you
 	local den = ray.Direction:Dot(n)
 	if math.abs(den) < 1e-4 then return end
 	local t = (p0 - ray.Origin):Dot(n) / den
@@ -295,7 +324,8 @@ UIS.InputBegan:Connect(function(input, processed)
 		if state == "menu" then hud:showMenu(not hud.menu.Visible) else openMenu() end
 		return
 	elseif k == Enum.KeyCode.G then
-		startMatch()
+		if state == "menu" or state == "after" then startMatch()   -- G bow starts a 1v1
+		elseif me then me:bow() end
 		return
 	end
 	if not playing() then return end
@@ -303,8 +333,15 @@ UIS.InputBegan:Connect(function(input, processed)
 		lmbDown, lmbAt, lmbPos = true, os.clock(), dot
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 		locked = true                                       -- right click: lock on / cycle target (one bot)
-	elseif k == Enum.KeyCode.E then me:toggleSheathe(false)
-	elseif k == Enum.KeyCode.X then if me.sheathed then me:toggleSheathe(true) end
+	elseif k == Enum.KeyCode.E then me:grab()                         -- take hold of the hilt / let go / sheathe
+	elseif k == Enum.KeyCode.X then
+		if me.sheathed and locked and me:toggleSheathe(true) then calmShow = os.clock() + 0.9 end   -- "calm draw"
+	elseif k == Enum.KeyCode.Z then me:toggleEquip()
+	elseif k == Enum.KeyCode.K then me:hipSwap()
+	elseif k == Enum.KeyCode.L then frontView = not frontView
+	elseif k == Enum.KeyCode.Tab then tabHeld = true
+	elseif k == Enum.KeyCode.P then nextArena()
+	elseif k == Enum.KeyCode.H then uiHidden = not uiHidden; hud:setHidden(uiHidden)
 	elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
 		if state == "fight" then
 			local hum = me.hum
@@ -318,9 +355,10 @@ UIS.InputBegan:Connect(function(input, processed)
 end)
 
 UIS.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Tab then tabHeld = false end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 and lmbDown then
 		lmbDown = false
-		if me and me.isPlayer and not me.sheathed and os.clock() - lmbAt < 0.22
+		if me and me.isPlayer and me:armed() and os.clock() - lmbAt < 0.22
 			and (dot - lmbPos).Magnitude < 40 then
 			me:thrust()
 		end
@@ -344,8 +382,13 @@ local function playerCamera(dt)
 	pitch = math.clamp(pitch - push(oy) * V.turnPitch * dt, V.pitchMin, V.pitchMax)
 	cam.CameraType = Enum.CameraType.Scriptable
 	local focus = me.root.Position + Vector3.new(0, V.height, 0)
-	cam.CFrame = CFrame.new(focus) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * CFrame.new(0, 0, camDist)
-	for _, p in ipairs(me.body) do p.LocalTransparencyModifier = V.ghost end
+	local cy = frontView and yaw + math.pi or yaw          -- L: front view looks back at you
+	cam.CFrame = CFrame.new(focus) * CFrame.Angles(0, cy, 0) * CFrame.Angles(pitch, 0, 0) * CFrame.new(0, 0, camDist)
+	if shake > 0 then                                    -- a cut that landed (either way) shakes the view a little
+		cam.CFrame *= CFrame.Angles((math.random() - 0.5) * shake * 0.05, (math.random() - 0.5) * shake * 0.05, 0)
+		shake = math.max(0, shake - dt * 4)
+	end
+	for _, p in ipairs(me.ghost or me.body) do p.LocalTransparencyModifier = V.ghost end
 end
 
 local function watchJumps(f)
@@ -409,7 +452,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	-- steering
 	if me.isPlayer then
 		mouseAim()
-		if lmbDown and me.sheathed and me.cfg.drawCut and now - lmbAt < 0.35
+		if lmbDown and me.sheathed and locked and me.cfg.drawCut and now - lmbAt < 0.35      -- lock on to draw
 			and (dot - lmbPos).Magnitude > Cfg.DRAW_CUT.minSwipe * (cam.ViewportSize.Y / 1440) then
 			lmbDown = false
 			me:drawCut(me.want)
@@ -441,6 +484,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		local dbg = workspace:GetAttribute("DuelDebug")
 		for _, pair in ipairs({{me, foe}, {foe, me}}) do
 			local ev, kind = Combat.cuts(pair[1], pair[2])
+			if ev and me.isPlayer then shake = kind == "slash" and 1 or 0.5 end
 			if ev and dbg then
 				local a = (pair[1] == foe and brainB.attack) or (pair[1] == me and brainA and brainA.attack)
 				ev ..= (" [%s %.0f st/s%s]"):format(kind, pair[1].tipSpeed, a and (" t=%.2f"):format(now - a.t0) or " guard")
@@ -473,11 +517,17 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	elseif state == "fight" and (me.dead or foe.dead) then
 		local winner = me.dead and (foe.dead and 0 or 2) or 1
 		if winner > 0 then score[winner] += 1 end
+		local prevStreak = streak
 		streak = winner == 1 and streak + 1 or 0
 		best = math.max(best, streak)
 		hud:streak(streak, best)
 		local loser = me.dead and me or foe
 		setDead(loser, true)
+		if me.dead and me.isPlayer then                 -- footage: grey screen, KILLED BY, YOU a : b THEM
+			hud:death(foe.dead and "both fell" or foe.name, score[1], score[2])
+		end
+		if winner == 1 and streak >= 3 then log(("You are on a %d streak"):format(streak)) end
+		if winner == 2 and prevStreak >= 3 then log(("%s ended your %d streak"):format(foe.name, prevStreak)) end
 		if me.dead and foe.dead then setDead(me, true) end
 		table.insert(_G.AkaDuel.rounds, {winner = winner, kind = loser.deathKind, blood = loser.blood,
 			meBlade = me.key, foeBlade = foe.key})
@@ -502,14 +552,34 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		end
 	end
 	hud:update(me.isPlayer and me or nil, nil, nil)
-	hud:foe(foe)
+	hud:board(tabHeld and boardLines() or nil)
+	-- the game's prompts (your 4 Dec recording): over the bar, and at the top where the target's name goes
+	local ctx, top
+	if me.isPlayer and not me.dead then
+		if now < calmShow then ctx = "calm draw"
+		elseif me.unequipped then ctx = "Z  take out your sword"
+		elseif me.sheathed and not locked then ctx = "Q  lock on to draw"; top = "Lock-on: looking for an opponent"
+		elseif me.sheathed and not me.holding then ctx = "E  take hold of the sword"
+		elseif me.sheathed then ctx = me.cfg.drawCut and "draw across - hold left click, swipe  ·  X calm draw" or "X calm draw"
+		elseif not locked then top = "Q  lock on" end
+	end
+	hud:foe((locked or not me.isPlayer) and foe or nil, top)
+	hud:context(ctx)
 	hud:cue(brainB.cue, S.cue)
 
 	-- camera: lock-on (you) or over Bot A's shoulder (watch)
 	if not me.isPlayer then
 		cam.CameraType = Enum.CameraType.Scriptable
-		local eye = (me.root.CFrame * CFrame.new(1.2, 3, 9)).Position
-		cam.CFrame = CFrame.lookAt(eye, foe.rig.UpperTorso.Position)
+		if workspace:GetAttribute("DuelWatchCam") == "side" then        -- side view of both fighters
+			local a, b = me.root.Position, foe.root.Position
+			local d = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+			local side = d.Magnitude > 0.1 and Vector3.new(-d.Z, 0, d.X).Unit or Vector3.xAxis
+			local mid = (a + b) / 2
+			cam.CFrame = CFrame.lookAt(mid + side * (13 + d.Magnitude * 0.8) + Vector3.new(0, 1.2, 0), mid + Vector3.new(0, -0.3, 0))
+		else
+			local eye = (me.root.CFrame * CFrame.new(1.2, 3, 9)).Position
+			cam.CFrame = CFrame.lookAt(eye, foe.rig.UpperTorso.Position)
+		end
 	else
 		playerCamera(dt)
 	end
@@ -537,7 +607,8 @@ end)
 
 -- test hook: workspace attribute DuelAuto = "watch" / "you" starts a match without the menu
 -- (optional DuelFirstTo, DuelMyBlade, DuelBotBlade = DuelConfig blade keys or "random", DuelRecord,
--- DuelArena = arena name, DuelDifficulty, DuelDebug = print hit speeds and distances)
+-- DuelArena = arena name, DuelDifficulty, DuelDebug = print hit speeds and distances,
+-- DuelWatchCam = "side": watch mode films both fighters from the side)
 local auto = workspace:GetAttribute("DuelAuto")
 if auto == "watch" or auto == "you" then
 	S.mode = auto

@@ -5,7 +5,22 @@ local RS = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
 local Cfg = require(RS:WaitForChild("DuelConfig"))
 
+local TweenService = game:GetService("TweenService")
 local M = {}
+
+-- a clean cut: a thin bright streak along the blade's path through the body, gone in a blink
+local function streak(a, b)
+	if (b - a).Magnitude < 0.2 then return end
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(255, 235, 235)
+	p.Size = Vector3.new(0.05, 0.05, (b - a).Magnitude + 0.6)
+	p.CFrame = CFrame.lookAt((a + b) / 2, b)
+	p.Parent = workspace
+	TweenService:Create(p, TweenInfo.new(0.14), {Transparency = 1, Size = Vector3.new(0.01, 0.01, p.Size.Z)}):Play()
+	Debris:AddItem(p, 0.2)
+end
+M.streak = streak
 
 -- blood: a red mist that hangs for a moment (footage) plus fast droplets
 local function who(f) return f.name == "You" and "you" or f.name end
@@ -103,7 +118,8 @@ function M.cuts(att, def)
 	elseif att.tipSpeed >= Cfg.GRAZE_SPEED then kind = "graze"
 	else return nil end                                                          -- resting contact
 	if cooling and kind ~= "slash" then return nil end
-	local ev = def:takeHit(kind, r.Instance, att)
+	local ev = def:takeHit(kind, r.Instance, att, r.Position, att.tipVel)
+	if kind == "slash" and att.lastTip then streak(att.lastTip, tip) end
 	att.hitCooldown[def] = {untilT = now + Cfg.HIT_COOLDOWN, kind = kind}
 	blood(r.Position, kind == "slash" and 30 or 12)
 	return ev, kind, r.Position

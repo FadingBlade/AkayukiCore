@@ -8,6 +8,15 @@ E grab/sheathe · Z unequip · left click: hold + swipe = draw-cut, blade out = 
 R wipe blade · K hip swap · Q lock on/off · right click cycle lock target · F kick · Shift dash · Space jump
 L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to arena (dojo) · H hide UI · mouse steers the blade · WASD move
 
+## On-screen prompts (your recording raw_20261204_181428, 4 Dec 2026, v1.4.4, free mode)
+- Sheathed, nothing locked: "Q lock on to draw" over the blood bar, "Lock-on: looking for an opponent" at the top.
+- Locked on, sheathed: "E take hold of the sword" over the bar. X shows "calm draw" there.
+- Blade out, nothing locked: "Q lock on" at the top; when locked, the target's name is there.
+- In 2 minutes of fighting you never pressed E (key log): X and draws worked without it.
+- Death: the screen turns grey, "KILLED BY <name>", "YOU a : b THEM", a SPECTATE button.
+- Feed also shows "<name> is on a N streak" and "<name> ended <name>'s N streak"; XP per kill varied (+200 to +400).
+- Fighters have classic blocky Roblox bodies with flat (texture) clothing, mostly dark.
+
 ## Combat
 - Clashing: blades touching; can lead to a parry; costs poise.
 - Poise (exhaustion): filled by jumping, dashing, draw-cuts, swinging, kicking (maybe parrying). Lowered by wiping, waiting, poise passives.
