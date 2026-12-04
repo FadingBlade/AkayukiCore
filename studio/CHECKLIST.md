@@ -283,6 +283,21 @@ severs, parries, prompts on screen); 7 joints animated per rig; screen grabs of 
 checked: the feel with your mouse and keys (the MCP cannot press them), so E / Z / K / L / Tab / P / H
 are tested only as code paths, not by hand. The ANIM and STEER numbers are first guesses.
 
+**Fixes, 4 Dec late** ("the game broke", "the sword combat does not feel right"):
+- **The break:** a severed sword arm drops the blade; the detailed blade's parts were not joined, the thin
+  Handle fell out of the world, Roblox deleted it, and every frame then errored ("Handle is not a valid
+  member of TachiOneHand"). Now every blade part is welded to the Handle (it falls as one piece), a blade
+  that lost its Handle is rebuilt on the spot, and Z hides the blade instead of moving it below the map.
+  Checked: 45 s of Hard bot vs bot with dropped blades, and the Handle deleted by hand 3 times: no errors.
+- **The blade tip goes onto the aim dot.** In the 4 Dec recording a settled swing leaves the tip on the dot
+  (frame strips at 25.0-25.4 s); the trainer aimed at a point 3 studs out, so the tip overshot by a
+  different amount per blade. Now the aim point is where the dot's line of sight is (reach + blade length)
+  from the shoulder. Checked: tip within 38 px of the dot on a 2092 px wide view (standing still).
+- **No more wobble:** the aim pivot is a fixed point on the body, not the animated arm (the torso twist
+  that follows the blade was moving the pivot and feeding back into the aim).
+- Blade lag kept: the recording's blade hilt follows the dot about 67 ms later (best correlation, from a
+  noisy 15 Hz track of the dot and the red blade); the steering's time constant is 1 / gain = 71 ms.
+
 **Switch mode:** select Workspace, Properties > Attributes > `AkaMode`: `Duel` = the trainer (set now),
 `Synth` = SynthDriver films bot clips (sections 6-9). Then press Play.
 

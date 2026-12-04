@@ -294,16 +294,25 @@ end
 
 local function mouseAim()
 	if not me or not me.isPlayer then return end
+	-- the blade TIP goes to the dot (your 4 Dec recording: when a swing settles, the tip sits on the dot).
+	-- The tip is reach + blade length from the shoulder, so aim at the point of the dot's line of sight
+	-- at that distance; if the line passes too far away, aim at its closest point.
 	local ray = cam:ViewportPointToRay(dot.X, dot.Y)
 	local sh = me:shoulder()
-	local n = cam.CFrame.LookVector
-	local p0 = sh + n * (frontView and -V.bladeAhead or V.bladeAhead)   -- L front view: the camera faces you
-	local den = ray.Direction:Dot(n)
-	if math.abs(den) < 1e-4 then return end
-	local t = (p0 - ray.Origin):Dot(n) / den
-	if t <= 0 then return end
-	local d = ray.Origin + ray.Direction * t - sh
-	if d.Magnitude > 0.2 then me.want = d.Unit end
+	local R = V.reach + me.len
+	local o, d = ray.Origin, ray.Direction.Unit
+	local m = o - sh
+	local b = m:Dot(d)
+	local disc = b * b - (m:Dot(m) - R * R)
+	local p
+	if disc >= 0 then
+		-- the far crossing is in front of you; in front view (L) the camera faces you, so the near one
+		p = o + d * (frontView and (-b - math.sqrt(disc)) or (-b + math.sqrt(disc)))
+	else
+		p = o + d * math.max(0, -b)
+	end
+	local v = p - sh
+	if v.Magnitude > 0.2 then me.want = v.Unit end
 end
 
 UIS.InputChanged:Connect(function(input)

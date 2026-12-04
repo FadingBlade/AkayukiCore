@@ -68,6 +68,21 @@ local function showSaya(p, on)
 	for _, d in ipairs(p:GetChildren()) do if d:IsA("BasePart") then d.Transparency = on and 0 or 1 end end
 end
 
+-- a fighter's copy of a blade model: every part welded to the Handle, so a dropped blade falls as one
+-- piece (4 Dec: the detailed blade's parts fell apart, the thin Handle dropped out of the world and the
+-- trainer errored every frame)
+local function makeSword(proto, parent)
+	local sw = proto:Clone()
+	local h = sw:FindFirstChild("Handle")
+	for _, p in ipairs(sw:GetDescendants()) do
+		if p:IsA("BasePart") and p ~= h then
+			local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = h, p, p
+		end
+	end
+	sw.Parent = parent
+	return sw
+end
+
 local function ik(hum, chainRoot, effector, target)
 	local k = Instance.new("IKControl")
 	k.Type, k.ChainRoot, k.EndEffector, k.Target = Enum.IKControlType.Position, chainRoot, effector, target
@@ -102,8 +117,11 @@ function F.new(rig, bladeKey, name, swordParent)
 	end
 	local proto = Blades[self.cfg.model]
 	self.len = proto:GetAttribute("Length") or 3
-	self.sword = proto:Clone()
-	self.sword.Parent = swordParent or rig
+	self.proto, self.swordParent = proto, swordParent or rig
+	local r0 = self.root.CFrame
+	self.shoulderOff = {[1] = r0:PointToObjectSpace(rig.RightUpperArm.Position),
+		[-1] = r0:PointToObjectSpace(rig.LeftUpperArm.Position)}
+	self.sword = makeSword(proto, self.swordParent)
 	styleTrail(self.sword, self.len)
 	self.saya = saya(self.len, swordParent or rig)
 	self.target = Instance.new("Attachment"); self.target.Parent = workspace.Terrain
@@ -114,7 +132,7 @@ function F.new(rig, bladeKey, name, swordParent)
 		self.ikSwap.Enabled = false
 	end
 	if proto:GetAttribute("Dual") then
-		self.sword2 = proto:Clone(); self.sword2.Parent = swordParent or rig
+		self.sword2 = makeSword(proto, swordParent or rig)
 		styleTrail(self.sword2, self.len)
 		self.saya2 = saya(self.len, swordParent or rig)
 		self.target2 = Instance.new("Attachment"); self.target2.Parent = workspace.Terrain
@@ -174,6 +192,7 @@ function F:reset()
 	if self.ikSwap then self.ikSwap.Enabled = self.side == -1 end
 	if self.ikL then self.ikL.Enabled = true end
 	showSaya(self.saya, true); showSaya(self.saya2, true)
+	if self.swordHidden then self:showSword(true) end
 	if self.motors then for _, m in pairs(self.motors) do m[1][m[3]] = m[2] end end
 	self.anim = nil
 end
@@ -197,12 +216,19 @@ function F:busy()                                  -- can't swing or act
 	return self.dead or t < self.stunUntil or t < self.wipeUntil or t < self.stuckUntil
 end
 
-function F:shoulder() return (self.side == 1 and self.rig.RightUpperArm or self.rig.LeftUpperArm).Position end
+-- the aim pivot: a fixed point on the body (the sword arm's rest position in the root's frame, lowered
+-- with the stance), not the animated arm. Aiming from the animated arm fed back into the torso twist
+-- that follows the blade and made the blade wobble (4 Dec).
+function F:shoulder()
+	local off = self.shoulderOff[self.side]
+	local drop = Cfg.ANIM.drop * (self.anim and self.anim.crouch or 0)
+	return self.root.CFrame:PointToWorldSpace(off - Vector3.new(0, drop, 0))
+end
 function F:handPos() return (self.side == 1 and self.rig.RightHand or self.rig.LeftHand).Position end
 function F:swordArm() return self.side == 1 and "right_arm" or "left_arm" end
 function F:armed() return not (self.sheathed or self.unequipped or self.disarmed or self.dead) end
-function F:tipPos() return self.sword.Handle.Tip.WorldPosition end
-function F:hiltPos() return self.sword.Handle.Hilt.WorldPosition end
+function F:tipPos() self:ensureSwords(); return self.sword.Handle.Tip.WorldPosition end
+function F:hiltPos() self:ensureSwords(); return self.sword.Handle.Hilt.WorldPosition end
 
 function F:addPoise(x)
 	if x <= 0 then self.poise = math.max(0, self.poise + x); return end
@@ -218,7 +244,39 @@ function F:addPoise(x)
 end
 
 -- per-frame motion: rotate the blade toward the steered direction, set IK, place the sword(s)
+-- safety net: a blade whose Handle is gone (fell out of the world) is replaced, never left broken
+function F:ensureSwords()
+	for _, key in ipairs({"sword", "sword2"}) do
+		local sw = self[key]
+		if sw and not (sw.Parent and sw:FindFirstChild("Handle")) then
+			sw:Destroy()
+			local new = makeSword(self.proto, self.swordParent)
+			styleTrail(new, self.len)
+			if self.disarmed then                          -- it was lost anyway: leave it on the ground by the feet
+				new:PivotTo(self.root.CFrame * CFrame.new(1.2, -2.8, 0) * CFrame.Angles(0, math.pi / 2, 0))
+			end
+			self[key] = new
+			if key == "sword" and self.ikL and self.proto:GetAttribute("TwoHanded") then
+				self.ikL.Target = new.Handle.LeftGrip
+			end
+			self.prevTip, self.prevMid = nil, nil
+		end
+	end
+end
+
+-- Z: the blade is hidden (not moved away: a part sent below the world is deleted by Roblox)
+function F:showSword(on)
+	for _, sw in ipairs({self.sword, self.sword2}) do
+		for _, p in ipairs(sw:GetDescendants()) do
+			if p:IsA("BasePart") then p.LocalTransparencyModifier = on and 0 or 1
+			elseif p:IsA("Trail") then p.Enabled = on end
+		end
+	end
+	self.swordHidden = not on
+end
+
 function F:step(dt)
+	self:ensureSwords()
 	local root = self.root.CFrame
 	local t = self:now()
 	local want = self.want
@@ -266,8 +324,8 @@ function F:step(dt)
 		armsOff()
 	elseif self.unequipped then
 		armsOff()
-		self.sword:PivotTo(CFrame.new(0, -500, 0))     -- put away (Z)
-		if self.sword2 then self.sword2:PivotTo(CFrame.new(0, -500, 0)) end
+		self.sword:PivotTo(hip(hx))                    -- put away (Z): hidden at the hip
+		if self.sword2 then self.sword2:PivotTo(hip(-hx)) end
 	elseif self.sheathed then
 		armsOff()
 		self.sword:PivotTo(hip(hx))
@@ -534,6 +592,7 @@ function F:disarm()
 		for _, p in ipairs(sw:GetDescendants()) do
 			if p:IsA("BasePart") then p.Anchored = false; p.CanCollide = true end
 		end
+		sw.Handle.AssemblyLinearVelocity = Vector3.new(0, 4, 0)
 	end
 end
 
@@ -645,6 +704,7 @@ function F:toggleEquip()
 	self.unequipped = not self.unequipped
 	self.sheathed, self.holding = true, false
 	showSaya(self.saya, not self.unequipped); showSaya(self.saya2, not self.unequipped)
+	self:showSword(not self.unequipped)
 	return true
 end
 

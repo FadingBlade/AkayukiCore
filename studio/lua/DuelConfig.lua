@@ -84,7 +84,7 @@ C.VIEW = {
 	dist = 8.5, distMin = 4, distMax = 16,      -- camera distance (mouse wheel)
 	height = 2.9,             -- camera aim point above the root
 	ghost = 0.6,              -- your own body's local transparency
-	bladeAhead = 3,           -- the blade aims at the point under the dot this far in front of the shoulder
+	bladeAhead = 3,           -- (no longer used since 4 Dec: the blade tip now goes onto the dot)
 	reach = 1.85,             -- hand distance from the shoulder (studs; arm extended, as in the footage)
 	lockTurn = 8,             -- rad/s the camera turns to face the locked target
 }
