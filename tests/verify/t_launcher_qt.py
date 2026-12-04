@@ -46,6 +46,11 @@ bad = re.findall(r"pynput|pyautogui|keyboard\b|SendInput|keybd_event|mouse_event
 check(not bad, f"akayuki_qt.py sends no keyboard/mouse input (found: {bad or 'nothing'})")
 check(not re.search(r"QKeySequence\([^)]*F(7|8|9|10)\b|Key_F(7|8|9|10)\b", src), "akayuki_qt.py binds none of F7-F10")
 
+# ---- venvs: found next to the launcher, or in the main project folder when run from a git worktree
+for env in ("live", "lab"):
+    py, found = aq.env_python(env)
+    check(found and base.env_python(env) == (py, found), f"{env}: uses {py}")
+
 # ---- patches: tools print --help only; nothing opens in Explorer; dialogs answer themselves
 real_commands = base.Card.commands
 base.Card.commands = lambda self, smoke=False: [(e, a + ["--help"]) for e, a in real_commands(self, smoke)]

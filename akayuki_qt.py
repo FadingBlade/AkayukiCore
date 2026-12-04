@@ -29,7 +29,45 @@ import time
 
 import akayuki as base
 from akayuki import (ALL_CARDS, ANSI, ANSI_RE, ENVS, GROUPS, ROOT, WORD_RE, WORDS, Card, Choice,
-                     File, Flag, Job, Number, Runner, env_python, open_path)
+                     File, Flag, Job, Number, Runner, open_path)
+
+
+def main_checkout():
+    """the main project folder when this file runs from a git worktree (.git is then a file
+    'gitdir: <main>/.git/worktrees/<name>'), else None"""
+    try:
+        line = (ROOT / ".git").read_text(encoding="utf-8").strip()
+    except OSError:                       # no .git file: a normal checkout (.git is a folder) or a copy
+        return None
+    if not line.startswith("gitdir:"):
+        return None
+    gd = pathlib.Path(line[len("gitdir:"):].strip())
+    if not gd.is_absolute():
+        gd = (ROOT / gd).resolve()
+    if gd.parent.name != "worktrees" or gd.parent.parent.name != ".git":
+        return None
+    main = gd.parent.parent.parent
+    return main if main.is_dir() else None
+
+
+def venv_dir(env):
+    """(folder holding the venv, or None): next to this launcher first, else the main checkout's"""
+    sub = pathlib.Path(ENVS[env][0]) / ("Scripts/python.exe" if base.WIN else "bin/python")
+    for root in (ROOT, main_checkout()):
+        if root is not None and (root / sub).exists():
+            return root
+    return None
+
+
+def env_python(env):
+    """akayuki.py's env_python, but a worktree also finds the main project folder's venvs"""
+    root = venv_dir(env)
+    if root is None:
+        return sys.executable, False
+    return str(root / ENVS[env][0] / ("Scripts/python.exe" if base.WIN else "bin/python")), True
+
+
+base.env_python = env_python             # Card.commands and Runner look it up in akayuki's namespace
 
 HERO = ("coach", "label", "health")      # the three big quick-start tiles
 FLOAT_FLAGS = {"--minutes", "--seconds"}  # the other Number options are whole numbers
@@ -572,8 +610,9 @@ def run_ui(shot=None, snow=True):
             for env in ("live", "lab"):
                 name, ver, what = ENVS[env]
                 ok = env_python(env)[1]
+                where = "" if not ok or venv_dir(env) == ROOT else " (main project folder)"
                 lab = label(f"<span style='color:{GOOD if ok else BAD}'>●</span>&nbsp; {env.upper()} {ver}"
-                            f"&nbsp; <span style='color:{FAINT}'>{name}{'' if ok else '  missing: using this Python'}"
+                            f"&nbsp; <span style='color:{FAINT}'>{name}{where}{'' if ok else '  missing: using this Python'}"
                             f" · {what}</span>", "ui", 8.5)
                 lab.setTextFormat(Qt.TextFormat.RichText)
                 sbar.addWidget(lab)
