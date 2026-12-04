@@ -18,6 +18,27 @@ F.ZONE_OF_LIMB = {left_arm = 3, right_arm = 4, left_leg = 5, right_leg = 5}   --
 
 local function poss(name) return name == "You" and "your" or name .. "'s" end
 
+-- the trainer's look of the blade trail (footage: wide, bright red, lingers) and a scabbard on the hip
+local function styleTrail(sword, len)
+	local h = sword:FindFirstChild("Handle")
+	local tr = h and h:FindFirstChildOfClass("Trail")
+	if not tr then return end
+	tr.Lifetime = Cfg.LOOK.trailLife
+	tr.Color = ColorSequence.new(Cfg.LOOK.trailColor)
+	tr.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1)})
+	tr.LightEmission, tr.LightInfluence = 0.8, 0.2
+	local a = h:FindFirstChild("TrailA"); local tip = h:FindFirstChild("Tip"); local hilt = h:FindFirstChild("Hilt")
+	if a and tip and hilt then a.Position = hilt.Position:Lerp(tip.Position, Cfg.LOOK.trailFrom) end
+end
+
+local function saya(len, parent)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = "Saya", Vector3.new(0.2, 0.24, len + 0.15), Cfg.LOOK.sayaColor, Enum.Material.SmoothPlastic
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Parent = parent
+	return p
+end
+
 local function ik(hum, chainRoot, effector, target)
 	local k = Instance.new("IKControl")
 	k.Type, k.ChainRoot, k.EndEffector, k.Target = Enum.IKControlType.Position, chainRoot, effector, target
@@ -39,10 +60,14 @@ function F.new(rig, bladeKey, name, swordParent)
 	self.len = proto:GetAttribute("Length") or 3
 	self.sword = proto:Clone()
 	self.sword.Parent = swordParent or rig
+	styleTrail(self.sword, self.len)
+	self.saya = saya(self.len, swordParent or rig)
 	self.target = Instance.new("Attachment"); self.target.Parent = workspace.Terrain
 	self.ikR = ik(self.hum, rig.RightUpperArm, rig.RightHand, self.target)
 	if proto:GetAttribute("Dual") then
 		self.sword2 = proto:Clone(); self.sword2.Parent = swordParent or rig
+		styleTrail(self.sword2, self.len)
+		self.saya2 = saya(self.len, swordParent or rig)
 		self.target2 = Instance.new("Attachment"); self.target2.Parent = workspace.Terrain
 		self.ikL = ik(self.hum, rig.LeftUpperArm, rig.LeftHand, self.target2)
 	elseif proto:GetAttribute("TwoHanded") then
@@ -76,6 +101,15 @@ function F:reset()
 	self.hitCooldown = {}
 	self.prevTip, self.prevMid, self.tipVel, self.tipSpeed = nil, nil, Vector3.zero, 0
 	self.turnSpeed = 0
+	self:rearm()
+	self.disarmed = false
+	self.lost = nil
+	if self.severed then
+		for _, p in ipairs(self.severed) do p.Transparency = p:GetAttribute("T0") or 0 end
+	end
+	self.severed = nil
+	self.body = self.allBody or self.body
+	self.allBody = self.body
 	self.aim = self.root.CFrame.LookVector
 	self.want = self.aim
 	if self.ikR then self.ikR.Enabled = true end
@@ -83,7 +117,8 @@ function F:reset()
 end
 
 function F:destroy()
-	self.sword:Destroy(); self.target:Destroy()
+	self.sword:Destroy(); self.target:Destroy(); self.saya:Destroy()
+	if self.saya2 then self.saya2:Destroy() end
 	if self.sword2 then self.sword2:Destroy() end
 	if self.target2 then self.target2:Destroy() end
 	if self.ikR then self.ikR:Destroy() end
@@ -137,29 +172,33 @@ function F:step(dt)
 	end
 	if self.turnSpeed > 6 then self:addPoise(Cfg.POISE.swingPerRad * self.turnSpeed * dt) end
 
-	if self.dead then
+	-- scabbards on the hips (always there; the blade goes in when sheathed)
+	local lt = self.rig.LowerTorso.CFrame
+	local sdir = (-lt.LookVector * 0.85 - lt.UpVector * 0.45).Unit
+	local function hip(x) local p = (lt * CFrame.new(x, -0.1, 0.25)).Position; return CFrame.lookAt(p, p + sdir) * CFrame.new(0, 0, 0.9) end
+	self.saya.CFrame = hip(-0.75) * CFrame.new(0, 0, -self.len / 2 + 0.1)
+	if self.saya2 then self.saya2.CFrame = hip(0.75) * CFrame.new(0, 0, -self.len / 2 + 0.1) end
+	if self.disarmed then
+		self.ikR.Enabled = false
+		if self.ikL then self.ikL.Enabled = false end
+	elseif self.dead then
 		self.ikR.Enabled = false
 		if self.ikL then self.ikL.Enabled = false end
 	elseif self.sheathed then
 		self.ikR.Enabled = false
 		if self.ikL then self.ikL.Enabled = false end
-		local lt = self.rig.LowerTorso.CFrame
-		local p = (lt * CFrame.new(-0.75, -0.1, 0.25)).Position
-		local dir = (-lt.LookVector * 0.85 - lt.UpVector * 0.45).Unit
-		self.sword:PivotTo(CFrame.lookAt(p, p + dir) * CFrame.new(0, 0, 0.9))
-		if self.sword2 then
-			local p2 = (lt * CFrame.new(0.75, -0.1, 0.25)).Position
-			self.sword2:PivotTo(CFrame.lookAt(p2, p2 + dir) * CFrame.new(0, 0, 0.9))
-		end
+		self.sword:PivotTo(hip(-0.75))
+		if self.sword2 then self.sword2:PivotTo(hip(0.75)) end
 	else
+		local noLeft = self.lost and self.lost.left_arm
 		self.ikR.Enabled = true
-		if self.ikL then self.ikL.Enabled = true end
-		local reach = 1.5
+		if self.ikL then self.ikL.Enabled = not noLeft end
+		local reach = Cfg.VIEW.reach
 		if t < self.thrustUntil then reach += Cfg.THRUST.reach end
 		self.target.WorldPosition = self:shoulder() + self.aim * reach + Vector3.new(0, -0.1, 0)
 		local hand = self:handPos()
 		self.sword:PivotTo(CFrame.lookAt(hand, hand + self.aim))
-		if self.sword2 then
+		if self.sword2 and not noLeft then
 			local mirror = (self.aim - 2 * self.aim:Dot(root.RightVector) * root.RightVector).Unit
 			local guardL = (mirror + root.LookVector * 0.5).Unit
 			self.target2.WorldPosition = self.rig.LeftUpperArm.Position + guardL * 1.4
@@ -186,7 +225,7 @@ function F:tick(dt)
 	for _ in pairs(self.cuts) do nCut += 1 end
 	if nCut >= 2 then bleed += Cfg.BLEED_OUT
 	elseif nCut == 1 then bleed += Cfg.BLEED_LIMB end
-	bleed += Cfg.BLEED_GRAZE * self.grazes
+	bleed += Cfg.BLEED_GRAZE * math.min(self.grazes, Cfg.GRAZE_STACK)
 	self.blood = math.max(0, self.blood - bleed * (self.bleedMul or 1) * dt)
 	if self.blood <= 0 then self:die("bled out") return end
 	self.poiseIdle += dt
@@ -202,9 +241,103 @@ end
 function F:die(kind)
 	if self.dead then return end
 	self.dead, self.deathKind = true, kind
-	self.events = self.events or {}
-	table.insert(self.events, self.name .. (kind == "bled out" and " bled out"
-		or (self.name == "You" and " were killed outright" or " was killed outright")))
+	if kind == "bled out" then                     -- a kill by a cut is reported by the hit itself
+		self.events = self.events or {}
+		table.insert(self.events, self.name .. " bled out")
+	end
+end
+
+-- kill feed lines in the game's words (footage): "Wounded X's right arm +8XP", "Severed X's left
+-- arm +25XP", "Killed X +200XP" for your own hits; "A severed B's left arm" for the others
+local function feed(attacker, victim, verb, what)
+	local xp = Cfg.XP[verb]
+	if attacker.name == "You" then
+		local Verb = verb:sub(1, 1):upper() .. verb:sub(2)
+		return ("%s %s%s  +%dXP"):format(Verb, victim.name, what and ("'s " .. what) or "", xp)
+	end
+	return ("%s %s %s%s"):format(attacker.name, verb,
+		victim.name == "You" and (what and "your" or "you") or (what and victim.name .. "'s" or victim.name),
+		what and (" " .. what) or "")
+end
+
+local LIMB_PARTS = {left_arm = {"LeftUpperArm", "LeftLowerArm", "LeftHand"},
+	right_arm = {"RightUpperArm", "RightLowerArm", "RightHand"},
+	left_leg = {"LeftUpperLeg", "LeftLowerLeg", "LeftFoot"},
+	right_leg = {"RightUpperLeg", "RightLowerLeg", "RightFoot"}}
+
+-- a slashed limb comes off (footage: "Severed ... left arm"); the right arm takes the blade with it
+-- (GUESS: in the trainer a fighter without a sword arm can only move, kick and bleed)
+function F:sever(limb)
+	local names = LIMB_PARTS[limb]
+	if not names or (self.lost and self.lost[limb]) then return end
+	self.lost = self.lost or {}
+	self.lost[limb] = true
+	self.severed = self.severed or {}
+	local model = Instance.new("Model"); model.Name = "SeveredLimb"
+	local first
+	for _, n in ipairs(names) do
+		local p = self.rig:FindFirstChild(n)
+		if p then
+			local c = p:Clone()
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint") then d:Destroy() end
+			end
+			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = false, true, false, false
+			c.LocalTransparencyModifier = 0
+			c.Parent = model
+			if first then local w = Instance.new("WeldConstraint"); w.Part0, w.Part1, w.Parent = first, c, c
+			else first = c end
+			if p:GetAttribute("T0") == nil then p:SetAttribute("T0", p.Transparency) end
+			p.Transparency = 1
+			table.insert(self.severed, p)
+		end
+	end
+	model.Parent = workspace
+	if first then
+		local e = Instance.new("ParticleEmitter")
+		e.Color = ColorSequence.new(Cfg.LOOK.bloodColor)
+		e.Size = NumberSequence.new(0.25, 0)
+		e.Rate, e.Lifetime, e.Speed = 40, NumberRange.new(0.3, 0.6), NumberRange.new(2, 5)
+		e.Acceleration = Vector3.new(0, -30, 0)
+		e.Parent = first
+		first.AssemblyLinearVelocity = self.root.CFrame.RightVector * (limb:match("^left") and -6 or 6) + Vector3.new(0, 8, 0)
+		first.AssemblyAngularVelocity = Vector3.new(math.random() * 10 - 5, math.random() * 10 - 5, 6)
+	end
+	game:GetService("Debris"):AddItem(model, 5)
+	local keep = {}                                      -- a lost limb cannot be cut again
+	local gone = {}
+	for _, n in ipairs(names) do gone[n] = true end
+	for _, p in ipairs(self.body) do if not gone[p.Name] then table.insert(keep, p) end end
+	self.body = keep
+	if limb == "right_arm" then self:disarm() end
+	if limb == "left_arm" then
+		if self.ikL then self.ikL.Enabled = false end
+		if self.sword2 then                              -- dual: the left blade falls with the arm
+			for _, p in ipairs(self.sword2:GetDescendants()) do
+				if p:IsA("BasePart") then p.Anchored = false; p.CanCollide = true end
+			end
+		end
+	end
+end
+
+function F:disarm()
+	if self.disarmed then return end
+	self.disarmed = true
+	for _, sw in ipairs({self.sword, self.sword2}) do
+		for _, p in ipairs(sw:GetDescendants()) do
+			if p:IsA("BasePart") then p.Anchored = false; p.CanCollide = true end
+		end
+	end
+end
+
+function F:rearm()
+	for _, sw in ipairs({self.sword, self.sword2}) do
+		if sw then
+			for _, p in ipairs(sw:GetDescendants()) do
+				if p:IsA("BasePart") then p.Anchored = true; p.CanCollide = false end
+			end
+		end
+	end
 end
 
 -- a cut landed on this fighter: kind = "slash" | "graze" | "stab", part = the body part hit
@@ -216,18 +349,17 @@ function F:takeHit(kind, part, attacker)
 	local core = (name == "Head" or name == "UpperTorso" or name == "LowerTorso")
 	self.bleedMul = math.max(self.bleedMul or 0, attacker.cfg.bleedMul)
 	local zoneTxt = core and (name == "Head" and "head" or "chest") or (limb and (limb:gsub("_", " "))) or name
-	local ev
 	if kind == "slash" and core then
 		self:die("killed outright")                                          -- NOTES
-		ev = attacker.name .. " slashed " .. poss(self.name) .. " " .. zoneTxt
+		return feed(attacker, self, "killed", nil)
 	elseif kind == "slash" and limb then
 		self.cuts[limb] = true                                               -- NOTES: limb cut = bleeding
-		ev = attacker.name .. " cut " .. poss(self.name) .. " " .. zoneTxt
+		self:sever(limb)
+		return feed(attacker, self, "severed", zoneTxt)
 	else
 		self.grazes += 1                                                     -- graze head/chest, stab: bleeding
-		ev = attacker.name .. (kind == "stab" and " stabbed " or " grazed ") .. poss(self.name) .. " " .. zoneTxt
+		return feed(attacker, self, "wounded", zoneTxt)
 	end
-	return ev
 end
 
 -- start actions (they return false if not possible now)

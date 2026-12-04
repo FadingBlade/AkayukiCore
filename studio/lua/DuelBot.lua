@@ -91,7 +91,7 @@ function Bot:update(dt)
 	local dist = flat.Magnitude
 	local fwd = dist > 0.01 and flat.Unit or me.root.CFrame.LookVector
 	local right = fwd:Cross(Vector3.yAxis)
-	local reach = 1.5 + me.len + 0.5
+	local reach = Cfg.VIEW.reach + me.len + 0.5
 
 	-- parried / kicked / wiping: the swing is lost
 	if self.attack and me:busy() then

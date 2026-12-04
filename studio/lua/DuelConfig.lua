@@ -28,13 +28,14 @@ C.BLADE_ORDER = {"katana", "katana_dual", "katana_iai", "tachi", "tachi_onehand"
 -- cuts (NOTES, confirmed by you 30 Nov): slash head/chest = killed outright; slash one arm or leg =
 -- bleeding; two limbs cut = bleed out; graze head/chest = bleeding; stab = bleeding
 C.SLASH_SPEED = 26                    -- GUESS: tip speed (studs/s) for a slash
-C.GRAZE_SPEED = 9                     -- GUESS: slower contact = graze; below it = no damage
+C.GRAZE_SPEED = 13                    -- GUESS: slower contact = graze; below it = no damage (9 let a held guard graze)
 C.STAB_SPEED = 10                     -- GUESS: along-the-blade speed for a stab
 C.HIT_COOLDOWN = 0.35                 -- GUESS: one hit per swing on the same fighter
 
 -- bleeding: segments lost per second (GUESS)
 C.BLEED_LIMB = 0.55                   -- one cut limb
-C.BLEED_GRAZE = 0.35                  -- graze / stab
+C.BLEED_GRAZE = 0.35                  -- graze / stab, per wound
+C.GRAZE_STACK = 3                     -- GUESS: at most this many grazes add up (10 head grazes was a quick death)
 C.BLEED_OUT = 3.0                     -- two limbs cut: you bleed out
 
 -- poise / exhaustion 0..100 (NOTES: filled by jumping, dashing, draw-cuts, swinging, kicking;
@@ -65,4 +66,36 @@ C.BOT = {
 C.ZONE_WEIGHTS = {head = 2, torso = 3, left_arm = 1.5, right_arm = 1.5, legs = 1}   -- GUESS
 
 C.ROUND = {countdown = 3, after = 2.5, firstTo = 3}
+
+-- view and controls, from your footage (raw_20261202_190229): the mouse moves an aim dot over the
+-- screen (the cursor is hidden and locked), the blade points at the dot, and the camera only turns
+-- when the dot gets near the screen edge (dot at 89% of the width -> fast turn; dot near the middle ->
+-- no turn). Camera close behind you, your own body see-through. Values are GUESSES fitted by eye.
+C.VIEW = {
+	dotSens = 1.0,            -- dot pixels per mouse count (scaled to a 1440 p screen)
+	dotColor = Color3.fromRGB(70, 200, 255),   -- your custom aim dot: set it to yours (CLAUDE.md)
+	dotSize = 8,
+	edge = 0.55,              -- turn starts when the dot is this far from the centre (fraction of half-width)
+	turnYaw = 4.2,            -- rad/s at the very edge
+	turnPitch = 1.6,
+	pitchMin = -0.55, pitchMax = 0.45,
+	dist = 8.5, distMin = 4, distMax = 16,      -- camera distance (mouse wheel)
+	height = 2.9,             -- camera aim point above the root
+	ghost = 0.6,              -- your own body's local transparency
+	bladeAhead = 3,           -- the blade aims at the point under the dot this far in front of the shoulder
+	reach = 1.85,             -- hand distance from the shoulder (studs; arm extended, as in the footage)
+	lockTurn = 8,             -- rad/s the camera turns to face the locked target
+}
+
+-- look of the cuts (footage: wide bright-red blade trail, red blood mist, severed limbs fall off)
+C.LOOK = {
+	trailLife = 0.28, trailFrom = 0.12, trailColor = Color3.fromRGB(255, 40, 40),   -- GUESS by eye
+	sayaColor = Color3.fromRGB(80, 14, 18),
+	bloodColor = Color3.fromRGB(190, 10, 20),
+}
+-- kill feed XP as shown in the footage (Wounded +8XP, Severed +25XP, Killed +200XP); cosmetic only
+C.XP = {wounded = 8, severed = 25, killed = 200}
+-- bot names: common Japanese family names (the game's NPCs use clan-style names)
+C.BOT_NAMES = {"Tokugawa", "Yagyu", "Sasaki", "Date", "Uesugi", "Takeda", "Oda", "Hojo", "Shimazu", "Mori",
+	"Asano", "Honda", "Ii", "Sanada", "Hattori", "Kuroda"}
 return C

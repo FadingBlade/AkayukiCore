@@ -33,9 +33,9 @@ Added 4 Dec (duel trainer and training grounds, section 12 below):
 
 | What | Where |
 | --- | --- |
-| 4 arenas with scenery | `Workspace.Arenas.Arena1_Courtyard`, `Arena2_Forest`, `Arena3_Shrine`, `Arena4_Bridge` (x = 700, 1100, 1500, 1900), terrain around each (snow ground, hills, peaks, a frozen pond) |
-| Snow | `Workspace.Weather.Snow_Courtyard`, `Snow_Forest`, `Snow_Shrine`, `Snow_Bridge` |
-| Lighting | added a `Sky` (there was none) |
+| 4 arenas with scenery (rebuilt 4 Dec, second pass, to match your footage) | `Workspace.Arenas.Arena1_Plain`, `Arena2_PlainNight`, `Arena3_Shrine`, `Arena4_Orchard` (x = 700, 1100, 1500, 1900, ground at y = 2 above your template Baseplate, which is untouched), snow terrain around each, a frozen pond in the orchard |
+| Snow | `Workspace.Weather.Snow_Plain`, `Snow_PlainNight`, `Snow_Shrine`, `Snow_Orchard` |
+| Lighting | added a `Sky` and `Terrain.Clouds`; Atmosphere / ColorCorrection set to an overcast look |
 | Label kit (shared by SynthDriver and the trainer) | `ReplicatedStorage.LabelKit` |
 | Duel trainer | `ReplicatedStorage.DuelConfig`, `DuelFighter`, `DuelCombat`, `DuelBot`, `DuelHud` (ModuleScripts), `StarterPlayerScripts.DuelClient` (LocalScript), `ServerScriptService.ModeServer` (Script) |
 | Settings | `StarterPlayer.EnableMouseLockOption = false` (Shift is the dash); workspace attribute `AkaMode = "Duel"` |
@@ -68,8 +68,9 @@ nvidia-smi --query-gpu=timestamp,temperature.gpu,power.draw,clocks.gr,clocks.mem
 
 ## 2. Arenas (13.1 step 1, 2-3 h)
 
-Built 4 Dec by `studio/lua/WorldBuilder.lua` (original snowy training grounds, plain parts and
-terrain; re-run it to rebuild, fixed seed). What is left for you: compare with your footage and adjust.
+Built 4 Dec by `studio/lua/WorldBuilder.lua` (original shapes in the footage's style: open snowy
+plain, tumbled-cube trees, castle and halls, faceted mountains; re-run it to rebuild, fixed seed).
+What is left for you: compare with your footage and adjust.
 
 - [ ] 3-4 flat arenas in `Workspace.Arenas` (snow terrain, torii-like gates, stone lanterns, blocky
       cherry trees, fences), each a Model or Folder with two parts **named `SpawnA` and `SpawnB`**.
@@ -119,6 +120,8 @@ model each (`studio/lua/BladeBuilder.lua`; re-run it to rebuild).
 
 - [ ] Windows display scaling 100% (one GUI pixel = one screen pixel).
 - [ ] Studio: File > Studio Settings > Rendering > Framerate cap 60; window maximised on the main monitor.
+- [ ] **No other window over the Studio viewport** while capturing (the capture is a screen grab: a test
+      run on 4 Dec caught the Claude window in its frames and was deleted).
 - [ ] Nothing over the bottom-left corner of the 3D viewport (the barcode is there; the top-left corner
       is covered by Roblox's menu buttons in Play mode, so the design's top-left spot was moved).
 - [ ] Workspace attributes (Properties panel > Attributes > +): `SynthTestPattern` (boolean),
@@ -230,16 +233,29 @@ mouse-steered cuts, slash / graze / stab, 20-segment blood bar, bleeding, poise 
 kick, lock-on, wipe, Iai draw-cuts). It is a private practice tool in Studio; it sends nothing to the
 real game. Everything runs on your client (bot, blades, hits).
 
+**Second pass, matched to your footage** (`data/video/raw_20261202_190229__crf14.mkv` and the pro
+render), after "this doesn't feel like the game at all":
+
+| In the footage | Now in the trainer |
+| --- | --- |
+| The mouse moves an aim dot over the screen; the blade points at it; the camera turns only when the dot nears the edge (measured: dot moved 960 -> 1570 px with the view still; fast turn with the dot at 89 % of the width) | Cursor hidden and locked, aim dot (`DuelConfig.VIEW`), edge turn, lock-on turns the camera to the bot |
+| Camera close behind you, your own body see-through | Camera 8.5 studs back (mouse wheel 4-16), body at 60 % transparency |
+| Long reach, wide bright-red trail, scabbard on the hip | Arm reach 1.85, longer red trail, a scabbard on each blade's hip |
+| Red blood mist; "Wounded / Severed / Killed X +XP" feed; limbs come off | Blood mist and drops; the same feed words (+8 / +25 / +200 XP, cosmetic); slashed limbs fall off, a lost right arm drops the blade |
+| HUD: 20 dark squares, orange poise line, white dash bars, opponent name at the top, STREAK / BEST, red name tag | Same layout, own plain look |
+| Open snowy plain, tumbled-cube trees (pink and snow-laden), multi-tier castle and halls, grey faceted mountains, overcast day / deep-blue night, pink petals in the air | WorldBuilder arenas above, lighting per arena (attribute `Look`), petals round the camera |
+
 **Switch mode:** select Workspace, Properties > Attributes > `AkaMode`: `Duel` = the trainer (set now),
 `Synth` = SynthDriver films bot clips (sections 6-9). Then press Play.
 
-**Controls** (as in the game notes): mouse steers the blade (right-drag turns the camera);
-hold LMB + swipe = draw-cut from the sheath; LMB click with the blade out = thrust; E sheathe / draw;
-X calm draw (no poise cost); Shift dash; F kick; Q lock-on; R wipe; Space jump; G start; M menu.
+**Controls** (game notes): mouse moves the aim dot, the blade follows it, push the dot to the screen edge
+to turn; hold LMB + swipe = draw-cut from the sheath; LMB click with the blade out = thrust; E sheathe /
+draw; X calm draw (no poise cost); Shift dash; F kick; Q or right click lock-on; R wipe; Space jump;
+mouse wheel zoom; G start; M menu (frees the cursor).
 
 **Menu (M):** your blade, the bot's blade (or random), difficulty Easy / Normal / Hard, first to
-1 / 3 / 5 / 10, You vs bot or Bot vs bot (watch), arena (or random), bot cue (shows where the bot's next
-cut comes from: live help, off by default) and Record labels.
+1 / 3 / 5 / 10, You vs bot or Bot vs bot (watch), arena (or random), bot cue (where the bot's next cut
+comes from: live help, off by default) and Record labels.
 
 **Record labels:** draws the barcode, so `synth_capture.py` can save your fights with exact labels
 (opp = the bot, me = you; zone / phase / tti from the bot's swing; each round is a clip). The hint line
@@ -247,22 +263,23 @@ and event feed are hidden while recording. The duel runs in real time, so tti fa
 time: overlay_check's "tti fell 16.7 ms per frame" check only holds when Studio renders at 60 fps.
 `--locate` works in Duel mode too (`SynthTestPattern` on).
 
-Checked through Studio MCP on 4 Dec: bot vs bot matches to the end (katana vs tanto 3-1, Iai vs tachi,
-tachi 1H vs tanto), you vs bot (the bot steps in and kills with slashes at 64-66 studs/s, parries
-register, bleeding kills, rounds and score reset), record mode: barcode round trip 19/19, 330 duel frames
-decoded with labels on the hands, hilt and tip. **Not** checked: how it feels with a real mouse (the MCP
-cannot move it), and the look in Play mode (the MCP screenshot shows no 3D in Play).
+Checked through Studio MCP and screen grabs on 4 Dec: bot vs bot and you vs bot matches with no errors,
+the new view (ghost body, dot, trails, severed limbs, feed, night lighting) on screen; Synth mode on the
+new arenas: barcode round trip 19/19, 300 frames, 0 CRC rejections, 7/7 complete clips timed right.
+**Not** checked: how it feels with your mouse (the MCP cannot move it). The dot speed, edge zone and turn
+speed are fitted from one recording by eye.
 
-- [ ] Play a few rounds against Easy, then Normal; tell Claude what feels wrong.
-- [ ] Tune the numbers marked **GUESS** in `ReplicatedStorage.DuelConfig` / `studio/lua/DuelConfig.lua`
-      (turn rates, slash / graze speeds, bleed rates, poise costs, dash, kick, parry, bot presets).
-      Blade speed counts relative to your body (walking with the blade out does not cut: also a guess).
+- [ ] Play a few rounds against Easy, then Normal; tell Claude what still feels wrong (dot speed? turn
+      speed? camera distance? swing speed?). The numbers are in `studio/lua/DuelConfig.lua` (`VIEW`).
+- [ ] Set `VIEW.dotColor` to your own aim dot's colour.
+- [ ] Tune the numbers marked **GUESS** in `DuelConfig` (turn rates, slash / graze speeds, bleed rates,
+      poise costs, dash, kick, parry, bot presets). Blade speed counts relative to your body.
 - [ ] Known limits: the left blade of the dual katanas only guards (it never cuts); hits are local
-      raycasts, not the game's hitboxes; the bot's swings come from the SEED SwingLibrary until your
-      Prompt 6 labels exist.
+      raycasts, not the game's hitboxes; outfits are plain colours (the footage has dark clothes, masks,
+      hair); the bot's swings come from the SEED SwingLibrary until your Prompt 6 labels exist.
 - [ ] Test hook (for Claude's checks): workspace attributes `DuelAuto` = `you` / `watch` start a match
-      without the menu; `DuelMyBlade`, `DuelBotBlade`, `DuelFirstTo`, `DuelRecord`, `DuelDebug` (prints
-      hit speeds). Leave them unset for normal play.
+      without the menu; `DuelMyBlade`, `DuelBotBlade`, `DuelFirstTo`, `DuelRecord`, `DuelArena`,
+      `DuelDifficulty`, `DuelDebug` (prints hit speeds). Leave them unset for normal play.
 
 ---
 

@@ -45,6 +45,10 @@ local score = {0, 0}
 local round = 0
 local arenaIdx = 1
 local locked = false
+local V = Cfg.VIEW
+local dot = Vector2.zero                 -- aim dot, viewport pixels
+local yaw, pitch, camDist = 0, -0.12, V.dist
+local function yawOf(v) return math.atan2(-v.X, -v.Z) end
 local stateUntil = 0
 local labelFrame, labelShown = 0, {phase = 0, zone = 0, tti = 1023}
 local clipId = 0
@@ -61,6 +65,57 @@ local function log(text)
 	print("[duel] " .. text)
 	if hud then hud:event(text) end
 end
+
+-- lighting per arena (attribute Look), matched by eye to the footage: overcast grey day, deep blue night
+local LOOKS = {
+	day = {clock = 14, bright = 2, amb = Color3.fromRGB(110, 112, 120), out = Color3.fromRGB(150, 152, 160),
+		atm = Color3.fromRGB(205, 210, 220), decay = Color3.fromRGB(120, 128, 142), dens = 0.36, tint = Color3.new(1, 1, 1), sat = -0.15},
+	night = {clock = 0, bright = 1.4, amb = Color3.fromRGB(60, 72, 130), out = Color3.fromRGB(90, 110, 190),
+		atm = Color3.fromRGB(40, 58, 120), decay = Color3.fromRGB(20, 30, 80), dens = 0.42, tint = Color3.fromRGB(190, 205, 255), sat = -0.05},
+	evening = {clock = 17.4, bright = 1.6, amb = Color3.fromRGB(120, 105, 110), out = Color3.fromRGB(160, 140, 150),
+		atm = Color3.fromRGB(215, 190, 195), decay = Color3.fromRGB(130, 110, 125), dens = 0.34, tint = Color3.fromRGB(255, 236, 236), sat = -0.1},
+}
+local function applyLook(name)
+	local L = LOOKS[name or "day"] or LOOKS.day
+	Lighting.ClockTime, Lighting.Brightness = L.clock, L.bright
+	Lighting.Ambient, Lighting.OutdoorAmbient = L.amb, L.out
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atm then atm.Color, atm.Decay, atm.Density = L.atm, L.decay, L.dens end
+	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	if cc then cc.TintColor, cc.Saturation = L.tint, L.sat end
+end
+
+-- falling blossom petals round the camera (footage: pink flakes tumbling through the air)
+local petals = {}
+do
+	local folder = Instance.new("Folder"); folder.Name = "DuelPetals"; folder.Parent = workspace
+	for i = 1, 90 do
+		local p = Instance.new("Part")
+		p.Size = Vector3.new(0.5, 0.04, 0.5)
+		p.Color = Color3.fromRGB(240, rng:NextInteger(165, 200), rng:NextInteger(190, 215))
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = folder
+		petals[i] = {part = p, pos = Vector3.zero, vel = Vector3.zero, spin = CFrame.identity, rot = CFrame.identity, ttl = 0}
+	end
+end
+local function petalStep(dt)
+	local c = cam.CFrame.Position
+	for _, q in ipairs(petals) do
+		q.ttl -= dt
+		if q.ttl <= 0 or (q.pos - c).Magnitude > 45 then
+			q.pos = c + Vector3.new(rng:NextNumber(-35, 35), rng:NextNumber(4, 22), rng:NextNumber(-35, 35))
+			q.vel = Vector3.new(rng:NextNumber(1, 3), rng:NextNumber(-2.2, -1.2), rng:NextNumber(-1, 1))
+			q.spin = CFrame.Angles(rng:NextNumber(-3, 3) * 0.02, rng:NextNumber(-3, 3) * 0.02, rng:NextNumber(-3, 3) * 0.02)
+			q.rot = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), 0)
+			q.ttl = rng:NextNumber(6, 12)
+		end
+		q.pos += (q.vel + Vector3.new(math.sin(os.clock() * 1.3 + q.ttl) * 0.8, 0, 0)) * dt
+		q.rot *= q.spin
+		q.part.CFrame = CFrame.new(q.pos) * q.rot
+	end
+end
+RunService.RenderStepped:Connect(petalStep)
 
 -- rigs ----------------------------------------------------------------------
 local WALK_ANIM = "rbxassetid://507777826"       -- Roblox's default R15 walk
@@ -118,7 +173,7 @@ local function setupFighters()
 		char:PivotTo(CFrame.new(0, 200, 0))
 		local trackA
 		botRigA, trackA = newBotRig("Bot A")
-		me = Fighter.new(botRigA, bladeKey(S.myBlade), "Bot A", swordFolder)
+		me = Fighter.new(botRigA, bladeKey(S.myBlade), Cfg.BOT_NAMES[rng:NextInteger(1, #Cfg.BOT_NAMES)], swordFolder)
 		tracks[me] = trackA
 	else
 		char.HumanoidRootPart.Anchored = false
@@ -135,11 +190,13 @@ local function setupFighters()
 	end
 	local track
 	botRig, track = newBotRig("Bot")
-	foe = Fighter.new(botRig, bladeKey(S.botBlade), S.mode == "watch" and "Bot B" or "Bot", swordFolder)
+	local foeName
+	repeat foeName = Cfg.BOT_NAMES[rng:NextInteger(1, #Cfg.BOT_NAMES)] until foeName ~= me.name
+	foe = Fighter.new(botRig, bladeKey(S.botBlade), foeName, swordFolder)
 	tracks[foe] = track
 	brainB = Bot.new(foe, me, S.difficulty)
 	if S.mode == "watch" then brainA = Bot.new(me, foe, S.difficulty) end
-	hud:cueOn(botRig)
+	hud:cueOn(botRig, foe.name, S.difficulty)
 end
 
 local function placeRound()
@@ -157,14 +214,16 @@ local function placeRound()
 		f.aim = f.root.CFrame.LookVector
 		f.want = f.aim
 	end
-	if arena:GetAttribute("ClockTime") then Lighting.ClockTime = arena:GetAttribute("ClockTime") end
+	yaw, pitch = yawOf(me.root.CFrame.LookVector), -0.12
+	dot = cam.ViewportSize / 2 + Vector2.new(cam.ViewportSize.X * 0.06, 0)
+	applyLook(arena:GetAttribute("Look"))
 end
 
 local function scoreText()
-	local a = S.mode == "watch" and "BOT A" or "YOU"
-	local b = S.mode == "watch" and "BOT B" or "BOT"
-	return ("%s  %d  -  %d  %s     first to %d  -  round %d"):format(a, score[1], score[2], b, S.firstTo, round)
+	local a = S.mode == "watch" and me and me.name or "You"
+	return ("%s  %d - %d  %s   (first to %d)"):format(a, score[1], score[2], foe and foe.name or "", S.firstTo)
 end
+local streak, best = 0, 0
 
 local function startMatch()
 	if state ~= "menu" and state ~= "after" then return end
@@ -200,23 +259,34 @@ hud:setArenas(names)
 hud:update(nil, "Duel trainer  -  press G to start", "")
 
 -- input -----------------------------------------------------------------------
+-- the mouse moves the aim dot (cursor hidden and locked); the blade points at the dot
 local lmbDown, lmbAt, lmbPos = false, 0, Vector2.zero
+local function playing() return me and me.isPlayer and state ~= "menu" end
+
 local function mouseAim()
 	if not me or not me.isPlayer then return end
-	local loc = UIS:GetMouseLocation()
-	local ray = cam:ViewportPointToRay(loc.X, loc.Y)
-	local root = me.root.CFrame
+	local ray = cam:ViewportPointToRay(dot.X, dot.Y)
 	local sh = me:shoulder()
-	local n = root.LookVector
-	local p0 = sh + n * 3
+	local n = cam.CFrame.LookVector
+	local p0 = sh + n * V.bladeAhead
 	local den = ray.Direction:Dot(n)
 	if math.abs(den) < 1e-4 then return end
 	local t = (p0 - ray.Origin):Dot(n) / den
 	if t <= 0 then return end
-	local hit = ray.Origin + ray.Direction * t
-	local d = hit - sh
+	local d = ray.Origin + ray.Direction * t - sh
 	if d.Magnitude > 0.2 then me.want = d.Unit end
 end
+
+UIS.InputChanged:Connect(function(input)
+	if not playing() then return end
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		local v = cam.ViewportSize
+		local d = Vector2.new(input.Delta.X, input.Delta.Y) * V.dotSens * (v.Y / 1440)
+		dot = Vector2.new(math.clamp(dot.X + d.X, 0, v.X - 1), math.clamp(dot.Y + d.Y, 0, v.Y - 1))
+	elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+		camDist = math.clamp(camDist - input.Position.Z * 1.2, V.distMin, V.distMax)
+	end
+end)
 
 UIS.InputBegan:Connect(function(input, processed)
 	if processed then return end
@@ -228,9 +298,11 @@ UIS.InputBegan:Connect(function(input, processed)
 		startMatch()
 		return
 	end
-	if not me or not me.isPlayer or state == "menu" then return end
+	if not playing() then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		lmbDown, lmbAt, lmbPos = true, os.clock(), UIS:GetMouseLocation()
+		lmbDown, lmbAt, lmbPos = true, os.clock(), dot
+	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+		locked = true                                       -- right click: lock on / cycle target (one bot)
 	elseif k == Enum.KeyCode.E then me:toggleSheathe(false)
 	elseif k == Enum.KeyCode.X then if me.sheathed then me:toggleSheathe(true) end
 	elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
@@ -249,11 +321,32 @@ UIS.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 and lmbDown then
 		lmbDown = false
 		if me and me.isPlayer and not me.sheathed and os.clock() - lmbAt < 0.22
-			and (UIS:GetMouseLocation() - lmbPos).Magnitude < 40 then
+			and (dot - lmbPos).Magnitude < 40 then
 			me:thrust()
 		end
 	end
 end)
+
+-- camera close behind you; it turns only when the dot is near the screen edge (or toward the
+-- locked target); your own body is see-through
+local function playerCamera(dt)
+	local v = cam.ViewportSize
+	local ox = (dot.X - v.X / 2) / (v.X / 2)
+	local oy = (dot.Y - v.Y / 2) / (v.Y / 2)
+	local function push(o) return math.abs(o) > V.edge and math.sign(o) * (math.abs(o) - V.edge) / (1 - V.edge) or 0 end
+	if locked and foe then
+		local want = yawOf(foe.root.Position - me.root.Position)
+		local d = (want - yaw + math.pi) % (2 * math.pi) - math.pi
+		yaw += math.clamp(d, -V.lockTurn * dt, V.lockTurn * dt)
+	else
+		yaw -= push(ox) * V.turnYaw * dt
+	end
+	pitch = math.clamp(pitch - push(oy) * V.turnPitch * dt, V.pitchMin, V.pitchMax)
+	cam.CameraType = Enum.CameraType.Scriptable
+	local focus = me.root.Position + Vector3.new(0, V.height, 0)
+	cam.CFrame = CFrame.new(focus) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * CFrame.new(0, 0, camDist)
+	for _, p in ipairs(me.body) do p.LocalTransparencyModifier = V.ghost end
+end
 
 local function watchJumps(f)
 	f.hum.StateChanged:Connect(function(_, new)
@@ -303,6 +396,9 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	dt = math.min(dt, 1 / 20)
 	if state == "menu" or not me or not foe then
 		if kit and S.record then kit:black() end
+		UIS.MouseBehavior = Enum.MouseBehavior.Default
+		UIS.MouseIconEnabled = true
+		hud:dot(nil)
 		return
 	end
 	if not jumpHooked[me.hum] then jumpHooked[me.hum] = true; watchJumps(me) end
@@ -314,7 +410,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	if me.isPlayer then
 		mouseAim()
 		if lmbDown and me.sheathed and me.cfg.drawCut and now - lmbAt < 0.35
-			and (UIS:GetMouseLocation() - lmbPos).Magnitude > Cfg.DRAW_CUT.minSwipe then
+			and (dot - lmbPos).Magnitude > Cfg.DRAW_CUT.minSwipe * (cam.ViewportSize.Y / 1440) then
 			lmbDown = false
 			me:drawCut(me.want)
 		end
@@ -329,11 +425,8 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 
 	-- facing and movement
 	if me.isPlayer then
-		if locked or not fighting then face(me, foe.root.Position)
-		else
-			local look = cam.CFrame.LookVector
-			face(me, me.root.Position + Vector3.new(look.X, 0, look.Z) * 10)
-		end
+		local look = CFrame.Angles(0, yaw, 0).LookVector          -- the body faces where the camera looks
+		face(me, me.root.Position + look * 10)
 		moveFighter(me, nil, state ~= "countdown")
 	else
 		face(me, foe.root.Position)
@@ -380,22 +473,25 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	elseif state == "fight" and (me.dead or foe.dead) then
 		local winner = me.dead and (foe.dead and 0 or 2) or 1
 		if winner > 0 then score[winner] += 1 end
+		streak = winner == 1 and streak + 1 or 0
+		best = math.max(best, streak)
+		hud:streak(streak, best)
 		local loser = me.dead and me or foe
 		setDead(loser, true)
 		if me.dead and foe.dead then setDead(me, true) end
 		table.insert(_G.AkaDuel.rounds, {winner = winner, kind = loser.deathKind, blood = loser.blood,
 			meBlade = me.key, foeBlade = foe.key})
-		local msg = (loser == me and me.isPlayer) and ("You " .. (loser.deathKind == "bled out" and "bled out" or "were killed outright"))
-			or (loser.name .. (loser.deathKind == "bled out" and " bled out" or " was killed outright"))
+		local msg = (loser == me and me.isPlayer) and ("You " .. (loser.deathKind == "bled out" and "bled out" or "were killed"))
+			or (loser.name .. (loser.deathKind == "bled out" and " bled out" or " was killed"))
 		hud:update(nil, scoreText(), msg)
 		state = "after"
 		stateUntil = now + Cfg.ROUND.after
 	elseif state == "after" and now >= stateUntil then
 		if score[1] >= S.firstTo or score[2] >= S.firstTo then
 			local won = score[1] > score[2]
-			log(("match over: %s %d - %d"):format(S.mode == "watch" and (won and "Bot A wins" or "Bot B wins")
-				or (won and "you win" or "the bot wins"), score[1], score[2]))
-			hud:update(nil, scoreText(), S.mode == "watch" and "Match over" or (won and "You win" or "The bot wins"))
+			local wname = won and me.name or foe.name
+			log(("match over: %s wins %d - %d"):format(wname == "You" and "you" or wname, score[1], score[2]))
+			hud:update(nil, scoreText(), wname == "You" and "You win" or (wname .. " wins"))
 			openMenu()
 		else
 			round += 1
@@ -406,6 +502,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		end
 	end
 	hud:update(me.isPlayer and me or nil, nil, nil)
+	hud:foe(foe)
 	hud:cue(brainB.cue, S.cue)
 
 	-- camera: lock-on (you) or over Bot A's shoulder (watch)
@@ -413,16 +510,12 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		cam.CameraType = Enum.CameraType.Scriptable
 		local eye = (me.root.CFrame * CFrame.new(1.2, 3, 9)).Position
 		cam.CFrame = CFrame.lookAt(eye, foe.rig.UpperTorso.Position)
-	elseif locked then
-		cam.CameraType = Enum.CameraType.Scriptable
-		local to = (foe.root.Position - me.root.Position)
-		local flat = Vector3.new(to.X, 0, to.Z)
-		flat = flat.Magnitude > 0.1 and flat.Unit or me.root.CFrame.LookVector
-		local eye = me.root.Position - flat * 9 + Vector3.new(0, 4, 0) + flat:Cross(Vector3.yAxis) * -1.5
-		cam.CFrame = CFrame.lookAt(eye, (me.root.Position + foe.root.Position) / 2 + Vector3.new(0, 1.5, 0))
-	elseif cam.CameraType == Enum.CameraType.Scriptable then
-		cam.CameraType = Enum.CameraType.Custom
+	else
+		playerCamera(dt)
 	end
+	UIS.MouseBehavior = me.isPlayer and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
+	UIS.MouseIconEnabled = not me.isPlayer
+	hud:dot(me.isPlayer and dot or nil, V)
 
 	-- labels (record): the bot is 'opp', you are 'me'; phase / tti delayed one frame (IK solves later)
 	-- clip id = a running round counter (never the test-pattern id 16383), frame = 20-bit counter
@@ -444,7 +537,7 @@ end)
 
 -- test hook: workspace attribute DuelAuto = "watch" / "you" starts a match without the menu
 -- (optional DuelFirstTo, DuelMyBlade, DuelBotBlade = DuelConfig blade keys or "random", DuelRecord,
--- DuelDebug = print hit speeds and distances)
+-- DuelArena = arena name, DuelDifficulty, DuelDebug = print hit speeds and distances)
 local auto = workspace:GetAttribute("DuelAuto")
 if auto == "watch" or auto == "you" then
 	S.mode = auto
@@ -452,5 +545,7 @@ if auto == "watch" or auto == "you" then
 	S.myBlade = workspace:GetAttribute("DuelMyBlade") or S.myBlade
 	S.botBlade = workspace:GetAttribute("DuelBotBlade") or S.botBlade
 	S.record = workspace:GetAttribute("DuelRecord") == true
+	S.arena = workspace:GetAttribute("DuelArena") or S.arena
+	S.difficulty = workspace:GetAttribute("DuelDifficulty") or S.difficulty
 	task.defer(startMatch)
 end

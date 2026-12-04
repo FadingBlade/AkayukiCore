@@ -7,6 +7,34 @@ local Cfg = require(RS:WaitForChild("DuelConfig"))
 
 local M = {}
 
+-- blood: a red mist that hangs for a moment (footage) plus fast droplets
+local function who(f) return f.name == "You" and "you" or f.name end
+
+local function blood(pos, n)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+	p.Size, p.Position = Vector3.new(0.2, 0.2, 0.2), pos
+	local mist = Instance.new("ParticleEmitter")
+	mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	mist.Color = ColorSequence.new(Cfg.LOOK.bloodColor)
+	mist.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2.6)})
+	mist.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1)})
+	mist.Speed, mist.Lifetime, mist.Drag = NumberRange.new(2, 6), NumberRange.new(0.5, 0.9), 4
+	mist.SpreadAngle, mist.Rate, mist.LightInfluence = Vector2.new(180, 180), 0, 0.6
+	mist.Parent = p
+	local drops = Instance.new("ParticleEmitter")
+	drops.Color = ColorSequence.new(Cfg.LOOK.bloodColor)
+	drops.Size = NumberSequence.new(0.14, 0)
+	drops.Speed, drops.Lifetime = NumberRange.new(8, 16), NumberRange.new(0.25, 0.5)
+	drops.Acceleration = Vector3.new(0, -40, 0)
+	drops.SpreadAngle, drops.Rate = Vector2.new(180, 180), 0
+	drops.Parent = p
+	p.Parent = workspace
+	mist:Emit(math.ceil(n / 2)); drops:Emit(n)
+	Debris:AddItem(p, 1.2)
+end
+M.blood = blood
+
 local function burst(pos, color, n)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
@@ -50,7 +78,7 @@ M.segDist = segDist
 
 -- att's blade against def's body. Returns event text, kind, position (or nil).
 function M.cuts(att, def)
-	if att.dead or def.dead or att.sheathed or att:busy() then return nil end
+	if att.dead or def.dead or att.sheathed or att.disarmed or att:busy() then return nil end
 	local now = os.clock()
 	local cd = att.hitCooldown[def]
 	local cooling = cd and now < cd.untilT
@@ -77,13 +105,13 @@ function M.cuts(att, def)
 	if cooling and kind ~= "slash" then return nil end
 	local ev = def:takeHit(kind, r.Instance, att)
 	att.hitCooldown[def] = {untilT = now + Cfg.HIT_COOLDOWN, kind = kind}
-	burst(r.Position, Color3.fromRGB(170, 0, 10), kind == "slash" and 24 or 10)
+	blood(r.Position, kind == "slash" and 30 or 12)
 	return ev, kind, r.Position
 end
 
 -- blade against blade. Returns event text or nil.
 function M.clash(a, b)
-	if a.dead or b.dead or a.sheathed or b.sheathed then return nil end
+	if a.dead or b.dead or a.sheathed or b.sheathed or a.disarmed or b.disarmed then return nil end
 	local now = os.clock()
 	if now < (a.clashCooldown or 0) then return nil end
 	local d, at = segDist(a:hiltPos(), a:tipPos(), b:hiltPos(), b:tipPos())
@@ -100,7 +128,7 @@ function M.clash(a, b)
 		att.stunUntil = now + P.stun
 		att:addPoise(Cfg.POISE.parried)
 		att.aim = (att.aim - att.root.CFrame.LookVector * 1.2 + att.root.CFrame.UpVector * 0.6).Unit   -- knocked back
-		return holder.name .. " parried " .. att.name
+		return holder.name .. " parried " .. who(att)
 	end
 	if sb < P.holdSpeed and sa > P.attackSpeed then return parried(a, b) end    -- GUESS: a held blade parries
 	if sa < P.holdSpeed and sb > P.attackSpeed then return parried(b, a) end
@@ -123,7 +151,7 @@ function M.kick(att, def)
 	def.pushVel = flat.Unit * Cfg.KICK.push / 0.18
 	def.pushUntil = now + 0.18
 	burst(def.root.Position, Color3.new(1, 1, 1), 8)
-	return att.name .. " kicked " .. def.name
+	return att.name .. " kicked " .. who(def)
 end
 
 return M
