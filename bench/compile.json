@@ -1,0 +1,148 @@
+{
+ "infer": {
+  "frames": 96,
+  "batch1": {
+   "eager": {
+    "first_call_ms": 112.0,
+    "runner": "eager",
+    "p50": 1.533,
+    "p95": 1.764,
+    "mean": 1.573,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01249,
+    "max_diff_vs_graph": 0.0,
+    "same_blades_as_graph": "96/96 images",
+    "worst_endpoint_shift": 0.0
+   },
+   "graph": {
+    "first_call_ms": 10.9,
+    "runner": "graph",
+    "p50": 0.614,
+    "p95": 0.961,
+    "mean": 0.659,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01249
+   },
+   "compile": {
+    "first_call_ms": 1163.6,
+    "runner": "compile",
+    "p50": 0.458,
+    "p95": 0.637,
+    "mean": 0.481,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01204,
+    "max_diff_vs_graph": 0.00488,
+    "same_blades_as_graph": "95/96 images",
+    "worst_endpoint_shift": 0.0192
+   }
+  },
+  "batch4": {
+   "eager": {
+    "first_call_ms": 29.7,
+    "runner": "eager",
+    "p50": 2.04,
+    "p95": 2.593,
+    "mean": 2.202,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01225,
+    "max_diff_vs_graph": 0.0,
+    "same_blades_as_graph": "96/96 images",
+    "worst_endpoint_shift": 0.0
+   },
+   "graph": {
+    "first_call_ms": 27.2,
+    "runner": "graph",
+    "p50": 1.805,
+    "p95": 2.301,
+    "mean": 1.947,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01225
+   },
+   "compile": {
+    "first_call_ms": 266.9,
+    "runner": "compile",
+    "p50": 1.411,
+    "p95": 1.88,
+    "mean": 1.527,
+    "n": 1000,
+    "max_diff_vs_fp32": 0.01204,
+    "max_diff_vs_graph": 0.00586,
+    "same_blades_as_graph": "95/96 images",
+    "worst_endpoint_shift": 0.0109
+   }
+  },
+  "coach_style_heldout": {
+   "graph": {
+    "f1": 0.5217,
+    "recall": 0.5806,
+    "precision": 0.4737,
+    "n": 31
+   },
+   "compile": {
+    "f1": 0.5217,
+    "recall": 0.5806,
+    "precision": 0.4737,
+    "n": 31
+   }
+  }
+ },
+ "env": {
+  "python": "3.15.2",
+  "torch": "2.15.0+cu134",
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER"
+ },
+ "step": {
+  "batch": 16,
+  "batches": 24,
+  "input": [
+   384,
+   208
+  ],
+  "off": {
+   "first_step_ms": 1905.5,
+   "p50": 113.618,
+   "p95": 121.911,
+   "mean": 114.821,
+   "n": 167
+  },
+  "default": {
+   "first_step_ms": 1997.0,
+   "p50": 29.859,
+   "p95": 32.854,
+   "mean": 30.027,
+   "n": 167,
+   "loss_rel_diff_first_step": 1e-06,
+   "loss_last_eager_vs_this": [
+    0.178,
+    0.1828
+   ]
+  }
+ },
+ "train_20ep": {
+  "epochs": 20,
+  "off": {
+   "wall_s": 205.4,
+   "f1": 0.194,
+   "own": 0.634,
+   "recall": 0.194,
+   "precision": 0.194,
+   "last_lines": [
+    "  epoch 15/20  loss 0.7683  held-out: found 0% of enemy blades, 0% of finds were real, hilt/tip right 0%, your blade 65%",
+    "  epoch 20/20  loss 0.7299  held-out: found 6% of enemy blades, 29% of finds were real, hilt/tip right 100%, your blade 63%",
+    "Saved blade_net_off.pt: held-out enemy F1 0.19 (found 19%, real 19%) at threshold 0.40, your blade right 63%. enemy blades: below 0.45, so the coach keeps the old line finder (label more enemy blades); your blade: the colour rules stay."
+   ]
+  },
+  "default": {
+   "wall_s": 131.5,
+   "f1": 0.244,
+   "own": 0.707,
+   "recall": 0.323,
+   "precision": 0.196,
+   "last_lines": [
+    "  epoch 15/20  loss 0.7590  held-out: found 3% of enemy blades, 33% of finds were real, hilt/tip right 100%, your blade 66%",
+    "  epoch 20/20  loss 0.7197  held-out: found 10% of enemy blades, 19% of finds were real, hilt/tip right 67%, your blade 71%",
+    "Saved blade_net_default.pt: held-out enemy F1 0.24 (found 32%, real 20%) at threshold 0.40, your blade right 71%. enemy blades: below 0.45, so the coach keeps the old line finder (label more enemy blades); your blade: the colour rules stay."
+   ]
+  }
+ }
+}

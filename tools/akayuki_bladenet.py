@@ -516,6 +516,15 @@ NEAR_WEIGHT = 1.0        # how much the nearness output counts in the loss (vs b
 # blurred frames only at a cost on sharp ones, so off; train(blur=0.3) to try again.
 BLUR_P = 0.0
 BLUR_LEN = (3, 11)       # its length in network pixels (384 wide)
+# torch.compile (lab, design 8.6 / 14.5; tools/akayuki_compile.py sets up Triton + MSVC, falls back
+# to eager). TRAIN_COMPILE: "off" or a torch.compile mode for the training forward/backward.
+# BLADE_RUNNER: how BladeDetector runs the FP16 net on CUDA: "graph" = hand-written CUDA graph
+# (14.2), "compile" = torch.compile(mode="reduce-overhead") (CUDA graphs recorded by Inductor),
+# "eager". Measured 04/12 (docs/DEVELOPMENT_NOTES.md, "torch.compile in lab"): compiled training
+# step 114 -> 30 ms (p50, eager cuDNN FP16 BatchNorm was 82% of the GPU time), same first-step
+# loss; the "compile" runner is faster but changed the replay bench's events, so "graph" stays.
+TRAIN_COMPILE = "default"
+BLADE_RUNNER = "graph"
 
 
 # ------------------------------------------------------------------------- train
@@ -538,8 +547,9 @@ def _with_nearness(items):
 
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
-          workers=None, lr=None, nearness=None, blur=None, near_weight=None):
+          workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None):
     path = path or NET_PATH
+    compile_mode = TRAIN_COMPILE if compile_mode is None else compile_mode
     blur = BLUR_P if blur is None else blur
     near_w = NEAR_WEIGHT if near_weight is None else near_weight
     batch = batch or TRAIN_BATCH
@@ -586,6 +596,12 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     if DEV == "cuda":
         torch.backends.cudnn.benchmark = True    # fixed input size: let cuDNN pick its fastest kernels
     net = BladeNet(n_out, N_IN).to(DEV).to(memory_format=torch.channels_last)
+    fwd = net                                    # what the training steps call
+    if compile_mode not in (None, "", "off", "eager") and DEV == "cuda":
+        import akayuki_compile
+        fwd = akayuki_compile.compile_model(net, compile_mode, post, dynamic=False)
+        if fwd is not net:
+            post(f"  torch.compile(mode={compile_mode!r}): the first batches are slow while it compiles")
     steps = len(loader)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=epochs * steps)
@@ -605,7 +621,15 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
             t = t.to(DEV, non_blocking=True)
             m = m.to(DEV, non_blocking=True)
             with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-                out = net(x)
+                try:
+                    out = fwd(x)
+                except Exception as e:
+                    if fwd is net:
+                        raise
+                    post(f"  (torch.compile failed: {type(e).__name__}: {str(e).strip()[:160]}; "
+                         "training eager)")
+                    fwd = net
+                    out = net(x)
             o = out.float()
             l = F.binary_cross_entropy_with_logits(o[:, :6], t[:, :6], pos_weight=pw, reduction="none") * m[:, :6]
             loss = l[:, :3].sum() / m[:, :3].sum().clamp(min=1) + l[:, 3:6].sum() / m[:, 3:6].sum().clamp(min=1)
@@ -992,7 +1016,7 @@ class BladeDetector:
     """What the vision uses: load blade_net.pt once, then find_tensor(image, crops) per frame.
     On CUDA the network runs as a captured CUDA graph (one launch instead of ~60 small ones)."""
 
-    def __init__(self, path=None, device=DEV):
+    def __init__(self, path=None, device=DEV, runner=None, post=print):
         ck = torch.load(path or NET_PATH, map_location="cpu")
         # older models: 384x208 RGB
         set_format(*ck.get("in_size", (384, 208)), ck.get("n_in", 3))
@@ -1022,12 +1046,41 @@ class BladeDetector:
         # FP32 for evaluation / the labeller. On the CPU FP16 is slower, so it stays FP32 there.
         self.half = str(device).startswith("cuda")
         self.fast = copy.deepcopy(self.net).half().eval() if self.half else self.net
+        # BLADE_RUNNER "compile": torch.compile(reduce-overhead) instead of the hand-written graph;
+        # needs Triton + MSVC (lab), otherwise the hand-written graph is kept
+        self.runner = (runner or BLADE_RUNNER) if self.use_graphs else "eager"
+        self._compiled = None
+        if self.runner == "eager":
+            self.use_graphs = False
+        elif self.runner == "compile":
+            import akayuki_compile
+
+            def prob(x):
+                return torch.sigmoid(self.fast(x))
+            c = akayuki_compile.compile_model(prob, "reduce-overhead", post, dynamic=False)
+            if c is prob:
+                self.runner = "graph"
+            else:
+                self._compiled, self._compiled_ok = c, set()
 
     @torch.no_grad()
     def _prob(self, x):
         """x [B, 3, IN_H, IN_W] -> sigmoid maps (float32), through a CUDA graph per batch size"""
         if self.half:
             x = x.half()
+        if self._compiled is not None:
+            B = x.shape[0]
+            if B not in self._compiled_ok:       # first call per batch size compiles + records
+                try:
+                    for _ in range(3):
+                        self._compiled(x)
+                    self._compiled_ok.add(B)
+                except Exception as e:
+                    print(f"  (torch.compile failed: {type(e).__name__}; BladeNet back to the CUDA graph)")
+                    self._compiled, self.runner = None, "graph"
+            if self._compiled is not None:
+                torch.compiler.cudagraph_mark_step_begin()
+                return self._compiled(x).float()  # .float() copies out of the graph's buffer
         if not self.use_graphs:
             return torch.sigmoid(self.fast(x)).float()
         B = x.shape[0]
@@ -1091,12 +1144,12 @@ class BladeDetector:
         return en
 
 
-def evaluate_like_coach(path=None):
+def evaluate_like_coach(path=None, runner=None):
     """Held-out score of a BladeNet file read the way the coach reads live: the vision's
     working image + close-ups of far enemies (by their name tags). -> {f1, recall, precision}"""
     import akayuki_vision as V
     reader = V.FrameReader()                  # (loads the installed BladeNet: make it first)
-    det = BladeDetector(path)                 # ... so this one's input size is the one in force
+    det = BladeDetector(path, runner=runner)  # ... so this one's input size is the one in force
     reader.blade_det = det
     val, _ = split(dataset())
     tp = n_pred = n_lab = 0
@@ -1559,6 +1612,9 @@ def main():
     t.add_argument("--size", default=f"{TRAIN_SIZE[0]}x{TRAIN_SIZE[1]}",
                    help="network input WxH, multiples of 16 (default %(default)s; old models 384x208)")
     t.add_argument("--motion", action="store_true", help="add the motion channel (RGB + motion)")
+    t.add_argument("--compile", default=None, metavar="MODE",
+                   help=f"torch.compile mode for training: off, default, max-autotune-no-cudagraphs "
+                        f"(default: TRAIN_COMPILE = {TRAIN_COMPILE!r})")
     mo = sub.add_parser("motion", help="motion maps for collected frames, from the session videos")
     mo.add_argument("--redo", action="store_true", help="also frames that already have one")
     cl = sub.add_parser("clip", help="cut a tracking-test clip from a session video for labelling")
@@ -1569,7 +1625,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "train":
         w, h = (int(v) for v in a.size.lower().split("x"))
-        train(a.epochs, use_pseudo=not a.no_pseudo, size=(w, h), motion=a.motion or TRAIN_MOTION)
+        train(a.epochs, use_pseudo=not a.no_pseudo, size=(w, h), motion=a.motion or TRAIN_MOTION,
+              compile_mode=a.compile)
     elif a.cmd == "motion":
         make_motion(redo=a.redo)
     elif a.cmd == "clip":

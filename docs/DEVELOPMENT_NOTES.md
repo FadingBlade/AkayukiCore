@@ -305,7 +305,7 @@ run `python akayuki_bladenet.py train`, and check with `python akayuki_bladenet.
 | 6 | Session video + re-read | `session_video/session_<time>.mp4` (~140 MB / 5 min, `--no-video` to turn off). `akayuki_reread.py` redoes the blade columns with the current BladeNet. Tested: re-read agrees with live on 80-95% of ticks. |
 | 7 | Health check | `python akayuki_check.py` (10 checks, `--quick`). |
 | 8 | Events vs kill feed | In every report + the check. Your data: impact flashes backed by the kill feed **98%**, parries contradicted by a hit **2%**, deaths with a red flash only **27%** (the red-flash reader misses flashes, so "took a hit" is undercounted). |
-| 9 | Speed | OpenCV blob labelling + skipping the unused colour own-sword reader: **21.2 -> 8.5 ms/frame**; CUDA graph for BladeNet (2.8 -> 2.5 ms). With close-ups: 17 ms. `torch.compile` needs Triton, which isn't installed. |
+| 9 | Speed | OpenCV blob labelling + skipping the unused colour own-sword reader: **21.2 -> 8.5 ms/frame**; CUDA graph for BladeNet (2.8 -> 2.5 ms). With close-ups: 17 ms. `torch.compile` needs Triton, which isn't installed (installed in lab 4 Dec: see "torch.compile in lab"). |
 | 10 | Steady 30 readings/s | Vision now runs at 30/s (was 20). |
 | 11 | Learning from kill-feed rewards | Outcome target = discounted reward of the next 4 s (kill 1.0, sever 0.3, wound 0.1, parry 0.15, hit -0.3, death -1). Held-out: **39% better than guessing the average** (corr 0.53); the old mark-trained model was far worse on the same test. |
 | 12 | Exchanges | 528 exchanges in your sessions: opening with **dash** won 97% vs 80% for waiting (32x). After a parry, no answer is clearly better than attacking yet. |
@@ -622,3 +622,69 @@ command with `--help` (44/44 parse).
 Checked after the move, both envs: `tools/akayuki_check.py --quick` 7 pass / 1 warn / 0 fail and
 `tools/akayuki_vision.py --calib` 15/15, the same as before it. No timings changed (no code in the
 read path moved or changed), so the replay bench wasn't re-run.
+
+## torch.compile in lab (4 Dec 2026)
+
+Design 8.6 / 14.5. Lab only: `.venv-live` was not touched (`pip freeze` identical before/after).
+
+**Setup.** `triton-windows==3.9.0.post30` installed into `.venv-lab` with `--no-deps` (pip changed
+nothing else; torch 2.15.0+cu134 / torchvision 0.29.2+cu134 kept) and pinned in
+`setup/requirements-lab.txt`. xformers not installed: no project code uses it.
+Triton's bundled TinyCC can't compile against Python 3.15's headers (`pyport.h:501: no supported
+thread-local variable storage classifier`), so the kernels' C launchers are built with MSVC.
+`tools/akayuki_compile.py` does that per process: vswhere -> VS 18 `vcvars64.bat` -> copies its
+environment, sets `CC=cl`. It strips quotes from the PATH it hands to vcvars, because the machine
+PATH entry `C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit"` (stray quote)
+makes vcvars64.bat fail with "\NVIDIA was unexpected at this time". No Triton / no MSVC / no CUDA /
+a failed compile -> eager mode and a one-line note. Self-test: `python tools/akayuki_compile.py`
+(GELU kernel compiled in 7.1 s cold, max difference vs eager 4.8e-07).
+
+**Measured** (`bench/compile_bench.py`, results in `bench/compile.json`; RTX 4070 SUPER, Py 3.15.2).
+
+BladeNet training step (batch 16, 384x208, FP16 autocast, AdamW, 24 real batches; timed per step with sync):
+
+| mode | p50 ms | p95 ms | first step |
+|---|---|---|---|
+| eager | 113.6 | 121.9 | 1.9 s |
+| `torch.compile` default | **29.9** | **32.9** | 2.0 s (41.6 s with a cold cache) |
+| max-autotune-no-cudagraphs (first run) | 26.1 | 27.3 | 155 s |
+
+First run, same order: eager 107.0 / 113.6 vs compiled 26.8 / 27.8. Why so large: in eager,
+cuDNN's FP16 channels-last BatchNorm kernels are 82% of the GPU time (profiler, 5 steps);
+Inductor writes its own. First-step loss eager vs compiled: relative difference 1e-6. Loss after
+192 steps 0.178 vs 0.183 (eager vs eager across runs: 0.167 vs 0.178, so within noise).
+
+Whole `train(epochs=20)` (data loading included, scratch model files, models/ untouched): eager
+205 s, compiled **132 s** (compile time included). Held-out after only 20 epochs: enemy F1 0.19 vs
+0.24, own blade 63% vs 71%: not worse. A full 120-epoch run hasn't been compared yet.
+-> **`TRAIN_COMPILE = "default"`** in `akayuki_bladenet.py` (`train --compile off` = the old way).
+max-autotune: 2% faster per step for 2.5 min more compiling: not worth it.
+
+BladeDetector (FP16 network only, 96 held-out frames, 1000 calls each):
+
+| runner | batch 1 p50 / p95 ms | batch 4 p50 / p95 ms | first call |
+|---|---|---|---|
+| eager | 1.53 / 1.76 | 2.04 / 2.59 | 0.1 s |
+| hand-written CUDA graph (14.2) | 0.61 / 0.96 | 1.81 / 2.30 | 0.01 s |
+| `torch.compile(mode="reduce-overhead")` | **0.46 / 0.64** | **1.41 / 1.88** | 1.2 s warm cache, 7 s cold |
+
+Compile vs graph: max map difference 0.005-0.006; same blades (within 1% of the frame) on 95/96
+images; held-out F1 read like the coach (frame + close-ups) 0.5217 both.
+
+Replay bench, held-out session_20261126_011156, Py 3.15, `--split` (`bench/runs/compile_*/`):
+
+| runner | read p50 / p95 ms | read.bladenet p50 / p95 ms | max | events | outputs vs baseline |
+|---|---|---|---|---|---|
+| graph | 10.28 / 16.95 | 3.79 / 8.82 | 358 ms | 287 | MATCH (b8a33aaea6b2 / 2ba3e009d09f) |
+| compile | 9.49 / 16.25 | 3.11 / 7.76 | **1945 ms** | 289 (+2 parries) | different |
+
+p95 improves but the outputs don't match, and each new close-up count (batch size) compiles again
+mid-session (a 1.8 s stall). -> **`BLADE_RUNNER = "graph"`** stays; `"compile"` is opt-in for lab
+tools. Live (3.13) has no Triton, so it would fall back to the graph anyway.
+
+**To do yourself:** fix the PATH entry (admin PowerShell; removes the stray quote from the machine
+PATH; open a new terminal afterwards):
+
+    $p = [Environment]::GetEnvironmentVariable('PATH','Machine'); [Environment]::SetEnvironmentVariable('PATH', $p.Replace('Windows Performance Toolkit"', 'Windows Performance Toolkit'), 'Machine')
+
+The helper works without it; running `vcvars64.bat` by hand in a terminal needs it.
