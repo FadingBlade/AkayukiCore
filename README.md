@@ -50,6 +50,24 @@ Badges: **NEEDS GAME** (Roblox must be open), **GPU** (heavy GPU work), **LAPTOP
 laptop). `py akayuki.py --list` prints every card's command; `py akayuki.py --smoke` starts each
 one with `--help` to check they all still start.
 
+### The new launcher (PySide6)
+
+`akayuki_qt.py` is the same launcher with a new look (snow dusk, sakura and blood red): three big
+tiles for Play with the coach, the sword labeller and the health check, every other tool in one
+list you can filter by group or search (Ctrl+K), an options sheet when you click a tool, and one
+console tab per run. It runs the same cards with the same commands as `akayuki.py`, which stays
+as it is.
+
+```
+py akayuki_qt.py              (pyw akayuki_qt.py: no console window)
+py akayuki_qt.py --classic    the classic launcher
+py akayuki_qt.py --no-snow    no falling snow
+```
+
+It needs PySide6 (`PySide6_Essentials` 6.12.1, pinned in both requirements files); if the Python
+that starts it doesn't have it, it restarts itself in `.venv-live`. The snow pauses whenever the
+launcher isn't the active window. Test: `tests/verify/t_launcher_qt.py` presses every button off-screen.
+
 ## Everyday use (commands)
 
 The same tools from a terminal, in the project folder. `live` = `.venv-live\Scripts\python`,
