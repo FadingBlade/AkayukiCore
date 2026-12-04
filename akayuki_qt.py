@@ -8,6 +8,8 @@ akayuki.py, stays as it is; both run the same cards with the same commands.
     py akayuki_qt.py --list           print every card and the command it runs
     py akayuki_qt.py --smoke          start every card's tool with --help (no game, no GPU work)
     py akayuki_qt.py --no-snow        no falling snow and petals
+    py akayuki_qt.py --here           run this copy even from a git worktree (normally a worktree
+                                      copy opens the main project folder's launcher: its models/data)
     py akayuki_qt.py --shot F.png     open the window, save a picture of it to F.png, close
     py akayuki_qt.py --shot [group[/card[/seconds|sheet]]:]F.png
                                       pick a group, then Run a card (or open its options sheet)
@@ -1221,6 +1223,18 @@ def main():
     if a[:1] in (["-h"], ["--help"]):
         print(__doc__)
         return 0
+    main_dir = main_checkout()
+    if "--here" in a:
+        a.remove("--here")
+    elif main_dir is not None and (main_dir / "akayuki_qt.py").exists():
+        # a worktree copy has no models/ or data/ (they're not in git): open the main folder's launcher
+        py = pathlib.Path(env_python("live")[0])
+        if pathlib.Path(sys.executable).name.lower().startswith("pythonw") and py.with_name("pythonw.exe").exists():
+            py = py.with_name("pythonw.exe")
+        print(f"This is a worktree copy ({ROOT}); its tools would find no models or data.\n"
+              f"Opening the launcher in the main project folder instead: {main_dir}\n"
+              f"  (add --here to keep this copy)")
+        return subprocess.call([str(py), str(main_dir / "akayuki_qt.py")] + a, cwd=str(main_dir))
     if a[:1] == ["--classic"]:
         base.run_ui()
         return 0
