@@ -26,8 +26,8 @@ exist yet: it is listed as not run.
     python studio/compare_abcd.py --runs AB ...               # only some runs (C and D need B)
     python studio/compare_abcd.py --smoke --synth <yolo dir>  # CPU, 1 epoch, tiny: checks the code runs
 
-GPU: your PC froze 3x on 30 Nov (NVIDIA driver 617.42). Roll the driver back and run the GPU log
-from studio/CHECKLIST.md before the long runs.
+GPU: the 30 Nov freezes were a loose GPU power connector (fixed); the GPU log in
+studio/CHECKLIST.md is optional.
 """
 import argparse
 import json

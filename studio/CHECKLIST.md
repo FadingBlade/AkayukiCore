@@ -25,9 +25,20 @@ Baseplate template):
 | 6 generic blade models | `ReplicatedStorage.Blades`: Katana, KatanaDual, KatanaIai, Tachi, TachiOneHand, Tanto |
 | Outfit builder (reviewed) | `ServerScriptService.OutfitBuilder` (Script) |
 | Synth driver (reviewed) | `StarterPlayer.StarterPlayerScripts.SynthDriver` (LocalScript) |
-| Plain test arena | `Workspace.Arenas.Arena0_Test` (at x = 300), `Workspace.Weather.TestSnow` |
+| ~~Plain test arena~~ | `Arena0_Test` / `Weather.TestSnow`: removed 4 Dec, replaced by the 4 arenas below |
 | Lighting | added `Atmosphere` and `ColorCorrectionEffect` (there were none) |
 | Settings | `Players.CharacterAutoLoads = false`, `Workspace.StreamingEnabled = false` |
+
+Added 4 Dec (duel trainer and training grounds, section 12 below):
+
+| What | Where |
+| --- | --- |
+| 4 arenas with scenery | `Workspace.Arenas.Arena1_Courtyard`, `Arena2_Forest`, `Arena3_Shrine`, `Arena4_Bridge` (x = 700, 1100, 1500, 1900), terrain around each (snow ground, hills, peaks, a frozen pond) |
+| Snow | `Workspace.Weather.Snow_Courtyard`, `Snow_Forest`, `Snow_Shrine`, `Snow_Bridge` |
+| Lighting | added a `Sky` (there was none) |
+| Label kit (shared by SynthDriver and the trainer) | `ReplicatedStorage.LabelKit` |
+| Duel trainer | `ReplicatedStorage.DuelConfig`, `DuelFighter`, `DuelCombat`, `DuelBot`, `DuelHud` (ModuleScripts), `StarterPlayerScripts.DuelClient` (LocalScript), `ServerScriptService.ModeServer` (Script) |
+| Settings | `StarterPlayer.EnableMouseLockOption = false` (Shift is the dash); workspace attribute `AkaMode = "Duel"` |
 
 Checked in Studio: the Luau encoder gives the same 576 bits as Python for 61 of 61 labels; Play mode
 runs with no errors (48 outfits built); the live barcode decodes in Python; over 1200 frames / 29 clips
@@ -39,29 +50,26 @@ steps 6-8 below.
       `data\synth\AkayukiSynth.rbxl` (`data/` stays out of git). Never "Publish to Roblox".
 - [ ] To reinstall the scripts later from the repo (after `make_swing_library.py` or an edit):
       run `.venv-lab\Scripts\python studio\serve_lua.py`, then paste `studio\lua\InstallFromDisk.lua`
-      into View > Command Bar. Done when Output prints `InstallFromDisk: ...` with 4 scripts.
+      into View > Command Bar. Done when Output prints `InstallFromDisk: ...` with 12 scripts.
       (Tested through Studio MCP; not tested from the Command Bar itself. If it says HTTP requests are
       not allowed, ask Claude to install through MCP instead.)
 
-## 1. GPU first (before any long run)
+## 1. GPU (before any long run)
 
-Your PC hard-froze 3 times on 30 Nov ("GPU is lost" in the nvidia-smi log at only ~65 C / ~120 W) after
-NVIDIA driver 617.42 installed itself.
+The 3 hard-freezes on 30 Nov ("GPU is lost") were a **loose GPU power connector** (found by you,
+4 Dec), not the NVIDIA driver. No driver rollback needed.
 
-- [ ] **Roll back the NVIDIA driver** to the version you had before 617.42: Device Manager > Display
-      adapters > your NVIDIA card > Properties > Driver > Roll Back Driver (or a clean reinstall of the
-      older version). Then stop Windows from reinstalling it: System > About > Advanced system settings >
-      Hardware > Device Installation Settings > No. Done when Driver Details no longer shows 617.42.
-- [ ] **Run the GPU log** in its own terminal before the 50,000-frame generation run (step 9) and the
-      training runs (step 11), and leave it running:
+- [ ] Power connector on the GPU seated firmly (done, 4 Dec).
+- [ ] Optional: a GPU log while the long runs go, in case anything happens again:
 
 ```powershell
 nvidia-smi --query-gpu=timestamp,temperature.gpu,power.draw,clocks.gr,clocks.mem,utilization.gpu,memory.used,pstate,clocks_throttle_reasons.active --format=csv -l 1 -f debug\gpu_log.csv
 ```
 
-      If it freezes again, the last lines of `debug\gpu_log.csv` show the state just before.
-
 ## 2. Arenas (13.1 step 1, 2-3 h)
+
+Built 4 Dec by `studio/lua/WorldBuilder.lua` (original snowy training grounds, plain parts and
+terrain; re-run it to rebuild, fixed seed). What is left for you: compare with your footage and adjust.
 
 - [ ] 3-4 flat arenas in `Workspace.Arenas` (snow terrain, torii-like gates, stone lanterns, blocky
       cherry trees, fences), each a Model or Folder with two parts **named `SpawnA` and `SpawnB`**.
@@ -69,7 +77,7 @@ nvidia-smi --query-gpu=timestamp,temperature.gpu,power.draw,clocks.gr,clocks.mem
 - [ ] Make SpawnA / SpawnB and any other invisible helper parts `Transparency = 1` and
       **`CanQuery = false`** (otherwise they hide keypoints from the visibility ray).
 - [ ] Snow `ParticleEmitter`s under `Workspace.Weather` (their parts `CanQuery = false`).
-- [ ] Delete `Workspace.Arenas.Arena0_Test` and `Workspace.Weather.TestSnow` when yours exist.
+- [x] Delete `Workspace.Arenas.Arena0_Test` and `Workspace.Weather.TestSnow` when yours exist (done by WorldBuilder).
 - [ ] Done when: a Play-mode screenshot next to a real 1.4.4 screenshot is hard to tell apart at a glance.
 
 ## 3. Blades: all 6 types (13.1 step 2, 30 min)
@@ -173,7 +181,7 @@ model each (`studio/lua/BladeBuilder.lua`; re-run it to rebuild).
 
 ## 9. Generate 50,000 frames (13.1 step 7, ~15 min at 60 fps)
 
-- [ ] Step 1 done (driver rolled back) and the GPU log running.
+- [ ] GPU power connector seated (step 1); GPU log optional.
 - [ ] Free disk space: look at the size of the 3000-frame test run's `raw` folder and multiply by ~17.
 - [ ] Run (Studio in Play mode, test pattern off):
 
@@ -203,7 +211,7 @@ model each (`studio/lua/BladeBuilder.lua`; re-run it to rebuild).
 .venv-lab\Scripts\python studio\compare_abcd.py --plan
 ```
 
-- [ ] GPU log running, then:
+- [ ] Then (GPU log optional):
 
 ```powershell
 .venv-lab\Scripts\python studio\compare_abcd.py --synth data\synth\<run>\yolo
@@ -214,6 +222,47 @@ model each (`studio/lua/BladeBuilder.lua`; re-run it to rebuild).
       mistakes (lighting, outfits, blade look), fix those, and try again.
 - [ ] The anticipation-net half of 13.6 waits for the Prompt 6 trainer (the synthetic clips are ready
       in `labels.jsonl`: zone, phase, tti_ms and keypoints per frame).
+
+## 12. Duel trainer: fight the bot yourself (4 Dec)
+
+A sparring trainer in the same place, built from the mechanics in docs/game_notes.md (6 blades,
+mouse-steered cuts, slash / graze / stab, 20-segment blood bar, bleeding, poise and stagger, dashes,
+kick, lock-on, wipe, Iai draw-cuts). It is a private practice tool in Studio; it sends nothing to the
+real game. Everything runs on your client (bot, blades, hits).
+
+**Switch mode:** select Workspace, Properties > Attributes > `AkaMode`: `Duel` = the trainer (set now),
+`Synth` = SynthDriver films bot clips (sections 6-9). Then press Play.
+
+**Controls** (as in the game notes): mouse steers the blade (right-drag turns the camera);
+hold LMB + swipe = draw-cut from the sheath; LMB click with the blade out = thrust; E sheathe / draw;
+X calm draw (no poise cost); Shift dash; F kick; Q lock-on; R wipe; Space jump; G start; M menu.
+
+**Menu (M):** your blade, the bot's blade (or random), difficulty Easy / Normal / Hard, first to
+1 / 3 / 5 / 10, You vs bot or Bot vs bot (watch), arena (or random), bot cue (shows where the bot's next
+cut comes from: live help, off by default) and Record labels.
+
+**Record labels:** draws the barcode, so `synth_capture.py` can save your fights with exact labels
+(opp = the bot, me = you; zone / phase / tti from the bot's swing; each round is a clip). The hint line
+and event feed are hidden while recording. The duel runs in real time, so tti falls by the real frame
+time: overlay_check's "tti fell 16.7 ms per frame" check only holds when Studio renders at 60 fps.
+`--locate` works in Duel mode too (`SynthTestPattern` on).
+
+Checked through Studio MCP on 4 Dec: bot vs bot matches to the end (katana vs tanto 3-1, Iai vs tachi,
+tachi 1H vs tanto), you vs bot (the bot steps in and kills with slashes at 64-66 studs/s, parries
+register, bleeding kills, rounds and score reset), record mode: barcode round trip 19/19, 330 duel frames
+decoded with labels on the hands, hilt and tip. **Not** checked: how it feels with a real mouse (the MCP
+cannot move it), and the look in Play mode (the MCP screenshot shows no 3D in Play).
+
+- [ ] Play a few rounds against Easy, then Normal; tell Claude what feels wrong.
+- [ ] Tune the numbers marked **GUESS** in `ReplicatedStorage.DuelConfig` / `studio/lua/DuelConfig.lua`
+      (turn rates, slash / graze speeds, bleed rates, poise costs, dash, kick, parry, bot presets).
+      Blade speed counts relative to your body (walking with the blade out does not cut: also a guess).
+- [ ] Known limits: the left blade of the dual katanas only guards (it never cuts); hits are local
+      raycasts, not the game's hitboxes; the bot's swings come from the SEED SwingLibrary until your
+      Prompt 6 labels exist.
+- [ ] Test hook (for Claude's checks): workspace attributes `DuelAuto` = `you` / `watch` start a match
+      without the menu; `DuelMyBlade`, `DuelBotBlade`, `DuelFirstTo`, `DuelRecord`, `DuelDebug` (prints
+      hit speeds). Leave them unset for normal play.
 
 ---
 

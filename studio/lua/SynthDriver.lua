@@ -53,6 +53,10 @@ local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
 local RS = game:GetService("ReplicatedStorage")
 
+-- Mode switch (4 Dec): workspace attribute AkaMode = "Synth" (default) runs this generator,
+-- "Duel" runs the duel trainer (DuelClient) instead.
+if (workspace:GetAttribute("AkaMode") or "Synth") ~= "Synth" then return end
+
 local FPS = 60                    -- swing lengths are in frames at 60 fps; the label time base
 local SEED = workspace:GetAttribute("SynthSeed") or 1
 local rng = Random.new(SEED)
@@ -74,90 +78,11 @@ local ZONES = {head = 1, torso = 2, left_arm = 3, right_arm = 4, legs = 5}
 local ZONE_PART = {head = "Head", torso = "UpperTorso", left_arm = "LeftUpperArm",
 	right_arm = "RightUpperArm", legs = "LeftUpperLeg"}
 local ZONE_LIST = {"head", "torso", "left_arm", "right_arm", "legs"}
-local KP_PART = {head = "Head", chest = "UpperTorso", hips = "LowerTorso",
-	left_hand = "LeftHand", right_hand = "RightHand"}
 
 pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, false)
 
--- label barcode -------------------------------------------------------------
-local SQ, COLS, ROWS = Code.SQ, Code.COLS, Code.ROWS
-local gui = Instance.new("ScreenGui")
-gui.Name = "SynthCode"
-gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = true, false, 1000
-pcall(function() gui.ScreenInsets = Enum.ScreenInsets.None end)
-gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-local holder = Instance.new("Frame")
-holder.BorderSizePixel, holder.BackgroundTransparency = 0, 1
-holder.Size = UDim2.fromOffset(COLS * SQ, ROWS * SQ)
-holder.Parent = gui
-local squares = {}
-for i = 0, COLS * ROWS - 1 do
-	local f = Instance.new("Frame")
-	f.BorderSizePixel, f.Size = 0, UDim2.fromOffset(SQ, SQ)
-	f.Position = UDim2.fromOffset((i % COLS) * SQ, math.floor(i / COLS) * SQ)
-	f.Parent = holder
-	squares[i + 1] = f
-end
-
-local function codeOrigin()           -- top-left pixel of the barcode inside the viewport
-	local v = cam.ViewportSize
-	if workspace:GetAttribute("SynthCodeCorner") == "TL" then return 0, 0 end
-	return 0, math.floor(v.Y) - ROWS * SQ
-end
-
-local function drawCode(lbl)
-	local cx, cy = codeOrigin()
-	holder.Position = UDim2.fromOffset(cx, cy)
-	holder.Visible = true
-	local colors = Code.colors(Code.encode(lbl))
-	for i = 1, #squares do squares[i].BackgroundColor3 = colors[i] end
-end
-
--- projection ----------------------------------------------------------------
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Exclude
-if workspace:FindFirstChild("Weather") then rayParams.FilterDescendantsInstances = {workspace.Weather} end  -- review 14
-local CORNERS = {}
-for _, x in ipairs({-1, 1}) do for _, y in ipairs({-1, 1}) do for _, z in ipairs({-1, 1}) do
-	table.insert(CORNERS, Vector3.new(x, y, z)) end end end
-
-local function isOwnHeadwear(inst, rig)
-	local acc = inst:FindFirstAncestorOfClass("Accessory")
-	return acc ~= nil and acc:IsDescendantOf(rig)
-end
-
--- screen x, y and vis (2 visible, 1 on screen but hidden, 0 off screen)
-local function project(worldPos, part, rig, isHead)
-	local p, onScreen = cam:WorldToViewportPoint(worldPos)
-	local v = cam.ViewportSize
-	if not onScreen or p.Z <= 0 or p.X < 0 or p.Y < 0 or p.X >= v.X or p.Y >= v.Y then return 0, 0, 0 end
-	local origin = cam.CFrame.Position
-	local hit = workspace:Raycast(origin, worldPos - origin, rayParams)
-	local visible = hit == nil
-		or (part ~= nil and hit.Instance == part)
-		or (isHead and isOwnHeadwear(hit.Instance, rig))
-		or (hit.Position - worldPos).Magnitude < 0.35
-	return p.X, p.Y, visible and 2 or 1
-end
-
-local function box(f)                 -- whole body + head (accessories too), not the blade: review 11
-	local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
-	for _, part in ipairs(f.rig:GetDescendants()) do
-		if part:IsA("BasePart") and part.Transparency < 1 and not part:IsDescendantOf(f.sword)
-			and not (f.sword2 and part:IsDescendantOf(f.sword2)) then
-			for _, c in ipairs(CORNERS) do
-				local p = cam:WorldToViewportPoint(part.CFrame:PointToWorldSpace(part.Size / 2 * c))
-				if p.Z > 0 then
-					x1, y1 = math.min(x1, p.X), math.min(y1, p.Y)
-					x2, y2 = math.max(x2, p.X), math.max(y2, p.Y)
-				end
-			end
-		end
-	end
-	if x1 == math.huge then return 0, 0, 0, 0 end
-	local v = cam.ViewportSize
-	return math.clamp(x1, 0, v.X), math.clamp(y1, 0, v.Y), math.clamp(x2, 0, v.X), math.clamp(y2, 0, v.Y)
-end
+-- label barcode and projection: ReplicatedStorage.LabelKit (shared with DuelClient) --------
+local kit = require(RS:WaitForChild("LabelKit")).new("SynthCode")
 
 -- fighters ------------------------------------------------------------------
 local function ikTo(rig, root, effector, target)
@@ -310,32 +235,13 @@ local function newClip()
 	shown = {phase = 0, tti = 1023}
 	guard(me); guard(opp)              -- review 12: targets set before the first IK solve
 	swingStep(swing, opp); swing.f = 0
-	for _, sqf in ipairs(squares) do sqf.BackgroundColor3 = Color3.new() end   -- review 12: all-black barcode
-	holder.Visible = true              -- = clip switch (synth_capture counts it apart from CRC errors)
+	kit:black()                        -- review 12: all-black barcode = clip switch (counted apart)
 end
 newClip()
 
-local function fighterLabel(f)
-	local x1, y1, x2, y2 = box(f)
-	local kp = {}
-	for k, partName in pairs(KP_PART) do
-		local part = f.rig[partName]
-		local x, y, v = project(part.Position, part, f.rig, k == "head")
-		kp[k] = {x, y, v}
-	end
-	local h = f.sword.Handle
-	for k, att in pairs({hilt = h.Hilt, tip = h.Tip}) do
-		local x, y, v = project(att.WorldPosition, nil, f.rig, false)
-		kp[k] = {x, y, v}
-	end
-	return {blade = f.blade, box = {x1, y1, x2, y2}, kp = kp}
-end
-
 RunService:BindToRenderStep("SynthLabels", Enum.RenderPriority.Camera.Value + 1, function()
 	if workspace:GetAttribute("SynthTestPattern") then
-		local v = cam.ViewportSize
-		local cx, cy = codeOrigin()
-		drawCode(Code.testPattern(math.floor(v.X), math.floor(v.Y), cx, cy))
+		kit:testPattern()
 		return
 	end
 	if workspace:GetAttribute("SynthPaused") then return end
@@ -350,8 +256,8 @@ RunService:BindToRenderStep("SynthLabels", Enum.RenderPriority.Camera.Value + 1,
 	placeSword(opp); placeSword(me)
 	local eye = (me.rig.HumanoidRootPart.CFrame * camOffset).Position
 	cam.CFrame = CFrame.lookAt(eye, opp.rig.UpperTorso.Position)
-	drawCode({frame = frame, clip = clip, zone = shown.phase == 0 and 0 or ZONES[swing.zone],
+	kit:draw({frame = frame, clip = clip, zone = shown.phase == 0 and 0 or ZONES[swing.zone],
 		phase = shown.phase, tti_ms = shown.tti, arena = arenaId - 1,
-		opp = fighterLabel(opp), me = fighterLabel(me)})
+		opp = kit:fighterLabel(opp), me = kit:fighterLabel(me)})
 	shown = {phase = phase, tti = tti}
 end)
