@@ -1,0 +1,86 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     901.8,
+     205.0
+    ],
+    [
+     955.4,
+     265.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.36",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     935.3,
+     214.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.36",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     939.0,
+     225.5
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.36",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     933.8,
+     256.2
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.36",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     907.2,
+     234.7
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.36",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261130_205123_001260.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

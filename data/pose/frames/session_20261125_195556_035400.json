@@ -1,0 +1,128 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     455.6,
+     236.4
+    ],
+    [
+     510.9,
+     327.2
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.37",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     479.8,
+     250.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.37",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     481.9,
+     263.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.37",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     482.0,
+     291.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.37",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     455.0,
+     288.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.75",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     410.0,
+     283.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.75",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     450.0,
+     313.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     420.0,
+     308.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261125_195556_035400.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

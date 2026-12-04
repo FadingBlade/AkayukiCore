@@ -1,0 +1,68 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     372.2,
+     940.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.74",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     279.1,
+     900.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.74",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1727.9,
+     847.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     2538.7,
+     688.5
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "raw_20261202_190229__crf14_001020.jpg",
+ "imageData": null,
+ "imageHeight": 1377,
+ "imageWidth": 2552
+}

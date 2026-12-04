@@ -1,0 +1,142 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     408.9,
+     151.7
+    ],
+    [
+     489.7,
+     337.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.42",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     434.2,
+     171.5
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.42",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     453.4,
+     187.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.42",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     457.3,
+     243.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.42",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     416.2,
+     248.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.42",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     685.8,
+     250.6
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.61",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     744.2,
+     222.6
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.61",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     785.0,
+     194.2
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "BladeNet 0.77",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     785.0,
+     174.3
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "BladeNet 0.77",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261125_195556_025290.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

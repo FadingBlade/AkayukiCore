@@ -1,0 +1,96 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     685.0,
+     273.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.82",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     635.0,
+     273.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.82",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     746.1,
+     361.7
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.67",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     750.0,
+     365.6
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.67",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     445.0,
+     318.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     475.0,
+     313.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261125_195556_030900.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

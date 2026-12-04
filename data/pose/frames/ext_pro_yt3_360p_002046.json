@@ -1,0 +1,68 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     186.4,
+     772.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.78",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     601.3,
+     735.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.78",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1400.0,
+     844.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1613.3,
+     789.2
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "ext_pro_yt3_360p_002046.jpg",
+ "imageData": null,
+ "imageHeight": 1440,
+ "imageWidth": 2560
+}

@@ -1,0 +1,86 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     389.8,
+     207.2
+    ],
+    [
+     588.4,
+     479.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.49",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     527.8,
+     251.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.49",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     474.5,
+     292.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.49",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     460.4,
+     439.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.49",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     560.6,
+     329.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.49",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "bf_rec1125_s02862.jpg",
+ "imageData": null,
+ "imageHeight": 517,
+ "imageWidth": 960
+}

@@ -1,0 +1,216 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     422.7,
+     264.6
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     428.6,
+     258.7
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     514.0,
+     259.3
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     530.0,
+     248.7
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     500.0,
+     298.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     495.0,
+     283.9
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     408,
+     248
+    ],
+    [
+     430,
+     289
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     421.0,
+     255.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     420.0,
+     265.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     421.0,
+     274.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     442,
+     250
+    ],
+    [
+     458,
+     284
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     451.0,
+     254.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     451.0,
+     262.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     451.0,
+     271.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "bf_live_20261125_200831_6.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

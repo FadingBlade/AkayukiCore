@@ -1,0 +1,414 @@
+{
+ "about": "frames picked by pose/sample_frames.py for labelling the fighter pose model",
+ "made": "2026-12-01 21:22",
+ "args": {
+  "n": 20,
+  "out": "data/pose_trial",
+  "videos": [
+   "data/video/raw_20261201_193435.mkv",
+   "data/video/session_20261130_212108.mp4"
+  ],
+  "every": 2.0,
+  "per_video": 60,
+  "blade_frames": 4,
+  "max_share": 0.6,
+  "min_gap": 2.0,
+  "empty_share": 0.1,
+  "want": [],
+  "seed": 0,
+  "force": false
+ },
+ "n": 20,
+ "per_source": {
+  "raw_20261201_193435.mkv": 6,
+  "session_20261130_212108.mp4": 10,
+  "blade_frames": 4
+ },
+ "tags": {
+  "v1.4.4": 6,
+  "mode:free": 6,
+  "vunknown": 10,
+  "blade_frames": 4,
+  "rec1124": 3,
+  "v1.4.2": 4,
+  "live": 1
+ },
+ "frames": [
+  {
+   "name": "raw_20261201_193435_003000.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 3000,
+   "t": 100.001,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 5,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  },
+  {
+   "name": "session_20261130_212108_000900.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 900,
+   "t": 31.767,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 1,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "raw_20261201_193435_003480.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 3480,
+   "t": 116.002,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 4,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  },
+  {
+   "name": "bf_rec1124_w00642.jpg",
+   "kind": "blade_frame",
+   "source": "rec1124_w00642.jpg",
+   "frame": null,
+   "t": null,
+   "tags": [
+    "blade_frames",
+    "rec1124",
+    "v1.4.2"
+   ],
+   "width": 960,
+   "height": 511,
+   "fighters_seen": 4,
+   "game_version": "1.4.2",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "bf_rec1124_w01015.jpg",
+   "kind": "blade_frame",
+   "source": "rec1124_w01015.jpg",
+   "frame": null,
+   "t": null,
+   "tags": [
+    "blade_frames",
+    "rec1124",
+    "v1.4.2"
+   ],
+   "width": 960,
+   "height": 511,
+   "fighters_seen": 2,
+   "game_version": "1.4.2",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "bf_rec1124_w02838.jpg",
+   "kind": "blade_frame",
+   "source": "rec1124_w02838.jpg",
+   "frame": null,
+   "t": null,
+   "tags": [
+    "blade_frames",
+    "rec1124",
+    "v1.4.2"
+   ],
+   "width": 960,
+   "height": 511,
+   "fighters_seen": 1,
+   "game_version": "1.4.2",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "raw_20261201_193435_002040.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 2040,
+   "t": 68.002,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 5,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  },
+  {
+   "name": "session_20261130_212108_005040.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 5040,
+   "t": 174.899,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 2,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_000180.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 180,
+   "t": 6.783,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 1,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_003660.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 3660,
+   "t": 127.399,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 5,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_002880.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 2880,
+   "t": 100.583,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 1,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "bf_live_20261125_200715_8.jpg",
+   "kind": "blade_frame",
+   "source": "live_20261125_200715_8.jpg",
+   "frame": null,
+   "t": null,
+   "tags": [
+    "blade_frames",
+    "live",
+    "v1.4.2"
+   ],
+   "width": 960,
+   "height": 518,
+   "fighters_seen": 1,
+   "game_version": "1.4.2",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_004140.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 4140,
+   "t": 143.881,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 5,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_000000.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 0,
+   "t": 0.0,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 4,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_004320.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 4320,
+   "t": 150.1,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 0,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "raw_20261201_193435_001920.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 1920,
+   "t": 64.0,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 2,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  },
+  {
+   "name": "session_20261130_212108_004500.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 4500,
+   "t": 156.234,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 2,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "session_20261130_212108_000540.jpg",
+   "kind": "video",
+   "source": "session_20261130_212108.mp4",
+   "frame": 540,
+   "t": 19.384,
+   "tags": [
+    "vunknown"
+   ],
+   "width": 960,
+   "height": 538,
+   "fighters_seen": 3,
+   "game_version": "unknown",
+   "control_mode": null,
+   "settings": null
+  },
+  {
+   "name": "raw_20261201_193435_002460.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 2460,
+   "t": 82.002,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 0,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  },
+  {
+   "name": "raw_20261201_193435_001140.jpg",
+   "kind": "video",
+   "source": "raw_20261201_193435.mkv",
+   "frame": 1140,
+   "t": 38.001,
+   "tags": [
+    "v1.4.4",
+    "mode:free"
+   ],
+   "width": 2552,
+   "height": 1432,
+   "fighters_seen": 1,
+   "game_version": "1.4.4",
+   "control_mode": "free",
+   "settings": {
+    "text_size": "100%",
+    "aim_dot": "custom (own)",
+    "tanto_outline": true,
+    "invert_look_swing": false,
+    "display": "borderless 2560x1440",
+    "fps_cap": 180
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+# Akayuki 'fighter' pose model: YOLO26n-pose, design 4.2 / Prompt 3.
+# Built by pose/build_dataset.py from your corrected labels; train.py writes a copy of this
+# file into each build with 'path' set to that build's absolute folder.
+path: C:/Users/korpf/Downloads/Akayuki AI/data/pose_trial/yolo
+train: images/train
+val: images/val
+
+# 7 keypoints (x, y, visibility). left/right hand = the character's own left/right hand.
+kpt_shape: [7, 3]
+flip_idx: [0, 1, 2, 4, 3, 5, 6]
+
+# Classes 0-6 are all 'fighter'; the class says which blade it holds (6-way blade type,
+# Tanto included; design 0d/0e). fighter_unknown = unarmed, blade not visible, or can't tell.
+# Run NMS class-agnostic so one fighter gets one box. thrown_tanto / landed_tanto use only
+# the hilt and tip keypoints (design 0e/0f, TANTO OUTLINE on).
+names:
+  0: fighter_katana
+  1: fighter_katana_dual
+  2: fighter_katana_iai
+  3: fighter_tachi
+  4: fighter_tachi_onehand
+  5: fighter_tanto
+  6: fighter_unknown
+  7: thrown_tanto
+  8: landed_tanto
+
+kpt_names:
+  0: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  1: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  2: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  3: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  4: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  5: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  6: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  7: [head, chest, hips, left_hand, right_hand, hilt, tip]
+  8: [head, chest, hips, left_hand, right_hand, hilt, tip]

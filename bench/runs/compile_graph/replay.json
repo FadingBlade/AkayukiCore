@@ -1,0 +1,116 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames",
+ "videos": {
+  "session_20261126_011156": {
+   "py3.15+split": {
+    "video": "session_20261126_011156.mp4",
+    "frames": 16845,
+    "frame_size": [
+     960,
+     518
+    ],
+    "video_seconds": 631.88,
+    "wall_seconds": 216.7,
+    "split": true,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.15.2",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.4",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 16845,
+      "p50": 2.003,
+      "p95": 2.704,
+      "mean": 2.119,
+      "max": 20.56
+     },
+     "read": {
+      "n": 16845,
+      "p50": 10.284,
+      "p95": 16.948,
+      "mean": 10.527,
+      "max": 358.134
+     },
+     "track": {
+      "n": 16845,
+      "p50": 0.039,
+      "p95": 0.092,
+      "mean": 0.047,
+      "max": 0.463
+     },
+     "read.prep": {
+      "n": 16845,
+      "p50": 0.555,
+      "p95": 1.263,
+      "mean": 0.676,
+      "max": 5.35
+     },
+     "read.rules": {
+      "n": 16845,
+      "p50": 5.471,
+      "p95": 6.912,
+      "mean": 5.253,
+      "max": 174.814
+     },
+     "read.bladenet": {
+      "n": 16845,
+      "p50": 3.792,
+      "p95": 8.821,
+      "mean": 4.171,
+      "max": 159.471
+     },
+     "read.range": {
+      "n": 16845,
+      "p50": 0.0,
+      "p95": 1.307,
+      "mean": 0.281,
+      "max": 23.873
+     },
+     "read.other": {
+      "n": 16845,
+      "p50": 0.097,
+      "p95": 0.333,
+      "mean": 0.144,
+      "max": 3.974
+     },
+     "read+track": {
+      "n": 16845,
+      "p50": 10.331,
+      "p95": 16.982,
+      "mean": 10.573,
+      "max": 358.173
+     }
+    },
+    "outputs": {
+     "events": 287,
+     "event_counts": {
+      "death": 12,
+      "hit": 4,
+      "kill": 38,
+      "parry": 64,
+      "sever": 29,
+      "wound": 140
+     },
+     "events_sha1": "b8a33aaea6b2",
+     "rows": 2528,
+     "rows_sha1_3dp": "2ba3e009d09f"
+    },
+    "date": "2026-12-04 22:27"
+   }
+  }
+ }
+}

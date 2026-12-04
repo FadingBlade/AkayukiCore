@@ -1,0 +1,68 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     534.6,
+     287.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     573.3,
+     311.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     373.3,
+     377.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     282.0,
+     435.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "bf_rec1125_s02842.jpg",
+ "imageData": null,
+ "imageHeight": 517,
+ "imageWidth": 960
+}

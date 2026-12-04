@@ -1,0 +1,72 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1487.7,
+     1077.2
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.68",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1614.4,
+     1147.2
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.68",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     1059,
+     755
+    ],
+    [
+     1479,
+     1272
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1280.0,
+     835.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "ext_pro_yt0_360p_002280.jpg",
+ "imageData": null,
+ "imageHeight": 1440,
+ "imageWidth": 2560
+}

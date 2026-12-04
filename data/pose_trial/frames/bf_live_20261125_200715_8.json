@@ -1,0 +1,40 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     311.3,
+     392.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     162.6,
+     463.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "labels.json (you)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "bf_live_20261125_200715_8.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

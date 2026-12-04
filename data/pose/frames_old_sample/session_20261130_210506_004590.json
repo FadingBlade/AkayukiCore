@@ -1,0 +1,30 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     944.5,
+     187.2
+    ],
+    [
+     959.9,
+     261.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.29",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261130_210506_004590.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

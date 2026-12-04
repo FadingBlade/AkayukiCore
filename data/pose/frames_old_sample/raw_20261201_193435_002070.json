@@ -1,0 +1,40 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1688.0,
+     950.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.65",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1741.2,
+     950.1
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.65",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "raw_20261201_193435_002070.jpg",
+ "imageData": null,
+ "imageHeight": 1432,
+ "imageWidth": 2552
+}

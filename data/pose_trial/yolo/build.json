@@ -1,0 +1,54 @@
+{
+ "source": "data\\pose_trial",
+ "counts": {
+  "frames": 20,
+  "unreviewed_skipped": 0,
+  "images": {
+   "train": 22,
+   "val": 2
+  },
+  "objects": {
+   "fighter_katana": 0,
+   "fighter_katana_dual": 0,
+   "fighter_katana_iai": 0,
+   "fighter_tachi": 0,
+   "fighter_tachi_onehand": 0,
+   "fighter_tanto": 0,
+   "fighter_unknown": 4,
+   "thrown_tanto": 0,
+   "landed_tanto": 0
+  },
+  "kpts_labelled": {
+   "head": 3,
+   "chest": 4,
+   "hips": 4,
+   "left_hand": 3,
+   "right_hand": 3,
+   "hilt": 0,
+   "tip": 0
+  }
+ },
+ "warnings": [
+  "bf_live_20261125_200715_8.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "bf_rec1124_w00642.jpg: points ['hilt', 'tip'] (group 1) have no box: skipped",
+  "bf_rec1124_w00642.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "bf_rec1124_w02838.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "raw_20261201_193435_001140.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "raw_20261201_193435_001920.jpg: points ['hilt', 'tip'] (group 1) have no box: skipped",
+  "raw_20261201_193435_001920.jpg: points ['hilt', 'tip'] (group 2) have no box: skipped",
+  "raw_20261201_193435_002460.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "raw_20261201_193435_003000.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "raw_20261201_193435_003480.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_000000.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_000180.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_000540.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_000900.jpg: points ['hilt', 'tip'] (group 1) have no box: skipped",
+  "session_20261130_212108_000900.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_003660.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_004140.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_004500.jpg: points ['hilt', 'tip'] (group 1) have no box: skipped",
+  "session_20261130_212108_004500.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped",
+  "session_20261130_212108_005040.jpg: points ['hilt', 'tip'] (group 1) have no box: skipped",
+  "session_20261130_212108_005040.jpg: points ['hilt', 'tip'] (group 99) have no box: skipped"
+ ]
+}

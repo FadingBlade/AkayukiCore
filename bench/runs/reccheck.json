@@ -1,0 +1,134 @@
+[
+ {
+  "folder": "bench\\runs\\rec_raw_20261201_193435_py3.13",
+  "fail": [],
+  "warn": [],
+  "states": {
+   "rows": 3600,
+   "cols": 54,
+   "seconds": 120.0,
+   "rate_hz": 30.0,
+   "gap_ms_p50_p95_max": [
+    33.0,
+    51.0,
+    53
+   ],
+   "key_share": {
+    "w": 0.001,
+    "a": 0.011,
+    "s": 0.01,
+    "d": 0.005,
+    "shift": 0.0,
+    "f": 0.001,
+    "e": 0.019,
+    "x": 0.0,
+    "space": 0.025,
+    "q": 0.0,
+    "g": 0.004,
+    "r": 0.008,
+    "z": 0.0,
+    "mouse_left": 0.004,
+    "mouse_right": 0.0
+   },
+   "mouse_abs_counts": [
+    17969,
+    11010
+   ],
+   "intervention_rows": 0,
+   "events": 40,
+   "bytes": 81951
+  },
+  "clips": {
+   "clips": 38,
+   "frames": 2116,
+   "bytes": 7311360,
+   "frames_per_clip": 55.7
+  },
+  "hard_frames": {
+   "n": 9,
+   "bytes": 4001527
+  },
+  "meta_bytes": 2182,
+  "per_30_min": {
+   "states_MB": 1.23,
+   "states_budget_MB": 5.12,
+   "clips_MB": 109.7,
+   "clips_budget_MB": [
+    300,
+    500
+   ],
+   "hard_frames_MB": 60.0,
+   "hard_budget_MB": [
+    20,
+    60
+   ],
+   "meta_bytes": 2182
+  }
+ },
+ {
+  "folder": "bench\\runs\\rec_raw_20261201_193435_py3.15",
+  "fail": [],
+  "warn": [],
+  "states": {
+   "rows": 3600,
+   "cols": 54,
+   "seconds": 120.0,
+   "rate_hz": 30.0,
+   "gap_ms_p50_p95_max": [
+    33.0,
+    51.0,
+    53
+   ],
+   "key_share": {
+    "w": 0.0,
+    "a": 0.0,
+    "s": 0.001,
+    "d": 0.0,
+    "shift": 0.001,
+    "f": 0.0,
+    "e": 0.001,
+    "x": 0.0,
+    "space": 0.0,
+    "q": 0.0,
+    "g": 0.0,
+    "r": 0.001,
+    "z": 0.0,
+    "mouse_left": 0.007,
+    "mouse_right": 0.0
+   },
+   "mouse_abs_counts": [
+    22726,
+    19468
+   ],
+   "intervention_rows": 0,
+   "events": 40,
+   "bytes": 86212
+  },
+  "clips": {
+   "clips": 38,
+   "frames": 2116,
+   "bytes": 7311360,
+   "frames_per_clip": 55.7
+  },
+  "hard_frames": {
+   "n": 9,
+   "bytes": 4001527
+  },
+  "meta_bytes": 2181,
+  "per_30_min": {
+   "states_MB": 1.29,
+   "states_budget_MB": 5.12,
+   "clips_MB": 109.7,
+   "clips_budget_MB": [
+    300,
+    500
+   ],
+   "hard_frames_MB": 60.0,
+   "hard_budget_MB": [
+    20,
+    60
+   ],
+   "meta_bytes": 2181
+  }
+ }
+]

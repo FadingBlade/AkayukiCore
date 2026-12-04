@@ -1,0 +1,31 @@
+{
+ "video": "raw_20261202_191503__crf14.mkv",
+ "width": 2552,
+ "height": 1377,
+ "hz": 30,
+ "frames": 3600,
+ "codec": "crf14",
+ "backend": "dxcam-dxgi",
+ "game_version": "1.4.4",
+ "control_mode": "free",
+ "note": "PvE arena",
+ "tags": [
+  "christmas",
+  "main arena",
+  "day"
+ ],
+ "settings": {
+  "text_size": "100%",
+  "aim_dot": "custom (own)",
+  "tanto_outline": true,
+  "invert_look_swing": false,
+  "display": "borderless 2560x1440",
+  "fps_cap": 180
+ },
+ "written": 3600,
+ "dropped_queue": 0,
+ "size_changed": 0,
+ "date": "2026-12-02 19:17",
+ "shrunk_from": "raw_20261202_191503.mkv",
+ "raw_deleted": "2026-12-02 19:18 after a 3600-frame check"
+}

@@ -1,0 +1,174 @@
+{
+ "version": "5.4.1",
+ "flags": {
+  "checked": false
+ },
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     469.1,
+     244.9
+    ],
+    [
+     512.5,
+     372.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.73",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     481.6,
+     253.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.73",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     483.3,
+     266.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.73",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     485.4,
+     303.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.73",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     451.0,
+     199.3
+    ],
+    [
+     651.0,
+     510.5
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "rectangle",
+   "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     519.2,
+     255.4
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     539.0,
+     306.2
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     550.4,
+     458.4
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     499.9,
+     416.3
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     505.0,
+     373.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     505.0,
+     418.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "session_20261125_195556_007170.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960
+}

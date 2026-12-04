@@ -1,0 +1,71 @@
+{
+ "exported": "2026-11-26 01:04",
+ "fp16": true,
+ "files": {
+  "bladenet.onnx": 1.85,
+  "coach_embed.onnx": 0.37,
+  "coach_q.onnx": 0.03,
+  "duel_enemy.onnx": 0.02,
+  "duel_q.onnx": 0.04,
+  "duel_state.onnx": 0.19,
+  "duel_style.onnx": 0.02
+ },
+ "bladenet": {
+  "thr": 0.5,
+  "f1": 0.5423728813559322,
+  "own": 0.9390243902439024,
+  "n_train": 472,
+  "n_pseudo": 0,
+  "f1_crops": null,
+  "n_out": 6,
+  "in_w": 384,
+  "in_h": 208,
+  "n_in": 3,
+  "min_f1": 0.45,
+  "min_own": 0.75,
+  "source_mtime": "Wed Nov 25 21:24:28 2026"
+ },
+ "coach": {
+  "K": 12,
+  "FW": 112,
+  "FH": 64,
+  "keys": [
+   "w",
+   "a",
+   "s",
+   "d",
+   "space",
+   "shift",
+   "e",
+   "q",
+   "r",
+   "f",
+   "mouse_left",
+   "mouse_right"
+  ],
+  "key_usage": [
+   1527.0,
+   1074.0,
+   982.0,
+   2006.0,
+   148.0,
+   626.0,
+   20.0,
+   37.0,
+   504.0,
+   8.0,
+   378.0,
+   156.0
+  ],
+  "source_mtime": "Thu Nov 26 00:58:14 2026"
+ },
+ "duel": {
+  "ready": true,
+  "note": "ready (21593 moments, 2338 landed hits)",
+  "n_tracked": 2914,
+  "tip_learned": true,
+  "vis_dim": 54,
+  "source_mtime": "Thu Nov 26 00:58:18 2026"
+ },
+ "vis_dim": 54
+}

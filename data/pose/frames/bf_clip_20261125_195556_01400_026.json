@@ -1,0 +1,277 @@
+{
+ "version": "4.3.4",
+ "flags": {
+  "checked": false
+ },
+ "checked": false,
+ "shapes": [
+  {
+   "label": "hilt",
+   "score": null,
+   "points": [
+    [
+     445.3,
+     264.0
+    ]
+   ],
+   "group_id": 1,
+   "description": "labels.json (you)",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "tip",
+   "score": null,
+   "points": [
+    [
+     435.4,
+     264.0
+    ]
+   ],
+   "group_id": 1,
+   "description": "labels.json (you)",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "hilt",
+   "score": null,
+   "points": [
+    [
+     343.3,
+     220.7
+    ]
+   ],
+   "group_id": 99,
+   "description": "labels.json (you)",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "tip",
+   "score": null,
+   "points": [
+    [
+     313.3,
+     58.7
+    ]
+   ],
+   "group_id": 99,
+   "description": "labels.json (you)",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "fighter_tachi_onehand",
+   "score": null,
+   "points": [
+    [
+     338,
+     236
+    ],
+    [
+     560,
+     236
+    ],
+    [
+     560,
+     517
+    ],
+    [
+     338,
+     517
+    ]
+   ],
+   "group_id": 99,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "left_hand",
+   "score": null,
+   "points": [
+    [
+     352,
+     246
+    ]
+   ],
+   "group_id": 99,
+   "description": "example (Claude): grip hand, left or right? check",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "head",
+   "score": null,
+   "points": [
+    [
+     480,
+     268
+    ]
+   ],
+   "group_id": 99,
+   "description": "example (Claude): check and move if needed",
+   "difficult": true,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "chest",
+   "score": null,
+   "points": [
+    [
+     478,
+     322
+    ]
+   ],
+   "group_id": 99,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "hips",
+   "score": null,
+   "points": [
+    [
+     476,
+     408
+    ]
+   ],
+   "group_id": 99,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "fighter_unknown",
+   "score": null,
+   "points": [
+    [
+     401,
+     244
+    ],
+    [
+     427,
+     244
+    ],
+    [
+     427,
+     278
+    ],
+    [
+     401,
+     278
+    ]
+   ],
+   "group_id": 2,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "head",
+   "score": null,
+   "points": [
+    [
+     413,
+     249
+    ]
+   ],
+   "group_id": 2,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "chest",
+   "score": null,
+   "points": [
+    [
+     413,
+     258
+    ]
+   ],
+   "group_id": 2,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "hips",
+   "score": null,
+   "points": [
+    [
+     413,
+     268
+    ]
+   ],
+   "group_id": 2,
+   "description": "example (Claude): check and move if needed",
+   "difficult": false,
+   "shape_type": "point",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     595.0,
+     245.5
+    ],
+    [
+     619.0,
+     273.7
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
+ "imagePath": "bf_clip_20261125_195556_01400_026.jpg",
+ "imageData": null,
+ "imageHeight": 518,
+ "imageWidth": 960,
+ "description": ""
+}

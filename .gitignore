@@ -6,22 +6,19 @@ __pycache__/
 venv/
 env/
 
-# Large / generated data (kept locally, not in git)
-data/
-models/
+# Regenerable / scratch (kept locally, not in git)
 dist/
-backups/
 debug/
-
-# Model weights and recordings anywhere
-*.pth
-*.pt
 *.engine
-weights/
-runs/
-*.onnx
-*.npz
-*.mp4
+*.cache
+
+# Recordings, labels, models, weights and backups ARE in git, through Git LFS (see .gitattributes
+# and .lfsconfig). Left out:
+# - files over GitHub's 2 GB Git LFS limit (kept only on this PC)
+data/video/raw_20261201_193435.mkv
+data/video/raw_20261202_190229__crf14.mkv
+# - other people's footage (YouTube / Medal): their .meta.json is kept, re-download from its source
+data/video/ext_*.mp4
 
 # Secrets
 .env

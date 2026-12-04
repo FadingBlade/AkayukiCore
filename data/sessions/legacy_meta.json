@@ -1,0 +1,167 @@
+{
+ "about": "Tags for the coach sessions recorded before recorder v2 (meta only: the .npz / video files are not changed). Recorder-v2 sessions carry their own meta.json in data/sessions/<date>_<n>/.",
+ "written": "2026-12-02",
+ "sessions": {
+  "session_20261124_114614": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 5768,
+   "tick_s": 0.25,
+   "vision_cols": 0,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261124_181833": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 347,
+   "tick_s": 0.25,
+   "vision_cols": 30,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261124_182718": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 1629,
+   "tick_s": 0.25,
+   "vision_cols": 30,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261124_205245": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 7528,
+   "tick_s": 0.25,
+   "vision_cols": 32,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261124_211121": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 2902,
+   "tick_s": 0.25,
+   "vision_cols": 32,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261125_133353": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 4821,
+   "tick_s": 0.25,
+   "vision_cols": 32,
+   "video": false,
+   "split": "train"
+  },
+  "session_20261125_195556": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 6398,
+   "tick_s": 0.25,
+   "vision_cols": 54,
+   "video": true,
+   "split": "train",
+   "video_size": "960 wide, ~24-27 frames/s (+ .times.npy)"
+  },
+  "session_20261126_011156": {
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)",
+   "settings": {
+    "text_size": "n/a (no setting in 1.4.2)",
+    "aim_dot": "n/a (no setting in 1.4.2)",
+    "tanto_outline": "n/a (no Tanto in 1.4.2)",
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 30 Nov 2026 (gap report answer 1, docs/game_notes.md)",
+   "ticks": 2528,
+   "tick_s": 0.25,
+   "vision_cols": 54,
+   "video": true,
+   "split": "heldout",
+   "location": "data/heldout/ (npz, mp4 and .times.npy moved there in task 5d, 2 Dec 2026)",
+   "note": "held-out set for LEGACY (1.4.2) data only; BladeNet already trained on frames collected during it (live_20261126_01*.jpg), so BladeNet's score on it isn't clean. The first 1.4.4 recorder-v2 session becomes the main held-out set.",
+   "video_size": "960 wide, ~24-27 frames/s (+ .times.npy)"
+  },
+  "session_20261130_205123": {
+   "game_version": "1.4.4",
+   "control_mode": "lock-on",
+   "settings": {
+    "text_size": null,
+    "aim_dot": null,
+    "tanto_outline": null,
+    "invert_look": null,
+    "invert_swing": null
+   },
+   "source": "user, 2 Dec 2026 (game version and control mode only; settings not recorded)",
+   "ticks": 1269,
+   "tick_s": 0.25,
+   "vision_cols": 54,
+   "video": true,
+   "split": "train",
+   "video_size": "960 wide, ~24-27 frames/s (+ .times.npy)"
+  }
+ },
+ "not_tagged": {
+  "data/video/session_20261130_210506.mp4": "video without a session .npz (no states); left as it is"
+ }
+}

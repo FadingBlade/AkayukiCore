@@ -1,0 +1,5 @@
+# A plain clone (including Claude Code cloud threads) skips the session videos, so it doesn't use up
+# GitHub's monthly Git LFS download quota. To get them on a PC:
+#   git lfs pull --include="data/video/**,data/heldout/*.mp4" --exclude=""
+[lfs]
+	fetchexclude = data/video/**,data/heldout/*.mp4
