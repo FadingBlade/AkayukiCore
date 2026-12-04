@@ -57,7 +57,7 @@ end
 function Bot:guardDir()
 	local me = self.me
 	local chest = self.enemy.rig.UpperTorso.Position
-	local d = (chest - me:shoulder())
+	local d = (chest - me:grip())
 	d = d.Magnitude > 0.1 and d.Unit or me.root.CFrame.LookVector
 	return (d + me.root.CFrame.UpVector * 0.55).Unit
 end
@@ -69,7 +69,7 @@ function Bot:startAttack(now)
 	local target = self.enemy.rig[ZONE_PART[zone]].Position
 	local miss = (1 - self.d.accuracy) * 1.4
 	target += Vector3.new(self.rng:NextNumber(-miss, miss), self.rng:NextNumber(-miss, miss), 0)
-	local sh = me:shoulder()
+	local sh = me:grip()
 	local Z = (target - sh).Unit
 	local P = (-Z * 0.35 + root.RightVector * sw.side * 0.85 + root.UpVector * (0.55 + sw.lift * 0.6)).Unit
 	local Cc = ((P + Z) / 2 + root.RightVector * sw.bulge * 0.45)
@@ -91,7 +91,7 @@ function Bot:update(dt)
 	local dist = flat.Magnitude
 	local fwd = dist > 0.01 and flat.Unit or me.root.CFrame.LookVector
 	local right = fwd:Cross(Vector3.yAxis)
-	local reach = Cfg.VIEW.reach + me.len + 0.5
+	local reach = me:reach() + 0.5                                -- tip reach in front of the body
 
 	-- parried / kicked / wiping: the swing is lost
 	if self.attack and me:busy() then
@@ -127,7 +127,7 @@ function Bot:update(dt)
 	local want = self:guardDir()
 	if now < self.blockUntil then                                 -- put the blade across your blade's path
 		local p = (en:tipPos() + en:hiltPos()) / 2 + en.tipVel * 0.08
-		local d = p - me:shoulder()
+		local d = p - me:grip()
 		if d.Magnitude > 0.1 then want = d.Unit end
 	end
 	if self.attack then

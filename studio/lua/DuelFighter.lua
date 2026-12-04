@@ -140,6 +140,21 @@ function F.new(rig, bladeKey, name, swordParent)
 	elseif proto:GetAttribute("TwoHanded") then
 		self.ikL = ik(self.hum, rig.LeftUpperArm, rig.LeftHand, self.sword.Handle.LeftGrip)
 	end
+	-- elbow poles: without one the solver picks any elbow direction and can flip it between frames
+	-- (elbows up / behind = the "impossible angles", 4 Dec late). Placed each frame, out, down and back.
+	self.poleR = Instance.new("Attachment"); self.poleR.Parent = workspace.Terrain
+	self.poleL = Instance.new("Attachment"); self.poleL.Parent = workspace.Terrain
+	-- the outfit rigs carry ragdoll joint limits (shoulder cone 110 deg around "outward", elbow 20, wrist
+	-- 30); IKControl obeys them, so the hand stopped ~0.4 studs short of a grip in front of the chest
+	-- (measured 4 Dec late: gap p50 0.38 -> 0.03 with them off). The poles now decide how the arm bends.
+	for _, c in ipairs(rig:GetDescendants()) do
+		if c:IsA("BallSocketConstraint") and (c.Name:find("Shoulder") or c.Name:find("Elbow") or c.Name:find("Wrist")) then
+			c.LimitsEnabled, c.TwistLimitsEnabled = false, false
+		end
+	end
+	self.ikR.Pole = self.poleR
+	if self.ikSwap then self.ikSwap.Pole = self.poleL end
+	if self.ikL then self.ikL.Pole = self.poleL end
 	self.body = {}
 	for _, p in ipairs(rig:GetDescendants()) do
 		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" and not p:GetAttribute("Cloth")
@@ -174,6 +189,9 @@ function F:reset()
 	self.hitCooldown = {}
 	self.prevTip, self.prevMid, self.tipVel, self.tipSpeed = nil, nil, Vector3.zero, 0
 	self.turnSpeed = 0
+	self.omega = Vector3.zero       -- blade angular velocity (rad/s): the swing's momentum
+	self.lead = Vector3.zero        -- edge-lead roll, eased
+	self.thrustExt = 0              -- 0..1 arm extension of a thrust
 	self.flinchT = nil
 	if self.marks then for _, m in ipairs(self.marks) do m:Destroy() end end
 	self.marks = {}                 -- stumps, wound marks
@@ -205,6 +223,8 @@ function F:destroy()
 	if self.ikR then self.ikR:Destroy() end
 	if self.ikL then self.ikL:Destroy() end
 	if self.ikSwap then self.ikSwap:Destroy() end
+	if self.poleR then self.poleR:Destroy() end
+	if self.poleL then self.poleL:Destroy() end
 	if self.motors then for _, m in pairs(self.motors) do m[1][m[3]] = m[2] end end
 	if self.marks then for _, m in ipairs(self.marks) do m:Destroy() end end
 end
@@ -224,6 +244,63 @@ function F:shoulder()
 	local drop = Cfg.ANIM.drop * (self.anim and self.anim.crouch or 0)
 	return self.root.CFrame:PointToWorldSpace(off - Vector3.new(0, drop, 0))
 end
+-- where the hand holding a blade pointing along dir sits (4 Dec late; your recording: hands close in front
+-- of the chest, the blade does the pointing). Root space: a level blade puts the grip at chest height in
+-- front of the body on the sword side; it follows the blade a little sideways and up / down (high guard =
+-- hands at the forehead, low guard = hands at the belt), comes closer when the blade points up, down or
+-- across, and stays within arm's reach of the shoulder. The whole grip turns with the torso twist.
+-- ext = thrust extension 0..1 (the arm straightens along the blade).
+function F:gripFor(dir, side, ext)
+	local A = Cfg.ARM
+	local root = self.root.CFrame
+	local st = self.anim or {}
+	local drop = Cfg.ANIM.drop * (st.crouch or 0)
+	local sh = self.shoulderOff[side]
+	local d = root:VectorToObjectSpace(dir)
+	local g = Vector3.new(side * A.x + d.X * A.swayX,
+		sh.Y + A.y + d.Y * A.swayY - drop,
+		-A.fwd * (0.65 + 0.35 * math.max(0, -d.Z)))
+	local j = Vector3.new(sh.X, sh.Y + 0.4 - drop, sh.Z)          -- the shoulder joint (top of the upper arm)
+	local maxR = A.maxReach
+	if ext and ext > 0 then
+		g += d * Cfg.THRUST.reach * ext
+		maxR += 0.25 * ext
+	end
+	local v = g - j
+	local L = v.Magnitude
+	if L > maxR then g = j + v * (maxR / L)
+	elseif L < A.minReach and L > 1e-3 then g = j + v * (A.minReach / L) end
+	return (root * CFrame.Angles(0, st.yaw or 0, 0)):PointToWorldSpace(g)
+end
+-- the sword hand's grip now (aim from here: the tip is blade length along self.aim from it)
+function F:grip() return self:gripFor(self.aim, self.side, self.thrustExt) end
+-- how far in front of the body the tip reaches (bot footwork)
+function F:reach() return Cfg.ARM.fwd + self.len end
+
+-- which way the blade's spine faces (its edge, -Y, is opposite). A fixed reference in the body's frame:
+-- edge down for a level blade, toward the opponent for a raised or lowered one. In a fast cut the edge
+-- turns to lead (lead = eased, see step). No switching, so no flicker (the old edge-lead switch at a turn
+-- speed of 4 rolled the blade back and forth: one of the jitter sources, 4 Dec late).
+function F:bladeUp(dir, lead)
+	local root = self.root.CFrame
+	local ref = root.UpVector - root.LookVector * 0.5
+	local v = ref * (1 - math.min(1, lead.Magnitude)) + lead
+	local up = v - dir * v:Dot(dir)
+	if up.Magnitude < 0.3 then                                         -- blade along the reference: lean on the side
+		local r = root.RightVector - dir * root.RightVector:Dot(dir)
+		up += r * (0.3 - up.Magnitude) * 3
+	end
+	return up.Magnitude > 1e-3 and up.Unit or root.RightVector
+end
+
+-- hits push the blade around: k scales the swing's momentum (a cut slows it, a clash bounces it back)
+function F:jolt(k) self.omega = (self.omega or Vector3.zero) * k end
+-- start the blade turning toward dir at speed (rad/s): draw-cuts, being parried
+function F:knock(dir, speed)
+	local axis = self.aim:Cross(dir)
+	if axis.Magnitude > 1e-4 then self.omega = axis.Unit * speed end
+end
+
 function F:handPos() return (self.side == 1 and self.rig.RightHand or self.rig.LeftHand).Position end
 function F:swordArm() return self.side == 1 and "right_arm" or "left_arm" end
 function F:armed() return not (self.sheathed or self.unequipped or self.disarmed or self.dead) end
@@ -286,26 +363,51 @@ function F:step(dt)
 	elseif self:busy() and not self.dead then
 		want = (root.LookVector * 0.6 - root.UpVector * 0.8).Unit            -- blade lowered while stunned / wiping
 	end
-	-- fluid steering: the turn rate rises toward (gain x remaining angle), capped at the blade's maximum,
-	-- and brakes near the target, so swings ease in and out instead of moving at one constant speed
-	local St = Cfg.STEER
-	local maxTurn = self.cfg.turn * (t < self.drawCutUntil and 1.8 or 1)
-	local ang = math.acos(math.clamp(self.aim:Dot(want), -1, 1))
-	local w = self.turnSpeed
-	local goal = math.min(maxTurn, ang * St.gain)
-	if goal > w then w = math.min(goal, w + maxTurn / St.rise * dt) else w = math.max(goal, w - maxTurn / St.rise * St.brake * dt) end
-	local stepA = math.min(ang, w * dt)
-	if ang > 1e-4 and stepA > 1e-6 then
-		local axis = self.aim:Cross(want)
-		if axis.Magnitude < 1e-4 then axis = root.UpVector:Cross(self.aim) end
-		if axis.Magnitude < 1e-4 then axis = root.RightVector end
-		axis = axis.Unit
-		self.aim = CFrame.fromAxisAngle(axis, stepA):VectorToWorldSpace(self.aim).Unit
-		self.swingDir = axis:Cross(self.aim).Unit                      -- where the blade is moving
-		self.turnSpeed = stepA / math.max(dt, 1e-3)
-	else
-		self.turnSpeed = 0
+	-- the blade never points back through your body: at most ARM.back behind (wind-ups keep their side)
+	local A = Cfg.ARM
+	local wl = root:VectorToObjectSpace(want)
+	if wl.Z > A.back then
+		local xy = Vector3.new(wl.X, wl.Y, 0)
+		if xy.Magnitude < 1e-3 then xy = Vector3.yAxis end
+		want = root:VectorToWorldSpace(xy.Unit * math.sqrt(1 - A.back * A.back) + Vector3.new(0, 0, A.back))
 	end
+	-- weighted blade: a spring with momentum (DuelConfig.STEER). The blade speeds up over `accel` s,
+	-- carries a little past where you stopped, and can't reverse instantly. Substeps keep it steady at
+	-- any frame rate.
+	local St = Cfg.STEER
+	local fast = t < self.drawCutUntil
+	local maxTurn = self.cfg.turn * (fast and 1.8 or 1)
+	local wn = self.cfg.turn * St.freq
+	local maxAcc = self.cfg.turn / St.accel * (fast and 3 or 1)
+	local w = self.omega or Vector3.zero
+	local n = math.clamp(math.ceil(dt * 240), 1, 8)
+	local h = dt / n
+	for _ = 1, n do
+		local ang = math.acos(math.clamp(self.aim:Dot(want), -1, 1))
+		local axis = self.aim:Cross(want)
+		if axis.Magnitude < 1e-5 then
+			axis = ang > 1 and root.UpVector:Cross(self.aim) or Vector3.zero   -- straight opposite: pick a side
+		end
+		if axis.Magnitude > 1e-6 then axis = axis.Unit end
+		local acc = axis * (ang * wn * wn) - w * (2 * St.damping * wn)
+		if acc.Magnitude > maxAcc then acc = acc.Unit * maxAcc end
+		w += acc * h
+		w -= self.aim * w:Dot(self.aim)                                   -- turning only, no spin about the blade
+		if w.Magnitude > maxTurn then w = w.Unit * maxTurn end
+		local a = w.Magnitude * h
+		if a > 1e-7 then self.aim = CFrame.fromAxisAngle(w.Unit, a):VectorToWorldSpace(self.aim).Unit end
+	end
+	self.omega = w
+	self.turnSpeed = w.Magnitude
+	if self.turnSpeed > 1e-3 then self.swingDir = w:Cross(self.aim).Unit end   -- where the blade is moving
+	-- edge lead: the edge turns into a fast cut, eased in and out
+	local s = math.clamp(self.turnSpeed / (0.6 * self.cfg.turn), 0, 1) * 0.8
+	local leadGoal = (s > 0 and self.swingDir) and -self.swingDir * s or Vector3.zero
+	self.lead = (self.lead or Vector3.zero):Lerp(leadGoal, math.min(1, dt * 14))
+	-- thrust: the arm straightens out along the blade and back
+	local ext = self.thrustExt or 0
+	if t < self.thrustUntil then ext = math.min(1, ext + dt / A.thrustOut) else ext = math.max(0, ext - dt / A.thrustBack) end
+	self.thrustExt = ext
 	self:animate(dt, t)
 	if self.turnSpeed > 6 and not self:busy() then self:addPoise(Cfg.POISE.swingPerRad * self.turnSpeed * dt) end
 
@@ -319,6 +421,9 @@ function F:step(dt)
 	local ikMain = self.side == 1 and self.ikR or self.ikSwap
 	local ikOff = self.side == 1 and self.ikSwap or self.ikR
 	if ikOff then ikOff.Enabled = false end
+	local pole = A.pole
+	self.poleR.WorldPosition = root:PointToWorldSpace(pole)
+	self.poleL.WorldPosition = root:PointToWorldSpace(Vector3.new(-pole.X, pole.Y, pole.Z))
 	local function armsOff() ikMain.Enabled = false; if self.ikL then self.ikL.Enabled = false end end
 	if self.disarmed or self.dead then
 		armsOff()
@@ -338,22 +443,18 @@ function F:step(dt)
 		local noLeft = self.lost and self.lost.left_arm
 		ikMain.Enabled = true
 		if self.ikL then self.ikL.Enabled = not noLeft end
-		local reach = Cfg.VIEW.reach
-		if t < self.thrustUntil then reach += Cfg.THRUST.reach end
-		self.target.WorldPosition = self:shoulder() + self.aim * reach + Vector3.new(0, -0.1, 0)
-		local hand = self:handPos()
-		-- the edge (-Y of the blade model) leads a fast cut; at rest it faces down
-		local upGoal = (self.turnSpeed > 4 and self.swingDir) and -self.swingDir or root.UpVector
-		self.edgeUp = (self.edgeUp or upGoal):Lerp(upGoal, math.min(1, dt * 20))
-		local up = self.edgeUp - self.aim * self.edgeUp:Dot(self.aim)
-		if up.Magnitude < 0.1 then up = root.RightVector end
-		self.sword:PivotTo(CFrame.lookAt(hand, hand + self.aim, up.Unit))
+		-- the sword sits on the planned grip, not on last frame's solved hand (that lagged a frame and
+		-- shook with the arm); the hand is pulled onto the same point by IK
+		local grip = self:gripFor(self.aim, self.side, ext)
+		self.gripPos = grip
+		self.target.WorldPosition = grip
+		self.sword:PivotTo(CFrame.lookAt(grip, grip + self.aim, self:bladeUp(self.aim, self.lead)))
 		if self.sword2 and not noLeft then
 			local mirror = (self.aim - 2 * self.aim:Dot(root.RightVector) * root.RightVector).Unit
 			local guardL = (mirror + root.LookVector * 0.5).Unit
-			self.target2.WorldPosition = self.rig.LeftUpperArm.Position + guardL * 1.4
-			local lh = self.rig.LeftHand.Position
-			self.sword2:PivotTo(CFrame.lookAt(lh, lh + guardL))
+			local g2 = self:gripFor(guardL, -self.side, 0)
+			self.target2.WorldPosition = g2
+			self.sword2:PivotTo(CFrame.lookAt(g2, g2 + guardL, self:bladeUp(guardL, Vector3.zero)))
 		end
 	end
 	-- tip velocity (for slash / graze / stab)
@@ -665,7 +766,7 @@ function F:drawCut(dir)
 	self.aim = (-root.LookVector * 0.3 - root.RightVector * 0.6 * self.side - root.UpVector * 0.5).Unit   -- from the scabbard hip
 	self.want = dir
 	self.drawCutUntil = self:now() + Cfg.DRAW_CUT.time
-	self.turnSpeed = self.cfg.turn * 1.8                 -- a draw-cut leaves the sheath at full speed
+	self:knock(dir, self.cfg.turn * 1.4)                 -- a draw-cut leaves the sheath already moving fast
 	self:addPoise(Cfg.POISE.drawCut)
 	if self.cfg.drawCutOnly then
 		task.delay(0.65, function() if not self.dead then self.sheathed, self.holding = true, true end end)   -- Iai: back in the sheath, hand stays on the hilt
@@ -691,6 +792,7 @@ function F:toggleSheathe(calm)
 	if self.sheathed then
 		self.sheathed, self.holding = false, false
 		self.aim = (self.root.CFrame.LookVector - self.root.CFrame.UpVector * 0.4).Unit
+		self.omega = Vector3.zero
 		if calm then self.calmUntil = self:now() + Cfg.CALM_DRAW end         -- X: no poise cost
 	else
 		self.sheathed, self.holding = true, false

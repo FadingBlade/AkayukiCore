@@ -298,6 +298,49 @@ are tested only as code paths, not by hand. The ANIM and STEER numbers are first
 - Blade lag kept: the recording's blade hilt follows the dot about 67 ms later (best correlation, from a
   noisy 15 Hz track of the dot and the red blade); the steering's time constant is 1 / gain = 71 ms.
 
+**Arms and weight, 4 Dec later** ("impossible hand movements and angles", "too jittery", "swings dont
+have the weight they do like in the game"):
+- **Hands close in front of the chest; the blade does the pointing.** In the recording (fighters at 28 s
+  and 36 s) the hilt stays in front of the chest in both hands. The trainer put the hand 1.85 studs
+  out along the aim, so it went above the head, behind the body or out to the side, with the elbows up.
+  Now the grip follows the blade inside a small region in front of the torso (`DuelConfig.ARM`): high
+  guard = hands at the forehead, low guard = at the belt. The blade never points more than ~20 deg
+  behind you. Elbow poles keep the elbows down and out.
+- **The rigs' ragdoll joint limits are off on the arms.** Shoulder cone 110 deg, elbow 20 deg and wrist
+  30 deg: IKControl obeys them, and they stopped the hand ~0.4 studs short of a grip in front of the chest.
+- **Weighted blade:** the blade direction is a spring with momentum (`DuelConfig.STEER`), not a capped
+  turn rate. It winds up over 0.07 s, carries ~6% past a 90 deg cut and can't reverse instantly. A slash
+  keeps 70% of its speed, a graze 85%; a clash bounces both blades back; being parried knocks your blade
+  back (it no longer jumps).
+  Simulated (katana): a 90 deg cut reaches 90% in ~0.13 s; a moving dot is followed ~55 ms behind
+  (recording: ~67 ms). The tachi is heavier: ~80 ms behind.
+- **Jitter sources removed:**
+  - The blade roll used to switch to "edge leads" above a set turn speed and flicked back. Now the edge
+    turns into a cut smoothly.
+  - The sword was placed on the last frame's solved hand, one frame late and shaking with the arm. Now it
+    sits on the planned grip.
+  - Elbows had no pole and could flip.
+- The aim dot: the tip is one blade length from the grip, so the client aims from the grip. The bot uses
+  the grip too, and keeps its distance with the new, shorter reach (`ARM.fwd` + blade length).
+- Measured (Studio, bot vs bot, 25 s each, Heartbeat 60 Hz, same measuring script before / after):
+
+  | | before | after |
+  |---|---|---|
+  | elbow raised above the shoulder–hand line | 81% of frames | 0% |
+  | blade roll shake (RMS from the 5-frame mean) | 7.1–8.2 deg | 2.6–3.0 deg |
+  | hand above head | up to 1.2% | 0% |
+  | hand overreaching | up to 1.9% | 0–0.3% |
+  | tip shake | 0.30–0.31 studs | 0.30–0.34 studs (includes the follow-through) |
+  | hits + clashes | 8 | 12 |
+
+  - Hand on the grip: median 0.00 studs, p95 0.36–0.47 while swinging (one frame of IK lag at 60 Hz;
+    smaller at 180 fps).
+  - Tip on the dot (you mode, standing): median 27 px (was 38).
+  - Katana, tachi, tanto and dual katanas: no errors.
+  - **Not** checked: the feel with your own mouse.
+- [ ] Tune by feel: `STEER.freq` (lower = heavier and laggier), `STEER.damping` (lower = more
+      follow-through), `STEER.accel` (higher = slower wind-up), and `ARM` (where the hands sit).
+
 **Switch mode:** select Workspace, Properties > Attributes > `AkaMode`: `Duel` = the trainer (set now),
 `Synth` = SynthDriver films bot clips (sections 6-9). Then press Play.
 

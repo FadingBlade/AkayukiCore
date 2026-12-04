@@ -217,6 +217,7 @@ local function placeRound()
 		f.root.AssemblyLinearVelocity = Vector3.zero
 		f.aim = f.root.CFrame.LookVector
 		f.want = f.aim
+		f.omega = Vector3.zero
 		f:bow()                                            -- G: both bow before the round
 	end
 	yaw, pitch = yawOf(me.root.CFrame.LookVector), -0.12
@@ -295,11 +296,12 @@ end
 local function mouseAim()
 	if not me or not me.isPlayer then return end
 	-- the blade TIP goes to the dot (your 4 Dec recording: when a swing settles, the tip sits on the dot).
-	-- The tip is reach + blade length from the shoulder, so aim at the point of the dot's line of sight
-	-- at that distance; if the line passes too far away, aim at its closest point.
+	-- The tip is one blade length from the grip (the sword hand, close in front of the chest), so aim at
+	-- the point of the dot's line of sight at that distance; if the line passes too far away, aim at its
+	-- closest point. The grip moves a little with the blade; it settles within a few frames.
 	local ray = cam:ViewportPointToRay(dot.X, dot.Y)
-	local sh = me:shoulder()
-	local R = V.reach + me.len
+	local sh = me:grip()
+	local R = me.len
 	local o, d = ray.Origin, ray.Direction.Unit
 	local m = o - sh
 	local b = m:Dot(d)

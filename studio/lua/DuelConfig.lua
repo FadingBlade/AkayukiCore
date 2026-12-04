@@ -85,7 +85,7 @@ C.VIEW = {
 	height = 2.9,             -- camera aim point above the root
 	ghost = 0.6,              -- your own body's local transparency
 	bladeAhead = 3,           -- (no longer used since 4 Dec: the blade tip now goes onto the dot)
-	reach = 1.85,             -- hand distance from the shoulder (studs; arm extended, as in the footage)
+	reach = 1.85,             -- (no longer used since 4 Dec late: the hand follows C.ARM, close to the chest)
 	lockTurn = 8,             -- rad/s the camera turns to face the locked target
 }
 
@@ -96,9 +96,22 @@ C.LOOK = {
 	bloodColor = Color3.fromRGB(190, 10, 20),
 	spurt = 2.5,              -- GUESS: seconds a fresh stump spurts
 }
--- fluid steering (GUESS, tune by feel): turn rate aims for gain x remaining angle (rad/s per rad), capped at
--- the blade's turn; reaches the cap in `rise` s and brakes `brake` times faster than it speeds up
-C.STEER = {gain = 14, rise = 0.06, brake = 2.5}
+-- weighted blade (GUESS, tune by feel; since 4 Dec late, replaces the old gain/rise/brake rule that
+-- snapped the blade and felt weightless). The blade direction is a spring with momentum toward where you
+-- steer it: natural frequency = blade turn x freq (rad/s), damping ratio `damping` (below 1 = a small
+-- overshoot, the follow-through of a real cut), `accel` = seconds to wind up to full turn speed, capped
+-- at the blade's turn. Simulated step response (katana): a 90 deg cut reaches 90% in ~0.13 s and
+-- overshoots ~6%; a moving dot is followed ~55 ms behind (your 4 Dec recording: the hilt trails the dot
+-- by about 67 ms). Tachi (turn 14): ~80 ms behind, heavier. Hits: a slash keeps `slashKeep` of the
+-- swing speed, a graze `grazeKeep`; a clash bounces both blades back (`clashBounce` x their speed).
+C.STEER = {freq = 1.0, damping = 0.65, accel = 0.07, slashKeep = 0.7, grazeKeep = 0.85, clashBounce = -0.35}
+-- arms (GUESS, from the 4 Dec recording: the hands stay close in front of the chest and the blade does
+-- the pointing; elbows down and out). Root space, studs. The grip (sword hand) follows the blade
+-- direction: x = toward the sword side, y = below the shoulder for a level blade, fwd = in front of the
+-- body; sway = how far the grip follows the blade sideways / up-down; reach limits from the shoulder;
+-- back = how far behind the body the blade may point (0.35 = ~20 deg); pole = where the elbows point.
+C.ARM = {x = 0.4, y = -0.4, fwd = 1.2, swayX = 0.6, swayY = 0.85, maxReach = 2.0, minReach = 0.7,
+	back = 0.35, pole = Vector3.new(1.6, -1.0, 0.6), thrustOut = 0.06, thrustBack = 0.12}
 -- body animation in code (GUESS, radians / studs): stance knee bend, torso twist toward the blade, leans
 C.ANIM = {hip = 0.3, knee = 0.6, drop = 0.12, stagger = 0.1, relaxed = 0.25, twist = 0.7, lean = 0.06,
 	swingLean = 0.1, dashLean = 0.22, flinch = 0.3, wobble = 0.12, kick = 1.25, kickTime = 0.35,

@@ -119,6 +119,8 @@ function M.cuts(att, def)
 	else return nil end                                                          -- resting contact
 	if cooling and kind ~= "slash" then return nil end
 	local ev = def:takeHit(kind, r.Instance, att, r.Position, att.tipVel)
+	if kind == "slash" then att:jolt(Cfg.STEER.slashKeep)                      -- cutting through slows the blade
+	elseif kind == "graze" then att:jolt(Cfg.STEER.grazeKeep) end
 	if kind == "slash" and att.lastTip then streak(att.lastTip, tip) end
 	att.hitCooldown[def] = {untilT = now + Cfg.HIT_COOLDOWN, kind = kind}
 	blood(r.Position, kind == "slash" and 30 or 12)
@@ -143,12 +145,14 @@ function M.clash(a, b)
 	local function parried(att, holder)
 		att.stunUntil = now + P.stun
 		att:addPoise(Cfg.POISE.parried)
-		att.aim = (att.aim - att.root.CFrame.LookVector * 1.2 + att.root.CFrame.UpVector * 0.6).Unit   -- knocked back
+		local back = (att.aim - att.root.CFrame.LookVector * 1.2 + att.root.CFrame.UpVector * 0.6).Unit
+		att:knock(back, att.cfg.turn * 0.9)                                     -- knocked back (momentum, no jump)
 		return holder.name .. " parried " .. who(att)
 	end
 	if sb < P.holdSpeed and sa > P.attackSpeed then return parried(a, b) end    -- GUESS: a held blade parries
 	if sa < P.holdSpeed and sb > P.attackSpeed then return parried(b, a) end
 	a:addPoise(Cfg.POISE.clash); b:addPoise(Cfg.POISE.clash)                    -- NOTES: clashing costs poise
+	a:jolt(Cfg.STEER.clashBounce); b:jolt(Cfg.STEER.clashBounce)               -- both blades bounce back
 	return "clash"
 end
 
