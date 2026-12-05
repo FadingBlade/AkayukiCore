@@ -436,8 +436,8 @@ def blobs(mask, img=None, min_px=4, max_iter=600):
             if i % 4 == 3 and torch.equal(new, lab):
                 break
             lab = new
-    _, inv = torch.unique(lab[ys, xs], return_inverse=True)
-    K = int(inv.max()) + 1
+    uq, inv = torch.unique(lab[ys, xs], return_inverse=True)
+    K = len(uq)                       # (its size is known once unique ran: no extra GPU read)
     xf, yf = xs.float(), ys.float()
 
     def ssum(v):
@@ -661,8 +661,9 @@ class FrameReader:
         hud, hud_arrows = self.masks(h, w)
         r, g, b = img[0], img[1], img[2]
         out = {"w": w, "h": h}
-        out["hit"] = self._hit(r, b, h, w)
-        out["death"] = self._death(img, h, w)
+        # red flash + death buttons: computed as GPU tensors and copied in ONE read (they were
+        # 1 + 5 separate float() reads, each waiting for the GPU queue)
+        out["hit"], out["death"] = self._hit_death(r, b, img, h, w)
         out["feed"] = self._feed(frame)
         out["status"] = self._status(frame)
         if self.net_own and self.net_enemy:
@@ -735,32 +736,49 @@ class FrameReader:
                         "conf": bd["conf"], "hilt": (hx, hy), "tip": (tx, ty), "near": bd.get("near")})
         return res
 
+    def _hit_death(self, r, b, img, h, w):
+        """-> (hit, death) as floats, with one GPU->CPU copy for both"""
+        parts = [self._hit_t(r, b, h, w)]
+        d = self._death_t(img, h, w)
+        if d is not None:
+            parts.append(d)
+        v = torch.cat([p.reshape(-1) for p in parts]).tolist()
+        hit = float(np.clip((v[0] - HIT_EDGE) / 40.0, 0, 1))
+        death = (max(v[1:]) if len(v) > 1 else -1.0) if self.tmpl is not None else 0.0
+        return hit, death
+
     # ---- red flash at the screen edge (the start of a death, or a hit)
     @staticmethod
-    def _hit(r, b, h, w):
+    def _hit_t(r, b, h, w):
+        """mean R-B of the edge band, as a 0-d tensor (no GPU sync)"""
         bw = max(2, w // 14)
-        band = torch.cat([(r - b)[:, :bw].flatten(), (r - b)[:, -bw:].flatten(),
-                          (r - b)[-max(2, h // 10):, :].flatten()])
-        return float(np.clip((float(band.mean()) - HIT_EDGE) / 40.0, 0, 1))
+        rb = r - b
+        band = torch.cat([rb[:, :bw].flatten(), rb[:, -bw:].flatten(), rb[-max(2, h // 10):, :].flatten()])
+        return band.mean()
 
     # ---- death screen buttons
-    def _death(self, img, h, w):
+    def _death_t(self, img, h, w):
+        """template score of the death buttons at 5 heights, as a (k,) tensor (no GPU sync), or
+        None (no template / box too small)"""
         if self.tmpl is None:
-            return 0.0
+            return None
         gray = img.mean(0)
         th, tw = self.tmpl.shape
-        best = -1.0
+        cs = []
         for off in (-0.02, -0.01, 0.0, 0.01, 0.02):
             x1, y1, x2, y2 = DEATH_BOX
             y1, y2 = y1 + off, min(1.0, y2 + off)
             c = gray[int(y1 * h):int(y2 * h), int(x1 * w):int(x2 * w)]
             if c.numel() < 50:
                 continue
-            c = F.interpolate(c[None, None], size=(th, tw), mode="bilinear",
-                              align_corners=False)[0, 0]
-            c = (c - c.mean()) / (c.std() + 1e-6)
-            best = max(best, float((c * self.tmpl).mean()))
-        return best
+            cs.append(F.interpolate(c[None, None], size=(th, tw), mode="bilinear", align_corners=False)[0, 0])
+        if not cs:
+            return None
+        c = torch.stack(cs)                                   # (k, th, tw)
+        mu = c.mean((1, 2), keepdim=True)
+        sd = c.flatten(1).std(1).view(-1, 1, 1)
+        return (((c - mu) / (sd + 1e-6)) * self.tmpl).mean((1, 2))
+
 
     # ---- your state: "Staggered" / "Weakened" / "Safe zone" above the poise bar
     def _status(self, frame):
