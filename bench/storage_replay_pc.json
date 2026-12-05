@@ -1,0 +1,435 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames",
+ "videos": {
+  "session_20261130_212108": {
+   "py3.13+rec+files+pc1": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 54.6,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 1.812,
+      "p95": 2.491,
+      "mean": 1.919,
+      "max": 16.643
+     },
+     "read": {
+      "n": 5100,
+      "p50": 8.411,
+      "p95": 11.595,
+      "mean": 8.499,
+      "max": 301.637
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.036,
+      "p95": 0.087,
+      "mean": 0.044,
+      "max": 0.187
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.23,
+      "p95": 0.361,
+      "mean": 0.251,
+      "max": 6.649
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.052,
+      "p95": 0.07,
+      "mean": 0.054,
+      "max": 0.188
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 8.446,
+      "p95": 11.667,
+      "mean": 8.543,
+      "max": 301.695
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 8.501,
+      "p95": 11.723,
+      "mean": 8.597,
+      "max": 301.795
+     }
+    },
+    "outputs": {
+     "events": 59,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 28,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "20783bd3bb65",
+     "rows": 708,
+     "rows_sha1_3dp": "4b886761254b"
+    },
+    "date": "2026-12-05 20:18",
+    "recorder": {
+     "folder": "bench\\runs\\rec_session_20261130_212108_py3.13+files+pc1",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 124809,
+     "clips_bytes": 11035900,
+     "hard_bytes": 1116964,
+     "meta_bytes": 3098,
+     "clips": 63,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.09
+    }
+   },
+   "py3.13+rec+pc1": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 54.8,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 1.811,
+      "p95": 2.36,
+      "mean": 1.872,
+      "max": 15.146
+     },
+     "read": {
+      "n": 5100,
+      "p50": 8.504,
+      "p95": 11.761,
+      "mean": 8.599,
+      "max": 289.417
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.038,
+      "p95": 0.088,
+      "mean": 0.046,
+      "max": 0.196
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.228,
+      "p95": 0.348,
+      "mean": 0.248,
+      "max": 5.653
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.05,
+      "p95": 0.072,
+      "mean": 0.054,
+      "max": 0.397
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 8.552,
+      "p95": 11.83,
+      "mean": 8.644,
+      "max": 289.477
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 8.602,
+      "p95": 11.89,
+      "mean": 8.699,
+      "max": 289.581
+     }
+    },
+    "outputs": {
+     "events": 59,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 28,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "20783bd3bb65",
+     "rows": 708,
+     "rows_sha1_3dp": "4b886761254b"
+    },
+    "date": "2026-12-05 20:19",
+    "recorder": {
+     "folder": "bench\\runs\\rec_session_20261130_212108_py3.13+pc1",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 125154,
+     "clips_bytes": 8824060,
+     "hard_bytes": 1116964,
+     "meta_bytes": 3090,
+     "clips": 63,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.1
+    }
+   },
+   "py3.13+rec+files+pc2": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 54.5,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 1.812,
+      "p95": 2.333,
+      "mean": 1.869,
+      "max": 15.377
+     },
+     "read": {
+      "n": 5100,
+      "p50": 8.43,
+      "p95": 11.674,
+      "mean": 8.548,
+      "max": 295.779
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.038,
+      "p95": 0.088,
+      "mean": 0.046,
+      "max": 0.233
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.225,
+      "p95": 0.335,
+      "mean": 0.243,
+      "max": 6.618
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.05,
+      "p95": 0.07,
+      "mean": 0.053,
+      "max": 0.198
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 8.474,
+      "p95": 11.754,
+      "mean": 8.594,
+      "max": 295.837
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 8.531,
+      "p95": 11.806,
+      "mean": 8.647,
+      "max": 295.943
+     }
+    },
+    "outputs": {
+     "events": 59,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 28,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "20783bd3bb65",
+     "rows": 708,
+     "rows_sha1_3dp": "4b886761254b"
+    },
+    "date": "2026-12-05 20:20",
+    "recorder": {
+     "folder": "bench\\runs\\rec_session_20261130_212108_py3.13+files+pc2",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 124809,
+     "clips_bytes": 11035900,
+     "hard_bytes": 1116964,
+     "meta_bytes": 3098,
+     "clips": 63,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.1
+    }
+   },
+   "py3.13+rec+pc2": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 54.6,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 1.808,
+      "p95": 2.489,
+      "mean": 1.914,
+      "max": 16.355
+     },
+     "read": {
+      "n": 5100,
+      "p50": 8.419,
+      "p95": 11.691,
+      "mean": 8.512,
+      "max": 283.676
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.036,
+      "p95": 0.085,
+      "mean": 0.044,
+      "max": 0.225
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.232,
+      "p95": 0.36,
+      "mean": 0.251,
+      "max": 5.4
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.051,
+      "p95": 0.07,
+      "mean": 0.054,
+      "max": 0.312
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 8.463,
+      "p95": 11.761,
+      "mean": 8.556,
+      "max": 283.732
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 8.515,
+      "p95": 11.813,
+      "mean": 8.61,
+      "max": 283.834
+     }
+    },
+    "outputs": {
+     "events": 59,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 28,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "20783bd3bb65",
+     "rows": 708,
+     "rows_sha1_3dp": "4b886761254b"
+    },
+    "date": "2026-12-05 20:21",
+    "recorder": {
+     "folder": "bench\\runs\\rec_session_20261130_212108_py3.13+pc2",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 124809,
+     "clips_bytes": 8824060,
+     "hard_bytes": 1116964,
+     "meta_bytes": 3090,
+     "clips": 63,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.1
+    }
+   }
+  }
+ }
+}

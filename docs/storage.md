@@ -69,6 +69,25 @@ Tests: t24, t25, t27 (old tar layout still read by the dataset), t28, t11, t6 an
 **t30** (both packs give the same JPEG bytes and the same `read_clips`; reccheck passes on both;
 optimised JPEGs decode to identical pixels) pass on Python 3.13; t24, t27 and t30 also on Python 3.15.0b4. t26 needs CUDA (skipped here).
 
+### On the PC (RTX 4070 SUPER, Python 3.13, 5 Dec)
+
+`session_20261130_212108.mp4`, 5100 frames, `--record`, each pack run twice. Results in `bench/storage_replay_pc.json`.
+
+| Run | events_sha1 | rows_sha1 | read p50 / p95 ms | record p50 / p95 ms | clip shards |
+| --- | --- | --- | --- | --- | --- |
+| `--clip-pack files`, run 1 | 20783bd3bb65 | 4b886761254b | 8.41 / 11.60 | 0.052 / 0.070 | 11.03 MB |
+| `--clip-pack files`, run 2 | 20783bd3bb65 | 4b886761254b | 8.43 / 11.67 | 0.050 / 0.070 | 11.03 MB |
+| `zip` (default), run 1 | 20783bd3bb65 | 4b886761254b | 8.50 / 11.76 | 0.050 / 0.072 | 8.82 MB |
+| `zip` (default), run 2 | 20783bd3bb65 | 4b886761254b | 8.42 / 11.69 | 0.051 / 0.070 | 8.82 MB (**-20%**) |
+
+Same events and rows in every run; 63 clips / 3376 JPEGs with identical bytes in both packs (only the
+clip json's `pack` field differs). `states.npz` identical except in zip run 1, whose `keys`/`mouse` rows
+held real input from the PC's own mouse during that run (the recorder logs physical input even on the
+bench); zip run 2 is identical to both files runs. Speed is unchanged within run-to-run noise
+(read p95 11.60-11.76 ms for both packs; the recorder isn't in `read`). t6, t11, t24, t24_hud, t25,
+t27, t28, t30 pass on .venv-live (3.13) and .venv-lab (3.15); t26 passes on .venv-lab (it needs
+torchvision, which only the training venv has).
+
 ## Tried and not adopted
 
 `bench/storage_bench.py` reruns these on any PC (reads only). Results: `bench/storage.json`.
@@ -83,7 +102,7 @@ optimised JPEGs decode to identical pixels) pass on Python 3.13; t24, t27 and t3
 | `IMWRITE_JPEG_OPTIMIZE` on full frames (hard frames, pose, range, blade frames) | 1.3-3.4% | too small; for files already in LFS a rewrite adds quota instead of saving it |
 | progressive JPEG for clips | -4% | 6x slower encode, 1.6x slower decode |
 | session video: x264 `faster` / `medium` instead of `veryfast` (CRF 20, 60 s at 960x538) | 19.2 MB -> 19.6 / 19.3 MB | no smaller at the same CRF, 1.5x / 2.4x the CPU while Roblox runs |
-| raw clip `crf14` instead of raw (already in `bench/shrink_raw_20261201_193435.json`) | 5.4x | lossy: 3 events and the rows changed. FFV1 lossless is 1.31x and identical |
+| raw clip `crf14` instead of raw (already in `bench/shrink_raw_20261201_193435.json`) | 5.4x | lossy: 3 events and the rows changed. FFV1 re-encode: the raw clip already IS FFV1 level 3; re-encoding the whole clip on the PC (5 Dec) gave a file of exactly the same size (8,033,239,700 B). The 1.27-1.31x in the 600-frame trial compared against an *estimated* original size |
 | fp16 model files | ~2x | changes outputs. The checkpoints hold weights only (no optimiser state), so nothing to strip |
 
 ## Your call (not done: these change or delete your data)
