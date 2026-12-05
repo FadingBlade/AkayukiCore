@@ -126,6 +126,10 @@ Report: sizes and timings, then stop.
 ```
 
 ### Prompt 6: labeller and anticipation network (effort: HIGH)
+
+**Code done (5 Dec 2026), metrics waiting for 3c and 4:** `anticip/` and `docs/anticip.md` (what runs
+now, what waits, and the command for `models/anticip_v1/metrics.json`).
+
 ```
 Context: design sections 5, 0c, 13.6 and tests t9c, t17, t18; sessions in data/sessions,
 held-out session in data/heldout. Needs Prompt 3c (fighter keypoints) and Prompt 4 (blood bar,
