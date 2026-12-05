@@ -42,12 +42,25 @@ class WaitingFor(RuntimeError):
 
 
 # ----------------------------------------------------------------------------- states (recorder v2)
+def unpack_keys(packed, n_keys):
+    """states.npz "keys" -> bool [N, n_keys]. The recorder packs with np.packbits' default (big-endian)
+    bit order; reading it little-endian silently turns D into Shift (audit 2026-12-05, section 2).
+    Uses akayuki_recorder.unpack_keys (one function for every reader) when that version is merged."""
+    try:
+        import akayuki_recorder as REC
+        if hasattr(REC, "unpack_keys"):
+            return REC.unpack_keys(packed, n_keys)
+    except Exception:  # noqa: BLE001  (the recorder imports Windows-only bits lazily; never fail here)
+        pass
+    return np.unpackbits(np.asarray(packed, np.uint8), axis=1)[:, :n_keys].astype(bool)
+
+
 def load_states(session):
     """states.npz -> dict with t_ms, vis (float32), vis_cols, keys (bool [N, K]), key_names, meta"""
     session = pathlib.Path(session)
     z = np.load(session / "states.npz", allow_pickle=False)
     key_names = [str(k) for k in z["key_names"]]
-    keys = np.unpackbits(z["keys"], axis=1)[:, :len(key_names)].astype(bool)
+    keys = unpack_keys(z["keys"], len(key_names))
     vis_cols = [str(c) for c in z["vis_cols"]] if "vis_cols" in z.files else None
     meta_p = session / "meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}

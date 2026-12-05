@@ -165,6 +165,22 @@ assert d["bled_out"]["swing"] == 1 and d["bled_out"]["zone"] == "right_arm", lab
 assert d["killed_outright"]["swing"] == 2 and d["killed_outright"]["zone"] == "head", lab["deaths"]
 assert L.summary(lab)["deaths"] == {"killed_outright": 1, "bled_out": 1}
 
+# M: key bits as the recorder packs them (np.packbits, default bit order): Shift must come back as Shift,
+# not D (audit 2026-12-05 section 2: PR 1's labeller read the bits little-endian and took dashes from D)
+import tempfile  # noqa: E402
+from anticip import interfaces as IF  # noqa: E402
+names = ["w", "a", "s", "d", "shift", "f", "e", "x", "space", "q", "g", "r", "z", "mouse_left", "mouse_right"]
+held = np.zeros((20, len(names)), bool)
+held[3:6, names.index("shift")] = True
+held[10:13, names.index("d")] = True
+with tempfile.TemporaryDirectory() as td:
+    np.savez_compressed(pathlib.Path(td) / "states.npz", t_ms=np.arange(20, dtype=np.int32) * 33,
+                        t0_pc=np.float64(0), vis=np.zeros((20, 0), np.float16), keys=np.packbits(held, axis=1),
+                        key_names=np.array(names), ev_t_ms=np.zeros(0, np.int32), ev_kind=np.zeros(0, "<U16"))
+    st_k = IF.load_states(td)
+assert (st_k["keys"] == held).all(), "key bits round-trip"
+assert np.flatnonzero(IF.dashes_from_states(st_k)).tolist() == [3, 4, 5], "dash = Shift, not D"
+
 print("part 2 (bleed_start / killed_outright / bled_out / clash, zones, miss, dash) passed:",
       L.summary(lab))
 print("t25 labeller: PASS")
