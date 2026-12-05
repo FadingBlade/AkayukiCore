@@ -1,0 +1,286 @@
+{
+ "footage": {
+  "video": "raw_20261202_191503__crf14.mkv",
+  "frames": 3600,
+  "size": [
+   2552,
+   1377
+  ],
+  "mirrored": false,
+  "logo_left": 38,
+  "logo_right": 0,
+  "time_cuts": [],
+  "text_size_est": 100,
+  "text_size_ok": true
+ },
+ "drain_rates_seg_per_s": [],
+ "events": [
+  {
+   "t": 4.999,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 400,
+   "frames": 66,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21247.356
+  },
+  {
+   "t": 13.433,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right leg",
+   "xp": 16,
+   "frames": 65,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 21255.79
+  },
+  {
+   "t": 13.898,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "body",
+   "xp": 16,
+   "frames": 86,
+   "votes": {
+    "None": 1,
+    "Wounded": 5
+   },
+   "t_abs": 21256.255
+  },
+  {
+   "t": 15.399,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": 16,
+   "frames": 8,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 21257.756
+  },
+  {
+   "t": 15.399,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": 16,
+   "frames": 19,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 21257.756
+  },
+  {
+   "t": 15.432,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right body",
+   "xp": 16,
+   "frames": 24,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 21257.789
+  },
+  {
+   "t": 17.466,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": 16,
+   "frames": 7,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 21259.823
+  },
+  {
+   "t": 17.466,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": 50,
+   "frames": 63,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 21259.823
+  },
+  {
+   "t": 17.533,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 400,
+   "frames": 65,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21259.89
+  },
+  {
+   "t": 19.702,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 21262.059
+  },
+  {
+   "t": 46.166,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 220,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21288.523
+  },
+  {
+   "t": 50.431,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 21292.788
+  },
+  {
+   "t": 55.0,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 280,
+   "frames": 52,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21297.357
+  },
+  {
+   "t": 66.132,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 240,
+   "frames": 63,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21308.489
+  },
+  {
+   "t": 70.53,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 21312.887
+  },
+  {
+   "t": 75.068,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 220,
+   "frames": 38,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21317.425
+  },
+  {
+   "t": 81.201,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 240,
+   "frames": 65,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21323.558
+  },
+  {
+   "t": 88.101,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 21330.458
+  },
+  {
+   "t": 101.901,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 220,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21344.258
+  },
+  {
+   "t": 105.067,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 280,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21347.424
+  },
+  {
+   "t": 109.864,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 240,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21352.221
+  },
+  {
+   "t": 117.365,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 220,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 21359.722
+  }
+ ]
+}

@@ -28,11 +28,12 @@ NET = ("_motion", "_enemy_crops", "_learned_steel")
 
 
 class Pipeline:
-    def __init__(self, split=False, recorder=None):
+    def __init__(self, split=False, recorder=None, hud=True):
         import akayuki_vision as V
         import torch
         self.V = V
         V.DEPTH_HELPER = False                 # the bench never starts the depth helper process
+        V.HUD_READERS = hud                    # tools/hud.py readers inside read (Prompt 4); --no-hud = off
         self.reader = V.FrameReader()
         self.track = V.Tracker()
         # same coasting VisionTrack sets for its 30/s readings
@@ -43,6 +44,13 @@ class Pipeline:
         self.parts = {}                         # part -> ms in the current frame
         cuda = torch.cuda.is_available() and str(self.reader.dev).startswith("cuda")
         self._sync = torch.cuda.synchronize if cuda else (lambda: None)
+        # the HUD readers (CPU only, no GPU sync needed) are always timed: stage "hud" = their
+        # share of read + BloodEvents.update (the live event logic)
+        self.blood = None
+        if self.reader.hud is not None:
+            import hud as H
+            self.blood = H.BloodEvents()
+            self._wrap(self.reader, ("_hud",), "hud", sync=False)
         if split:
             self._wrap(self.reader, ("_prep",), "read.prep")
             self._wrap(self.reader, RULES, "read.rules")
@@ -52,8 +60,8 @@ class Pipeline:
             if self.reader.range is not None:
                 self._wrap(self.reader.range, ("predict",), "read.range")
 
-    def _wrap(self, obj, names, part):
-        sync, parts = self._sync, self.parts
+    def _wrap(self, obj, names, part, sync=True):
+        sync, parts = (self._sync if sync else (lambda: None)), self.parts
         for name in names:
             fn = getattr(obj, name, None)
             if fn is None:
@@ -86,6 +94,12 @@ class Pipeline:
         self.track.feed(t, res)
         c2 = time.perf_counter()
         ms = {"read": (c1 - c0) * 1e3, "track": (c2 - c1) * 1e3}
+        if self.blood is not None:
+            h0 = time.perf_counter()
+            if res.get("hud") is not None:
+                self.blood.update(t, res["hud"])
+            ms["hud"] = self.parts.get("hud", 0.0) + (time.perf_counter() - h0) * 1e3
+            c2 = time.perf_counter()
         if self.recorder is not None:
             # live passes the grabber's BGRA frame; the bench has the decoded BGR one
             self.recorder.on_reading(t, bgr if bgr is not None else rgb[..., ::-1], res,
@@ -94,7 +108,7 @@ class Pipeline:
         if self.split:
             for k in ("read.prep", "read.rules", "read.bladenet", "read.range"):
                 ms[k] = self.parts.get(k, 0.0)
-            ms["read.other"] = ms["read"] - sum(self.parts.values())
+            ms["read.other"] = ms["read"] - sum(v for k, v in self.parts.items() if k != "hud") - self.parts.get("hud", 0.0)
         return res, ms
 
     def take_all_events(self):

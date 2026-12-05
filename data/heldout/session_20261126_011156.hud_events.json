@@ -1,0 +1,1690 @@
+{
+ "footage": {
+  "video": "session_20261126_011156.mp4",
+  "frames": 16845,
+  "size": [
+   960,
+   518
+  ],
+  "mirrored": false,
+  "logo_left": 40,
+  "logo_right": 0,
+  "time_cuts": [],
+  "text_size_est": null
+ },
+ "drain_rates_seg_per_s": [
+  1.699,
+  0.035,
+  1.628,
+  1.105
+ ],
+ "events": [
+  {
+   "t": 20.213,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 296805.933
+  },
+  {
+   "t": 22.951,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 45,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296808.671
+  },
+  {
+   "t": 29.298,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "None": 3,
+    "Killed": 3
+   },
+   "t_abs": 296815.018
+  },
+  {
+   "t": 33.699,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 107,
+   "votes": {
+    "Killed": 3,
+    "None": 3
+   },
+   "t_abs": 296819.419
+  },
+  {
+   "t": 42.33,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 296828.05
+  },
+  {
+   "t": 49.049,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 57,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296834.769
+  },
+  {
+   "t": 73.431,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 59,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296859.151
+  },
+  {
+   "t": 76.198,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 49,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296861.918
+  },
+  {
+   "t": 78.764,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": null,
+   "frames": 41,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 296864.484
+  },
+  {
+   "t": 83.232,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 296868.952
+  },
+  {
+   "t": 91.2,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 6,
+   "wound": 1,
+   "t_abs": 296876.92
+  },
+  {
+   "t": 99.547,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right leg",
+   "xp": null,
+   "frames": 57,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 296885.267
+  },
+  {
+   "t": 100.115,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Wounded": 5,
+    "None": 1
+   },
+   "t_abs": 296885.835
+  },
+  {
+   "t": 100.898,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 11,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 296886.618
+  },
+  {
+   "t": 104.883,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 15,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296890.603
+  },
+  {
+   "t": 105.113,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right leg",
+   "xp": null,
+   "frames": 4,
+   "votes": {
+    "None": 1,
+    "Severed": 3
+   },
+   "t_abs": 296890.833
+  },
+  {
+   "t": 108.214,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Killed": 4,
+    "None": 2
+   },
+   "t_abs": 296893.934
+  },
+  {
+   "t": 112.563,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 296898.283
+  },
+  {
+   "t": 112.597,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 296898.317
+  },
+  {
+   "t": 112.664,
+   "kind": "assist",
+   "side": "assist",
+   "verb": "Assist",
+   "part": null,
+   "xp": null,
+   "frames": 56,
+   "votes": {
+    "Assist": 6
+   },
+   "t_abs": 296898.384
+  },
+  {
+   "t": 116.097,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 296901.817
+  },
+  {
+   "t": 119.3,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 296905.02
+  },
+  {
+   "t": 123.85,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296909.57
+  },
+  {
+   "t": 127.247,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": null,
+   "frames": 47,
+   "votes": {
+    "Wounded": 5,
+    "None": 1
+   },
+   "t_abs": 296912.967
+  },
+  {
+   "t": 130.552,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 296916.272
+  },
+  {
+   "t": 130.596,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 49,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296916.316
+  },
+  {
+   "t": 132.681,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 296918.401
+  },
+  {
+   "t": 134.584,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296920.304
+  },
+  {
+   "t": 151.147,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 296936.867
+  },
+  {
+   "t": 168.247,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296953.967
+  },
+  {
+   "t": 171.583,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "body",
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "None": 4,
+    "Wounded": 2
+   },
+   "t_abs": 296957.303
+  },
+  {
+   "t": 171.631,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "leg",
+   "xp": null,
+   "frames": 43,
+   "votes": {
+    "None": 1,
+    "Wounded": 5
+   },
+   "t_abs": 296957.351
+  },
+  {
+   "t": 174.981,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": null,
+   "frames": 48,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 296960.701
+  },
+  {
+   "t": 174.981,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "None": 1,
+    "Severed": 5
+   },
+   "t_abs": 296960.701
+  },
+  {
+   "t": 174.996,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 296960.716
+  },
+  {
+   "t": 175.033,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right leg",
+   "xp": null,
+   "frames": 47,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 296960.753
+  },
+  {
+   "t": 183.532,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 49,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 296969.252
+  },
+  {
+   "t": 185.649,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 296971.369
+  },
+  {
+   "t": 186.598,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 296972.318
+  },
+  {
+   "t": 190.302,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": 7,
+   "frames": 43,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 296976.022
+  },
+  {
+   "t": 190.331,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "arm",
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Severed": 5,
+    "None": 1
+   },
+   "t_abs": 296976.051
+  },
+  {
+   "t": 201.549,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 296987.269
+  },
+  {
+   "t": 201.914,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 296987.634
+  },
+  {
+   "t": 221.465,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297007.185
+  },
+  {
+   "t": 222.064,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297007.784
+  },
+  {
+   "t": 222.914,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297008.634
+  },
+  {
+   "t": 228.065,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 18,
+   "wound": 1,
+   "t_abs": 297013.785
+  },
+  {
+   "t": 239.698,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297025.418
+  },
+  {
+   "t": 246.248,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "Wounded": 5,
+    "None": 1
+   },
+   "t_abs": 297031.968
+  },
+  {
+   "t": 246.298,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left leg",
+   "xp": null,
+   "frames": 48,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297032.018
+  },
+  {
+   "t": 246.365,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right leg",
+   "xp": null,
+   "frames": 46,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297032.085
+  },
+  {
+   "t": 251.215,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 55,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297036.935
+  },
+  {
+   "t": 251.248,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297036.968
+  },
+  {
+   "t": 251.283,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297037.003
+  },
+  {
+   "t": 255.98,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 40,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297041.7
+  },
+  {
+   "t": 263.532,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right arm",
+   "xp": null,
+   "frames": 47,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297049.252
+  },
+  {
+   "t": 263.532,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297049.252
+  },
+  {
+   "t": 268.847,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 297054.567
+  },
+  {
+   "t": 273.014,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 55,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 297058.734
+  },
+  {
+   "t": 273.413,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297059.133
+  },
+  {
+   "t": 275.198,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297060.918
+  },
+  {
+   "t": 286.982,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 58,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297072.702
+  },
+  {
+   "t": 287.017,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 56,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297072.737
+  },
+  {
+   "t": 295.168,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297080.888
+  },
+  {
+   "t": 295.2,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left arm",
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297080.92
+  },
+  {
+   "t": 298.483,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 17,
+   "wound": 2,
+   "t_abs": 297084.203
+  },
+  {
+   "t": 302.186,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "leg",
+   "xp": null,
+   "frames": 55,
+   "votes": {
+    "Wounded": 5,
+    "None": 1
+   },
+   "t_abs": 297087.906
+  },
+  {
+   "t": 307.665,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right arm",
+   "xp": null,
+   "frames": 45,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297093.385
+  },
+  {
+   "t": 307.697,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 47,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297093.417
+  },
+  {
+   "t": 310.915,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297096.635
+  },
+  {
+   "t": 316.549,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 46,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297102.269
+  },
+  {
+   "t": 318.332,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297104.052
+  },
+  {
+   "t": 321.33,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297107.05
+  },
+  {
+   "t": 321.33,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Severed": 5,
+    "None": 1
+   },
+   "t_abs": 297107.05
+  },
+  {
+   "t": 321.33,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 59,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 297107.05
+  },
+  {
+   "t": 325.197,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 50,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297110.917
+  },
+  {
+   "t": 328.132,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": null,
+   "frames": 39,
+   "votes": {
+    "None": 2,
+    "Wounded": 4
+   },
+   "t_abs": 297113.852
+  },
+  {
+   "t": 334.598,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 63,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297120.318
+  },
+  {
+   "t": 337.531,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 42,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297123.251
+  },
+  {
+   "t": 337.531,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right leg",
+   "xp": null,
+   "frames": 46,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297123.251
+  },
+  {
+   "t": 337.531,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right arm",
+   "xp": null,
+   "frames": 45,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297123.251
+  },
+  {
+   "t": 337.531,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 49,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 297123.251
+  },
+  {
+   "t": 341.265,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297126.985
+  },
+  {
+   "t": 355.731,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Killed": 4,
+    "None": 2
+   },
+   "t_abs": 297141.451
+  },
+  {
+   "t": 364.964,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right leg",
+   "xp": null,
+   "frames": 9,
+   "votes": {
+    "Severed": 5,
+    "None": 1
+   },
+   "t_abs": 297150.684
+  },
+  {
+   "t": 364.964,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 8,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297150.684
+  },
+  {
+   "t": 365.298,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 14,
+   "wound": 2,
+   "t_abs": 297151.018
+  },
+  {
+   "t": 369.832,
+   "kind": "assist",
+   "side": "assist",
+   "verb": "Assist",
+   "part": null,
+   "xp": null,
+   "frames": 4,
+   "votes": {
+    "Assist": 4
+   },
+   "t_abs": 297155.552
+  },
+  {
+   "t": 373.064,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "body",
+   "xp": null,
+   "frames": 41,
+   "votes": {
+    "Wounded": 5,
+    "None": 1
+   },
+   "t_abs": 297158.784
+  },
+  {
+   "t": 376.267,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297161.987
+  },
+  {
+   "t": 381.631,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 10,
+   "wound": 1,
+   "t_abs": 297167.351
+  },
+  {
+   "t": 392.25,
+   "kind": "assist",
+   "side": "assist",
+   "verb": "Assist",
+   "part": null,
+   "xp": null,
+   "frames": 43,
+   "votes": {
+    "None": 1,
+    "Assist": 5
+   },
+   "t_abs": 297177.97
+  },
+  {
+   "t": 397.416,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 1,
+   "frames": 29,
+   "votes": {
+    "Killed": 4,
+    "None": 2
+   },
+   "t_abs": 297183.136
+  },
+  {
+   "t": 402.464,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 55,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297188.184
+  },
+  {
+   "t": 402.582,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297188.302
+  },
+  {
+   "t": 411.381,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297197.101
+  },
+  {
+   "t": 411.381,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 42,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297197.101
+  },
+  {
+   "t": 413.246,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 17,
+   "wound": 1,
+   "t_abs": 297198.966
+  },
+  {
+   "t": 419.682,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 1,
+   "frames": 20,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297205.402
+  },
+  {
+   "t": 426.184,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "left body",
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297211.904
+  },
+  {
+   "t": 426.864,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297212.584
+  },
+  {
+   "t": 428.248,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 19,
+   "wound": 1,
+   "t_abs": 297213.968
+  },
+  {
+   "t": 437.131,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297222.851
+  },
+  {
+   "t": 440.5,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 16,
+   "wound": 2,
+   "t_abs": 297226.22
+  },
+  {
+   "t": 441.032,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 13,
+   "wound": 2,
+   "t_abs": 297226.752
+  },
+  {
+   "t": 451.117,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right arm",
+   "xp": null,
+   "frames": 43,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297236.837
+  },
+  {
+   "t": 456.132,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right leg",
+   "xp": null,
+   "frames": 72,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297241.852
+  },
+  {
+   "t": 457.448,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "right leg",
+   "xp": null,
+   "frames": 94,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297243.168
+  },
+  {
+   "t": 473.716,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 297259.436
+  },
+  {
+   "t": 483.049,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297268.769
+  },
+  {
+   "t": 483.234,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "right arm",
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Severed": 6
+   },
+   "t_abs": 297268.954
+  },
+  {
+   "t": 487.281,
+   "kind": "assist",
+   "side": "assist",
+   "verb": "Assist",
+   "part": null,
+   "xp": null,
+   "frames": 43,
+   "votes": {
+    "None": 1,
+    "Assist": 5
+   },
+   "t_abs": 297273.001
+  },
+  {
+   "t": 492.182,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 60,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297277.902
+  },
+  {
+   "t": 496.181,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 3,
+   "votes": {
+    "Killed": 2,
+    "None": 1
+   },
+   "t_abs": 297281.901
+  },
+  {
+   "t": 496.397,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": 4,
+   "frames": 39,
+   "votes": {
+    "Killed": 5,
+    "None": 1
+   },
+   "t_abs": 297282.117
+  },
+  {
+   "t": 499.333,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 64,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 297285.053
+  },
+  {
+   "t": 502.664,
+   "kind": "bled_out",
+   "side": "taken",
+   "level": 1,
+   "wound": 1,
+   "t_abs": 297288.384
+  },
+  {
+   "t": 504.697,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 51,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297290.417
+  },
+  {
+   "t": 506.633,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 49,
+   "votes": {
+    "None": 4,
+    "Killed": 2
+   },
+   "t_abs": 297292.353
+  },
+  {
+   "t": 508.697,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 61,
+   "votes": {
+    "None": 1,
+    "Killed": 5
+   },
+   "t_abs": 297294.417
+  },
+  {
+   "t": 530.383,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 34,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297316.103
+  },
+  {
+   "t": 533.581,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 44,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297319.301
+  },
+  {
+   "t": 536.214,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 52,
+   "votes": {
+    "Killed": 4,
+    "None": 2
+   },
+   "t_abs": 297321.934
+  },
+  {
+   "t": 541.331,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 48,
+   "votes": {
+    "Killed": 3,
+    "None": 3
+   },
+   "t_abs": 297327.051
+  },
+  {
+   "t": 550.55,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 297336.27
+  },
+  {
+   "t": 557.466,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 53,
+   "votes": {
+    "Killed": 2,
+    "None": 4
+   },
+   "t_abs": 297343.186
+  },
+  {
+   "t": 576.248,
+   "kind": "assist",
+   "side": "assist",
+   "verb": "Assist",
+   "part": null,
+   "xp": null,
+   "frames": 45,
+   "votes": {
+    "Assist": 6
+   },
+   "t_abs": 297361.968
+  },
+  {
+   "t": 577.732,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 64,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297363.452
+  },
+  {
+   "t": 586.399,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 20,
+   "wound": 0,
+   "t_abs": 297372.119
+  },
+  {
+   "t": 594.132,
+   "kind": "bleed_start",
+   "side": "taken",
+   "level": 20,
+   "wound": 1,
+   "t_abs": 297379.852
+  },
+  {
+   "t": 594.762,
+   "kind": "kill",
+   "side": "dealt",
+   "verb": "Killed",
+   "part": null,
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Killed": 6
+   },
+   "t_abs": 297380.482
+  },
+  {
+   "t": 613.881,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left arm",
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "None": 1,
+    "Severed": 5
+   },
+   "t_abs": 297399.601
+  },
+  {
+   "t": 613.881,
+   "kind": "sever",
+   "side": "dealt",
+   "verb": "Severed",
+   "part": "left leg",
+   "xp": null,
+   "frames": 56,
+   "votes": {
+    "None": 1,
+    "Severed": 5
+   },
+   "t_abs": 297399.601
+  },
+  {
+   "t": 613.948,
+   "kind": "wound",
+   "side": "dealt",
+   "verb": "Wounded",
+   "part": "body",
+   "xp": null,
+   "frames": 54,
+   "votes": {
+    "Wounded": 6
+   },
+   "t_abs": 297399.668
+  },
+  {
+   "t": 618.614,
+   "kind": "killed_outright",
+   "side": "taken",
+   "level": 19,
+   "wound": 1,
+   "t_abs": 297404.334
+  }
+ ]
+}
