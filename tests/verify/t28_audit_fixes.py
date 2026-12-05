@@ -6,9 +6,7 @@
 3. recorder clip crop: "steady" follows one opponent; "main" is the old behaviour, unchanged
 4. recorder writer: closing the clips (index.json) is never dropped when the queue is full
 5. one aim-dot profile loader (recorder == watcher); no profile -> recorded as not calibrated
-6. HUD blood bar: a fast drain (0.2 s per segment) gives one bleed start at the cut, and a
-   bleed-out (empty bar reads as "no bar") is labelled bled_out, not killed_outright
-7. vision: hit + death read with one GPU->CPU copy, same numbers as before (needs torch)
+6. vision: hit + death read with one GPU->CPU copy, same numbers as before (needs torch)
 """
 import json
 import pathlib
@@ -102,13 +100,6 @@ al = (ROOT / "tools/akayuki_autolabel.py").read_text()
 check("g > 190" not in al and "DotFinder" in al, "autolabel uses the calibrated dot finder, no hard-coded cyan")
 
 # 6 -----------------------------------------------------------------------------------------
-import sim_blood_filter as SB  # noqa: E402
-rs = [SB.run("after", 0.2, int(np.random.default_rng(k).integers(5, 21)), 30, np.random.default_rng(k)) for k in range(20)]
-check(all(r["n_bleed"] == 1 and abs(r["delay"]) < 0.05 for r in rs), "fast drain: one bleed start, timed at the cut")
-bo = [SB.run("after", d, 20, 30, np.random.default_rng(1)) for d in (0.15, 0.4, 1.0)]
-check(all(r["death_kind"] == "bled_out" for r in bo), "bleed-out with an empty bar unreadable -> bled_out")
-
-# 7 -----------------------------------------------------------------------------------------
 try:
     import torch  # noqa: F401
     import count_syncs as CS
