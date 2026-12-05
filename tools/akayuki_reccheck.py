@@ -18,11 +18,9 @@ columns + 1 byte of action bits), clips 300-500 MB for real crops (170 MB synthe
 the states budget is scaled by (rows x bytes per row) against test 6's.
 """
 import argparse
-import io
 import json
 import pathlib
 import sys
-import tarfile
 
 import numpy as np
 
@@ -107,41 +105,40 @@ def check(folder, verbose=True):
     for shard in sorted(cdir.glob("clips_*.tar")) if cdir.exists() else []:
         cbytes += shard.stat().st_size
         try:
-            with tarfile.open(shard) as tf:
-                members = tf.getmembers()
-                jpgs = {}
-                for m in members:
-                    if m.name.endswith(".jpg"):
-                        jpgs.setdefault(m.name.split("/")[0], []).append(m)
-                for m in members:
-                    if not m.name.endswith(".json"):
-                        continue
-                    info = json.loads(tf.extractfile(m).read())
-                    name = m.name[:-5]
-                    clips += 1
-                    fr = info["frames"]
-                    # rate "capture": frames = grabbed-frame numbers (JPEG names), rows = states rows
-                    rows = info.get("rows", fr)
-                    if "rows" in info:
-                        if not (len(rows) == len(fr) == len(info.get("t_ms", [])) == len(info["boxes"])):
-                            fail(f"{shard.name}/{name}: frames / rows / t_ms / boxes differ in length")
-                        if any(b <= a for a, b in zip(fr, fr[1:])) or any(b < a for a, b in zip(rows, rows[1:])):
-                            fail(f"{shard.name}/{name}: frame numbers or rows out of order")
-                        if n and "t_ms" in st_arr and any(
-                                abs(int(st_arr["t_ms"][r]) - tm) > 200 for r, tm in zip(rows, info["t_ms"])):
-                            fail(f"{shard.name}/{name}: a frame's t_ms is over 200 ms from its states row")
-                    if n and (min(rows) < 0 or max(rows) >= n):
-                        fail(f"{shard.name}/{name}: frame index outside 0..{n - 1}")
-                    if any(not (rows[0] <= c[0] <= rows[-1]) for c in info["contacts"]):
-                        fail(f"{shard.name}/{name}: contact outside the clip")
-                    got = jpgs.get(name, [])
-                    if len(got) != len(fr):
-                        fail(f"{shard.name}/{name}: {len(got)} JPEGs for {len(fr)} frames")
-                    for jm in got:
-                        img = cv2.imdecode(np.frombuffer(tf.extractfile(jm).read(), np.uint8), cv2.IMREAD_COLOR)
-                        cframes += 1
-                        if img is None or img.shape[:2] != (info["size"], info["size"]):
-                            bad += 1
+            members = list(REC.iter_clip_shard(shard))     # both packs: "files" and per-clip "zip"
+            jpgs = {}
+            for mname, data in members:
+                if mname.endswith(".jpg"):
+                    jpgs.setdefault(mname.split("/")[0], []).append(data)
+            for mname, data in members:
+                if not mname.endswith(".json"):
+                    continue
+                info = json.loads(data)
+                name = mname[:-5]
+                clips += 1
+                fr = info["frames"]
+                # rate "capture": frames = grabbed-frame numbers (JPEG names), rows = states rows
+                rows = info.get("rows", fr)
+                if "rows" in info:
+                    if not (len(rows) == len(fr) == len(info.get("t_ms", [])) == len(info["boxes"])):
+                        fail(f"{shard.name}/{name}: frames / rows / t_ms / boxes differ in length")
+                    if any(b <= a for a, b in zip(fr, fr[1:])) or any(b < a for a, b in zip(rows, rows[1:])):
+                        fail(f"{shard.name}/{name}: frame numbers or rows out of order")
+                    if n and "t_ms" in st_arr and any(
+                            abs(int(st_arr["t_ms"][r]) - tm) > 200 for r, tm in zip(rows, info["t_ms"])):
+                        fail(f"{shard.name}/{name}: a frame's t_ms is over 200 ms from its states row")
+                if n and (min(rows) < 0 or max(rows) >= n):
+                    fail(f"{shard.name}/{name}: frame index outside 0..{n - 1}")
+                if any(not (rows[0] <= c[0] <= rows[-1]) for c in info["contacts"]):
+                    fail(f"{shard.name}/{name}: contact outside the clip")
+                got = jpgs.get(name, [])
+                if len(got) != len(fr):
+                    fail(f"{shard.name}/{name}: {len(got)} JPEGs for {len(fr)} frames")
+                for jb in got:
+                    img = cv2.imdecode(np.frombuffer(jb, np.uint8), cv2.IMREAD_COLOR)
+                    cframes += 1
+                    if img is None or img.shape[:2] != (info["size"], info["size"]):
+                        bad += 1
         except Exception as e:
             fail(f"{shard.name}: {type(e).__name__}: {e}")
     if bad:

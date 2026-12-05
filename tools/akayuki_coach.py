@@ -1538,7 +1538,8 @@ class Session:
                                       "video": vid.name if vid else None, "laptop": self.laptop}
                     self.rec = REC.Recorder(REC.new_folder(DATA_DIR), meta, vis_hz=self.vision_hz,
                                             clip_crop=self.rec_meta.get("clip_crop", "main"),
-                                            clip_rate=self.rec_meta.get("clip_rate", "reading"))
+                                            clip_rate=self.rec_meta.get("clip_rate", "reading"),
+                                            clip_pack=self.rec_meta.get("clip_pack", "zip"))
                     self.rec.attach_source(self.source)        # only does something with --clip-rate capture
                     post(f"[recorder v2: {self.rec.dir.relative_to(HERE)}"
                          + (f"; raw mouse off ({self.rec.mouse_error})" if self.rec.mouse_error else "") + "]")
@@ -3002,6 +3003,10 @@ def main():
     ap.add_argument("--clip-rate", choices=("reading", "capture"), default="reading",
                     help="with --rec-v2: attack-clip frames per vision reading (default, ~30/s) or per "
                          "grabbed frame (capture, 60/s; docs/recorder_v2.md)")
+    ap.add_argument("--clip-pack", choices=("zip", "files"), default="zip",
+                    help="with --rec-v2: how clip JPEGs go into the tar shards. zip (default): one stored zip "
+                         "per clip, 19%% smaller shards, same JPEGs; files: one tar member per JPEG (the "
+                         "layout before 5 Dec). Readers take both (docs/storage.md)")
     ap.add_argument("--no-video", action="store_true",
                     help="don't save the session's footage to data/video/ (it lets "
                          "akayuki_reread.py redo old sessions when the vision improves)")
@@ -3079,7 +3084,8 @@ def main():
             return
         sess.rec_v2 = True
         sess.rec_meta = {"control_mode": mode, "game_version": args.game_version,
-                         "clip_crop": args.clip_crop, "clip_rate": args.clip_rate}
+                         "clip_crop": args.clip_crop, "clip_rate": args.clip_rate,
+                         "clip_pack": args.clip_pack}
     sess.gpu_note = gpu_note
     if args.gpu == "light" and not args.laptop and not args.train_only:
         sess.live_models_to_cpu()

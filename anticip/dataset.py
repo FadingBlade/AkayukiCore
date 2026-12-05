@@ -6,15 +6,14 @@ and per-frame targets. Only frames inside attack clips have crops; their targets
 session's labels.npz (anticip/labeller.py) at the clip frame's states row.
 """
 import hashlib
-import io
 import json
 import pathlib
-import tarfile
 
 import numpy as np
 
 from anticip import interfaces as I
 from anticip.common import AUX_DIM, CACHE, K, PATH_STEPS
+import akayuki_recorder as REC  # noqa: E402  (common puts tools/ on the path; iter_clip_shard)
 
 try:
     import cv2
@@ -45,16 +44,12 @@ def read_clips(session):
     out = []
     for shard in sorted((pathlib.Path(session) / "clips").glob("clips_*.tar")):
         infos, jpgs = {}, {}
-        with tarfile.open(shard) as tar:
-            for m in tar:
-                if not m.isfile():
-                    continue
-                data = tar.extractfile(m).read()
-                if m.name.endswith(".json"):
-                    infos[m.name[:-5]] = json.loads(data)
-                elif m.name.endswith(".jpg"):
-                    clip, fr = m.name.split("/")
-                    jpgs.setdefault(clip, {})[int(fr[:-4])] = data
+        for name, data in REC.iter_clip_shard(shard):     # both packs ("files" and per-clip "zip")
+            if name.endswith(".json"):
+                infos[name[:-5]] = json.loads(data)
+            elif name.endswith(".jpg"):
+                clip, fr = name.split("/")
+                jpgs.setdefault(clip, {})[int(fr[:-4])] = data
         for name, info in sorted(infos.items()):
             out.append((info, jpgs.get(name, {})))
     return out

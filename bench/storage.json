@@ -1,0 +1,76 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.5.5",
+ "opencv": "5.1.0",
+ "npz": {
+  "files": [
+   "session_20261126_011156.npz",
+   "session_20261124_114614.npz",
+   "session_20261124_181833.npz",
+   "session_20261124_182718.npz",
+   "session_20261124_205245.npz",
+   "session_20261124_211121.npz",
+   "session_20261125_133353.npz",
+   "session_20261125_195556.npz",
+   "session_20261130_205123.npz",
+   "session_20261204_194600.npz"
+  ],
+  "methods": {
+   "original": {
+    "write_s": 0.0,
+    "load_s": 3.56,
+    "identical": true,
+    "mb": 427.98,
+    "vs_original": 1.0
+   },
+   "deflate6": {
+    "write_s": 24.8,
+    "load_s": 3.71,
+    "identical": true,
+    "mb": 415.49,
+    "vs_original": 0.971
+   },
+   "deflate9": {
+    "write_s": 32.34,
+    "load_s": 3.73,
+    "identical": true,
+    "mb": 414.33,
+    "vs_original": 0.968
+   },
+   "bzip2": {
+    "write_s": 50.78,
+    "load_s": 31.12,
+    "identical": true,
+    "mb": 324.24,
+    "vs_original": 0.758
+   },
+   "lzma": {
+    "write_s": 316.77,
+    "load_s": 12.41,
+    "identical": true,
+    "mb": 323.16,
+    "vs_original": 0.755
+   },
+   "webp-ll": {
+    "write_s": 269.21,
+    "load_s": 6.55,
+    "identical": true,
+    "mb": 271.23,
+    "vs_original": 0.634
+   }
+  }
+ },
+ "clips": {
+  "shards": 1,
+  "jpegs": 2116,
+  "jpeg_bytes": 5533507,
+  "jpeg_opt_bytes": 4867853,
+  "same_pixels": true,
+  "enc_ms_plain": 0.0326,
+  "enc_ms_opt": 0.0753,
+  "tar_bytes": 7311360,
+  "zip_pack_bytes": 5949440,
+  "jpeg_opt_vs_plain": 0.88,
+  "zip_pack_vs_tar": 0.814
+ }
+}
