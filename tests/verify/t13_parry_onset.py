@@ -1,7 +1,7 @@
 """Test 13: fallback timings measured the way the labeller measures them (from the first frame the
 windup is detected, not from the true animation start), with timer-fired presses."""
 import numpy as np
-exec(open("t11_doc_code.py").read().split("# ---- ParryScheduler exactly as in the doc ----")[1].split("ok = tot = 0")[0])
+exec(open(__import__("pathlib").Path(__file__).with_name("t11_doc_code.py")).read().split("# ---- ParryScheduler exactly as in the doc ----")[1].split("ok = tot = 0")[0])
 for label, fb in (("fallback from true onset (mismatch)", {"light": .32, "heavy": .56}),
                   ("fallback from detected onset (as labelled)", {"light": .32 - 2/60, "heavy": .56 - 2/60})):
     for mode in ("poll", "timer"):

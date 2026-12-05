@@ -1,6 +1,8 @@
 """Test 21: loop vs vectorised health-bar reader on one footage frame (same result, time per call)."""
 import cv2, numpy as np, time, sys
 c = cv2.VideoCapture(sys.argv[1] if len(sys.argv) > 1 else 'akayukimontage1.mp4'); c.set(1, 30); f = c.read()[1]
+if not c.isOpened():
+    sys.exit(f"skip: needs a footage video (python {__file__} <video>); 'akayukimontage1.mp4' isn't here")
 XS = np.linspace(646, 1274, 20).astype(int)
 def loop(f):
     hsv = cv2.cvtColor(f[1010:1040], cv2.COLOR_BGR2HSV); n = 0
