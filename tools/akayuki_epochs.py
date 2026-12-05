@@ -42,9 +42,10 @@ except ImportError:
 
 OUT_DIR = P.REPORTS / "epochs"
 
-# lengths tried for the one-cycle models, and the longest run for the constant-rate ones
+# lengths tried for the one-cycle models, and the longest run for the constant-rate ones.
+# bladenet: 160 dropped after the 5 Dec 2026 GPU sweep (docs/epochs.md); 120 stays the default.
 DEFAULTS = {"coach": [4, 8, 12, 20, 30], "duel": [60], "agent": [40],
-            "bladenet": [30, 60, 120, 160], "range": [20, 40, 60, 90]}
+            "bladenet": [30, 60, 120], "range": [20, 40, 60, 90]}
 QUICK = {"coach": [4, 8, 12], "duel": [30], "agent": [20],
          "bladenet": [20, 40], "range": [10, 20, 40]}
 CURRENT = {"coach": 8, "duel": "max(10, coach epochs) = 10", "agent": 12, "bladenet": 120, "range": 60}

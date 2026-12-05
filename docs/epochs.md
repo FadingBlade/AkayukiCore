@@ -40,7 +40,8 @@ BladeNet score = held-out F1 + 0.25 x own-blade accuracy. Coach/duel/agent score
 - RangeNet's held-out set is only 41 swords: curves jump by +-0.1 between epochs. Label more enemy
   blades before tuning it further.
 - BladeNet 160: both GPU crashes (15:49 and 16:40, `CUDA error: unknown error` then Kernel-Power 41
-  reboot) came after minutes of full load at ~194 W, 66 C. Power delivery, not the code. Not rerun.
+  reboot) came after minutes of full load at ~194 W, 66 C. Power delivery, not the code. Not rerun;
+  160 is dropped from the BladeNet sweep (user, 5 Dec), which now tries 30, 60 and 120.
 - Anticipation net, resnet18, no pretraining, synthetic held-out session (`anticip/train.py` on the
   user's branch `claude/prompt6-anticip-9a21fa`, which isn't in this repo):
 
