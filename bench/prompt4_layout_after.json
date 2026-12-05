@@ -1,0 +1,88 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames",
+ "videos": {
+  "session_20261126_011156": {
+   "py3.13": {
+    "video": "session_20261126_011156.mp4",
+    "frames": 16845,
+    "frame_size": [
+     960,
+     518
+    ],
+    "video_seconds": 631.88,
+    "wall_seconds": 232.3,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 16845,
+      "p50": 1.924,
+      "p95": 2.64,
+      "mean": 2.019,
+      "max": 19.856
+     },
+     "read": {
+      "n": 16845,
+      "p50": 10.591,
+      "p95": 21.057,
+      "mean": 11.532,
+      "max": 660.477
+     },
+     "track": {
+      "n": 16845,
+      "p50": 0.039,
+      "p95": 0.093,
+      "mean": 0.047,
+      "max": 0.319
+     },
+     "hud": {
+      "n": 16845,
+      "p50": 0.264,
+      "p95": 0.378,
+      "mean": 0.278,
+      "max": 6.455
+     },
+     "read+track": {
+      "n": 16845,
+      "p50": 10.64,
+      "p95": 21.113,
+      "mean": 11.578,
+      "max": 660.52
+     }
+    },
+    "outputs": {
+     "events": 287,
+     "event_counts": {
+      "death": 12,
+      "hit": 4,
+      "kill": 38,
+      "parry": 64,
+      "sever": 29,
+      "wound": 140
+     },
+     "events_sha1": "b8a33aaea6b2",
+     "rows": 2528,
+     "rows_sha1_3dp": "2ba3e009d09f"
+    },
+    "date": "2026-12-05 05:44"
+   }
+  }
+ }
+}

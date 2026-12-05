@@ -74,6 +74,10 @@ BAR_FULL = (30, 26, 28)                      # RGB of a full segment (flat, opaq
 BAR_TOL = 12                                 # max |channel - BAR_FULL| for a "full" sample (960 video: compression)
 BAR_SEG_FULL = 0.6                           # share of a segment's samples that must be full
 BAR_MIN_SCORE = 18                           # best split must explain >= this many of the 20 segments
+LOCATE_REACH = 0.02                         # bar search: this share of the height above / below its row
+LOCATE_MIN_SEGS = 3                          # a row counts as the bar with >= this many full segments
+LOCATE_EVERY = 30                            # frames with no bar before looking for it again
+LOCATE_VOTES = 3                             # finds in a row before the offset changes
 POISE_Y = 1277.5 / REF_H                     # own poise line (rows 1274-1281)
 POISE_X = BAR_X                              # its track = the bar's width
 POISE_RGB = (232, 186, 110)
@@ -130,14 +134,19 @@ class HudReader:
 
     def __init__(self, load_templates=True):
         self._grids = {}
+        self._dy = {}                  # (H, W) -> px the bar sits below its usual row (cropped captures)
+        self._miss = 0                 # frames in a row with no bar read
+        self._cand, self._cand_dy = 0, None
         self._n = 0
         self._ping = None
         self.digits = load_digits() if load_templates else {}
         self._buttons = load_buttons() if load_templates else []
 
     # ---- sample positions for one frame size (built once per size)
-    def _grid(self, H, W):
-        g = self._grids.get((H, W))
+    def _grid(self, H, W, dy=0):
+        """dy: px to move the bottom HUD (bar, poise, dash pills) down; the opponent's poise
+        line at the top stays where it is"""
+        g = self._grids.get((H, W, dy))
         if g is not None:
             return g
         g = {}
@@ -146,30 +155,70 @@ class HudReader:
         offx = np.array([-0.30, -0.10, 0.10, 0.30]) * segw
         ys = np.linspace(BAR_Y[0], BAR_Y[1], 5)[1:-1]
         bx = (cx[:, None, None] + offx[None, None, :]) * W               # 20,1,4
-        by = np.broadcast_to(ys[None, :, None] * H, (BAR_SEGS, len(ys), len(offx)))
+        by = np.broadcast_to(ys[None, :, None] * H + dy, (BAR_SEGS, len(ys), len(offx)))
         g["bar"] = (np.clip(by.round().astype(np.intp), 0, H - 1).reshape(BAR_SEGS, -1),
                     np.clip(np.broadcast_to(bx, by.shape).round().astype(np.intp), 0, W - 1).reshape(BAR_SEGS, -1))
 
-        def line(x0, x1, y, off, step_px):
+        def line(x0, x1, y, off, step_px, shift=0):
             n = max(24, int((x1 - x0) * W / step_px))
             xs = np.clip(np.linspace(x0 * W, x1 * W - 1, n).round().astype(np.intp), 0, W - 1)
             o = max(off * H, 2.6)              # >= 2.6 px: on 960-wide video a 6 px line is 2 px tall
-            rows = np.clip(np.round(np.array([y * H, y * H - o, y * H + o])).astype(np.intp), 0, H - 1)
+            yc = y * H + shift
+            rows = np.clip(np.round(np.array([yc, yc - o, yc + o])).astype(np.intp), 0, H - 1)
             return rows, xs
-        g["poise"] = line(*POISE_X, POISE_Y, POISE_OFF, 2.0)
+        g["poise"] = line(*POISE_X, POISE_Y, POISE_OFF, 2.0, dy)
         g["opp"] = line(*OPP_X, OPP_Y, 5 / REF_H, 1.0)
-        g["dash"] = line(*DASH_X, DASH_Y, DASH_OFF, 1.0)
+        g["dash"] = line(*DASH_X, DASH_Y, DASH_OFF, 1.0, dy)
         gy, gx = np.meshgrid(np.linspace(0.15, 0.85, 9) * H, np.linspace(0.1, 0.9, 16) * W, indexing="ij")
         g["grid"] = (gy.round().astype(np.intp).ravel(), gx.round().astype(np.intp).ravel())
-        self._grids[(H, W)] = g
+        self._grids[(H, W, dy)] = g
         return g
+
+    def locate(self, frame):
+        """Find the blood bar's row on this frame (the HUD sits higher or lower on captures cropped
+        to another height, e.g. the 511 / 516 px calibration screenshots). Scans rows near the
+        usual place for the "full on the left, empty on the right" pattern. -> dy in px, or None"""
+        H, W = frame.shape[:2]
+        g = self._grid(H, W)
+        xs = g["bar"][1][:, :4]                                          # 20 segments x 4 columns
+        y0, y1 = BAR_Y[0] * H, BAR_Y[1] * H
+        reach = int(round(LOCATE_REACH * H))
+        rows = np.arange(max(0, int(y0) - reach), min(H, int(y1) + reach + 1))
+        px = frame[rows[:, None, None], xs[None], :3].astype(np.int16)  # R, 20, 4, 3
+        full = ((np.abs(px - np.array(BAR_FULL, np.int16)).max(3) <= BAR_TOL).mean(2) >= BAR_SEG_FULL)
+        cf = np.concatenate([np.zeros((len(rows), 1), int), np.cumsum(full, 1)], 1)     # R, 21
+        k = np.arange(BAR_SEGS + 1)
+        score = cf + (BAR_SEGS - k) - (cf[:, -1:] - cf)
+        best_k = BAR_SEGS - np.argmax(score[:, ::-1], 1)
+        good = (score.max(1) >= BAR_SEGS - 1) & (best_k >= LOCATE_MIN_SEGS)
+        runs = [(a, b) for a, b in _runs(good) if 0.4 <= (b - a) / max(1.0, y1 - y0) <= 1.6]
+        if not runs:
+            return None
+        a, b = max(runs, key=lambda r: r[1] - r[0])
+        return int(round((rows[a] + rows[b - 1]) / 2 - (y0 + y1) / 2))
 
     def read(self, frame, death=None, status=None):
         """frame: RGB uint8 [H, W, 3] (BGR works for everything but colours: pass RGB).
         death / status: optional values from akayuki_vision.FrameReader (merged, not replaced).
         -> dict (see the module docstring)"""
         H, W = frame.shape[:2]
-        g = self._grid(H, W)
+        if (H, W) not in self._dy or self._miss >= LOCATE_EVERY:
+            # first frame of this size, or no bar for a while: look for it (bar layout ported from
+            # the e661f7a version's Layout.locate). Keep the last offset when it isn't found.
+            # A new offset replaces a known one only when found LOCATE_VOTES times in a row (death
+            # screens have dark boxes that can look like a bar).
+            self._miss = 0
+            dy = self.locate(frame)
+            if (H, W) not in self._dy:
+                self._dy[(H, W)] = dy or 0
+            elif dy is not None and dy != self._dy[(H, W)]:
+                self._cand = self._cand + 1 if dy == self._cand_dy else 1
+                self._cand_dy = dy
+                if self._cand >= LOCATE_VOTES:
+                    self._dy[(H, W)], self._cand = dy, 0
+            else:
+                self._cand = 0
+        g = self._grid(H, W, self._dy[(H, W)])
         out = {}
         # -- blood bar: 20 x 12 samples, vectorised
         ys, xs = g["bar"]
@@ -185,6 +234,8 @@ class HudReader:
         out["blood_score"] = int(score[k])
         out["blood"] = k if (k > 0 and score[k] >= BAR_MIN_SCORE) else (0 if score[0] >= BAR_SEGS else None)
         out["seg_share"] = share
+        out["bar_dy"] = self._dy[(H, W)]
+        self._miss = 0 if out["blood"] else self._miss + 1
         # -- poise lines: orange, a thin line (rows above/below not orange), centred
         out["poise"] = self._centred_line(frame, g["poise"], POISE_RGB)
         out["poise_opp"] = self._centred_line(frame, g["opp"], OPP_RGB)
@@ -193,6 +244,9 @@ class HudReader:
         # -- dash pills: white thin runs
         rows, xs = g["dash"]
         p = frame[rows[:, None], xs[None, :], :3]
+        # a CHARGED pill is white (>= 200). An empty / recharging one is dim grey (~150) and is not
+        # counted: checked on the held-out video, where both show side by side. A contrast rule
+        # (tried 5 Dec) counted the grey ones and missed white pills over snow.
         white = p.min(2) >= 200
         on = white[0] & ~white[1] & ~white[2]
         full_n = part = 0

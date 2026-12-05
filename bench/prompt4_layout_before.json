@@ -1,0 +1,88 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames | 5 Dec: committed hud.py (4fdaa15) before bar locating. The raw_20261204 run was dropped (it started after hud.py was edited).",
+ "videos": {
+  "session_20261126_011156": {
+   "py3.13": {
+    "video": "session_20261126_011156.mp4",
+    "frames": 16845,
+    "frame_size": [
+     960,
+     518
+    ],
+    "video_seconds": 631.88,
+    "wall_seconds": 203.0,
+    "split": false,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 16845,
+      "p50": 1.908,
+      "p95": 2.994,
+      "mean": 2.102,
+      "max": 17.005
+     },
+     "read": {
+      "n": 16845,
+      "p50": 9.413,
+      "p95": 15.099,
+      "mean": 9.697,
+      "max": 616.085
+     },
+     "track": {
+      "n": 16845,
+      "p50": 0.04,
+      "p95": 0.099,
+      "mean": 0.047,
+      "max": 0.591
+     },
+     "hud": {
+      "n": 16845,
+      "p50": 0.274,
+      "p95": 0.428,
+      "mean": 0.291,
+      "max": 6.319
+     },
+     "read+track": {
+      "n": 16845,
+      "p50": 9.456,
+      "p95": 15.17,
+      "mean": 9.744,
+      "max": 616.126
+     }
+    },
+    "outputs": {
+     "events": 287,
+     "event_counts": {
+      "death": 12,
+      "hit": 4,
+      "kill": 38,
+      "parry": 64,
+      "sever": 29,
+      "wound": 140
+     },
+     "events_sha1": "b8a33aaea6b2",
+     "rows": 2528,
+     "rows_sha1_3dp": "2ba3e009d09f"
+    },
+    "date": "2026-12-05 05:37"
+   }
+  }
+ }
+}

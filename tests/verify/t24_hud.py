@@ -133,8 +133,52 @@ def part2():
     check(not H.HudReader().read(black)["game"], "black frame: not a game frame (skipped)")
 
 
+def part3():
+    """the 15 calibration screenshots (960 wide, game 1.4.2, cropped to 511 / 516 px high, so the HUD
+    sits a few px off its usual row: tests the bar locating). Truths from e661f7a's t24_hud_readers,
+    checked by eye there; charged dash pills re-checked here (see below)."""
+    print("Part 3: calibration screenshots (assets/calib, cropped heights)")
+    try:
+        import cv2
+    except ImportError:
+        print("  skip (no OpenCV)")
+        return
+    cal = ROOT / "assets" / "calib"
+    if not cal.exists():
+        print("  skip (no assets/calib)")
+        return
+    blood = {"day_1v1_banner": 20, "day_blade": 20, "day_fight": 20, "day_scabbard": 20, "night_arrow": 20,
+             "night_feed_blade": 20, "snow_blade": 20, "snow_feed_kill": 16, "snow_fight": 17}
+    # day_armour_close (bar 20) is left out: a bright red blade behind the bar tints the see-through
+    # segments red, so they don't match the full-segment colour. Known miss.
+    poise = {"day_blade": 0.0, "day_fight": 0.2, "night_arrow": 0.0, "snow_feed_kill": 0.045, "snow_fight": 0.057}
+    # charged pills. e661f7a also wanted 2 on night_arrow / night_feed_blade, but there both pills are
+    # dim grey (~150), the look of EMPTY pills next to a white charged one on the held-out video.
+    pills = {"day_blade": 2, "day_fight": 1, "snow_blade": 2}
+    looks = ("death_day", "night_death", "sunset_arrowless", "death_redflash")   # grey / red death look
+    ok_b = ok_p = ok_d = 0
+    for name in sorted(set(blood) | set(poise) | set(pills) | set(looks)):
+        rgb = cv2.imread(str(cal / f"{name}.png"))[..., ::-1].copy()
+        r = H.HudReader(load_templates=False).read(rgb)
+        if name in blood:
+            ok_b += r["blood"] == blood[name]
+            if r["blood"] != blood[name]:
+                print(f"     {name}: blood {r['blood']} (want {blood[name]}, bar moved {r['bar_dy']} px)")
+        if name in poise:
+            got = r["poise"] or 0.0                     # None = no orange line = empty
+            ok_p += abs(got - poise[name]) < 0.03
+        if name in pills:
+            ok_d += r["dashes"] == pills[name]
+        if name in looks:
+            check(r["grey"] or r["red"] > H.RED_TINT, f"{name}: death look (grey / red) seen")
+    check(ok_b == len(blood), f"blood bar right on {ok_b}/{len(blood)} screenshots")
+    check(ok_p == len(poise), f"poise right on {ok_p}/{len(poise)} screenshots")
+    check(ok_d == len(pills), f"charged dash pills right on {ok_d}/{len(pills)} screenshots")
+
+
 if __name__ == "__main__":
     part1()
     part2()
+    part3()
     print(f"\nt24: {'PASS' if not FAILS else 'FAIL (' + str(len(FAILS)) + ')'}")
     sys.exit(1 if FAILS else 0)

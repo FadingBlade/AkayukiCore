@@ -19,6 +19,13 @@ measured on the native 2552x1377 clips and checked on the 960x518 session videos
 | Mirrored / cut / text size | offline, per video | logo top-left vs flipped top-right; gaps in `.times.npy`; ping text height | `footage_check()` |
 | Event feed | offline | right side | gold "+NXP" anchors your own lines; word templates (`feed_words.npz`) found by matchTemplate in a line band scaled to the text size; votes over up to 6 frames per line |
 
+Bar locating (ported from the e661f7a version, 5 Dec): on the first frame of each size, and again after 30 frames
+with no bar, `HudReader.locate()` scans rows within 2% of the height for the bar pattern. The bar, poise line and
+dash pills are moved by that offset (`out["bar_dy"]`, px). This handles captures cropped to another height, such
+as the 511 / 516 px screenshots in `assets/calib`, where the HUD sits ~4 px off. A changed offset needs 3 finds in
+a row, because death-screen buttons can look like a bar. On your 518 / 1377 recordings the offset stays 0 and the
+outputs are unchanged.
+
 Templates were cut from your own frames: digits from the ping, the rating, the gold timer and money (native clips;
 every digit 0-9) and the 1v1 banner (960-wide session 4 Dec, digits 0-2 only so far). Feed words: Killed, Severed,
 Wounded, Assist, on, left, right, arm, leg, body (native and 960-wide copies).
@@ -79,4 +86,8 @@ earlier cut (your 'o' key) that line will show up as a false event.
   is ~4 px: unreadable.
 - Ping, rating and tag text are too small to read on the 960-wide videos (ping returns None there).
 - The 1v1 banner misses frames over bright sky (white text on light background); offline it holds the last value.
+- Blood bar over a bright red blade (calib `day_armour_close`): the see-through segments turn red and read as not full.
+- Charged dash pills are white (>= 200). Empty or recharging pills are dim grey and are not counted. The e661f7a
+  test counted the two dim pills in `night_arrow` / `night_feed_blade` as charged; the held-out video shows a
+  grey and a white pill side by side, which says they are empty.
 - Death-screen score ("YOU 0 : 2 THEM", thin dark font) has no templates yet.
