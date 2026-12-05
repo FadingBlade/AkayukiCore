@@ -49,7 +49,7 @@ def env_info():
     return info
 
 
-def run(video, limit=None, split=False, post=print, record_dir=None):
+def run(video, limit=None, split=False, post=print, record_dir=None, hud=True):
     video = pathlib.Path(video)
     times = np.load(video.with_suffix(".times.npy"))
     if limit:
@@ -60,7 +60,7 @@ def run(video, limit=None, split=False, post=print, record_dir=None):
         meta = R.session_meta(control_mode="bench", game_version="bench")
         meta["bench_video"] = video.name
         rec = R.Recorder(record_dir, meta, vis_hz=30)
-    pipe = S.Pipeline(split=split, recorder=rec)
+    pipe = S.Pipeline(split=split, recorder=rec, hud=hud)
     timer = T.StageTimer(keep_all=True)
     events, rows = [], []
     t_first = float(times[0])
@@ -132,10 +132,11 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, help="only the first N frames")
     ap.add_argument("--out", default=str(ROOT / "bench" / "baseline.json"))
     ap.add_argument("--record", action="store_true", help="also run recorder v2 (tasks 5a-5c) per frame")
+    ap.add_argument("--no-hud", action="store_true", help="HUD readers (tools/hud.py, Prompt 4) off: the 'before' run")
     a = ap.parse_args(argv)
     a.video = " ".join(a.video)
     key = f"py{'.'.join(platform.python_version().split('.')[:2])}" + ("+split" if a.split else "") + \
-        (f"+limit{a.limit}" if a.limit else "")
+        (f"+limit{a.limit}" if a.limit else "") + ("+nohud" if a.no_hud else "")
     rec_dir = None
     if a.record:
         rec_dir = pathlib.Path(a.out).parent / "runs" / f"rec_{pathlib.Path(a.video).stem}_{key}"
@@ -144,7 +145,7 @@ def main(argv=None):
             shutil.rmtree(rec_dir)
         rec_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    res, events, rows = run(a.video, a.limit, a.split, record_dir=rec_dir)
+    res, events, rows = run(a.video, a.limit, a.split, record_dir=rec_dir, hud=not a.no_hud)
     print(f"\n{res['video']}: {res['frames']} frames {res['frame_size']}, "
           f"{res['video_seconds']} s of video in {res['wall_seconds']} s  (Python {res['env']['python']})")
     print(f"pipeline: {res['pipeline']}")

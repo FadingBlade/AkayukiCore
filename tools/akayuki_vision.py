@@ -147,6 +147,10 @@ CLASH_FAR = 0.10              # an enemy blade nearer than this (0 far .. 1 near
 # this sure (else it waits for a 2nd reading); None = off. For quick draws (iai). Clip (26/11):
 # swords reported on the first labelled frame they appear 6/23 -> 7/23, F1 0.55 either way.
 TAG_CONFIRM = 0.6
+# The game's own HUD (tools/hud.py, Prompt 4): blood bar, poise (own + opponent), stagger, dashes,
+# ping. Added to each reading as out["hud"]; the readers above are kept as they are (the death
+# template and status text are passed to it and merged). False = off (out["hud"] is None).
+HUD_READERS = True
 # ============================================================================
 
 VIS_COLS = ["own_seen", "own_tip_x", "own_tip_y", "own_hilt_x", "own_hilt_y", "own_sin",
@@ -601,6 +605,13 @@ class FrameReader:
                     self.range = akayuki_range.RangeEstimator(device="cpu")
             except Exception:
                 self.range = None
+        self.hud = None
+        if HUD_READERS:
+            try:
+                import hud as _hud
+                self.hud = _hud.HudReader()
+            except Exception as e:               # never let the HUD readers stop the coach
+                print(f"HUD readers off ({e})")
 
     def _prep(self, frame, bgra=None):
         H, W = frame.shape[:2]
@@ -666,6 +677,7 @@ class FrameReader:
         out["hit"], out["death"] = self._hit_death(r, b, img, h, w)
         out["feed"] = self._feed(frame)
         out["status"] = self._status(frame)
+        out["hud"] = self._hud(frame, out) if self.hud is not None else None
         if self.net_own and self.net_enemy:
             own, own_pix = None, None      # BladeNet reads both blades: the colour rules aren't needed
         else:
@@ -779,6 +791,13 @@ class FrameReader:
         sd = c.flatten(1).std(1).view(-1, 1, 1)
         return (((c - mu) / (sd + 1e-6)) * self.tmpl).mean((1, 2))
 
+
+    # ---- the game's HUD (tools/hud.py): blood, poise, stagger, dashes, ping
+    def _hud(self, frame, out):
+        try:
+            return self.hud.read(frame, death=out["death"], status=out["status"])
+        except Exception:
+            return None
 
     # ---- your state: "Staggered" / "Weakened" / "Safe zone" above the poise bar
     def _status(self, frame):
