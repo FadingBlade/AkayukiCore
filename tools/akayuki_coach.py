@@ -39,6 +39,7 @@ HUD then shows a THREATS radar, the best sword move, and a "PARRY HERE" ring.
     python tools/akayuki_vision.py --video clip.mp4 --sheet   check the vision on a recording
 """
 import argparse
+import bisect
 import datetime
 import json
 import math
@@ -205,6 +206,21 @@ FLASH_HZ = 40            # how many times a second the fast watcher looks for im
 # The flash and cursor watchers run in their own processes (no competing with the vision for
 # Python's lock); False = the old threads inside this process.
 WATCH_PROCESSES = True
+
+
+def tick_of(clock, t):
+    """Tick index whose grab time (perf_counter, `clock`, ascending) is nearest to time t.
+    (ev_t - start) / TICK is only right while no tick ran late: the loop restarts its schedule
+    after a slow tick (advice, a model load), and from then on every event would land on a later
+    tick than the one it happened in."""
+    if not clock:
+        return 0
+    i = bisect.bisect_left(clock, t)
+    if i >= len(clock):
+        return len(clock) - 1
+    if i > 0 and t - clock[i - 1] <= clock[i] - t:
+        return i - 1
+    return i
 
 
 class EventDetector:
@@ -1543,9 +1559,9 @@ class Session:
                  "assets/game_knowledge.json so the rule checks and advice can name them.)")
         frames, acts, marks, times, mouse, vision = [], [], [], [], [], []
         tick_pc = []            # exact clock of each tick: lets akayuki_reread.py line video up
+        tick_clock = []         # perf_counter of every tick's grab (vision or not): events -> ticks
         self._vis_list = vision
         start = time.time()
-        start_pc = time.perf_counter()
         end = start + minutes * 60 if minutes else float("inf")
         last_adv = start
         nxt = start
@@ -1567,6 +1583,7 @@ class Session:
                     a, m = tracker.snapshot()
                     t = time.time() - start
                     frames.append(np.asarray(img, dtype=np.uint8))
+                    tick_clock.append(time.perf_counter())
                     acts.append(a)
                     mouse.append(dot.snapshot())
                     if dot.error and not dot_warned:
@@ -1595,7 +1612,7 @@ class Session:
                         for ev_t, kind in self.vision.take_events():
                             if self.rec is not None:
                                 self.rec.event(ev_t, kind)
-                            i_ev = int(round((ev_t - start_pc) / TICK))
+                            i_ev = tick_of(tick_clock, ev_t)
                             if kind == "death":
                                 # the death's own flash is not a hit you landed
                                 self._drop_impacts(i_ev - 12, i_ev + 4, marks)
@@ -1619,7 +1636,7 @@ class Session:
                             post(f"[fast flash watcher stopped ({watch.error}); "
                                  "checking for impacts 4x a second instead]")
                         for ev_t, why in watch.take():
-                            i_ev = int(round((ev_t - start_pc) / TICK))
+                            i_ev = tick_of(tick_clock, ev_t)
                             if any(w == "death screen" and -4 <= i_ev - j <= 12
                                    for j, _, w in self.events):
                                 continue          # the flash that starts a death screen
