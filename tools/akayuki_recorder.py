@@ -20,6 +20,8 @@ data/sessions/ and the video in data/video/ keep working, the re-read loop needs
                         ev_t_ms, ev_kind   coach events (hit, death, parry, wound, sever, kill, manual marks)
       clips/clips_NNN.tar   attack clips: clip_XXXXXX/<frame index>.jpg (96x96 JPEG q90 enemy crops)
                             + clip_XXXXXX.json (frame indices, crop boxes, trigger, contacts)
+                            (--clip-crop steady / --clip-rate capture: other crop / frame rate, see
+                             CLIP_CROPS / CLIP_RATES below and docs/recorder_v2.md "Clip modes")
       clips/index.json
       hard_frames/hard_<frame index>.jpg (+ .json)   full frames BladeNet was unsure about
       meta.json       game version, control mode, settings, sensitivity, px_per_count, aim-dot
@@ -71,6 +73,25 @@ CLIP_SIZE = 96            # saved crop: 96x96 (design 8.1, user's choice 2 Dec)
 CLIP_WIN = 0.30           # crop window side, as a share of the game-area height (~430 px at 1440p)
 CLIP_JPEG_Q = 90
 SHARD_BYTES = 64 << 20    # a new tar shard every 64 MB
+# clip modes (Prompt 6 follow-up, 5 Dec). Defaults = the measured v2 behaviour; the others are
+# switches (--clip-crop / --clip-rate on the coach and the bench) until measured live.
+#   crop "main":   centre on the main enemy blade, else the name tag nearest the middle, else the last box
+#   crop "steady": follow ONE opponent (Follower): the locked target in lock-on mode (the camera keeps
+#                  it near the middle), else the enemy nearest the last box; jump gate + light smoothing
+#   rate "reading": one clip frame per vision reading (~30/s), JPEG name = states row
+#   rate "capture": one clip frame per grabbed frame (the ScreenSource rate, 60/s in the coach), cut in
+#                  a tap thread; JPEG name = capture frame number, json "rows" / "t_ms" map it to states
+CLIP_CROPS = ("main", "steady")
+CLIP_RATES = ("reading", "capture")
+FOLLOW_GATE = 0.5         # a candidate further than this x crop side from the followed point is someone else
+FOLLOW_HOLD_S = 0.5       # s: keep the box still this long when the followed opponent isn't seen, then re-pick
+FOLLOW_ALPHA = 0.6        # smoothing: move this share of the way to the opponent each reading
+FOLLOW_SWITCH_N = 1       # readings a new main enemy must be the pick before the crop moves (bench sweep 5 Dec:
+                          # 1 keeps the attacker in the crop before every contact; 2 = 93%, 3 = 90%)
+CLIP_CAP_MARGIN = 1.5     # rate "capture": the tap keeps a window this much wider (shrunk to 144x144) and the
+                          # final 96x96 crop is cut from it once the clip ends, with the box of the reading
+                          # nearest in time (the box known at tap time is one reading old)
+TAG_BODY_DY = 0.12        # name tag -> body: the tag floats this share of the game height above it
 WINDUP_TURN = 6.0         # rad/s enemy blade turn (akayuki_vision.SWING_TURN) = a swing starting
 HIT_ON = 0.25             # red-flash strength that starts a "hit" (Tracker uses the same)
 
@@ -164,13 +185,97 @@ class _Writer(threading.Thread):
         self.join(timeout)
 
 
-class ClipMaker:
-    """30-reading RAM ring of enemy crop windows -> attack clips in tar shards (design 8.1)."""
+class Follower:
+    """Crop centre for clip_crop="steady": follows ONE opponent's blade (track id) at a time.
 
-    def __init__(self, folder, writer, vi):
+    The opponent is the Tracker's main enemy blade (the one nearest your blade, i.e. the duel you
+    are in); in lock-on mode, the blade nearest the middle of the screen (the camera keeps the
+    locked target there; the vision has no lock-target reader yet). The crop stays on the followed
+    track id while it exists. It moves to a new opponent only when that one has been the pick for
+    FOLLOW_SWITCH_N readings in a row, or is within FOLLOW_GATE x crop side of the followed point
+    (same place, new track), or the followed blade is gone. With no blade at all the box holds still
+    for FOLLOW_HOLD_S, then falls back to a name tag's body point (nearest the last point); on the
+    PvE bench clip many "tags" are the red glow of your own blade, so tags never replace a blade.
+    The box moves FOLLOW_ALPHA of the way per reading; a move further than the gate cuts (a switch)."""
+
+    def __init__(self, lock_on=False):
+        self.lock_on = lock_on
+        self.p = None              # followed point, pixels
+        self.id = None             # followed blade track id (None: tag or nothing)
+        self.pend_id, self.pend_n = None, 0
+        self.lost_t = None
+        self.switches = self.holds = self.steps = 0
+
+    @staticmethod
+    def _blade(e, h, w):
+        (hx, hy), (tx, ty) = e["hilt"], e["tip"]
+        hx, tx, hy, ty = hx * w, tx * w, hy * h, ty * h
+        return ((hx + tx) / 2, (hy + ty) / 2, "b", e.get("id"),
+                (min(hx, tx), min(hy, ty), max(hx, tx), max(hy, ty)))
+
+    def update(self, t, h, w, side, latest):
+        """-> ((cx, cy) px, opponent dict or None)"""
+        self.steps += 1
+        latest = latest or {}
+        blades = [self._blade(e, h, w) for e in latest.get("enemies") or []]
+        gate = FOLLOW_GATE * side
+        dist = (lambda c: float(np.hypot(c[0] - self.p[0], c[1] - self.p[1]))) if self.p is not None else None
+        if self.lock_on:
+            want = min(blades, key=lambda c: np.hypot(c[0] - w / 2, c[1] - h / 2)) if blades else None
+        else:
+            main = latest.get("enemy")
+            want = next((c for c in blades if main is not None and c[3] == main.get("id")), None)
+        cur = next((c for c in blades if self.id is not None and c[3] == self.id), None)
+        pick = cur
+        if want is not None and (cur is None or want[3] != cur[3]):
+            if want[3] == self.pend_id:
+                self.pend_n += 1
+            else:
+                self.pend_id, self.pend_n = want[3], 1
+            if cur is None or self.pend_n >= FOLLOW_SWITCH_N or dist(want) <= gate:
+                pick = want
+        else:
+            self.pend_id, self.pend_n = None, 0
+        expired = self.p is None or (self.lost_t is not None and t - self.lost_t >= FOLLOW_HOLD_S)
+        if pick is None and blades and (self.id is None or expired):
+            pick = blades[0] if self.p is None else min(blades, key=dist)      # tag / nothing / lost -> a blade
+        if pick is None and expired and not blades and not latest.get("dead"):
+            tags = [(nx * w, (ny + TAG_BODY_DY) * h, "t", None, (nx * w, ny * h, nx * w, ny * h))
+                    for nx, ny in latest.get("names") or []]
+            if tags:
+                pick = min(tags, key=dist) if self.p is not None else                     min(tags, key=lambda c: np.hypot(c[0] - w / 2, c[1] - h / 2))
+        if pick is None:
+            self.holds += 1
+            if self.lost_t is None:
+                self.lost_t = t
+            return (self.p if self.p is not None else (w / 2, h / 2)), None
+        self.lost_t = None
+        self.id = pick[3] if pick[2] == "b" else None
+        if pick[3] == self.pend_id:
+            self.pend_id, self.pend_n = None, 0
+        if self.p is None or dist(pick) > gate:
+            self.switches += self.p is not None
+            self.p = (pick[0], pick[1])
+        else:
+            self.p = (self.p[0] + FOLLOW_ALPHA * (pick[0] - self.p[0]), self.p[1] + FOLLOW_ALPHA * (pick[1] - self.p[1]))
+        return self.p, {"src": pick[2], "id": pick[3], "box": [int(round(v)) for v in pick[4]]}
+
+
+class ClipMaker:
+    """30-reading RAM ring of enemy crop windows -> attack clips in tar shards (design 8.1).
+
+    crop / rate: see CLIP_CROPS / CLIP_RATES. With rate "capture", feed() (vision thread) only
+    decides where to crop and when a clip starts / ends; on_frame() (the tap thread, every grabbed
+    frame) cuts and shrinks the crop and keeps it in a time ring."""
+
+    def __init__(self, folder, writer, vi, crop="main", rate="reading", lock_on=False):
+        if crop not in CLIP_CROPS or rate not in CLIP_RATES:
+            raise ValueError(f"clip crop {crop!r} / rate {rate!r}: use {CLIP_CROPS} / {CLIP_RATES}")
         self.dir = pathlib.Path(folder)
         self.writer = writer
         self.vi = vi
+        self.crop, self.rate = crop, rate
+        self.follow = Follower(lock_on) if crop == "steady" else None
         self.ring = deque(maxlen=CLIP_RING)
         self.cur = None
         self.prev_hit = 0.0
@@ -181,34 +286,53 @@ class ClipMaker:
         self.shard_bytes = 0
         self.index = []
         self.bytes = 0
+        # capture rate: shared between the vision thread (box, clip start / end) and the tap thread
+        self.lock = threading.Lock()
+        self.cap_ring = deque()           # (capture n, t, 96x96 BGR crop, box)
+        self.cap_n = 0                    # grabbed frames seen by the tap
+        self.cap_box = None
+        self.t0 = None                    # time of the first reading (= states.npz t0_pc)
+        self.cap_exact = self.cap_between = 0   # clip frames that were also readings / cut from the wide window
 
     # ---- vision thread
-    def _box(self, h, w, row, latest):
-        """crop window (x0, y0, side) in pixels around the main enemy"""
+    def _box(self, h, w, row, latest, t=None):
+        """-> (crop window (x0, y0, side) in pixels around the main enemy, opponent dict or None)"""
         side = max(16, min(h, w, int(round(CLIP_WIN * h))))
-        en = (latest or {}).get("enemy")
-        vi = self.vi
-        if en:
-            cx, cy = (en["tip"][0] + en["hilt"][0]) / 2, (en["tip"][1] + en["hilt"][1]) / 2
-        elif row is not None and row[vi["tag_count"]] > 0:
-            # the name tag floats above the head: the body is below it
-            cx, cy = float(row[vi["tag_x"]]), float(row[vi["tag_y"]]) + 0.12
-        elif self.last_box is not None:
-            return self.last_box
+        opp = None
+        if self.follow is not None:
+            (cx, cy), opp = self.follow.update(t, h, w, side, latest)
+            cx, cy = cx / w, cy / h
         else:
-            cx, cy = 0.5, 0.5
+            en = (latest or {}).get("enemy")
+            vi = self.vi
+            if en:
+                cx, cy = (en["tip"][0] + en["hilt"][0]) / 2, (en["tip"][1] + en["hilt"][1]) / 2
+            elif row is not None and row[vi["tag_count"]] > 0:
+                # the name tag floats above the head: the body is below it
+                cx, cy = float(row[vi["tag_x"]]), float(row[vi["tag_y"]]) + TAG_BODY_DY
+            elif self.last_box is not None:
+                return self.last_box, None
+            else:
+                cx, cy = 0.5, 0.5
         x0 = int(min(max(cx * w - side / 2, 0), w - side))
         y0 = int(min(max(cy * h - side / 2, 0), h - side))
         self.last_box = (x0, y0, side)
-        return self.last_box
+        return self.last_box, opp
 
     def feed(self, i, t, arr, row, latest):
         h, w = arr.shape[:2]
-        x0, y0, side = self._box(h, w, row, latest)
+        if self.t0 is None:
+            self.t0 = t
+        box, opp = self._box(h, w, row, latest, t)
+        x0, y0, side = box
         # only COPY the window here (~0.05 ms; ~0.7 MB each, so the 30-ring holds ~22 MB): shrinking
-        # it to 96x96 took 0.4-0.9 ms on the vision thread, so the writer thread does that
+        # it to 96x96 took 0.4-0.9 ms on the vision thread, so the writer thread does that. Rate
+        # "capture" keeps it too: a grabbed frame that is also a reading gets this exact crop
         win = arr[y0:y0 + side, x0:x0 + side].copy()
-        item = (i, win, (x0, y0, side))
+        if self.rate == "capture":
+            with self.lock:
+                self.cap_box = box
+        item = (i, win, box, t, opp)
         vi = self.vi
         contact = None
         windup = False
@@ -229,11 +353,24 @@ class ClipMaker:
         if c is None:
             self.ring.append(item)
             if windup or contact:
-                self.cur = c = {"frames": list(self.ring), "trigger": i, "trigger_kind":
-                                "contact" if contact and not windup else "windup",
-                                "contacts": [], "last_windup_t": t, "end_i": None}
+                c = {"frames": list(self.ring), "trigger": i, "trigger_kind":
+                     "contact" if contact and not windup else "windup",
+                     "contacts": [], "last_windup_t": t, "end_i": None}
                 self.ring.clear()
+                if self.rate == "capture":
+                    t_first = c["frames"][0][3]
+                    with self.lock:
+                        c["cap"] = [f for f in self.cap_ring if f[1] >= t_first]
+                        self.cap_ring.clear()
+                        self.cur = c
+                else:
+                    self.cur = c
             else:
+                if self.rate == "capture":
+                    t_first = self.ring[0][3]
+                    with self.lock:
+                        while self.cap_ring and self.cap_ring[0][1] < t_first:
+                            self.cap_ring.popleft()
                 return
         else:
             c["frames"].append(item)
@@ -252,14 +389,62 @@ class ClipMaker:
         if end:
             self._finish(end)
 
+    # ---- tap thread (rate "capture"): every grabbed frame
+    def on_frame(self, t, arr):
+        with self.lock:
+            box = self.cap_box
+            n = self.cap_n
+            self.cap_n += 1
+        if box is None:
+            return
+        x0, y0, side = box
+        h, w = arr.shape[:2]
+        ms = min(h, w, int(round(side * CLIP_CAP_MARGIN)))
+        mx0 = int(min(max(x0 + side / 2 - ms / 2, 0), w - ms))   # (also clamps when the game area changed size)
+        my0 = int(min(max(y0 + side / 2 - ms / 2, 0), h - ms))
+        m = int(round(CLIP_SIZE * CLIP_CAP_MARGIN))
+        win = arr[my0:my0 + ms, mx0:mx0 + ms]
+        crop = np.ascontiguousarray(cv2.resize(win, (m, m), interpolation=cv2.INTER_AREA)[..., :3])
+        item = (n, t, crop, (mx0, my0, ms))
+        with self.lock:
+            if self.cur is not None:
+                self.cur["cap"].append(item)
+            else:
+                self.cap_ring.append(item)
+                if len(self.cap_ring) > 8 * CLIP_RING:        # safety: never more than ~1 s at 240/s
+                    self.cap_ring.popleft()
+
     def _finish(self, why):
-        c, self.cur = self.cur, None
+        if self.rate == "capture":
+            with self.lock:
+                c, self.cur = self.cur, None
+        else:
+            c, self.cur = self.cur, None
         if not c or not c["frames"]:
             return
         c["end"] = why
         c["id"] = self.n_clips
+        c["t0"] = self.t0
+        if self.rate == "capture":
+            # states row of each grabbed frame = the last reading at or before it (the first reading
+            # for frames just before it); frames after the clip's last reading are left out
+            rt = np.array([f[3] for f in c["frames"]])
+            ri = [f[0] for f in c["frames"]]
+            cap = [f for f in c["cap"] if f[1] <= rt[-1] + 1e-6]
+            c["cap"] = cap
+            c["cap_rows"] = [ri[max(0, int(np.searchsorted(rt, f[1], "right")) - 1)] for f in cap]
+            # final crop box of each grabbed frame: the box of the reading nearest in time
+            near = [int(np.argmin(np.abs(rt - f[1]))) for f in cap]
+            c["cap_boxes"] = [c["frames"][k][2] for k in near]
+            # the same frame the vision read (same grab time): its exact window
+            c["cap_wins"] = [c["frames"][k][1] if abs(rt[k] - f[1]) < 1e-6 else None for k, f in zip(near, cap)]
+            ex = sum(w is not None for w in c["cap_wins"])
+            self.cap_exact += ex
+            self.cap_between += len(cap) - ex
+            if not cap:
+                return
         self.n_clips += 1
-        self.n_frames += len(c["frames"])
+        self.n_frames += len(c["cap"]) if self.rate == "capture" else len(c["frames"])
         self.writer.put(self._write, c)
 
     def flush(self):
@@ -283,22 +468,59 @@ class ClipMaker:
         self.shard_bytes += len(data) + 512
         self.bytes += len(data)
 
+    def _jpg(self, name, crop):
+        ok, buf = cv2.imencode(".jpg", np.ascontiguousarray(crop), [cv2.IMWRITE_JPEG_QUALITY, CLIP_JPEG_Q])
+        if ok:
+            self._add(name, buf.tobytes())
+
     def _write(self, c):
         if self.tar is None or self.shard_bytes > SHARD_BYTES:
             self._open_shard()
         name = f"clip_{c['id']:06d}"
-        for i, win, _ in c["frames"]:
-            crop = cv2.resize(win, (CLIP_SIZE, CLIP_SIZE), interpolation=cv2.INTER_AREA)[..., :3]
-            ok, buf = cv2.imencode(".jpg", np.ascontiguousarray(crop), [cv2.IMWRITE_JPEG_QUALITY, CLIP_JPEG_Q])
-            if ok:
-                self._add(f"{name}/{i:07d}.jpg", buf.tobytes())
-        info = {"clip": c["id"], "frames": [int(i) for i, _, _ in c["frames"]],
-                "boxes": [list(map(int, b)) for _, _, b in c["frames"]],
-                "trigger": int(c["trigger"]), "trigger_kind": c["trigger_kind"],
-                "contacts": c["contacts"], "end": c["end"], "size": CLIP_SIZE}
+        info = {"clip": c["id"], "trigger": int(c["trigger"]), "trigger_kind": c["trigger_kind"],
+                "contacts": c["contacts"], "end": c["end"], "size": CLIP_SIZE,
+                "crop": self.crop, "rate": self.rate}
+        if self.rate == "capture":
+            boxes = []
+            for (n, _, wide, (mx0, my0, ms)), (x0, y0, side), win in zip(c["cap"], c["cap_boxes"], c["cap_wins"]):
+                if win is not None:
+                    self._jpg(f"{name}/{n:07d}.jpg",
+                              cv2.resize(win, (CLIP_SIZE, CLIP_SIZE), interpolation=cv2.INTER_AREA)[..., :3])
+                    boxes.append([int(x0), int(y0), int(side)])
+                    continue
+                # between readings: cut the reading's box out of the wider window (clamped to it)
+                k = wide.shape[0] / ms
+                sw = int(round(min(side, ms) * k))
+                xx = int(round(min(max((x0 - mx0) * k, 0), wide.shape[1] - sw)))
+                yy = int(round(min(max((y0 - my0) * k, 0), wide.shape[0] - sw)))
+                sub = wide[yy:yy + sw, xx:xx + sw]
+                if sw != CLIP_SIZE:
+                    sub = cv2.resize(sub, (CLIP_SIZE, CLIP_SIZE), interpolation=cv2.INTER_AREA)
+                self._jpg(f"{name}/{n:07d}.jpg", sub)
+                boxes.append([int(round(mx0 + xx / k)), int(round(my0 + yy / k)), int(round(sw / k))])
+            t0 = c["t0"]
+            # frames = capture frame numbers (JPEG names); rows = their states.npz row; t_ms on the
+            # states clock (ms since t0_pc); boxes = the crop box each frame was cut with
+            info.update(frames=[int(f[0]) for f in c["cap"]], rows=[int(r) for r in c["cap_rows"]],
+                        t_ms=[int(round((f[1] - t0) * 1000)) for f in c["cap"]],
+                        boxes=boxes)
+            first, last = info["rows"][0], info["rows"][-1]
+        else:
+            for i, win, _, _, _ in c["frames"]:
+                self._jpg(f"{name}/{i:07d}.jpg",
+                          cv2.resize(win, (CLIP_SIZE, CLIP_SIZE), interpolation=cv2.INTER_AREA)[..., :3])
+            info.update(frames=[int(f[0]) for f in c["frames"]], boxes=[list(map(int, f[2])) for f in c["frames"]])
+            first, last = info["frames"][0], info["frames"][-1]
+        if self.follow is not None:
+            # the followed opponent per READING (states row): "b" blade (track id, hilt-tip box) or
+            # "t" name tag (a point box at the tag), null = not seen (box held still)
+            info["opponent"] = {"rows": [int(f[0]) for f in c["frames"]],
+                                "src": [f[4]["src"] if f[4] else None for f in c["frames"]],
+                                "id": [f[4]["id"] if f[4] else None for f in c["frames"]],
+                                "box": [f[4]["box"] if f[4] else None for f in c["frames"]]}
         self._add(f"{name}.json", json.dumps(info).encode())
         self.index.append({"clip": c["id"], "shard": f"clips_{self.shard:03d}.tar",
-                           "first": info["frames"][0], "last": info["frames"][-1],
+                           "first": first, "last": last,
                            "contacts": c["contacts"], "end": c["end"]})
 
     def close(self):
@@ -394,9 +616,12 @@ class Recorder:
     coach adds events / marks; close() writes states.npz and meta.json.
 
     meta: dict with game_version, control_mode, settings, sensitivity, ... (from the profile and
-    the coach's flags). keys / mouse / clips / hard: switch parts off (the bench and tests)."""
+    the coach's flags). keys / mouse / clips / hard: switch parts off (the bench and tests).
+    clip_crop / clip_rate: CLIP_CROPS / CLIP_RATES (defaults = the measured v2 clips). With
+    clip_rate="capture" call attach_source(screen_source) (live) or on_frame() per grabbed frame (bench)."""
 
-    def __init__(self, folder, meta, vis_hz=30, keys=True, mouse=True, clips=True, hard=True, vis_cols=None):
+    def __init__(self, folder, meta, vis_hz=30, keys=True, mouse=True, clips=True, hard=True, vis_cols=None,
+                 clip_crop="main", clip_rate="reading"):
         import akayuki_vision as V
         self.V = V
         self.dir = pathlib.Path(folder)
@@ -417,7 +642,12 @@ class Recorder:
         self.writer = _Writer()
         self.writer.start()
         ok_cv = cv2 is not None
-        self.clips = ClipMaker(self.dir / "clips", self.writer, V.VI) if (clips and ok_cv) else None
+        self.clip_crop, self.clip_rate = clip_crop, clip_rate
+        self.clips = ClipMaker(self.dir / "clips", self.writer, V.VI, crop=clip_crop, rate=clip_rate,
+                               lock_on=self.meta.get("control_mode") == "lock-on") if (clips and ok_cv) else None
+        self._tap = None
+        self._tap_halt = threading.Event()
+        self.tap_skipped = 0              # grabbed frames the tap thread never saw (it fell behind)
         self.hard = HardFrames(self.dir / "hard_frames", self.writer) if (hard and ok_cv) else None
         self.events = []          # (perf_counter t, kind)
         self.intervention = 0     # the bot's override key sets this (Prompt 14); 0 in coach mode
@@ -443,6 +673,36 @@ class Recorder:
         except Exception as e:            # never take the vision down with it
             self.error = f"{type(e).__name__}: {e}"
 
+    # ---- clip_rate "capture": every grabbed frame
+    def on_frame(self, t, arr):
+        """one call per grabbed frame (tap thread live, the bench loop on the bench)"""
+        if self.clips is None or self.clips.rate != "capture" or self.error is not None:
+            return
+        try:
+            self.clips.on_frame(t, arr)
+        except Exception as e:
+            self.error = f"{type(e).__name__}: {e}"
+
+    def attach_source(self, source):
+        """live: a thread that hands every frame the ScreenSource grabs to on_frame() (only with
+        clip_rate="capture"; it reads frames, nothing else)"""
+        if self.clips is None or self.clips.rate != "capture" or self._tap is not None:
+            return
+
+        def loop():
+            seq = source.latest()[0]
+            while not self._tap_halt.is_set():
+                s2, t, arr, _ = source.wait_new(seq, 0.25)
+                if arr is None or s2 == seq:
+                    if getattr(source, "error", None) or getattr(source, "halt", threading.Event()).is_set():
+                        return
+                    continue
+                self.tap_skipped += max(0, s2 - seq - 1)
+                seq = s2
+                self.on_frame(t, arr)
+        self._tap = threading.Thread(target=loop, daemon=True, name="recorder-clip-tap")
+        self._tap.start()
+
     # ---- coach thread
     def event(self, t, kind):
         self.events.append((float(t), str(kind)))
@@ -452,6 +712,9 @@ class Recorder:
         if self.closed:
             return self.summary
         self.closed = True
+        if self._tap is not None:
+            self._tap_halt.set()
+            self._tap.join(2)
         if self.mouse is not None:
             self.mouse.stop()
         if self.clips is not None:
@@ -485,7 +748,17 @@ class Recorder:
             "clips": {"n": self.clips.n_clips if self.clips else 0,
                       "frames": self.clips.n_frames if self.clips else 0,
                       "ring": CLIP_RING, "post": CLIP_POST, "no_contact_s": CLIP_NO_CONTACT_S,
-                      "size": CLIP_SIZE, "window_of_height": CLIP_WIN, "jpeg_q": CLIP_JPEG_Q},
+                      "size": CLIP_SIZE, "window_of_height": CLIP_WIN, "jpeg_q": CLIP_JPEG_Q,
+                      "crop": self.clip_crop, "rate": self.clip_rate,
+                      **({"follow": {"gate": FOLLOW_GATE, "hold_s": FOLLOW_HOLD_S, "alpha": FOLLOW_ALPHA, "switch_n": FOLLOW_SWITCH_N,
+                                     "lock_on": self.clips.follow.lock_on,
+                                     "switches": self.clips.follow.switches,
+                                     "held_readings": self.clips.follow.holds}}
+                         if self.clips and self.clips.follow else {}),
+                      **({"capture_frames": self.clips.cap_n, "tap_skipped": self.tap_skipped,
+                          "margin": CLIP_CAP_MARGIN, "frames_also_readings": self.clips.cap_exact,
+                          "frames_between_readings": self.clips.cap_between}
+                         if self.clips and self.clips.rate == "capture" else {})},
             "hard_frames": {"n": self.hard.n if self.hard else 0, "band": list(HARD_BAND),
                             "every_s": HARD_EVERY, "max": HARD_MAX},
             "writer": {"dropped": self.writer.dropped, "error": self.writer.error},

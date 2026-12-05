@@ -57,11 +57,13 @@ def check(folder, verbose=True):
 
     # ---- states.npz
     n = 0
+    st_arr = {}
     try:
         d = np.load(folder / "states.npz")
         t, vis, keys, mouse, iv = d["t_ms"], d["vis"], d["keys"], d["mouse"], d["intervention"]
         names = list(d["key_names"])
         n = len(t)
+        st_arr["t_ms"] = t
         if vis.dtype != np.float16 or vis.ndim != 2:
             fail(f"vis: {vis.dtype} {vis.shape}, want float16 [N, cols]")
         if len(d["vis_cols"]) != vis.shape[1]:
@@ -113,9 +115,19 @@ def check(folder, verbose=True):
                     name = m.name[:-5]
                     clips += 1
                     fr = info["frames"]
-                    if n and (min(fr) < 0 or max(fr) >= n):
+                    # rate "capture": frames = grabbed-frame numbers (JPEG names), rows = states rows
+                    rows = info.get("rows", fr)
+                    if "rows" in info:
+                        if not (len(rows) == len(fr) == len(info.get("t_ms", [])) == len(info["boxes"])):
+                            fail(f"{shard.name}/{name}: frames / rows / t_ms / boxes differ in length")
+                        if any(b <= a for a, b in zip(fr, fr[1:])) or any(b < a for a, b in zip(rows, rows[1:])):
+                            fail(f"{shard.name}/{name}: frame numbers or rows out of order")
+                        if n and "t_ms" in st_arr and any(
+                                abs(int(st_arr["t_ms"][r]) - tm) > 200 for r, tm in zip(rows, info["t_ms"])):
+                            fail(f"{shard.name}/{name}: a frame's t_ms is over 200 ms from its states row")
+                    if n and (min(rows) < 0 or max(rows) >= n):
                         fail(f"{shard.name}/{name}: frame index outside 0..{n - 1}")
-                    if any(not (fr[0] <= c[0] <= fr[-1]) for c in info["contacts"]):
+                    if any(not (rows[0] <= c[0] <= rows[-1]) for c in info["contacts"]):
                         fail(f"{shard.name}/{name}: contact outside the clip")
                     got = jpgs.get(name, [])
                     if len(got) != len(fr):

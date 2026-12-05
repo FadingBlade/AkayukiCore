@@ -1513,7 +1513,10 @@ class Session:
                                             vision_hz=self.vision_hz)
                     meta["legacy"] = {"npz": f"session_{self.stamp}.npz",
                                       "video": vid.name if vid else None, "laptop": self.laptop}
-                    self.rec = REC.Recorder(REC.new_folder(DATA_DIR), meta, vis_hz=self.vision_hz)
+                    self.rec = REC.Recorder(REC.new_folder(DATA_DIR), meta, vis_hz=self.vision_hz,
+                                            clip_crop=self.rec_meta.get("clip_crop", "main"),
+                                            clip_rate=self.rec_meta.get("clip_rate", "reading"))
+                    self.rec.attach_source(self.source)        # only does something with --clip-rate capture
                     post(f"[recorder v2: {self.rec.dir.relative_to(HERE)}"
                          + (f"; raw mouse off ({self.rec.mouse_error})" if self.rec.mouse_error else "") + "]")
                 except Exception as e:
@@ -2948,6 +2951,12 @@ def main():
     ap.add_argument("--control-mode", choices=("free", "lock-on"),
                     help="with --rec-v2: the control mode you play in (free = swing without lock-on)")
     ap.add_argument("--game-version", help="with --rec-v2: game version (default: assets/recorder_profile.json)")
+    ap.add_argument("--clip-crop", choices=("main", "steady"), default="main",
+                    help="with --rec-v2: attack-clip crop. main (default): the main enemy blade, else a name "
+                         "tag; steady: follow ONE opponent (docs/recorder_v2.md)")
+    ap.add_argument("--clip-rate", choices=("reading", "capture"), default="reading",
+                    help="with --rec-v2: attack-clip frames per vision reading (default, ~30/s) or per "
+                         "grabbed frame (capture, 60/s; docs/recorder_v2.md)")
     ap.add_argument("--no-video", action="store_true",
                     help="don't save the session's footage to data/video/ (it lets "
                          "akayuki_reread.py redo old sessions when the vision improves)")
@@ -3021,7 +3030,8 @@ def main():
                   "or --control-mode lock-on, or set control_mode in assets/recorder_profile.json.")
             return
         sess.rec_v2 = True
-        sess.rec_meta = {"control_mode": mode, "game_version": args.game_version}
+        sess.rec_meta = {"control_mode": mode, "game_version": args.game_version,
+                         "clip_crop": args.clip_crop, "clip_rate": args.clip_rate}
     sess.gpu_note = gpu_note
     if args.gpu == "light" and not args.laptop and not args.train_only:
         sess.live_models_to_cpu()
