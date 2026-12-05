@@ -1,6 +1,8 @@
 """Test 16: event-feed OCR (offline) on footage frames with known lines. Needs tesseract + pytesseract."""
 import cv2, numpy as np, pytesseract, re, sys
 c = cv2.VideoCapture(sys.argv[1] if len(sys.argv) > 1 else 'akayukimontage1.mp4')
+if not c.isOpened():
+    sys.exit(f"skip: needs a footage video (python {__file__} <video>); 'akayukimontage1.mp4' isn't here")
 def frame(t): c.set(cv2.CAP_PROP_POS_FRAMES, int(t * 60)); return c.read()[1]
 def feed_img(f):
     hsv = cv2.cvtColor(f[380:560, 1300:1900], cv2.COLOR_BGR2HSV)

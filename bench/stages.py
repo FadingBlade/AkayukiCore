@@ -10,7 +10,7 @@ With split=True, parts of `read` are timed too, by wrapping the reader's own met
 instance (the code itself is not changed):
 
     read.prep      _prep            shrink to the 640-wide working image + upload
-    read.rules     _hit _death _feed _status _names _own_blade _arrows _steel   (colour / template rules)
+    read.rules     _hit_death _feed _status _names _own_blade _arrows _steel   (colour / template rules)
     read.bladenet  find_tensor _motion _enemy_crops _learned_steel              (the trained blade net)
     read.range     RangeEstimator.predict                                        (how near each enemy sword is)
     read.other     the rest of read (dict building, glue)
@@ -23,7 +23,7 @@ import time
 
 import numpy as np
 
-RULES = ("_hit", "_death", "_feed", "_status", "_names", "_own_blade", "_arrows", "_steel")
+RULES = ("_hit_death", "_feed", "_status", "_names", "_own_blade", "_arrows", "_steel")
 NET = ("_motion", "_enemy_crops", "_learned_steel")
 
 

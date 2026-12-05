@@ -28,6 +28,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import akayuki_paths as P  # noqa: E402
+import akayuki_recorder as REC  # noqa: E402  (unpack_keys: one bit order for states.npz keys)
 
 META_KEYS = ("recorder", "game_version", "control_mode", "settings", "sensitivity", "px_per_count",
              "aim_dot_profile", "models", "capture", "keys", "readings", "duration_s", "date")
@@ -54,6 +55,10 @@ def check(folder, verbose=True):
     for k in ("game_version", "control_mode"):
         if meta and not meta.get(k):
             fail(f"meta.json: {k} not set (CLAUDE.md: tag every session)")
+    prof = meta.get("aim_dot_profile")
+    if meta and (meta.get("aim_dot_calibrated") is False or not isinstance(prof, dict) or not prof.get("colors")):
+        warn("aim dot not calibrated for this session (the dot finder used its built-in colours): "
+             "run tools/akayuki_dot_calib.py with your current dot (CLAUDE.md: never assume its colour)")
 
     # ---- states.npz
     n = 0
@@ -74,7 +79,7 @@ def check(folder, verbose=True):
             fail("t_ms goes backwards")
         if not np.isfinite(vis.astype(np.float32)).all():
             fail("vis has inf/nan")
-        held = np.unpackbits(keys, axis=1)[:, :len(names)]
+        held = REC.unpack_keys(keys, len(names))
         if meta and names != meta.get("keys"):
             fail("key_names differ from meta.json keys")
         ev_t = d["ev_t_ms"]

@@ -1,7 +1,7 @@
 """Test 12: same as t11 parry check, but the press fires at press_at exactly (precise timer) instead of
 on the next 60 Hz act-loop iteration."""
 import numpy as np
-exec(open("t11_doc_code.py").read().split("# ---- ParryScheduler exactly as in the doc ----")[1].split("ok = tot = 0")[0])
+exec(open(__import__("pathlib").Path(__file__).with_name("t11_doc_code.py")).read().split("# ---- ParryScheduler exactly as in the doc ----")[1].split("ok = tot = 0")[0])
 for mode in ("poll", "timer"):
     ok = tot = 0; rng = np.random.default_rng(1)
     for _ in range(3000):

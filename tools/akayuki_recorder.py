@@ -31,6 +31,7 @@ import datetime
 import hashlib
 import io
 import json
+import math
 import pathlib
 import platform
 import queue
@@ -70,6 +71,18 @@ CLIP_MAX = 240            # readings: a clip never runs longer than this (8 s at
 CLIP_SIZE = 96            # saved crop: 96x96 (design 8.1, user's choice 2 Dec)
 CLIP_WIN = 0.30           # crop window side, as a share of the game-area height (~430 px at 1440p)
 CLIP_JPEG_Q = 90
+# Which opponent the crop window follows. "steady" (default since the 5 Dec audit): keep following
+# the opponent it is on (nearest blade / name tag within FOLLOW_GATE crop sides), hold still up to
+# FOLLOW_HOLD readings when they're unseen, then pick the main enemy again; the centre is smoothed.
+# A swinging main enemy (turn rate > WINDUP_TURN) is switched to at once.
+# "main": the old way, the main enemy's blade, else the nearest tag, every reading (on the bench run
+# 14% of reading-to-reading steps moved the crop by more than half its width: enemy <-> enemy and
+# blade <-> tag). bench/audit/sim_clip_follow.py compares the two.
+CLIP_FOLLOW = "steady"
+FOLLOW_GATE = 0.5
+FOLLOW_HOLD = 15
+FOLLOW_ALPHA = 0.6        # share of the new position taken each reading (1 = no smoothing)
+TAG_BODY_DY = 0.12        # the name tag floats above the head: the body is this far below it
 SHARD_BYTES = 64 << 20    # a new tar shard every 64 MB
 WINDUP_TURN = 6.0         # rad/s enemy blade turn (akayuki_vision.SWING_TURN) = a swing starting
 HIT_ON = 0.25             # red-flash strength that starts a "hit" (Tracker uses the same)
@@ -142,8 +155,10 @@ class _Writer(threading.Thread):
         self.error = None
         self.dropped = 0
 
-    def put(self, fn, *args):
-        if self.q.qsize() > 64:           # disk can't keep up: drop rather than grow RAM or block vision
+    def put(self, fn, *args, must=False):
+        """must=True: never dropped (closing the tar shard and writing index.json at the end:
+        dropping that lost every clip's index when the disk was behind)"""
+        if not must and self.q.qsize() > 64:   # disk can't keep up: drop rather than grow RAM or block vision
             self.dropped += 1
             return
         self.q.put((fn, args))
@@ -175,6 +190,10 @@ class ClipMaker:
         self.cur = None
         self.prev_hit = 0.0
         self.last_box = None
+        self.follow = CLIP_FOLLOW
+        self.tgt = None           # steady mode: centre (fractions) of the opponent being followed
+        self.ctr = None           # ... and the smoothed crop centre
+        self.misses = 0
         self.n_clips = self.n_frames = 0
         self.tar = None
         self.shard = -1
@@ -184,23 +203,81 @@ class ClipMaker:
 
     # ---- vision thread
     def _box(self, h, w, row, latest):
-        """crop window (x0, y0, side) in pixels around the main enemy"""
+        """crop window (x0, y0, side) in pixels around the followed opponent (CLIP_FOLLOW)"""
         side = max(16, min(h, w, int(round(CLIP_WIN * h))))
-        en = (latest or {}).get("enemy")
-        vi = self.vi
-        if en:
-            cx, cy = (en["tip"][0] + en["hilt"][0]) / 2, (en["tip"][1] + en["hilt"][1]) / 2
-        elif row is not None and row[vi["tag_count"]] > 0:
-            # the name tag floats above the head: the body is below it
-            cx, cy = float(row[vi["tag_x"]]), float(row[vi["tag_y"]]) + 0.12
-        elif self.last_box is not None:
-            return self.last_box
+        if self.follow == "main":
+            c = self._main_centre(row, latest)
         else:
-            cx, cy = 0.5, 0.5
+            c = self._steady_centre(row, latest, side / h, w / h)
+        if c is None:
+            if self.last_box is not None:
+                return self.last_box
+            c = (0.5, 0.5)
+        cx, cy = c
         x0 = int(min(max(cx * w - side / 2, 0), w - side))
         y0 = int(min(max(cy * h - side / 2, 0), h - side))
         self.last_box = (x0, y0, side)
         return self.last_box
+
+    def _main_centre(self, row, latest):
+        """the old rule: the main enemy's blade midpoint, else the nearest name tag, else None"""
+        en = (latest or {}).get("enemy")
+        if en:
+            return (en["tip"][0] + en["hilt"][0]) / 2, (en["tip"][1] + en["hilt"][1]) / 2
+        vi = self.vi
+        if row is not None and row[vi["tag_count"]] > 0:
+            return float(row[vi["tag_x"]]), float(row[vi["tag_y"]]) + TAG_BODY_DY
+        return None
+
+    def _candidates(self, row, latest):
+        """every opponent position seen this reading: blade midpoints and bodies under name tags"""
+        latest = latest or {}
+        out = [((e["tip"][0] + e["hilt"][0]) / 2, (e["tip"][1] + e["hilt"][1]) / 2)
+               for e in (latest.get("enemies") or []) if e.get("tip") is not None]
+        en = latest.get("enemy")
+        if en and not out:
+            out.append(((en["tip"][0] + en["hilt"][0]) / 2, (en["tip"][1] + en["hilt"][1]) / 2))
+        out += [(float(x), float(y) + TAG_BODY_DY) for x, y in (latest.get("names") or [])]
+        vi = self.vi
+        if row is not None and row[vi["tag_count"]] > 0:
+            out.append((float(row[vi["tag_x"]]), float(row[vi["tag_y"]]) + TAG_BODY_DY))
+        return out
+
+    def _steady_centre(self, row, latest, side, aspect):
+        """follow one opponent: nearest candidate within FOLLOW_GATE crop sides of the target,
+        hold FOLLOW_HOLD readings when nobody is that close, then take the main enemy again"""
+        cands = self._candidates(row, latest)
+        # the main enemy (the blade nearest yours) swinging: that's the attack the clip is for,
+        # so switch to it at once, even away from the opponent being followed
+        if (latest or {}).get("enemy") and float((latest or {}).get("en_turn") or 0.0) > WINDUP_TURN:
+            m = self._main_centre(row, latest)
+            far = self.tgt is None or math.hypot((m[0] - self.tgt[0]) * aspect, m[1] - self.tgt[1]) > FOLLOW_GATE * side
+            if far:
+                self.tgt = self.ctr = m
+                self.misses = 0
+                return self.ctr
+        new = None
+        if self.tgt is not None and cands:
+            tx, ty = self.tgt
+            d = [math.hypot((x - tx) * aspect, y - ty) for x, y in cands]
+            k = min(range(len(d)), key=d.__getitem__)
+            if d[k] <= FOLLOW_GATE * side:
+                new = cands[k]
+        if new is not None:
+            self.misses = 0
+            self.tgt = new
+            a = FOLLOW_ALPHA
+            self.ctr = (a * new[0] + (1 - a) * self.ctr[0], a * new[1] + (1 - a) * self.ctr[1])
+            return self.ctr
+        self.misses += 1
+        if self.tgt is not None and self.misses <= FOLLOW_HOLD:
+            return self.ctr                       # lost for a moment: hold still
+        main = self._main_centre(row, latest) or (cands[0] if cands else None)
+        if main is None:
+            return self.ctr
+        self.tgt = self.ctr = main                # (re)acquire: snap, no smoothing across people
+        self.misses = 0
+        return self.ctr
 
     def feed(self, i, t, arr, row, latest):
         h, w = arr.shape[:2]
@@ -347,6 +424,13 @@ class HardFrames:
         self.bytes += len(buf)
 
 
+def unpack_keys(packed, n_keys):
+    """states.npz "keys" (np.packbits(.., axis=1), NumPy's default big-endian bit order) -> bool
+    [N, n_keys] in KEY_NAMES order. Every reader of states.npz should use this one function: a
+    different bit order silently reads the wrong keys (shift came back as "d")."""
+    return np.unpackbits(np.asarray(packed, np.uint8), axis=1)[:, :n_keys].astype(bool)
+
+
 def load_profile(path=PROFILE):
     try:
         return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
@@ -355,10 +439,10 @@ def load_profile(path=PROFILE):
 
 
 def load_dot_profile(path=DOT_PROFILE):
-    try:
-        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-    except Exception:
-        return None
+    """the calibrated aim-dot profile the dot finder actually uses (akayuki_watch.load_dot_profile:
+    one loader, so meta.json can't record a profile the finder ignores), or None"""
+    import akayuki_watch as W
+    return W.load_dot_profile(path)
 
 
 def model_versions():
@@ -456,7 +540,7 @@ class Recorder:
             self.mouse.stop()
         if self.clips is not None:
             self.clips.flush()
-            self.writer.put(self.clips.close)
+            self.writer.put(self.clips.close, must=True)
         self.writer.close()
         L = self.log
         n = L.n
@@ -485,7 +569,9 @@ class Recorder:
             "clips": {"n": self.clips.n_clips if self.clips else 0,
                       "frames": self.clips.n_frames if self.clips else 0,
                       "ring": CLIP_RING, "post": CLIP_POST, "no_contact_s": CLIP_NO_CONTACT_S,
-                      "size": CLIP_SIZE, "window_of_height": CLIP_WIN, "jpeg_q": CLIP_JPEG_Q},
+                      "size": CLIP_SIZE, "window_of_height": CLIP_WIN, "jpeg_q": CLIP_JPEG_Q,
+                      "follow": CLIP_FOLLOW, "follow_gate": FOLLOW_GATE, "follow_hold": FOLLOW_HOLD,
+                      "follow_alpha": FOLLOW_ALPHA},
             "hard_frames": {"n": self.hard.n if self.hard else 0, "band": list(HARD_BAND),
                             "every_s": HARD_EVERY, "max": HARD_MAX},
             "writer": {"dropped": self.writer.dropped, "error": self.writer.error},
@@ -518,7 +604,11 @@ def session_meta(profile=None, control_mode=None, game_version=None, source=None
         "px_per_count": pr.get("px_per_count"),
         "ping_ms": pr.get("ping_ms"),
         "parry_offset_ms": pr.get("parry_offset_ms"),
-        "aim_dot_profile": load_dot_profile() or "default (cyan fill, red ring: akayuki_watch DotFinder constants)",
+        # CLAUDE.md: never assume the dot's colour. Without a profile the finder falls back to the
+        # built-in cyan / red colours, and that is recorded as NOT calibrated, so the session can be
+        # flagged (akayuki_reccheck) and re-read after calibrating.
+        "aim_dot_profile": load_dot_profile() or None,
+        "aim_dot_calibrated": load_dot_profile() is not None,
         "profile_file": str(PROFILE.relative_to(P.ROOT)).replace("\\", "/"),
         "capture": {"vision_hz_target": vision_hz},
     }
