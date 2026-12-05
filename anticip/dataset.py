@@ -124,10 +124,15 @@ def build_session(session, rebuild=False, post=print):
     n_fr = sum(len(info["frames"]) for info, _ in clips)
     out_dir.mkdir(parents=True, exist_ok=True)
     frames = np.lib.format.open_memmap(out_dir / "frames.npy", "w+", np.uint8, (n_fr, 96, 96, 3))
-    rows, boxes, clip_of = [], [], []
+    rows, boxes, clip_of, t_fr = [], [], [], []
     f = 0
     for ci, (info, jpgs) in enumerate(clips):
-        for fr, box in zip(info["frames"], info["boxes"]):
+        # recorder --clip-rate capture: "frames" are grabbed-frame numbers (the JPEG names), "rows" their
+        # states.npz row (the last reading at or before them) and "t_ms" their own time; the default
+        # (reading) clips have one frame per states row, so frames = rows there
+        c_rows = info.get("rows", info["frames"])
+        c_t = info.get("t_ms") or [None] * len(c_rows)
+        for fr, row, tf, box in zip(info["frames"], c_rows, c_t, info["boxes"]):
             data = jpgs.get(fr)
             if data is None:
                 continue
@@ -135,17 +140,26 @@ def build_session(session, rebuild=False, post=print):
             if img.shape[:2] != (96, 96):
                 img = cv2.resize(img, (96, 96), interpolation=cv2.INTER_AREA)
             frames[f] = img[..., ::-1]                      # recorder writes cv2 BGR -> RGB
-            rows.append(fr)
+            rows.append(row)
+            t_fr.append(st["t_ms"][row] if tf is None else tf)
             boxes.append(box)
             clip_of.append(ci)
             f += 1
     frames.flush()
     rows = np.asarray(rows, np.int64)
-    d = {"clip": np.asarray(clip_of, np.int32), "row": rows, "t_ms": st["t_ms"][rows].astype(np.int64),
+    t_fr = np.asarray(t_fr, np.int64)
+    # a frame between readings is later than its row: shorten its time to contact by the difference; a
+    # frame that falls after the contact reading (tti < 0) is no longer an attack frame. Labels, aux and
+    # path stay those of the row (at most one reading, ~33 ms, old).
+    tti = lab["tti_s"][rows].astype(np.float32) - (t_fr - st["t_ms"][rows]).astype(np.float32) / 1000
+    late = np.isfinite(tti) & (tti < 0)
+    tti[late] = np.nan
+    attack = lab["attack"][rows] & ~late
+    d = {"clip": np.asarray(clip_of, np.int32), "row": rows, "t_ms": t_fr,
          "aux": aux_features(pose, hud, rows, boxes),
-         "zone": lab["zone"][rows].astype(np.int64), "tti": lab["tti_s"][rows].astype(np.float32),
+         "zone": lab["zone"][rows].astype(np.int64), "tti": tti,
          "miss": lab["miss"][rows], "mask": lab["mask"][rows], "swing": lab["swing"][rows],
-         "attack": lab["attack"][rows], "swing_id": swing_id[rows],
+         "attack": attack, "swing_id": swing_id[rows],
          "path": lab["path"][rows].reshape(len(rows), PATH_STEPS * 2).astype(np.float32)}
     for k, v in d.items():
         np.save(out_dir / _fname(k), v)

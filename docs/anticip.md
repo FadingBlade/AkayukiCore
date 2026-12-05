@@ -13,6 +13,7 @@ The code is in `anticip/`; the training runs in `.venv-lab`.
 | Anticipator (5.1) with 4 encoders | `anticip/model.py` | runs |
 | Training (5.3), encoder comparison, scoring vs 5.5 | `anticip/train.py` | runs end to end on synthetic sessions |
 | Synthetic sessions (pipeline proof only) | `anticip/synth.py` | `models/anticip_v0_synth/` and `_synth_2/` (same numbers, 2 has the extra metrics) |
+| Both recorder clip formats (default, and `--clip-rate capture` from branch `claude/upbeat-robinson-5ae2ed`) | `anticip/dataset.py` | passes `tests/verify/t27_dataset_capture.py` (no GPU); in-between frames get their own time and a shorter time to contact |
 | End to end: synth -> labeller -> training (4 encoders) -> metrics, never-overwrite rule | `tests/verify/t26_anticip_e2e.py` | passes in .venv-lab (needs CUDA, ~30 s) |
 
 `anticip/train.py` never overwrites a model: if `<out>/model.pt` exists it stops; pick a new `--out`.
