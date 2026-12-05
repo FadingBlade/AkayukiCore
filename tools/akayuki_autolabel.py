@@ -3,8 +3,8 @@
 AKAYUKI auto-labeller - labels ENEMY blades in data/blade_frames/ without clicking.
 
 Enemy katanas glow red exactly like yours. So every long, thin, glowing-red line in a frame
-is a blade, and the one that is YOURS is the one touching your cursor dot (the cyan dot sits
-on your sword's guard) or reaching in from the bottom of the screen near your hands.
+is a blade, and the one that is YOURS is the one touching your aim dot (calibrated colours,
+assets/dot_profile.json; it sits on your sword's guard) or reaching in from the bottom of the screen near your hands.
 Everything else is an enemy blade. The hilt is the end with the dark handle next to it.
 
     python tools/akayuki_autolabel.py              label every frame not checked by you yet
@@ -38,35 +38,42 @@ MAX_WIDTH = 0.02
 OWN_DOT_DIST = 0.045               # a blade end this close to the cursor dot is yours
 
 
+_DOT = None
+
+
 def find_dot(rgb):
-    """Cyan cursor dot (0,255,243) with a pink ring, on a small frame -> (x, y) fraction."""
-    a = rgb.astype(np.int16)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    m = (r < 120) & (g > 190) & (b > 180) & (g - r > 90)
-    ys, xs = np.nonzero(m)
-    if len(xs) < 3:
+    """Your aim dot -> (x, y) fraction, or None. Uses the calibrated profile
+    (assets/dot_profile.json, tools/akayuki_dot_calib.py) through akayuki_watch.DotFinder, like the
+    coach. CLAUDE.md: never assume the dot's colour, so with no profile there is no dot (the other
+    "this blade is yours" rules still work) and a one-time warning says to calibrate."""
+    global _DOT
+    import akayuki_watch as W
+    if _DOT is None:
+        prof = W.load_dot_profile()
+        if prof is None:
+            print("note: no aim-dot profile (assets/dot_profile.json): the dot isn't used to tell your "
+                  "blade apart. Run tools/akayuki_dot_calib.py with your current dot.")
+        _DOT = W.DotFinder(profile=prof) if prof is not None else False
+    if _DOT is False:
         return None
-    # densest cluster
-    best, bi = 0, 0
-    for i in range(0, len(xs), max(1, len(xs) // 200)):
-        n = int(((np.abs(xs - xs[i]) < 6) & (np.abs(ys - ys[i]) < 6)).sum())
-        if n > best:
-            best, bi = n, i
-    if best < 3:
+    _DOT.last = None                        # frames aren't consecutive: no "near the last one" search
+    hit = _DOT.find(np.ascontiguousarray(rgb[..., ::-1]))      # DotFinder takes B, G, R
+    if hit is None:
         return None
-    k = (np.abs(xs - xs[bi]) < 6) & (np.abs(ys - ys[bi]) < 6)
-    return xs[k].mean() / rgb.shape[1], ys[k].mean() / rgb.shape[0]
+    return hit[0] / rgb.shape[1], hit[1] / rgb.shape[0]
 
 
-def label_frame(rgb, reader):
-    """-> (enemy blades [[hx,hy,tx,ty]], own blade or None, dot) for one RGB uint8 frame."""
+def label_frame(rgb, reader, res=None):
+    """-> (enemy blades [[hx,hy,tx,ty]], own blade or None, dot) for one RGB uint8 frame.
+    res: reader.read(rgb) if the caller already has it (saves a second full read)."""
+    if res is None:
+        res = reader.read(rgb)
     img, h, w = reader._prep(rgb)
     _, hud = reader.masks(h, w)                     # includes the kill feed
     r, g, b = img[0], img[1], img[2]
     # pure red only: name tags / kill-feed names are pink (B clearly above G)
     red = (r >= RED[0]) & (r - g >= RED[1]) & (r - b >= RED[2]) & ((b - g) <= 18) & ~hud
     # mask out enemy name tags (and the text line around them)
-    res = reader.read(rgb)
     for nx, ny in res["names"]:
         red[int(max(0, ny - 0.02) * h):int(min(1, ny + 0.035) * h),
             int(max(0, nx - 0.12) * w):int(min(1, nx + 0.12) * w)] = False
@@ -130,9 +137,10 @@ def run(sheet=False, train=False):
             kept += 1
             continue                                   # yours: never overwrite
         rgb = np.asarray(Image.open(p).convert("RGB"))
-        if reader.read(rgb)["death"] >= V.DEATH_NCC:
+        res = reader.read(rgb)
+        if res["death"] >= V.DEATH_NCC:
             continue
-        blades, own, dot = label_frame(rgb, reader)
+        blades, own, dot = label_frame(rgb, reader, res)
         # NOT done: these are suggestions for akayuki_label.py, not training data. Checked on
         # real footage (25 Nov) they were too unreliable to train on directly.
         labels[p.name] = {"blades": blades, "done": False, "source": "auto"}
@@ -163,7 +171,7 @@ def run(sheet=False, train=False):
         import akayuki_paths as P
         out = P.debug_file("autolabel_sheet.png")
         s.save(out)
-        print(f"Saved {out} (magenta = enemy, green = yours, cyan = cursor)")
+        print(f"Saved {out} (magenta = enemy, green = yours, cyan ring = aim dot)")
     if train:
         print("Auto labels are only suggestions (too unreliable to train on): open "
               "akayuki_label.py, fix them, press Enter on each, then train.")
