@@ -22,6 +22,7 @@ swords, hits only) -> hidden.
     python tools/akayuki_coach.py                      play with the HUD on
     python tools/akayuki_coach.py --demo               see the HUD with fake data for 20 s
     python tools/akayuki_coach.py --preview shot.png   draw the HUD over a screenshot (no game needed)
+    add --hud v1 to any of these for the previous HUD (v2, tools/akayuki_overlay.py, is the default)
     python tools/akayuki_coach.py --check-capture      check the HUD isn't recorded by the coach
     python tools/akayuki_coach.py --test-image death.png   check what the detector thinks of a screenshot
     python tools/akayuki_coach.py --train-only         retrain on saved sessions
@@ -2863,18 +2864,39 @@ def demo_tick(hud, t0):
     cycle = [["w"], ["w", "mouse_left"], ["w", "shift"], ["d", "mouse_left"], ["f"], []]
     st["held"] = cycle[int(e / 1.2) % len(cycle)]
     hud.update_state(st)
+    hud.update_live(hud.live)      # the fake reading stays "fresh" (v2 hides stale cues)
     if int(e) % 9 == 6 and (hud.toast is None or time.time() > hud.toast[3] + 2):
         hud.post(f"[{fmt(754 + e)}] auto-marked GOOD (impact flash)")
 
 
-def run_preview(path):
+def make_hud(version="v2"):
+    """v2 (default): akayuki_overlay.HudV2, laid out around the game's HUD, retained drawing,
+    hides stale cues. v1: the Hud above, unchanged."""
+    if version == "v1":
+        return Hud()
+    import akayuki_overlay as OV
+    return OV.HudV2(MIN_LABELS, LABELS)
+
+
+def make_hud_window(hud, stop, geom, opacity, tick=None):
+    if isinstance(hud, Hud):
+        return HudOverlay(hud, stop, geom, opacity, tick=tick)
+    import akayuki_overlay as OV
+    return OV.HudWindow(hud, stop, geom, opacity, tick=tick)
+
+
+def run_preview(path, version="v2"):
     img = Image.open(path).convert("RGBA")
-    hud = Hud()
+    hud = make_hud(version)
     fill_demo(hud)
-    dr = PilDraw(img.width, img.height)
-    hud.render(dr, img.width, img.height)
     out = P.debug_file("hud_preview.png")
-    Image.alpha_composite(img, dr.img).convert("RGB").save(out)
+    if version == "v1":
+        dr = PilDraw(img.width, img.height)
+        hud.render(dr, img.width, img.height)
+        Image.alpha_composite(img, dr.img).convert("RGB").save(out)
+    else:
+        import akayuki_overlay as OV
+        OV.render_png(hud, img).save(out)
     print(f"Saved {out} (fonts and exact spacing differ slightly from the live HUD).")
 
 
@@ -2882,11 +2904,11 @@ def run_demo(args):
     if tk is None:
         print("tkinter isn't installed, so no HUD (Linux: sudo apt install python3-tk).")
         return
-    hud, stop, t0 = Hud(), threading.Event(), time.time()
+    hud, stop, t0 = make_hud(args.hud), threading.Event(), time.time()
     fill_demo(hud)
     try:
-        ov = HudOverlay(hud, stop, monitor_geometry(args.monitor), args.opacity,
-                        tick=lambda: demo_tick(hud, t0))
+        ov = make_hud_window(hud, stop, monitor_geometry(args.monitor), args.opacity,
+                             tick=lambda: demo_tick(hud, t0))
     except Exception as e:
         print(f"Can't open the HUD here: {e}")
         return
@@ -2987,6 +3009,9 @@ def main():
                     choices=["top-right", "top-left", "bottom-right", "bottom-left"])
     ap.add_argument("--click-through", action="store_true",
                     help="classic overlay only: ignore the mouse (the HUD always does)")
+    ap.add_argument("--hud", choices=("v2", "v1"), default="v2",
+                    help="with --overlay / --demo / --preview: v2 (default) the redesigned HUD in "
+                         "akayuki_overlay.py; v1 the previous one")
     ap.add_argument("--classic", action="store_true",
                     help="use the old text-window overlay instead of the game-style HUD")
     ap.add_argument("--demo", action="store_true",
@@ -3001,7 +3026,7 @@ def main():
     args = ap.parse_args()
 
     if args.preview:
-        run_preview(args.preview)
+        run_preview(args.preview, args.hud)
         return
 
     if args.test_image:
@@ -3063,8 +3088,8 @@ def main():
     if want_overlay and tk is not None:
         if sys.platform == "win32" and not args.classic:
             try:
-                hud = Hud()
-                ov = HudOverlay(hud, stop, monitor_geometry(args.monitor), args.opacity,
+                hud = make_hud(args.hud)
+                ov = make_hud_window(hud, stop, monitor_geometry(args.monitor), args.opacity,
                                 tick=lambda: hud.update_live(sess.live()))
                 sess.on_state, sess.on_toggle = hud.update_state, hud.toggle
             except Exception as e:
