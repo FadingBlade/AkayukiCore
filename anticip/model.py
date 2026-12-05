@@ -95,7 +95,7 @@ def make_encoder(name, pretrained=False):
 
 
 class Anticipator(nn.Module):
-    def __init__(self, encoder="cnn", aux_dim=AUX_DIM, hid=128, emb=16, pretrained=False):
+    def __init__(self, encoder="cnn", aux_dim=AUX_DIM, hid=128, emb=16, pretrained=False, aux_hid=32):
         super().__init__()
         self.encoder_name = encoder
         self.takes_embeddings = encoder == "dinov2"
@@ -103,13 +103,30 @@ class Anticipator(nn.Module):
         if getattr(self.enc, "imagenet", False):
             self.register_buffer("mean", torch.tensor(IMNET_MEAN).view(1, 3, 1, 1), persistent=False)
             self.register_buffer("std", torch.tensor(IMNET_STD).view(1, 3, 1, 1), persistent=False)
-        self.fuse = nn.Linear(self.enc.out_dim + aux_dim, hid)
+        # the aux numbers get their own small layer, and the heads see them directly as well as through the
+        # GRU: on synthetic data the miss head ignored a range signal it could only reach through the
+        # 96-number image features (anticip.md, "changes from 5.1")
+        self.aux_proj = nn.Sequential(nn.Linear(aux_dim, aux_hid), nn.SiLU())
+        # aux standardisation (per column, from the training frames; set_aux_stats). Saved with the weights,
+        # so live inference scales the same way. Without it the small range signal (std 0.14) trained too slowly.
+        self.register_buffer("aux_mean", torch.zeros(aux_dim))
+        self.register_buffer("aux_std", torch.ones(aux_dim))
+        self.fuse = nn.Linear(self.enc.out_dim + aux_hid, hid)
         self.gru = nn.GRU(hid, hid, batch_first=True)
-        self.zone_head = nn.Linear(hid, len(ZONES))
-        self.path_head = nn.Linear(hid, 2 * PATH_STEPS)
-        self.tti_head = nn.Linear(hid, 1)
-        self.miss_head = nn.Linear(hid, 1)
-        self.emb_head = nn.Linear(hid, emb)
+        head_in = hid + aux_hid
+        self.zone_head = nn.Linear(head_in, len(ZONES))
+        self.path_head = nn.Linear(head_in, 2 * PATH_STEPS)
+        self.tti_head = nn.Linear(head_in, 1)
+        self.miss_head = nn.Linear(head_in, 1)
+        self.emb_head = nn.Linear(head_in, emb)
+
+    @torch.no_grad()
+    def set_aux_stats(self, aux):
+        """aux [N, aux_dim] training frames -> per-column mean / std (constant columns keep std 1)"""
+        aux = aux.float()
+        self.aux_mean.copy_(aux.mean(0))
+        sd = aux.std(0)
+        self.aux_std.copy_(torch.where(sd > 1e-4, sd, torch.ones_like(sd)))
 
     def encode(self, x):
         """crops uint8 [N, 3, 96, 96] (or float 0..1), or embeddings [N, 384] -> [N, out_dim]"""
@@ -124,8 +141,10 @@ class Anticipator(nn.Module):
         """x: crops [B, T, 3, 96, 96] or embeddings [B, T, 384]; aux [B, T, aux_dim]"""
         B, T = x.shape[:2]
         z = self.encode(x.flatten(0, 1)).view(B, T, -1)
-        f = F.silu(self.fuse(torch.cat([z.float(), aux.float()], -1)))
+        a = self.aux_proj((aux.float() - self.aux_mean) / self.aux_std)
+        f = F.silu(self.fuse(torch.cat([z.float(), a], -1)))
         out, h = self.gru(f, h)
+        out = torch.cat([out, a], -1)
         return {"zone": self.zone_head(out), "path": self.path_head(out),
                 "tti": torch.sigmoid(self.tti_head(out)).squeeze(-1), "miss": self.miss_head(out).squeeze(-1),
                 "emb": torch.tanh(self.emb_head(out)), "h": h}

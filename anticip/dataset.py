@@ -24,6 +24,11 @@ except Exception:  # noqa: BLE001
 FIELDS = ("clip", "row", "t_ms", "aux", "zone", "tti", "miss", "mask", "swing", "attack", "path", "swing_id")
 
 
+def _fname(field):
+    # "aux" is a reserved device name on Windows (AUX): aux.npy would hang the write
+    return f"f_{field}.npy"
+
+
 def _key(session):
     h = hashlib.sha1()
     for name in ("labels.npz", "pose.npz", "hud.npz", "states.npz"):
@@ -75,6 +80,10 @@ def aux_features(pose, hud, rows, boxes):
             good = (okc & ok(k))[:, None]
             aux[:, col:col + 2] = np.where(good, (o[:, K[k], :2] - ch) / side[:, None], 0)
         aux[:, 9] = (okc & ok("tip")).astype(np.float32)
+        me = pose["me"][rows].astype(np.float64)
+        mch = me[:, K["chest"], :2]
+        okm = np.isfinite(mch).all(1) & (np.nan_to_num(me[:, K["chest"], 2]) >= 0.3) & okc
+        aux[:, 11:13] = np.where(okm[:, None], (ch - mch) / side[:, None], 0)
     if hud is not None:
         p = np.asarray(hud.get("opp_poise", np.full(len(hud["t_ms"]), np.nan)), np.float32)[rows]
         aux[:, 7] = np.nan_to_num(p, nan=0)
@@ -91,7 +100,7 @@ def build_session(session, rebuild=False, post=print):
         raise FileNotFoundError(f"{lab_p}: run python -m anticip.labeller {session} first")
     out_dir = CACHE / f"{session.name}_{_key(session)}"
     if (out_dir / "done").exists() and not rebuild:
-        d = {f: np.load(out_dir / f"{f}.npy") for f in FIELDS}
+        d = {f: np.load(out_dir / _fname(f)) for f in FIELDS}
         d["frames"] = np.load(out_dir / "frames.npy", mmap_mode="r")
         d["session"] = session.name
         return d
@@ -139,7 +148,7 @@ def build_session(session, rebuild=False, post=print):
          "attack": lab["attack"][rows], "swing_id": swing_id[rows],
          "path": lab["path"][rows].reshape(len(rows), PATH_STEPS * 2).astype(np.float32)}
     for k, v in d.items():
-        np.save(out_dir / f"{k}.npy", v)
+        np.save(out_dir / _fname(k), v)
     (out_dir / "done").write_text(json.dumps({"frames": int(f), "clips": len(clips)}))
     post(f"  cached {session.name}: {f} frames in {len(clips)} clips -> {out_dir}")
     del frames

@@ -112,7 +112,13 @@ def make_session(folder, n_swings, seed):
         a, b, c = sw["pull0"], sw["arc0"], sw["contact"]
         pull_pt = np.array(PULL[z], float) + rng.normal(0, 18, 2)
         tgt = np.array(TARGETS[z], float) + rng.normal(0, 10, 2)
-        if sw["outcome"] in ("miss", "dodge"):                         # stops short / goes wide
+        if sw["outcome"] == "miss":                                    # out of range: they swing from too far away
+            back = rng.uniform(140, 200)
+            ramp = np.clip((np.arange(n) - (a - 12)) / 8, 0, 1) * np.clip(((c + 20) - np.arange(n)) / 8, 0, 1)
+            drift[:, 0] += back * ramp                                 # swings never overlap, so this only
+            opp[:, :, 0] += (back * ramp)[:, None]                     # moves the opponent around this one
+            tgt = tgt + np.array([back, rng.normal(0, 30)])
+        elif sw["outcome"] == "dodge":                                 # goes wide while you dash away
             tgt = tgt + np.array([rng.uniform(120, 200), rng.choice([-1, 1]) * rng.uniform(80, 160)])
         for j in range(a, min(n, c + 20)):
             if j < b:

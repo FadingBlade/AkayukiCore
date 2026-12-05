@@ -38,6 +38,7 @@ AUX_COLS = (
     "opp_stagger",             # 0/1, Prompt 4
     "pose_ok",                 # 1 = the pose model found the opponent this frame
     "hud_ok",                  # 1 = the HUD readers had a value this frame
+    "gap_dx", "gap_dy",        # opponent chest - YOUR chest, / crop side: range decides many misses
 )
 AUX_DIM = len(AUX_COLS)
 
