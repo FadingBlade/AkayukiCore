@@ -51,7 +51,8 @@ def load_states(session):
     vis_cols = [str(c) for c in z["vis_cols"]] if "vis_cols" in z.files else None
     meta_p = session / "meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
-    return {"t_ms": z["t_ms"].astype(np.int64), "vis": z["vis"].astype(np.float32), "vis_cols": vis_cols,
+    return {"t_ms": z["t_ms"].astype(np.int64), "t0_pc": float(z["t0_pc"]) if "t0_pc" in z.files else None,
+            "vis": z["vis"].astype(np.float32), "vis_cols": vis_cols,
             "keys": keys, "key_names": key_names, "meta": meta,
             "ev_t_ms": z["ev_t_ms"] if "ev_t_ms" in z.files else np.zeros(0, np.int32),
             "ev_kind": z["ev_kind"] if "ev_kind" in z.files else np.zeros(0, "<U16")}
@@ -125,21 +126,96 @@ def load_hud(session, st=None):
     return hud
 
 
-def hud_from_prompt4(session):
-    """ADAPTER STUB (Prompt 4). Writes <session>/hud.npz in the layout above.
+def find_video(session, t0_pc, video_dir=None):
+    """the coach's session video (.mp4 / .mkv) whose .times.npy (same perf_counter clock as states.npz t0_pc) covers t0_pc"""
+    import akayuki_paths as P
+    vdir = pathlib.Path(video_dir or P.VIDEO)
+    best = None
+    for tp in sorted(vdir.glob("*.times.npy")):
+        t = np.load(tp, mmap_mode="r")
+        if len(t) and float(t[0]) - 2 <= t0_pc <= float(t[-1]):
+            stem = tp.name[:-len(".times.npy")]
+            for ext in (".mp4", ".mkv"):
+                vid = tp.with_name(stem + ext)
+                if vid.exists() and (best is None or float(t[0]) > best[0]):
+                    best = (float(t[0]), vid)
+    return None if best is None else best[1]
 
-    What it has to do once Prompt 4's hud.py is merged:
-      1. for each states row, read the blood bar, both poise bars and both stagger flags from the
-         video frame at that time (same frame pick as pose_from_fighter_model)
-      2. events: the blood reader's bleed_start (start of a drain; a faster drain = a second wound),
-         and the death screen split into killed_outright (bar still high) / bled_out (bar empty)
-      3. save the arrays + ev_t_ms / ev_kind; clash may be left out (states.npz has it)
-    """
-    raise WaitingFor("Prompt 4", "the HUD readers (hud.py: blood, poise, stagger, wound events)",
-                     "Merge the Prompt 4 branch, then fill in this adapter with its reader calls.")
+
+def hud_from_prompt4(session, video=None, post=print, max_gap_s=0.1, save_next_to_video=True):
+    """Prompt 4's HUD readers (tools/hud.py) over the session video -> <session>/hud.npz (layout above).
+
+    Uses <video>.hud.npz / .hud_events.json when hud.py has already read the video (hud.py read <video>),
+    else runs hud.read_video once (which saves them). Each states row takes the HUD row nearest in time
+    (within max_gap_s, else NaN); events keep their own times (t_abs, the recorder's perf_counter clock)."""
+    try:
+        import hud as H                                  # tools/hud.py (Prompt 4)
+    except ImportError:
+        raise WaitingFor("Prompt 4", "tools/hud.py", "Merge the Prompt 4 branch (claude/prompt4-hud-63f669).") from None
+    session = pathlib.Path(session)
+    st = load_states(session)
+    if st["t0_pc"] is None:
+        raise ValueError(f"{session}: states.npz has no t0_pc, can't line it up with a video")
+    video = pathlib.Path(video) if video else find_video(session, st["t0_pc"])
+    if video is None:
+        raise FileNotFoundError(f"{session}: no data/video/*.mp4 whose .times.npy covers this session "
+                                f"(give it with --video)")
+    rows_p = video.with_name(video.stem + ".hud.npz")
+    ev_p = video.with_name(video.stem + ".hud_events.json")
+    if rows_p.exists() and ev_p.exists():
+        rows = np.load(rows_p)["rows"]
+        events = json.loads(ev_p.read_text(encoding="utf-8"))["events"]
+        post(f"  {session.name}: HUD read from {rows_p.name}")
+    else:
+        post(f"  {session.name}: reading the HUD of {video.name} (every frame, once)")
+        res = H.read_video(video, post=post, save=save_next_to_video)
+        rows, events = res["rows"], res["events"]
+    if not len(rows):
+        raise RuntimeError(f"{video.name}: hud.py returned no rows (mirrored or not game footage?)")
+    times = H.video_times(video)
+    hud_abs = float(times[0]) + rows["t"]                 # rows["t"] = s since the video's first frame
+    st_abs = st["t0_pc"] + st["t_ms"] / 1000.0
+    j = np.clip(np.searchsorted(hud_abs, st_abs), 1, len(hud_abs) - 1)
+    j = np.where(np.abs(hud_abs[j - 1] - st_abs) <= np.abs(hud_abs[j] - st_abs), j - 1, j)
+    ok = (np.abs(hud_abs[j] - st_abs) <= max_gap_s) & (rows["game"][j] > 0)
+    r = rows[j]
+    f = lambda v, bad: np.where(ok & (v != bad) & np.isfinite(v.astype(np.float64)), v, np.nan).astype(np.float32)
+    blood = f(r["blood"].astype(np.float32), -1) / 20.0
+    ev = [(int(round((e["t_abs"] - st["t0_pc"]) * 1000)), e["kind"]) for e in events
+          if e.get("kind") in ("bleed_start", "killed_outright", "bled_out") and e.get("side", "taken") == "taken"
+          and "t_abs" in e]
+    n = len(st["t_ms"])
+    ev = [e for e in ev if -1000 <= e[0] <= int(st["t_ms"][-1]) + 1000]
+    save_npz(session / "hud.npz", t_ms=st["t_ms"].astype(np.int32), blood=blood,
+             own_poise=f(r["poise"], np.nan), opp_poise=f(r["poise_opp"], np.nan),
+             own_stagger=np.where(ok, r["staggered"], 0).astype(np.uint8),
+             opp_stagger=np.where(ok, r["opp_staggered"], 0).astype(np.uint8),
+             ev_t_ms=np.array([e[0] for e in ev], np.int32), ev_kind=np.array([e[1] for e in ev], "<U16"),
+             video=np.array(video.name))
+    post(f"  {session.name}: hud.npz, {int(ok.sum())}/{n} rows read, events "
+         f"{ {k: sum(e[1] == k for e in ev) for k in ('bleed_start', 'killed_outright', 'bled_out')} }")
+    return session / "hud.npz"
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="write the Prompt 4 HUD file (hud.npz) for recorder-v2 sessions")
+    ap.add_argument("what", choices=["hud"])
+    ap.add_argument("sessions", nargs="+")
+    ap.add_argument("--video", help="the session video (default: found by its .times.npy)")
+    ap.add_argument("--no-save", action="store_true", help="don't leave hud.py's .hud.npz / .hud_events.json next to the video")
+    a = ap.parse_args(argv)
+    for s in a.sessions:
+        hud_from_prompt4(s, a.video, save_next_to_video=not a.no_save)
 
 
 def save_npz(_file, **arrays):
     _file = pathlib.Path(_file)
     _file.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(_file, **arrays)
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    _sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+    main()

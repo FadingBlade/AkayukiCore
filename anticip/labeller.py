@@ -45,6 +45,7 @@ CFG = {
     "horizon_s": 1.0,             # time to contact is only labelled within this horizon
     "contact_snap_s": 0.05,       # an event is put on the nearest reading if within this
     "pose_conf": 0.3,             # keypoints below this confidence count as missing
+    "link_s": 120.0,              # a bled_out death is put down to the last bleed start this recent
 }
 
 
@@ -115,11 +116,17 @@ def _seg_dist(p, a, b):
 
 def zone_of_point(me, p, allowed=None, conf=0.3):
     """Zone of your fighter (keypoints me [7, 3], pixels) nearest the point p (the opponent's tip).
-    Zones as segments: head (point), torso chest-hips, arms chest-hand, legs below the hips.
     allowed: zone ids to choose from (killed_outright -> head / torso). -> zone id, or -1"""
+    m = zone_margins(me, p, allowed, conf)
+    return min(m, key=m.get) if m else -1
+
+
+def zone_margins(me, p, allowed=None, conf=0.3):
+    """{zone id: distance from p to that zone minus its radius, pixels} (<= 0 = p touches it). Zones as
+    segments: head (point), torso chest-hips, arms chest-hand, legs below the hips."""
     ok = np.isfinite(me[:, :2]).all(1) & (np.nan_to_num(me[:, 2], nan=0) >= conf)
     if not (ok[K["chest"]] and ok[K["hips"]]) or not np.isfinite(p).all():
-        return -1
+        return {}
     xy = me[:, :2]
     ch, hp = xy[K["chest"]], xy[K["hips"]]
     u = max(float(np.linalg.norm(hp - ch)), 1.0)            # torso length: the body scale
@@ -132,7 +139,7 @@ def zone_of_point(me, p, allowed=None, conf=0.3):
             cand[z] = _seg_dist(p, ch, xy[K[k]]) - 0.12 * u
     if allowed is not None:
         cand = {z: d for z, d in cand.items() if z in allowed}
-    return min(cand, key=cand.get) if cand else -1
+    return cand
 
 
 # ----------------------------------------------------------------------------- swings
@@ -227,6 +234,29 @@ def tip_path(t_ms, opp, crop_side_px, steps=PATH_STEPS, horizon_ms=PATH_MS, conf
     return out
 
 
+def clash_zone(me, p0, p1, allowed=None, conf=0.3):
+    """Zone a clashed swing was heading for. The blades meet before the tip reaches you, so the tip at the
+    clash (p1) is not on your body: follow the ray from the tip at swing start (p0) through p1, take the
+    point on it nearest your body midline, and its zone. (Ported from the cloud thread's labeller, PR #1.)"""
+    m1 = zone_margins(me, p1, allowed, conf)
+    if not m1:
+        return -1
+    if min(m1.values()) <= 0 or not np.isfinite(p0).all():   # the tip already touches you: that zone
+        return min(m1, key=m1.get)
+    d = p1 - p0
+    L = float(np.linalg.norm(d))
+    if L < 1e-6:
+        return zone_of_point(me, p1, allowed, conf)
+    ch = me[K["chest"], :2]
+    reach = 1.5 * float(np.linalg.norm(p1 - ch)) if np.isfinite(ch).all() else 2 * L
+    ks = np.linspace(0, max(reach, 1.0), 64)
+    pts = p1[None] + ks[:, None] * (d / L)[None]
+    dist = body_distance(np.repeat(me[None], len(pts), 0), pts)
+    if not np.isfinite(dist).any():
+        return zone_of_point(me, p1, allowed, conf)
+    return zone_of_point(me, pts[int(np.nanargmin(dist))], allowed, conf)
+
+
 # ----------------------------------------------------------------------------- one session
 def _snap(t_ms, ev_t, snap_ms):
     j = np.clip(np.searchsorted(t_ms, ev_t), 1, len(t_ms) - 1)
@@ -273,10 +303,16 @@ def label_session(st, pose, hud, cfg=CFG):
             z = -1
             if pose is not None:
                 allowed = LETHAL_ZONES if kind == "killed_outright" else None
+                tips = pose["opp"][:, K["tip"], :2]
+                okt = np.flatnonzero(np.isfinite(tips[s:c + 1]).all(1))
+                p0 = tips[s + okt[0]] if len(okt) else np.full(2, np.nan)
                 for dj in (0, -1, 1, -2, 2):                # nearest reading with your pose + their tip
                     j = c + dj
                     if 0 <= j < n:
-                        z = zone_of_point(pose["me"][j], pose["opp"][j, K["tip"], :2], allowed, cfg["pose_conf"])
+                        if kind == "clash":
+                            z = clash_zone(pose["me"][j], p0, tips[j], allowed, cfg["pose_conf"])
+                        else:
+                            z = zone_of_point(pose["me"][j], tips[j], allowed, cfg["pose_conf"])
                         if z >= 0:
                             break
             zone[s:min(c + 1, e)] = z
@@ -288,12 +324,32 @@ def label_session(st, pose, hud, cfg=CFG):
             rec.update(contact=None, outcome="miss" if miss[s] else "masked",
                        why=None if miss[s] else ("dash" if dashed[s:end].any() else "bled_out / unknown"))
         swings.append(rec)
+    # deaths, for the session report (Prompt 7: "how I died"). killed_outright: the swing that did it.
+    # bled_out: put down to the last bleed start before it (within link_s), i.e. the cut you bled from.
+    deaths = []
+    for t_ev, k in zip(ev_t, ev_k):
+        if k not in ("killed_outright", "bled_out"):
+            continue
+        d = {"kind": str(k), "t_ms": int(t_ev), "swing": None, "cause_t_ms": None}
+        if k == "killed_outright":
+            src = [i for i, r in enumerate(swings) if r.get("contact") == k and abs(r["contact_t_ms"] - t_ev) <= 100]
+        else:
+            src = [i for i, r in enumerate(swings) if r.get("contact") == "bleed_start"
+                   and 0 <= t_ev - r["contact_t_ms"] <= cfg["link_s"] * 1000]
+            if not src:                                     # a bleed start outside any labelled swing
+                bs = ev_t[(ev_k == "bleed_start") & (ev_t <= t_ev) & (ev_t >= t_ev - cfg["link_s"] * 1000)]
+                d["cause_t_ms"] = int(bs[-1]) if len(bs) else None
+        if src:
+            d["swing"] = src[-1]
+            d["cause_t_ms"] = swings[src[-1]]["contact_t_ms"]
+            d["zone"] = swings[src[-1]].get("zone")
+        deaths.append(d)
     path = tip_path(t_ms, pose["opp"], CLIP_WIN * H, conf=cfg["pose_conf"]) if pose is not None \
         else np.full((n, PATH_STEPS, 2), np.nan, np.float32)
     attack = swing & mask & ~miss & np.isfinite(tti)
     return {"t_ms": t_ms.astype(np.int32), "swing": swing, "zone": zone, "tti_s": tti.astype(np.float32),
             "miss": miss, "mask": mask, "attack": attack, "dashed": dashed, "contact": contact,
-            "contact_kind": kind_at, "path": path, "swings": swings, "labeller": LABELLER_VERSION}
+            "contact_kind": kind_at, "path": path, "swings": swings, "deaths": deaths, "labeller": LABELLER_VERSION}
 
 
 def summary(lab):
@@ -305,6 +361,7 @@ def summary(lab):
     zs = [r.get("zone") for r in sw if r["outcome"] == "contact"]
     out["zones"] = {z: zs.count(z) for z in ZONES[1:] if zs.count(z)}
     out["zone_unknown"] = zs.count(None)
+    out["deaths"] = {k: sum(d["kind"] == k for d in lab.get("deaths", [])) for k in ("killed_outright", "bled_out")}
     return out
 
 
@@ -313,7 +370,8 @@ def save_labels(session, lab):
     arrays = {k: v for k, v in lab.items() if isinstance(v, np.ndarray)}
     I.save_npz(session / "labels.npz", labeller=np.int32(lab["labeller"]), **arrays)
     (session / "swings.json").write_text(json.dumps({"labeller": lab["labeller"], "summary": summary(lab),
-                                                     "swings": lab["swings"]}, indent=1), encoding="utf-8")
+                                                     "swings": lab["swings"], "deaths": lab.get("deaths", [])},
+                                                    indent=1), encoding="utf-8")
 
 
 def label_folder(session, cfg=CFG, need_pose=True):

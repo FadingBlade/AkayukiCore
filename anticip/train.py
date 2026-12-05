@@ -42,9 +42,9 @@ CRITERIA = {"zone_acc": (">=", 0.90), "tti_median_err_ms": ("<=", 40.0), "miss_r
 
 
 # ----------------------------------------------------------------------------- data
-def find_sessions(synth):
+def find_sessions(synth, synth_dir=SYNTH_DIR):
     if synth:
-        root = SYNTH_DIR
+        root = pathlib.Path(synth_dir)
         train = sorted(p for p in root.glob("synth_*") if (p / "states.npz").exists())
         held = [root / "heldout_synth"]
     else:
@@ -165,7 +165,7 @@ def losses(out, tg, zone_w, miss_pw):
     lm = F.binary_cross_entropy_with_logits(out["miss"].float()[m], tg["miss"][m], pos_weight=miss_pw) if m.any() else lz * 0
     p = tg["path_ok"]
     lp = F.huber_loss(out["path"].float()[p], tg["path"][p], delta=0.1) if p.any() else lz * 0
-    return lz + lt + 0.5 * lm + lp, {"zone": float(lz), "tti": float(lt), "miss": float(lm), "path": float(lp)}
+    return lz + lt + 0.5 * lm + lp, {k: float(v.detach()) for k, v in (("zone", lz), ("tti", lt), ("miss", lm), ("path", lp))}
 
 
 # ----------------------------------------------------------------------------- train / evaluate
@@ -271,6 +271,41 @@ def evaluate(net, g, d):
     ta = [p for im, p in verdict.values() if not im]
     pok = np.isfinite(np.asarray(d["path"])).all(1)
     perr = np.linalg.norm((path_p[pok] - np.asarray(d["path"])[pok]).reshape(-1, D.PATH_STEPS, 2), axis=-1)
+    # straight-line baseline for the tip path (test 18): tip now + its last velocity x 150 ms
+    aux_np, t_np, clip = np.asarray(d["aux"]), np.asarray(d["t_ms"], np.float64), np.asarray(d["clip"])
+    prev = np.r_[False, (clip[1:] == clip[:-1]) & (aux_np[1:, 9] > 0) & (aux_np[:-1, 9] > 0)]
+    cv = pok & prev
+    i = np.flatnonzero(cv)
+    cv_err = None
+    if len(i):
+        v = (aux_np[i, 3:5] - aux_np[i - 1, 3:5]) / np.maximum(t_np[i] - t_np[i - 1], 1)[:, None]
+        tgt = np.asarray(d["path"])[i].reshape(-1, D.PATH_STEPS, 2)[:, -1]
+        cv_err = float(np.linalg.norm(aux_np[i, 3:5] + v * 150 - tgt, axis=1).mean() * 96)
+        e_net = np.linalg.norm(path_p[i].reshape(-1, D.PATH_STEPS, 2)[:, -1] - tgt, axis=1) * 96
+        e_cv = np.linalg.norm(aux_np[i, 3:5] + v * 150 - tgt, axis=1) * 96
+        net_err_same = float(e_net.mean())
+        in_sw = np.asarray(d["swing"])[i]                   # idle frames flatter the straight line: split them out
+        sw_cmp = {"net_crop_px": round(float(e_net[in_sw].mean()), 2), "straight_line_crop_px":
+                  round(float(e_cv[in_sw].mean()), 2), "frames": int(in_sw.sum())} if in_sw.any() else None
+    # zone accuracy by time before contact, and the "tell": per contact swing, how long before contact the
+    # predicted zone became right and stayed right until contact (ported from PR #1's metrics)
+    by_ms = {}
+    for lo, hi in ((0, 50), (50, 100), (100, 200), (200, 400), (400, 1000)):
+        f = za & (tti * 1000 >= lo) & (tti * 1000 < hi)
+        by_ms[f"{lo}-{hi}"] = {"acc": float((zone_p[f] == zone[f]).mean()) if f.any() else None, "frames": int(f.sum())}
+    tells = []
+    for k in np.unique(sid[sw]):
+        f = np.flatnonzero(sw & (sid == k) & za)
+        if not len(f) or miss[f].any():
+            continue
+        ok = zone_p[f] == zone[f]
+        if not ok[-1]:
+            tells.append(0.0)                               # wrong right up to contact: no tell
+            continue
+        j = len(ok) - 1
+        while j > 0 and ok[j - 1]:
+            j -= 1
+        tells.append(float(tti[f[j]] * 1000))
     conf = np.zeros((len(ZONES), len(ZONES)), int)
     np.add.at(conf, (zone[za], zone_p[za]), 1)
     m = {"zone_acc": float((zone_p[za] == zone[za]).mean()) if za.any() else None,
@@ -280,6 +315,13 @@ def evaluate(net, g, d):
          "miss_recall": float(np.mean(np.array(tm) > 0.5)) if tm else None,
          "false_miss_rate": float(np.mean(np.array(ta) > 0.5)) if ta else None,
          "path_err_crop_px_150ms": float(perr[:, -1].mean() * 96) if len(perr) else None,
+         "path_vs_straight_line_150ms": None if cv_err is None else
+         {"net_crop_px": round(net_err_same, 2), "straight_line_crop_px": round(cv_err, 2), "frames": int(len(i)),
+          "swing_frames": sw_cmp},
+         "zone_acc_by_ms_before_contact": by_ms,
+         "tell_ms_median": float(np.median(tells)) if tells else None,
+         "tell_ms_p25_p75": [float(np.percentile(tells, 25)), float(np.percentile(tells, 75))] if tells else None,
+         "tell_none": int(sum(t == 0 for t in tells)),
          "counts": {"attack_frames": int(attack.sum()), "zone_frames": int(za.sum()), "swings_scored": len(verdict),
                     "miss_swings": len(tm), "contact_swings": len(ta)},
          "zone_confusion": {"rows_true_cols_pred": list(ZONES), "matrix": conf.tolist()}}
@@ -335,6 +377,8 @@ def rank_key(m):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--synth", action="store_true", help="make + label synthetic sessions and train on them")
+    ap.add_argument("--synth-dir", default=str(SYNTH_DIR), help="where the synthetic sessions live / are made")
+    ap.add_argument("--synth-swings", type=int, default=70, help="swings per synthetic session when making them")
     ap.add_argument("--train", nargs="*", help="session folders to train on (default: data/sessions v2)")
     ap.add_argument("--heldout", help="held-out session folder (default: data/heldout v2)")
     ap.add_argument("--encoder", choices=ENCODERS, default=None, help="default: the comparison's winner, else cnn")
@@ -354,10 +398,14 @@ def main(argv=None):
     post = lambda s: print(s, flush=True)
     if not torch.cuda.is_available():
         sys.exit("needs CUDA (.venv-lab)")
-    if a.synth and not (SYNTH_DIR / "heldout_synth" / "states.npz").exists():
+    out_dir = pathlib.Path(a.out)
+    if (out_dir / "model.pt").exists():                 # CLAUDE.md: never overwrite model files
+        sys.exit(f"{out_dir / 'model.pt'} exists: models are never overwritten. Pick a new --out "
+                 f"(e.g. {out_dir.name.rsplit('_v', 1)[0]}_v<k+1>).")
+    if a.synth and not (pathlib.Path(a.synth_dir) / "heldout_synth" / "states.npz").exists():
         from anticip import synth
-        synth.main([])
-    tr_s, ho_s = find_sessions(a.synth)
+        synth.main(["--out", a.synth_dir, "--swings", str(a.synth_swings)])
+    tr_s, ho_s = find_sessions(a.synth, a.synth_dir)
     if a.train:
         tr_s = [pathlib.Path(p) for p in a.train]
     if a.heldout:
@@ -368,7 +416,6 @@ def main(argv=None):
     post(f"train: {[s.name for s in tr_s]}  held-out: {[s.name for s in ho_s]}")
     d_tr, d_ho = load(tr_s, post), load(ho_s, post)
     dev = torch.device("cuda")
-    out_dir = pathlib.Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     metrics = {"synthetic": bool(a.synth),
                "note": ("SYNTHETIC flat drawings (anticip/synth.py): proves the pipeline runs end to end. "

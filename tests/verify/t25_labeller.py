@@ -1,4 +1,4 @@
-"""Test 24: the real labeller (anticip/labeller.py, Prompt 6 task 6a).
+"""Test 25: the real labeller (anticip/labeller.py, Prompt 6 task 6a).
 
 Part 1 is the gate: test 9c's checks, run on the real labeller instead of the design's copy.
 Part 2: contacts that follow the game (bleed_start, killed_outright, bled_out, clash), zones from
@@ -45,7 +45,8 @@ HZ = 30
 ME = np.array([[500, 300, 1], [500, 400, 1], [500, 520, 1], [430, 460, 1], [570, 460, 1],
                [np.nan, np.nan, 0], [np.nan, np.nan, 0]], np.float32)       # your fighter (pixels)
 TARGET = {"head": (505, 300), "torso": (505, 460), "left_arm": (440, 455), "right_arm": (565, 455),
-          "legs": (505, 640), "near_left_hand": (425, 462)}
+          "legs": (505, 640), "near_left_hand": (425, 462),
+          "halfway_to_legs": (732, 450)}        # a clash stops the blade here, on its way to your legs
 
 
 def session(n=90, swings=(), events=(), dash=()):
@@ -130,6 +131,15 @@ st, pose, hud = session(swings=[(30, 35, "left_arm")], events=[(35, "clash")])
 r = one(L.label_session(st, pose, hud))
 assert r["contact"] == "clash" and r["zone"] == "left_arm", r
 
+# H2: a clash stops the blade halfway: the zone is where it was heading (legs), not the zone nearest
+# the point where it stopped (your right arm, which is what a bleed start at that point would give)
+st, pose, hud = session(swings=[(30, 35, "halfway_to_legs")], events=[(35, "clash")])
+r = one(L.label_session(st, pose, hud))
+assert r["contact"] == "clash" and r["zone"] == "legs", r
+st, pose, hud = session(swings=[(30, 35, "halfway_to_legs")], events=[(35, "bleed_start")])
+r = one(L.label_session(st, pose, hud))
+assert r["zone"] == "right_arm", r
+
 # I: killed outright and a bleed start on the same reading -> killed outright wins
 st, pose, hud = session(swings=[(30, 35, "head")], events=[(35, "bleed_start"), (35, "killed_outright")])
 r = one(L.label_session(st, pose, hud))
@@ -146,6 +156,15 @@ lab = L.label_session(st, pose, hud)
 assert [r["outcome"] for r in lab["swings"]] == ["contact", "miss"], lab["swings"]
 p = lab["path"][31]
 assert np.isfinite(p).all() and p[-1, 0] < p[0, 0], "tip path: moves toward you (left) over 150 ms"
+# L: deaths: killed outright -> its swing; bled out -> the last bleed start (the cut you bled from)
+st, pose, hud = session(n=200, swings=[(30, 35, "left_arm"), (90, 95, "right_arm"), (150, 155, "head")],
+                        events=[(35, "bleed_start"), (95, "bleed_start"), (130, "bled_out"), (155, "killed_outright")])
+lab = L.label_session(st, pose, hud)
+d = {x["kind"]: x for x in lab["deaths"]}
+assert d["bled_out"]["swing"] == 1 and d["bled_out"]["zone"] == "right_arm", lab["deaths"]
+assert d["killed_outright"]["swing"] == 2 and d["killed_outright"]["zone"] == "head", lab["deaths"]
+assert L.summary(lab)["deaths"] == {"killed_outright": 1, "bled_out": 1}
+
 print("part 2 (bleed_start / killed_outright / bled_out / clash, zones, miss, dash) passed:",
       L.summary(lab))
-print("t24 labeller: PASS")
+print("t25 labeller: PASS")

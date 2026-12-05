@@ -9,7 +9,7 @@ for _d in (ROOT, ROOT / "tools"):
 
 import akayuki_paths as P  # noqa: E402
 
-LABELLER_VERSION = 1
+LABELLER_VERSION = 2              # 2: clash zone from the blade's direction, deaths linked to causes
 
 # threatened body zone (design 5.1; same order as studio/framecode.py ZONES, 0 = no attack)
 ZONES = ("none", "head", "torso", "left_arm", "right_arm", "legs")

@@ -1,0 +1,718 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC flat drawings (anticip/synth.py): proves the pipeline runs end to end. These numbers say nothing about the real game.",
+ "criteria_5_5": {
+  "zone_acc": ">= 0.9",
+  "tti_median_err_ms": "<= 40.0",
+  "miss_recall": ">= 0.6",
+  "false_miss_rate": "<= 0.1"
+ },
+ "data": {
+  "train_sessions": [
+   "synth_0",
+   "synth_1",
+   "synth_2"
+  ],
+  "heldout_sessions": [
+   "heldout_synth"
+  ],
+  "train_frames": 13110,
+  "heldout_frames": 4313,
+  "train_clips": 210,
+  "heldout_clips": 70
+ },
+ "config": {
+  "synth": true,
+  "synth_dir": "C:\\Users\\korpf\\Downloads\\Akayuki AI\\.claude\\worktrees\\prompt6-anticip-9a21fa\\debug\\anticip_synth",
+  "synth_swings": 70,
+  "train": null,
+  "heldout": null,
+  "encoder": null,
+  "compare": true,
+  "compare_steps": 800,
+  "steps": 1500,
+  "batch": 32,
+  "T": 24,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "pretrained": false,
+  "init": null,
+  "compile": false,
+  "seed": 0,
+  "out": "models/anticip_v0_synth_2"
+ },
+ "torch": "2.15.0+cu134",
+ "python": "3.15.2",
+ "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+ "pretrained_weights": false,
+ "dinov2_cache": {
+  "train_cache_hit": false
+ },
+ "encoder_comparison": {
+  "steps_each": 800,
+  "results": {
+   "cnn": {
+    "zone_acc": 0.8219461697722568,
+    "zone_acc_early_100ms": 0.7807807807807807,
+    "tti_median_err_ms": 38.773433685302734,
+    "tti_p90_err_ms": 78.72187805175781,
+    "miss_recall": 1.0,
+    "false_miss_rate": 0.0,
+    "path_err_crop_px_150ms": 14.46397876739502,
+    "path_vs_straight_line_150ms": {
+     "net_crop_px": 14.48,
+     "straight_line_crop_px": 15.09,
+     "frames": 4243
+    },
+    "zone_acc_by_ms_before_contact": {
+     "0-50": {
+      "acc": 0.8795180722891566,
+      "frames": 83
+     },
+     "50-100": {
+      "acc": 0.9552238805970149,
+      "frames": 67
+     },
+     "100-200": {
+      "acc": 0.9103448275862069,
+      "frames": 145
+     },
+     "200-400": {
+      "acc": 0.6808510638297872,
+      "frames": 188
+     },
+     "400-1000": {
+      "acc": null,
+      "frames": 0
+     }
+    },
+    "tell_ms_median": 265.0,
+    "tell_ms_p25_p75": [
+     202.5,
+     297.25
+    ],
+    "tell_none": 8,
+    "counts": {
+     "attack_frames": 483,
+     "zone_frames": 483,
+     "swings_scored": 66,
+     "miss_swings": 18,
+     "contact_swings": 48
+    },
+    "zone_confusion": {
+     "rows_true_cols_pred": [
+      "none",
+      "head",
+      "torso",
+      "left_arm",
+      "right_arm",
+      "legs"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       5,
+       119,
+       0,
+       17,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       60,
+       0,
+       0,
+       0
+      ],
+      [
+       8,
+       17,
+       0,
+       97,
+       0,
+       0
+      ],
+      [
+       10,
+       0,
+       2,
+       0,
+       52,
+       17
+      ],
+      [
+       7,
+       0,
+       0,
+       0,
+       0,
+       69
+      ]
+     ]
+    },
+    "pass": {
+     "zone_acc": false,
+     "tti_median_err_ms": true,
+     "miss_recall": true,
+     "false_miss_rate": true
+    },
+    "train": {
+     "steps": 800,
+     "batch": 32,
+     "T": 24,
+     "seconds": 17.3,
+     "step_ms_p50": 15.15,
+     "step_ms_p95": 15.56,
+     "compile": false
+    },
+    "encoder_latency": {
+     "p50_ms": 1.181,
+     "p95_ms": 1.209
+    },
+    "params": 218370,
+    "trainable_params": 218370
+   },
+   "resnet18": {
+    "zone_acc": 0.9316770186335404,
+    "zone_acc_early_100ms": 0.9069069069069069,
+    "tti_median_err_ms": 35.8046875,
+    "tti_p90_err_ms": 74.03282165527344,
+    "miss_recall": 1.0,
+    "false_miss_rate": 0.0,
+    "path_err_crop_px_150ms": 15.320228576660156,
+    "path_vs_straight_line_150ms": {
+     "net_crop_px": 15.39,
+     "straight_line_crop_px": 15.09,
+     "frames": 4243
+    },
+    "zone_acc_by_ms_before_contact": {
+     "0-50": {
+      "acc": 0.9879518072289156,
+      "frames": 83
+     },
+     "50-100": {
+      "acc": 0.9850746268656716,
+      "frames": 67
+     },
+     "100-200": {
+      "acc": 0.9724137931034482,
+      "frames": 145
+     },
+     "200-400": {
+      "acc": 0.8563829787234043,
+      "frames": 188
+     },
+     "400-1000": {
+      "acc": null,
+      "frames": 0
+     }
+    },
+    "tell_ms_median": 297.5,
+    "tell_ms_p25_p75": [
+     264.75,
+     329.25
+    ],
+    "tell_none": 1,
+    "counts": {
+     "attack_frames": 483,
+     "zone_frames": 483,
+     "swings_scored": 66,
+     "miss_swings": 18,
+     "contact_swings": 48
+    },
+    "zone_confusion": {
+     "rows_true_cols_pred": [
+      "none",
+      "head",
+      "torso",
+      "left_arm",
+      "right_arm",
+      "legs"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       129,
+       0,
+       11,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       62,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       8,
+       0,
+       111,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       74,
+       6
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       0,
+       74
+      ]
+     ]
+    },
+    "pass": {
+     "zone_acc": true,
+     "tti_median_err_ms": true,
+     "miss_recall": true,
+     "false_miss_rate": true
+    },
+    "train": {
+     "steps": 800,
+     "batch": 32,
+     "T": 24,
+     "seconds": 54.8,
+     "step_ms_p50": 62.45,
+     "step_ms_p95": 62.88,
+     "compile": false
+    },
+    "encoder_latency": {
+     "p50_ms": 2.748,
+     "p95_ms": 2.785
+    },
+    "params": 11352554,
+    "trainable_params": 11352554
+   },
+   "mobilenet": {
+    "zone_acc": 0.7908902691511387,
+    "zone_acc_early_100ms": 0.7567567567567568,
+    "tti_median_err_ms": 63.2812385559082,
+    "tti_p90_err_ms": 137.8984375,
+    "miss_recall": 1.0,
+    "false_miss_rate": 0.08333333333333333,
+    "path_err_crop_px_150ms": 13.554689407348633,
+    "path_vs_straight_line_150ms": {
+     "net_crop_px": 13.6,
+     "straight_line_crop_px": 15.09,
+     "frames": 4243
+    },
+    "zone_acc_by_ms_before_contact": {
+     "0-50": {
+      "acc": 0.7831325301204819,
+      "frames": 83
+     },
+     "50-100": {
+      "acc": 0.9701492537313433,
+      "frames": 67
+     },
+     "100-200": {
+      "acc": 0.8896551724137931,
+      "frames": 145
+     },
+     "200-400": {
+      "acc": 0.6542553191489362,
+      "frames": 188
+     },
+     "400-1000": {
+      "acc": null,
+      "frames": 0
+     }
+    },
+    "tell_ms_median": 232.0,
+    "tell_ms_p25_p75": [
+     0.0,
+     269.25
+    ],
+    "tell_none": 14,
+    "counts": {
+     "attack_frames": 483,
+     "zone_frames": 483,
+     "swings_scored": 66,
+     "miss_swings": 18,
+     "contact_swings": 48
+    },
+    "zone_confusion": {
+     "rows_true_cols_pred": [
+      "none",
+      "head",
+      "torso",
+      "left_arm",
+      "right_arm",
+      "legs"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       7,
+       105,
+       0,
+       29,
+       0,
+       0
+      ],
+      [
+       4,
+       0,
+       59,
+       0,
+       0,
+       0
+      ],
+      [
+       11,
+       27,
+       0,
+       84,
+       0,
+       0
+      ],
+      [
+       9,
+       0,
+       1,
+       0,
+       70,
+       1
+      ],
+      [
+       8,
+       0,
+       0,
+       0,
+       4,
+       64
+      ]
+     ]
+    },
+    "pass": {
+     "zone_acc": false,
+     "tti_median_err_ms": false,
+     "miss_recall": true,
+     "false_miss_rate": true
+    },
+    "train": {
+     "steps": 800,
+     "batch": 32,
+     "T": 24,
+     "seconds": 24.6,
+     "step_ms_p50": 22.86,
+     "step_ms_p95": 23.33,
+     "compile": false
+    },
+    "encoder_latency": {
+     "p50_ms": 5.362,
+     "p95_ms": 5.603
+    },
+    "params": 1111242,
+    "trainable_params": 1100754
+   },
+   "dinov2": {
+    "zone_acc": 0.7474120082815735,
+    "zone_acc_early_100ms": 0.7297297297297297,
+    "tti_median_err_ms": 45.328125,
+    "tti_p90_err_ms": 121.29374694824219,
+    "miss_recall": 1.0,
+    "false_miss_rate": 0.0,
+    "path_err_crop_px_150ms": 13.997547149658203,
+    "path_vs_straight_line_150ms": {
+     "net_crop_px": 14.09,
+     "straight_line_crop_px": 15.09,
+     "frames": 4243
+    },
+    "zone_acc_by_ms_before_contact": {
+     "0-50": {
+      "acc": 0.6987951807228916,
+      "frames": 83
+     },
+     "50-100": {
+      "acc": 0.8955223880597015,
+      "frames": 67
+     },
+     "100-200": {
+      "acc": 0.903448275862069,
+      "frames": 145
+     },
+     "200-400": {
+      "acc": 0.5957446808510638,
+      "frames": 188
+     },
+     "400-1000": {
+      "acc": null,
+      "frames": 0
+     }
+    },
+    "tell_ms_median": 216.0,
+    "tell_ms_p25_p75": [
+     0.0,
+     297.25
+    ],
+    "tell_none": 19,
+    "counts": {
+     "attack_frames": 483,
+     "zone_frames": 483,
+     "swings_scored": 66,
+     "miss_swings": 18,
+     "contact_swings": 48
+    },
+    "zone_confusion": {
+     "rows_true_cols_pred": [
+      "none",
+      "head",
+      "torso",
+      "left_arm",
+      "right_arm",
+      "legs"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       7,
+       95,
+       0,
+       39,
+       0,
+       0
+      ],
+      [
+       4,
+       0,
+       59,
+       0,
+       0,
+       0
+      ],
+      [
+       15,
+       10,
+       1,
+       96,
+       0,
+       0
+      ],
+      [
+       12,
+       0,
+       0,
+       0,
+       40,
+       29
+      ],
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       71
+      ]
+     ]
+    },
+    "pass": {
+     "zone_acc": false,
+     "tti_median_err_ms": false,
+     "miss_recall": true,
+     "false_miss_rate": true
+    },
+    "train": {
+     "steps": 800,
+     "batch": 32,
+     "T": 24,
+     "seconds": 5.2,
+     "step_ms_p50": 5.45,
+     "step_ms_p95": 8.23,
+     "compile": false
+    },
+    "encoder_latency": {
+     "p50_ms": 0.804,
+     "p95_ms": 0.853,
+     "dinov2_vit_p50_ms": 3.399,
+     "dinov2_vit_p95_ms": 3.791
+    },
+    "params": 160522,
+    "trainable_params": 160522
+   }
+  },
+  "winner": "resnet18",
+  "rule": "highest held-out zone accuracy, then lowest TTI median error; check latency on the bench before keeping a bigger encoder"
+ },
+ "encoder": "resnet18",
+ "heldout": {
+  "zone_acc": 0.9337474120082816,
+  "zone_acc_early_100ms": 0.9129129129129129,
+  "tti_median_err_ms": 25.589845657348633,
+  "tti_p90_err_ms": 65.36874389648438,
+  "miss_recall": 1.0,
+  "false_miss_rate": 0.0,
+  "path_err_crop_px_150ms": 13.529991149902344,
+  "path_vs_straight_line_150ms": {
+   "net_crop_px": 13.58,
+   "straight_line_crop_px": 15.09,
+   "frames": 4243,
+   "swing_frames": {
+    "net_crop_px": 21.63,
+    "straight_line_crop_px": 59.36,
+    "frames": 701
+   }
+  },
+  "zone_acc_by_ms_before_contact": {
+   "0-50": {
+    "acc": 0.9759036144578314,
+    "frames": 83
+   },
+   "50-100": {
+    "acc": 0.9850746268656716,
+    "frames": 67
+   },
+   "100-200": {
+    "acc": 0.9655172413793104,
+    "frames": 145
+   },
+   "200-400": {
+    "acc": 0.8723404255319149,
+    "frames": 188
+   },
+   "400-1000": {
+    "acc": null,
+    "frames": 0
+   }
+  },
+  "tell_ms_median": 298.5,
+  "tell_ms_p25_p75": [
+   268.0,
+   330.0
+  ],
+  "tell_none": 2,
+  "counts": {
+   "attack_frames": 483,
+   "zone_frames": 483,
+   "swings_scored": 66,
+   "miss_swings": 18,
+   "contact_swings": 48
+  },
+  "zone_confusion": {
+   "rows_true_cols_pred": [
+    "none",
+    "head",
+    "torso",
+    "left_arm",
+    "right_arm",
+    "legs"
+   ],
+   "matrix": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     134,
+     0,
+     7,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     62,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     11,
+     0,
+     109,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     72,
+     7
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     74
+    ]
+   ]
+  },
+  "pass": {
+   "zone_acc": true,
+   "tti_median_err_ms": true,
+   "miss_recall": true,
+   "false_miss_rate": true
+  },
+  "train": {
+   "steps": 1500,
+   "batch": 32,
+   "T": 24,
+   "seconds": 102.9,
+   "step_ms_p50": 62.42,
+   "step_ms_p95": 64.11,
+   "compile": false
+  },
+  "encoder_latency": {
+   "p50_ms": 2.754,
+   "p95_ms": 2.815
+  },
+  "params": 11352554,
+  "trainable_params": 11352554,
+  "note_rescored": "path_vs_straight_line_150ms.swing_frames added by re-scoring the saved model (same outputs)"
+ },
+ "passes_5_5": true
+}
