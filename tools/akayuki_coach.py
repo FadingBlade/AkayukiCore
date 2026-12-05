@@ -1091,7 +1091,7 @@ def judge_advice(log, now):
 
 # ------------------------------------------------------------------- session
 class Session:
-    def __init__(self, monitor=1, epochs=12, advice_every=10.0, auto_marks=True, laptop=False):
+    def __init__(self, monitor=1, epochs=8, advice_every=10.0, auto_marks=True, laptop=False):
         self.monitor, self.epochs, self.advice_every = monitor, epochs, advice_every
         # laptop mode: frozen ONNX models on DirectML, lighter reading, no training; sessions
         # go to outbox/ to be sent back and trained on the desktop
@@ -1359,7 +1359,9 @@ class Session:
             torch.backends.cudnn.benchmark = True
         last = (0.0, 0.0, 0.0)
         best = None
+        self.epoch_log = []                   # per epoch: seconds, losses (tools/akayuki_epochs.py)
         for ep in range(self.epochs):
+            t_ep = time.perf_counter()
             net.train()
             perm = torch.randperm(n, device=dev)
             sums = torch.zeros(3, device=dev)
@@ -1391,6 +1393,10 @@ class Session:
                 cnt += 1
             last = tuple((sums / max(cnt, 1)).tolist())
             v = val_loss()
+            self.epoch_log.append({"epoch": ep + 1, "seconds": time.perf_counter() - t_ep,
+                                   "train": last[0] + 5 * last[1] + 2 * last[2],
+                                   "val": None if v is None else v[0],
+                                   "val_parts": None if v is None else v[1:]})
             if v is not None and (best is None or v[0] < best[0]):
                 best = (v[0], ep, {k: t.detach().clone() for k, t in net.state_dict().items()}, v)
             if (ep + 1) % 3 == 0 or ep == self.epochs - 1:
@@ -2924,7 +2930,7 @@ def main():
     ap.add_argument("--minutes", type=float, default=0,
                     help="auto-stop after N minutes (default: until you stop it)")
     ap.add_argument("--monitor", type=int, default=1, help="monitor number (1 = primary)")
-    ap.add_argument("--epochs", type=int, default=12, help="training epochs after each session")
+    ap.add_argument("--epochs", type=int, default=8, help="training epochs after each session (epoch sweep 5 Dec: best held-out at 6)")
     ap.add_argument("--advice-every", type=float, default=10.0, help="seconds between live tips")
     ap.add_argument("--no-train", action="store_true", help="record only, skip training")
     ap.add_argument("--train-only", action="store_true",

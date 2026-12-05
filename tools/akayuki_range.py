@@ -23,6 +23,7 @@ import math
 import pathlib
 import random
 import sys
+import time
 
 import numpy as np
 
@@ -272,7 +273,9 @@ def evaluate(net, val, cache, dev):
             "n": len(y)}
 
 
-def train(epochs=60, post=print, path=None):
+def train(epochs=60, post=print, path=None, eval_every=5, log=None):
+    """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
+    that gets one dict per epoch (seconds, held-out scores) for tools/akayuki_epochs.py"""
     path = pathlib.Path(path) if path else NET_PATH
     samples = _all_samples()
     if len(samples) < 200:
@@ -290,6 +293,7 @@ def train(epochs=60, post=print, path=None):
     post(f"Training RangeNet on {len(tr)} swords, checking on {len(val)} in BladeNet's held-out frames, on {dev}")
     best, best_state, last = -9.0, None, None
     for ep in range(epochs):
+        t_ep = time.perf_counter()
         net.train()
         random.shuffle(tr)
         for k in range(0, len(tr), 64):
@@ -299,7 +303,9 @@ def train(epochs=60, post=print, path=None):
             loss.backward()
             opt.step()
             sched.step()
-        if (ep + 1) % 5 == 0 or ep == epochs - 1:
+        t_train = time.perf_counter() - t_ep
+        m = None
+        if (ep + 1) % eval_every == 0 or ep == epochs - 1:
             m = evaluate(net, val, cache, dev)
             post(f"  epoch {ep + 1}/{epochs}  held-out: rank corr {m['rank_corr']:+.2f}, mean |diff| {m['mae']:.3f}, "
                  f"same near/mid/far {m['same_class'] * 100:.0f}%")
@@ -307,6 +313,10 @@ def train(epochs=60, post=print, path=None):
                 best = m["rank_corr"]
                 best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
                 last = m
+        if log is not None:
+            log.append({"epoch": ep + 1, "seconds": t_train,
+                        "score": None if m is None else m["rank_corr"],
+                        "mae": None if m is None else m["mae"]})
     torch.save({"state": best_state, "held_out": last, "n_train": len(tr), "crop": CROP, "size": SIZE}, path)
     post(f"Saved {path.name}: held-out rank corr {last['rank_corr']:+.2f}, same near/mid/far "
          f"{last['same_class'] * 100:.0f}% (vs the depth teacher, {last['n']} swords).")

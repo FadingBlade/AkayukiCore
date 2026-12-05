@@ -252,8 +252,24 @@ def report(p, lab, mask, pl=None, tl=None, has=None, pp=None, ps=None, aux=None,
                   f"screen-widths/s (actual average {float(aux[m, 4].mean()) * SPEED_SCALE:.2f}).")
 
 
-def train(args):
-    (ptr, ctr, ltr, wtr, atr, htr, ftr), (pva, cva, lva, _, ava, hva, fva), n_h, n_a, n_old = \
+def agent_loss(out, lab, w, ax, hm, pw):
+    """per-moment loss -> mean; the same terms for training and the held-out check"""
+    l_keys = F.binary_cross_entropy_with_logits(out[:, :K], lab, pos_weight=pw,
+                                                reduction="none").mean(1)
+    l_look = F.smooth_l1_loss(out[:, K:K + 2], ax[:, 0:2], reduction="none").mean(1)
+    l_pos = F.smooth_l1_loss(torch.sigmoid(out[:, K + 2:K + 4]), ax[:, 2:4], reduction="none").mean(1)
+    l_spd = F.smooth_l1_loss(torch.sigmoid(out[:, K + 4]), ax[:, 4], reduction="none")
+    l_dot = (3.0 * l_look + 10.0 * l_pos + 10.0 * l_spd) * hm
+    return ((l_keys + l_dot) * w).mean()
+
+
+PATIENCE = 6            # stop after this many epochs without a better held-out loss (0 = never)
+
+
+def train(args, log=None):
+    """log: a list that gets one dict per epoch (seconds, train and held-out loss) for the epoch
+    sweep (tools/akayuki_epochs.py). The epoch with the best held-out loss is the one saved."""
+    (ptr, ctr, ltr, wtr, atr, htr, ftr), (pva, cva, lva, wva, ava, hva, fva), n_h, n_a, n_old = \
         load_data()
     if ptr is None or len(ctr) < 300:
         print("Not enough recorded data yet. Play a few coach sessions first "
@@ -279,7 +295,26 @@ def train(args):
     ax_t, hm_t = torch.from_numpy(atr).to(dev), torch.from_numpy(htr).to(dev)
     fp16 = dev == "cuda"                                   # FP16 maths + loss scaling on the GPU
     scaler = torch.amp.GradScaler("cuda", enabled=fp16)
+    has_val = pva is not None and len(cva) >= 50
+    if has_val:
+        v_t = tuple(torch.from_numpy(z).to(dev) for z in (lva, wva, ava, hva))
+
+    @torch.no_grad()
+    def val_loss():
+        net.eval()
+        tot_v = 0.0
+        for s in range(0, len(cva), 256):
+            idx = np.arange(s, min(s + 256, len(cva)))
+            ti = torch.from_numpy(idx).to(dev)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=fp16):
+                out = net(*_batch(pva, cva, fva, idx, dev))
+            tot_v += float(agent_loss(out.float(), *(z[ti] for z in v_t), pw)) * len(idx)
+        return tot_v / len(cva)
+
+    patience = getattr(args, "patience", PATIENCE)
+    best, since = None, 0
     for ep in range(args.epochs):
+        t_ep = time.perf_counter()
         net.train()
         perm = np.random.permutation(n)
         tot, cnt = 0.0, 0
@@ -291,24 +326,31 @@ def train(args):
             ti = torch.from_numpy(idx).to(dev)
             with torch.autocast("cuda", dtype=torch.float16, enabled=fp16):
                 out = net(x, d)
-            out = out.float()
-            l_keys = F.binary_cross_entropy_with_logits(out[:, :K], lab_t[ti], pos_weight=pw,
-                                                        reduction="none").mean(1)
-            a_ = ax_t[ti]
-            l_look = F.smooth_l1_loss(out[:, K:K + 2], a_[:, 0:2], reduction="none").mean(1)
-            l_pos = F.smooth_l1_loss(torch.sigmoid(out[:, K + 2:K + 4]), a_[:, 2:4],
-                                     reduction="none").mean(1)
-            l_spd = F.smooth_l1_loss(torch.sigmoid(out[:, K + 4]), a_[:, 4], reduction="none")
-            l_dot = (3.0 * l_look + 10.0 * l_pos + 10.0 * l_spd) * hm_t[ti]
-            loss = ((l_keys + l_dot) * w_t[ti]).mean()
+            loss = agent_loss(out.float(), lab_t[ti], w_t[ti], ax_t[ti], hm_t[ti], pw)
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.step(opt)
             scaler.update()
             tot += loss.item()
             cnt += 1
+        v = val_loss() if has_val else None
+        if log is not None:
+            log.append({"epoch": ep + 1, "seconds": time.perf_counter() - t_ep,
+                        "train": tot / max(cnt, 1), "val": v})
+        if v is not None and (best is None or v < best[0]):
+            best = (v, ep, {k: t.detach().clone() for k, t in net.state_dict().items()})
+            since = 0
+        elif v is not None:
+            since += 1
         if (ep + 1) % 3 == 0 or ep == args.epochs - 1:
-            print(f"  epoch {ep + 1}/{args.epochs}  loss {tot / max(cnt, 1):.4f}")
+            print(f"  epoch {ep + 1}/{args.epochs}  loss {tot / max(cnt, 1):.4f}"
+                  + ("" if v is None else f"  held-out {v:.4f}"))
+        if patience and since >= patience:
+            print(f"  stopping at epoch {ep + 1}: no better held-out loss for {patience} epochs")
+            break
+    if best is not None:
+        net.load_state_dict(best[2])
+        print(f"  kept epoch {best[1] + 1} (best held-out loss {best[0]:.4f})")
     torch.save({"state": net.state_dict(), "keys": KEYS, "version": AGENT_VERSION, "nf": NF,
                 "has_mouse": n_dot > 0, "has_vision": bool((ftr[:, -1] > 0).any())},
                AGENT_PATH)
@@ -634,7 +676,9 @@ def main():
     ap = argparse.ArgumentParser(description="AKAYUKI agent: learns from your sessions and plays")
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("train", help="learn from saved sessions")
-    t.add_argument("--epochs", type=int, default=15)
+    t.add_argument("--epochs", type=int, default=12, help="most epochs (epoch sweep 5 Dec: best held-out at 12)")
+    t.add_argument("--patience", type=int, default=PATIENCE,
+                   help="stop after this many epochs without a better held-out loss (0 = never)")
     t.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press")
     p = sub.add_parser("play", help="play and record new sessions")
     p.add_argument("--dry-run", action="store_true", help="show what it would press, send nothing")

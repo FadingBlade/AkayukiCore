@@ -42,6 +42,7 @@ import math
 import pathlib
 import random
 import sys
+import time
 
 import numpy as np
 
@@ -547,7 +548,10 @@ def _with_nearness(items):
 
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
-          workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None):
+          workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None,
+          eval_every=5, log=None):
+    """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
+    that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py"""
     path = path or NET_PATH
     compile_mode = TRAIN_COMPILE if compile_mode is None else compile_mode
     blur = BLUR_P if blur is None else blur
@@ -613,6 +617,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     best, best_state = -1.0, None
     for ep in range(epochs):
+        t_ep = time.perf_counter()
         net.train()
         tot = torch.zeros((), device=DEV)
         batches = it0 if (ep == 0 and it0 is not None) else iter(loader)
@@ -642,7 +647,9 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
             scaler.update()
             sched.step()
             tot += loss.detach()
-        if (ep + 1) % 5 == 0 or ep == epochs - 1:
+        t_train = time.perf_counter() - t_ep
+        mtr = None
+        if (ep + 1) % eval_every == 0 or ep == epochs - 1:
             mtr = evaluate(net, val, imgs, mots=mots)
             post(f"  epoch {ep + 1}/{epochs}  loss {float(tot) / steps:.4f}  held-out: found "
                  f"{mtr['recall'] * 100:.0f}% of enemy blades, {mtr['precision'] * 100:.0f}% of finds "
@@ -652,6 +659,10 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
             if score >= best and ep + 1 >= epochs // 4:
                 best = score
                 best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+        if log is not None:
+            log.append({"epoch": ep + 1, "seconds": t_train, "train": float(tot) / steps,
+                        "score": None if mtr is None else mtr["f1"] + 0.25 * mtr["own"],
+                        "f1": None if mtr is None else mtr["f1"], "own": None if mtr is None else mtr["own"]})
     net.load_state_dict(best_state)
     thr, m = tune_threshold(net, val, imgs, mots)
     torch.save({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
