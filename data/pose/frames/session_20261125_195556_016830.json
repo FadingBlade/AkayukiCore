@@ -3,7 +3,40 @@
  "flags": {
   "checked": false
  },
- "shapes": [],
+ "shapes": [
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     430,
+     212
+    ],
+    [
+     588,
+     425
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     487.0,
+     262.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
  "imagePath": "session_20261125_195556_016830.jpg",
  "imageData": null,
  "imageHeight": 518,

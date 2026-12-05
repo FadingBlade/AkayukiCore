@@ -123,6 +123,7 @@ corners, a top-level `"checked"`) builds the same YOLO labels as the pre-label f
    names are refused), doesn't copy images into the `.json` (`--nodata`) and doesn't update
    itself. Each image opens with its `.json` pre-labels. Opening and flipping through frames saves
    nothing; auto-save (on by default) only saves a frame you changed.
+   A worked example on a real frame: [img/pose_label_example.png](img/pose_label_example.png).
 2. For **every fighter whose body is at least about half visible**, you included:
    - a **rectangle** around the whole body including the head, without the blade, labelled with
      the blade type (`fighter_katana` ... `fighter_unknown`);

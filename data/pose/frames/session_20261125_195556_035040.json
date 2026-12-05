@@ -133,6 +133,38 @@
    "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     425,
+     225
+    ],
+    [
+     508,
+     357
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     472.0,
+     245.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "session_20261125_195556_035040.jpg",

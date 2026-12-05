@@ -59,6 +59,24 @@
    "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     1270,
+     550
+    ],
+    [
+     1605,
+     1058
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "raw_20261202_191503__crf14_000120.jpg",

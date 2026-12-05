@@ -5,52 +5,6 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     2247.3,
-     234.4
-    ],
-    [
-     2554.6,
-     895.1
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "pose model 0.29",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     2412.7,
-     249.5
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.29",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     2438.4,
-     467.5
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.29",
-   "difficult": false,
-   "flags": {}
-  },
-  {
    "label": "hilt",
    "points": [
     [

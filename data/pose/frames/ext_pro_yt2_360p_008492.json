@@ -31,6 +31,38 @@
    "description": "BladeNet 0.65",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     1153,
+     698
+    ],
+    [
+     1430,
+     1084
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1279.0,
+     758.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt2_360p_008492.jpg",
