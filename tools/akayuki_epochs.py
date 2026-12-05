@@ -47,7 +47,7 @@ DEFAULTS = {"coach": [4, 8, 12, 20, 30], "duel": [60], "agent": [40],
             "bladenet": [30, 60, 120, 160], "range": [20, 40, 60, 90]}
 QUICK = {"coach": [4, 8, 12], "duel": [30], "agent": [20],
          "bladenet": [20, 40], "range": [10, 20, 40]}
-CURRENT = {"coach": 12, "duel": "max(10, coach epochs) = 12", "agent": 15, "bladenet": 120, "range": 60}
+CURRENT = {"coach": 8, "duel": "max(10, coach epochs) = 10", "agent": 12, "bladenet": 120, "range": 60}
 KIND = {"coach": "one-cycle", "duel": "constant", "agent": "constant", "bladenet": "one-cycle",
         "range": "one-cycle"}
 HIGHER_IS_BETTER = {"coach": False, "duel": False, "agent": False, "bladenet": True, "range": True}
@@ -184,7 +184,7 @@ def report_md(res, meta):
          "| Its held-out | s / epoch p50 (p95) | Time to recommended |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for n, r in res.items():
-        if "error" in r or "note" in r:
+        if "recommended_epochs" not in r:
             L.append(f"| {n} | {KIND[n]} | {CURRENT[n]} | - | - | - | - | - | - | "
                      f"{r.get('error') or r.get('note')} |")
             continue
@@ -192,6 +192,8 @@ def report_md(res, meta):
                  f"{fmt(r['best'])} | **{r['recommended_epochs']}** | {fmt(r['recommended_score'])} | "
                  f"{r['sec_per_epoch_p50']:.2f} ({r['sec_per_epoch_p95']:.2f}) | "
                  f"{r['time_to_recommended_s']:.0f} s |")
+        if r.get("error"):
+            L.append(f"| | | | | | | | | | {n} (partial): {r['error']} |")
     L += ["", "Held-out score per model:"] + [f"- {n}: {METRIC[n]} ({'higher' if HIGHER_IS_BETTER[n] else 'lower'} "
                                               "is better)" for n in res]
     L += ["", "## Runs", ""]
@@ -226,22 +228,27 @@ def main(argv=None):
         for name in a.models:
             lengths = a.lengths if (a.lengths and len(a.models) == 1) else table[name]
             print(f"=== {name}: {KIND[name]} learning rate, lengths {lengths}", flush=True)
-            runs = {}
-            try:
-                for L in lengths:
-                    seed(0)
-                    t0 = time.perf_counter()
+            runs, err = {}, None
+            for L in lengths:
+                seed(0)
+                t0 = time.perf_counter()
+                try:
                     log, key = RUN[name](L, tmp)
-                    runs[L] = (log, key)
-                    b = best_of(log, key, HIGHER_IS_BETTER[name], GATE.get(name, 0))
-                    print(f"  {name} {L} epochs: {time.perf_counter() - t0:.0f} s, best held-out "
-                          f"{fmt(None if b is None else b[1])} at epoch {None if b is None else b[0]}",
-                          flush=True)
-                res[name] = summarise(name, runs, a.tol, HIGHER_IS_BETTER[name])
-            except Exception as e:                    # one model failing doesn't lose the others
-                import traceback
-                traceback.print_exc()
-                res[name] = {"error": f"{type(e).__name__}: {e}"}
+                except Exception as e:                # a failed run doesn't lose the finished ones
+                    import traceback
+                    traceback.print_exc()
+                    err = f"{L} epochs failed: {type(e).__name__}: {e}"
+                    break
+                runs[L] = (log, key)
+                b = best_of(log, key, HIGHER_IS_BETTER[name], GATE.get(name, 0))
+                print(f"  {name} {L} epochs: {time.perf_counter() - t0:.0f} s, best held-out "
+                      f"{fmt(None if b is None else b[1])} at epoch {None if b is None else b[0]}",
+                      flush=True)
+            res[name] = summarise(name, runs, a.tol, HIGHER_IS_BETTER[name]) if runs else {}
+            if err:
+                res[name]["error"] = err
+            if not runs:
+                res[name].setdefault("note", "no run finished")
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")

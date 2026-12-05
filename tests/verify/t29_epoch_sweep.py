@@ -47,6 +47,13 @@ g = log([0.9, 0.95] + [0.5] * 37 + [0.6], "score")
 b = E.best_of(g, "score", True, E.GATE["range"])
 check(b == (40, 0.6), f"gate: early epochs not counted for RangeNet: got {b}")
 
+# 1d. a failed run keeps the finished runs in the report
+part = E.summarise("bladenet", {30: runs[30], 60: runs[60]}, 0.01, True)
+part["error"] = "160 epochs failed: AcceleratorError"
+md = E.report_md({"bladenet": part}, {"time": "t", "device": "d", "cpu_or_gpu": "CPU", "python": "3",
+                                       "torch": "2", "tol": 0.01})
+check("**60**" in md and "partial" in md, "partial sweep: finished runs still reported, failure noted")
+
 # 2. duel held-out split has a gap (the real load_sessions, on a fake session of 400 windows)
 try:
     import tempfile

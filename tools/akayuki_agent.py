@@ -676,7 +676,7 @@ def main():
     ap = argparse.ArgumentParser(description="AKAYUKI agent: learns from your sessions and plays")
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("train", help="learn from saved sessions")
-    t.add_argument("--epochs", type=int, default=15)
+    t.add_argument("--epochs", type=int, default=12, help="most epochs (epoch sweep 5 Dec: best held-out at 12)")
     t.add_argument("--patience", type=int, default=PATIENCE,
                    help="stop after this many epochs without a better held-out loss (0 = never)")
     t.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press")
