@@ -1359,7 +1359,9 @@ class Session:
             torch.backends.cudnn.benchmark = True
         last = (0.0, 0.0, 0.0)
         best = None
+        self.epoch_log = []                   # per epoch: seconds, losses (tools/akayuki_epochs.py)
         for ep in range(self.epochs):
+            t_ep = time.perf_counter()
             net.train()
             perm = torch.randperm(n, device=dev)
             sums = torch.zeros(3, device=dev)
@@ -1391,6 +1393,10 @@ class Session:
                 cnt += 1
             last = tuple((sums / max(cnt, 1)).tolist())
             v = val_loss()
+            self.epoch_log.append({"epoch": ep + 1, "seconds": time.perf_counter() - t_ep,
+                                   "train": last[0] + 5 * last[1] + 2 * last[2],
+                                   "val": None if v is None else v[0],
+                                   "val_parts": None if v is None else v[1:]})
             if v is not None and (best is None or v[0] < best[0]):
                 best = (v[0], ep, {k: t.detach().clone() for k, t in net.state_dict().items()}, v)
             if (ep + 1) % 3 == 0 or ep == self.epochs - 1:

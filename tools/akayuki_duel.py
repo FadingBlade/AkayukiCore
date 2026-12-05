@@ -19,6 +19,7 @@ The coach imports this file; you normally don't run it by hand.
 import math
 import pathlib
 import sys
+import time
 
 import numpy as np
 
@@ -155,8 +156,12 @@ def windows(x, act, ev):
     return seq, a, lab, en, sty, en_m
 
 
-def load_sessions():
+def load_sessions(val_frac=0.0):
+    """-> (train windows, held-out windows or None, sessions used). With val_frac > 0 the last
+    val_frac of every session (after a SEQ + AHEAD gap, so no window or label spans both) is held
+    out to pick the best epoch."""
     parts = [[] for _ in range(6)]
+    vparts = [[] for _ in range(6)]
     files = sorted(DATA_DIR.glob("session_*.npz")) if DATA_DIR.exists() else []
     used = 0
     for p in files:
@@ -168,16 +173,30 @@ def load_sessions():
         if arr is None:
             continue
         used += 1
-        for i, w in enumerate(windows(*arr)):
-            parts[i].append(w)
+        ws = windows(*arr)
+        n = len(ws[0])
+        cut = int(n * (1 - val_frac)) if val_frac > 0 and n >= 120 else n
+        for i, w in enumerate(ws):
+            parts[i].append(w[:max(cut - SEQ - AHEAD, 0)] if cut < n else w)
+            if cut < n:
+                vparts[i].append(w[cut:])
     if not used:
-        return None, 0
-    return tuple(np.concatenate(p) for p in parts), used
+        return None, None, 0
+    va = tuple(np.concatenate(p) for p in vparts) if vparts[0] else None
+    return tuple(np.concatenate(p) for p in parts), va, used
 
 
 # ------------------------------------------------------------------------ train
-def train(epochs=20, post=print):
-    data, used = load_sessions()
+VAL_FRAC = 0.1          # end of every session held out to pick the best epoch (0 = old behaviour)
+PATIENCE = 8            # stop after this many epochs without a better held-out loss (0 = never)
+
+
+def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False):
+    """log: a list that gets one dict per epoch (seconds, train and held-out losses) for the epoch
+    sweep (tools/akayuki_epochs.py). fresh: don't start from the saved model."""
+    val_frac = VAL_FRAC if val_frac is None else val_frac
+    patience = PATIENCE if patience is None else patience
+    data, vdata, used = load_sessions(val_frac)
     if data is None or len(data[0]) < 200:
         post("[duel] not enough sessions with vision data yet (need about a minute of play "
              "recorded with the new coach)")
@@ -190,7 +209,7 @@ def train(epochs=20, post=print):
          f"(impacts {int(lab[:, 0].sum())}, parries {int(lab[:, 1].sum())}, "
          f"hits taken {int(lab[:, 2].sum())} in the windows)")
     net = DuelNet().to(DEV)
-    if DUEL_PATH.exists():
+    if DUEL_PATH.exists() and not fresh:
         try:
             ck = torch.load(DUEL_PATH, map_location="cpu")
             if ck.get("vis_dim", 30) == V.VIS_DIM:
@@ -204,8 +223,37 @@ def train(epochs=20, post=print):
     w_sty = torch.where(good, 2.0, 0.3)
     amp = DEV == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=amp)     # FP16 training with loss scaling
+    if vdata is not None and len(vdata[0]) >= 50:
+        v_d = tuple(torch.from_numpy(z).to(DEV) for z in vdata)
+        v_good = ((v_d[2][:, 0] + v_d[2][:, 1]) > 0) & (v_d[2][:, 2] == 0)
+        v_wsty = torch.where(v_good, 2.0, 0.3)
+    else:
+        v_d = None
+
+    @torch.no_grad()
+    def val_loss():
+        """held-out loss, same terms and weights as training -> (total, outcomes, enemy, style)"""
+        net.eval()
+        s, m_sum, nv = torch.zeros(3, device=DEV), torch.zeros((), device=DEV), len(v_d[0])
+        for b in range(0, nv, 1024):
+            sl = slice(b, b + 1024)
+            q, e, st = (o.float() for o in net(v_d[0][sl], v_d[1][sl]))
+            m = v_d[5][sl]
+            s += torch.stack([F.binary_cross_entropy_with_logits(q, v_d[2][sl], pos_weight=pw,
+                                                                 reduction="sum") / q.shape[1],
+                              (F.smooth_l1_loss(e, v_d[3][sl], reduction="none") * m).sum(),
+                              (F.smooth_l1_loss(st, v_d[4][sl], reduction="none").mean(1)
+                               * v_wsty[sl]).sum()])
+            m_sum += m.sum()
+        oq, oe, osty = (s[0] / nv).item(), (s[1] / m_sum.clamp(min=1)).item(), (s[2] / nv).item()
+        return oq + 2 * oe + osty, oq, oe, osty
+
+    if v_d is not None:
+        post(f"[duel] holding out {len(v_d[0])} moments (end of each session) to pick the best epoch")
     last = None
+    best, since = None, 0
     for ep in range(epochs):
+        t_ep = time.perf_counter()
         net.train()
         perm = torch.randperm(n, device=DEV)
         tot = np.zeros(3)
@@ -229,9 +277,26 @@ def train(epochs=20, post=print):
             tot += [l_q.item(), l_e.item(), l_s.item()]
             cnt += 1
         last = tot / max(cnt, 1)
+        v = val_loss() if v_d is not None else None
+        if log is not None:
+            log.append({"epoch": ep + 1, "seconds": time.perf_counter() - t_ep,
+                        "train": float(last.sum()), "val": None if v is None else v[0],
+                        "val_parts": None if v is None else v[1:]})
+        if v is not None and (best is None or v[0] < best[0]):
+            best = (v[0], ep, {k: t.detach().clone() for k, t in net.state_dict().items()}, v)
+            since = 0
+        elif v is not None:
+            since += 1
         if (ep + 1) % 5 == 0 or ep == epochs - 1:
             post(f"[duel] epoch {ep + 1}/{epochs}  outcomes {last[0]:.3f}  enemy {last[1]:.4f}  "
-                 f"style {last[2]:.4f}")
+                 f"style {last[2]:.4f}" + ("" if v is None else f"  held-out {v[0]:.4f}"))
+        if patience and since >= patience:
+            post(f"[duel] stopping at epoch {ep + 1}: no better held-out loss for {patience} epochs")
+            break
+    if best is not None:
+        net.load_state_dict(best[2])
+        post(f"[duel] kept epoch {best[1] + 1} (best on held-out play: outcomes {best[3][1]:.3f}, "
+             f"enemy {best[3][2]:.4f}, style {best[3][3]:.4f})")
     net.eval()
     n_imp = int(sum(int(np.load(p)["events"][:, 0].sum()) for p in sorted(DATA_DIR.glob("session_*.npz"))
                     if "events" in np.load(p).files))
