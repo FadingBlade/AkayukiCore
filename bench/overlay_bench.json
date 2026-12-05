@@ -1,0 +1,32 @@
+{
+  "canvas": "2560x1440",
+  "python": "3.12.3",
+  "tk": 8.6,
+  "platform": "linux",
+  "seconds": 15.0,
+  "v1": {
+    "frames": 125,
+    "frames_per_s": 8.3,
+    "items_on_canvas": 120,
+    "frame_ms_p50": 75.116,
+    "frame_ms_p95": 96.457,
+    "frame_ms_max": 111.906,
+    "build_ms_p50": 66.072,
+    "cpu_ms_per_s": 615.7
+  },
+  "v2": {
+    "frames": 450,
+    "frames_per_s": 30,
+    "items_on_canvas": 346,
+    "frame_ms_p50": 0.748,
+    "frame_ms_p95": 3.124,
+    "frame_ms_max": 103.557,
+    "build_ms_p50": 0.31,
+    "cpu_ms_per_s": 51.3,
+    "layer_commits": {
+      "same": 424,
+      "patched": 620,
+      "rebuilt": 6
+    }
+  }
+}
