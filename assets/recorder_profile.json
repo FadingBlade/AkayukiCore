@@ -1,6 +1,6 @@
 {
  "about": "Recorder v2 settings copied into every session's meta.json (tools/akayuki_recorder.py). Edit when anything changes; coach flags --control-mode / --game-version override. control_mode: 'free' (swing without lock-on) or 'lock-on'; null = the coach asks for --control-mode.",
- "game_version": "1.4.4",
+ "game_version": "1.4.6",
  "control_mode": null,
  "settings": {
   "text_size": "100%",

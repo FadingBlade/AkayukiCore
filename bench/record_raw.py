@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--hz", type=float, default=30, help="frames per second to keep (the vision reads 30/s)")
     ap.add_argument("--monitor", type=int, default=1)
     ap.add_argument("--codec", choices=sorted(CODECS), default="x264rgb")
-    ap.add_argument("--game-version", default="1.4.4")
+    ap.add_argument("--game-version", default="1.4.6")
     ap.add_argument("--lock-on", action="store_true", help="you play with lock-on (Q) for this clip")
     ap.add_argument("--note", default="PvE arena")
     ap.add_argument("--tags", nargs="*", default=[], help='meta.json tags, e.g. christmas "main arena" night')

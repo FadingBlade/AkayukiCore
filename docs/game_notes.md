@@ -1,4 +1,4 @@
-# Akayuki game notes (game version 1.4.4)
+# Akayuki game notes (game version 1.4.6)
 
 Source: official Trello board (https://trello.com/b/MI7oM9YQ/akayuki-steel-blossoms-red-trello), read 28 Nov 2026,
 plus the user's footage and confirmations. Design section 0d has the full table.
@@ -58,6 +58,18 @@ L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to a
 - 1v1 rating: a pair's games within 24 h are rated by the overall record, so track rating weekly.
 - Christmas skins until 25 Dec: include some in the training set.
 
+## 1.4.6 changes that matter (design 0g; patch notes 6 Dec 2026)
+No notes for 1.4.5 were provided.
+- **Movement prediction:** other fighters, and their draw-cuts, are drawn ahead by your ping (up to 200 ms),
+  close to where they really are on the server. What you see is no longer a ping-old picture of them.
+- **Hitboxes fixed and server delays optimised:** contact timing can differ from 1.4.4 footage.
+- **Fighters no longer pass through other players** (1.4.3 had other players pass through the two duelists).
+- Less stutter when limbs are severed; stumps are no longer drawn twice when a fighter comes back into view.
+- No more clipping through walls or terrain; stairs are smooth; slopes over 70 degrees can't be walked up.
+- Landing and blade-fire sounds play once (they could repeat before).
+- Less memory builds up over long sessions on busy servers.
+- Not relevant to the AI: console chat, the IZANAMI temple door, shamisen on controller, touch SWAP for Tachi: One Hand.
+
 ## HUD
 Score banner (top) · event feed (right) · 20-segment health bar (bottom) · orange poise line above it · dash pills · ping (bottom right)
 
@@ -76,3 +88,6 @@ Score banner (top) · event feed (right) · 20-segment health bar (bottom) · or
 - [ ] Exact pixel position and colour of the poise bar at your resolution.
 - [ ] Tanto throw key, and what a thrown tanto looks like in flight.
 - [ ] What the bots' "next cut" indicator looks like on screen.
+- [ ] 1.4.6: does the ping-ahead drawing cover every ping you play at (it stops at 200 ms)? Does a
+      blade that touches you on screen now count as a hit, or is there still a gap?
+- [ ] 1.4.6: in a public server, do other players now block or cover the two duelists?

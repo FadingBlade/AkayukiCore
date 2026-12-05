@@ -160,6 +160,24 @@ Not relevant to the AI: player-only kill streaks, codes moved into settings, the
 
 Source: the 1.4.4 patch notes you provided (30 Nov 2026).
 
+## 0g. Update 1.4.6: what changes for the AI
+
+The big change is **movement prediction**: other fighters and their draw-cuts are drawn ahead by your ping (up to 200 ms). Before, the screen showed the opponent as they were about one ping ago; now it shows roughly where they are on the server.
+
+| 1.4.6 change | What it changes in this design |
+| --- | --- |
+| **Opponents drawn ahead by ping** (up to 200 ms), draw-cuts too | The defence timer (7.1) subtracts ping because the picture used to be late. If the game already moves the opponent forward, subtracting the full ping again fires too early. Keep the old formula, add a config switch for a smaller ping term (try none, half and full), and pick the one with the best block rate in the calibration (7.1). Above 200 ms only the extra part is late. Re-check test 4 with the new model of delay |
+| Same change, for timing labels | Time-to-contact labels and reaction times in 1.4.2/1.4.4 sessions were measured on a delayed picture; 1.4.6 sessions are not. Don't pool the two for timing metrics: report them per version (sessions are already tagged), and make the first 1.4.6 recorder-v2 session the held-out set for timing |
+| **Hitboxes fixed, server delays optimised** | Contacts may now match the screen more closely. Re-measure swing duration (t15) and block offsets on 1.4.6 footage before trusting old values |
+| **Fighters no longer pass through other players** | In public servers, bystanders can now stand between or against the duelists. Expect more occlusion; the tracker should keep the locked target through short overlaps |
+| Less stutter on severed limbs; stumps no longer drawn twice | Fewer frame-time spikes at kills, and no duplicate stump shapes for the pose model. Older footage may still show both |
+| Less memory build-up on long sessions | Long recordings should hold their frame rate better. No change needed |
+| Sounds play once | Matters only if audio is ever used as an input; it isn't now |
+
+Not relevant to the AI: console chat, the temple door after IZANAMI, the shamisen on controller, touch SWAP, stairs and steep slopes (movement only; the bot's movement learns them from new recordings).
+
+Source: the 1.4.6 patch notes you provided (6 Dec 2026).
+
 ## 1. Features
 
 Coaching comes first and needs no input sent to the game. Auto-play is built afterwards on the same models.

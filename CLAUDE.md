@@ -21,7 +21,7 @@
   F9 = pause and F10 = stop + release all (manual marks off while the bot runs).
 - Live help (PARRY HERE ring, threat radar, live best-move advice, audio cues) is practice-only:
   off unless I switch it on. Post-session reports are fine anywhere.
-- Game facts come from docs/game_notes.md and design sections 0d-0f (official Trello and patch notes, game v1.4.4).
+- Game facts come from docs/game_notes.md and design sections 0d-0g (official Trello and patch notes, game v1.4.6).
   Tag every recorded session with the game version and control mode (lock-on or not).
 - Record and test with fixed settings: TEXT SIZE 100%, my own custom aim dot (never assume a
   colour; recalibrate the dot finder whenever I change it), TANTO OUTLINE on, chat bubbles off, invert look/swing off,
