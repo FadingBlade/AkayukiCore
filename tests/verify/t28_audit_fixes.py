@@ -66,16 +66,15 @@ row = np.zeros(3, np.float32)
 A = {"tip": (0.30, 0.40), "hilt": (0.32, 0.50)}
 B = {"tip": (0.75, 0.40), "hilt": (0.77, 0.50)}
 seq = [A, B, A, B, A, A, B, A]                       # the vision's main pick flips between two people
-for mode, want_jumps in (("main", 6), ("steady", 0)):
-    cm = R.ClipMaker("/nonexistent", None, vi)
-    cm.follow = mode
-    boxes = [cm._box(1440, 2560, row, {"enemy": e, "enemies": [A, B], "en_turn": 1.0}) for e in seq]
+for mode, want_jumps in (("main", 6), ("hold", 0)):     # "hold" = this audit's steady crop (merged 5 Dec)
+    cm = R.ClipMaker("/nonexistent", None, vi, crop=mode)
+    boxes = [cm._box(1440, 2560, row, {"enemy": e, "enemies": [A, B], "en_turn": 1.0})[0] for e in seq]
     jumps = sum(abs(b[0] - a[0]) > a[2] / 2 for a, b in zip(boxes, boxes[1:]))
     check(jumps == want_jumps, f"clip crop '{mode}': {jumps} jumps between people (want {want_jumps})")
-cm = R.ClipMaker("/nonexistent", None, vi)
+cm = R.ClipMaker("/nonexistent", None, vi, crop="hold")
 cm._box(1440, 2560, row, {"enemy": A, "enemies": [A, B], "en_turn": 1.0})
-b = cm._box(1440, 2560, row, {"enemy": B, "enemies": [A, B], "en_turn": 9.0})
-check(abs(b[0] + b[2] / 2 - 0.76 * 2560) < 5, "steady crop switches at once to a main enemy that swings")
+b = cm._box(1440, 2560, row, {"enemy": B, "enemies": [A, B], "en_turn": 9.0})[0]
+check(abs(b[0] + b[2] / 2 - 0.76 * 2560) < 5, "hold crop switches at once to a main enemy that swings")
 
 # 4 -----------------------------------------------------------------------------------------
 w = R._Writer()                                       # not started: the queue only fills

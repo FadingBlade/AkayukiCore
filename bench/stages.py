@@ -5,6 +5,8 @@ Bench stages = the live vision pipeline, exactly what VisionTrack.run calls per 
     track  Tracker.feed(t, reading)          (smoothing, blade tracks, events)
     record Recorder.on_reading(...)          (recorder v2, only with recorder=...: per-reading row,
                                               keys, raw mouse, clip ring crop, hard-frame check)
+    clip tap Recorder.on_frame(...)          (only with clip_rate="capture": cut + shrink the crop of
+                                              each grabbed frame; live this runs in its own thread)
 
 With split=True, parts of `read` are timed too, by wrapping the reader's own methods on this
 instance (the code itself is not changed):
@@ -101,6 +103,13 @@ class Pipeline:
             ms["hud"] = self.parts.get("hud", 0.0) + (time.perf_counter() - h0) * 1e3
             c2 = time.perf_counter()
         if self.recorder is not None:
+            if self.recorder.clip_rate == "capture":
+                # live: the tap thread gets every grabbed frame before the vision reads it; here the
+                # grabbed frames ARE the readings (the bench clip is 30/s), so each one goes first
+                c3 = time.perf_counter()
+                self.recorder.on_frame(t, bgr if bgr is not None else rgb[..., ::-1])
+                ms["clip tap"] = (time.perf_counter() - c3) * 1e3
+                c2 = time.perf_counter()
             # live passes the grabber's BGRA frame; the bench has the decoded BGR one
             self.recorder.on_reading(t, bgr if bgr is not None else rgb[..., ::-1], res,
                                      self.track.frame_row, self.track.latest)

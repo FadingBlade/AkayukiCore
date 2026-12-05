@@ -1,4 +1,5 @@
-"""Audit sim: how steady is the recorder's clip crop? CLIP_FOLLOW "main" (old) vs "steady".
+"""Audit sim: how steady is the recorder's clip crop? crop "main" (old) vs "steady" (recorder v2
+Follower) vs "hold" (this audit's steady crop, merged as a third mode on 5 Dec).
 
 1. Replay on the bench recording (bench/runs/rec_raw_20261201_193435_py3.13): each reading's row
    gives the main enemy blade, the second blade and the nearest name tag. The "main" replay is
@@ -20,21 +21,20 @@ sys.path.insert(0, str(ROOT / "tools"))
 import akayuki_recorder as R  # noqa: E402
 
 H, W = 1432, 2552
+MODES = ("main", "steady", "hold")
 
 
 def maker(mode, vi):
-    cm = R.ClipMaker("/nonexistent", None, vi)
-    cm.follow = mode
-    return cm
+    return R.ClipMaker("/nonexistent", None, vi, crop=mode)
 
 
 def latest_from_row(r, vi):
     ens = []
     if r[vi["en_seen"]] > 0:
-        ens.append({"tip": (r[vi["en_tip_x"]], r[vi["en_tip_y"]]), "hilt": (r[vi["en_hilt_x"]], r[vi["en_hilt_y"]])})
+        ens.append({"tip": (r[vi["en_tip_x"]], r[vi["en_tip_y"]]), "hilt": (r[vi["en_hilt_x"]], r[vi["en_hilt_y"]]), "id": 1})
     lat = {"enemy": ens[0] if ens else None, "enemies": list(ens), "en_turn": float(r[vi["en_turn_peak"]])}
     if r[vi["en2_seen"]] > 0:
-        lat["enemies"].append({"tip": (r[vi["en2_x"]], r[vi["en2_y"]]), "hilt": (r[vi["en2_x"]], r[vi["en2_y"]])})
+        lat["enemies"].append({"tip": (r[vi["en2_x"]], r[vi["en2_y"]]), "hilt": (r[vi["en2_x"]], r[vi["en2_y"]]), "id": 2})
     return lat
 
 
@@ -53,9 +53,9 @@ def bench():
     tf = tarfile.open(d / "clips/clips_000.tar")
     clips = [json.load(tf.extractfile(m)) for m in tf.getmembers() if m.name.endswith(".json")]
     res = {}
-    for mode in ("main", "steady"):
+    for mode in MODES:
         cm = maker(mode, vi)
-        boxes = {i: cm._box(H, W, V[i], latest_from_row(V[i], vi)) for i in range(len(V))}
+        boxes = {i: cm._box(H, W, V[i], latest_from_row(V[i], vi), i / 30)[0] for i in range(len(V))}
         nj = ns = 0
         match = tot = 0
         for c in clips:
@@ -77,7 +77,7 @@ def bench():
         stored, sn = stored + j, sn + n
     print(f"bench clips ({len(clips)}): steps moving the crop > half its side: stored {stored}/{sn} "
           f"({stored / sn:.1%}), main replay {res['main'][0]}/{res['main'][1]} ({res['main'][0] / res['main'][1]:.1%}), "
-          f"steady {res['steady'][0]}/{res['steady'][1]} ({res['steady'][0] / res['steady'][1]:.1%})")
+          + ", ".join(f"{m} {res[m][0]}/{res[m][1]} ({res[m][0] / res[m][1]:.1%})" for m in MODES[1:]))
 
 
 def synthetic(seed=0, n=9000, fps=30):
@@ -88,7 +88,7 @@ def synthetic(seed=0, n=9000, fps=30):
     vel = np.zeros((k, 2))
     main = 0
     swinger, swing_left = 0, 0
-    out = {"main": [], "steady": []}
+    out = {m: [] for m in MODES}
     truth, swinging = [], []
     makers = {m: maker(m, vi) for m in out}
     for i in range(n):
@@ -105,16 +105,16 @@ def synthetic(seed=0, n=9000, fps=30):
         if swing_left > 0:
             seen[swinger] = rng.random() > 0.1
         tags = [(float(pos[j, 0]), float(pos[j, 1] - 0.12)) for j in range(k) if rng.random() > 0.3]
-        ens = [{"tip": (pos[j, 0] + 0.03, pos[j, 1] - 0.05), "hilt": (pos[j, 0] - 0.01, pos[j, 1] + 0.02)}
+        ens = [{"tip": (pos[j, 0] + 0.03, pos[j, 1] - 0.05), "hilt": (pos[j, 0] - 0.01, pos[j, 1] + 0.02), "id": j}
                for j in range(k) if seen[j]]
         mj = main if seen[main] else (int(np.flatnonzero(seen)[0]) if seen.any() else None)
-        en = {"tip": (pos[mj, 0] + 0.03, pos[mj, 1] - 0.05), "hilt": (pos[mj, 0] - 0.01, pos[mj, 1] + 0.02)} \
+        en = {"tip": (pos[mj, 0] + 0.03, pos[mj, 1] - 0.05), "hilt": (pos[mj, 0] - 0.01, pos[mj, 1] + 0.02), "id": mj} \
             if mj is not None else None
         lat = {"enemy": en, "enemies": ens, "names": tags,
                "en_turn": 9.0 if (swing_left > 0 and mj == swinger) else 1.0}
         row = np.array([len(tags) / 6, tags[0][0], tags[0][1]] if tags else [0, 0, 0], np.float32)
         for m, cm in makers.items():
-            out[m].append(cm._box(H, W, row, lat))
+            out[m].append(cm._box(H, W, row, lat, i / fps)[0])
         truth.append(pos.copy())
         swinging.append(swinger if swing_left > 0 else -1)
     side = out["main"][0][2]
