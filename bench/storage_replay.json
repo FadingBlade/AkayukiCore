@@ -1,0 +1,325 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames",
+ "videos": {
+  "session_20261130_212108": {
+   "py3.13+rec+before": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 558.1,
+    "split": false,
+    "pipeline": {
+     "device": "cpu",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.18",
+     "torch": "2.15.0+cu132",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": false,
+     "cpu": "x86_64"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 4.269,
+      "p95": 5.758,
+      "mean": 4.038,
+      "max": 12.404
+     },
+     "read": {
+      "n": 5100,
+      "p50": 91.476,
+      "p95": 189.197,
+      "mean": 105.145,
+      "max": 295.45
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.099,
+      "p95": 0.188,
+      "mean": 0.109,
+      "max": 0.604
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.469,
+      "p95": 0.637,
+      "mean": 0.489,
+      "max": 16.004
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.049,
+      "p95": 0.085,
+      "mean": 0.052,
+      "max": 0.17
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 91.57,
+      "p95": 189.344,
+      "mean": 105.254,
+      "max": 295.549
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 91.639,
+      "p95": 189.413,
+      "mean": 105.306,
+      "max": 295.6
+     }
+    },
+    "outputs": {
+     "events": 58,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 27,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "89158c200eb5",
+     "rows": 708,
+     "rows_sha1_3dp": "135d74375594"
+    },
+    "date": "2026-12-05 19:30",
+    "recorder": {
+     "folder": "/tmp/sb/runs/rec_session_20261130_212108_py3.13+before",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 123744,
+     "clips_bytes": 11844964,
+     "hard_bytes": 1104985,
+     "meta_bytes": 2925,
+     "clips": 64,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.09
+    }
+   },
+   "py3.13+rec+after": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 541.7,
+    "split": false,
+    "pipeline": {
+     "device": "cpu",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.18",
+     "torch": "2.15.0+cu132",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": false,
+     "cpu": "x86_64"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 4.197,
+      "p95": 5.606,
+      "mean": 4.003,
+      "max": 13.872
+     },
+     "read": {
+      "n": 5100,
+      "p50": 87.812,
+      "p95": 183.36,
+      "mean": 101.987,
+      "max": 300.191
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.092,
+      "p95": 0.181,
+      "mean": 0.101,
+      "max": 0.484
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.451,
+      "p95": 0.627,
+      "mean": 0.467,
+      "max": 8.678
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.046,
+      "p95": 0.085,
+      "mean": 0.05,
+      "max": 5.892
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 87.916,
+      "p95": 183.511,
+      "mean": 102.089,
+      "max": 300.338
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 87.956,
+      "p95": 183.567,
+      "mean": 102.139,
+      "max": 300.388
+     }
+    },
+    "outputs": {
+     "events": 58,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 27,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "89158c200eb5",
+     "rows": 708,
+     "rows_sha1_3dp": "135d74375594"
+    },
+    "date": "2026-12-05 19:39",
+    "recorder": {
+     "folder": "/tmp/sb/runs/rec_session_20261130_212108_py3.13+after",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 123744,
+     "clips_bytes": 8609124,
+     "hard_bytes": 1104985,
+     "meta_bytes": 2966,
+     "clips": 64,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.09
+    }
+   },
+   "py3.13+rec+files+after": {
+    "video": "session_20261130_212108.mp4",
+    "frames": 5100,
+    "frame_size": [
+     960,
+     538
+    ],
+    "video_seconds": 176.87,
+    "wall_seconds": 563.5,
+    "split": false,
+    "pipeline": {
+     "device": "cpu",
+     "blade_mode": "BladeNet (held-out F1 0.54, your blade 94%, 472 frames) + close-ups of far enemies",
+     "own_mode": "BladeNet (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": true,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.18",
+     "torch": "2.15.0+cu132",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": false,
+     "cpu": "x86_64"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 5100,
+      "p50": 4.3,
+      "p95": 5.827,
+      "mean": 4.123,
+      "max": 11.797
+     },
+     "read": {
+      "n": 5100,
+      "p50": 94.001,
+      "p95": 190.67,
+      "mean": 106.141,
+      "max": 896.882
+     },
+     "track": {
+      "n": 5100,
+      "p50": 0.096,
+      "p95": 0.19,
+      "mean": 0.105,
+      "max": 0.917
+     },
+     "hud": {
+      "n": 5100,
+      "p50": 0.452,
+      "p95": 0.637,
+      "mean": 0.47,
+      "max": 6.23
+     },
+     "record": {
+      "n": 5100,
+      "p50": 0.047,
+      "p95": 0.081,
+      "mean": 0.05,
+      "max": 0.332
+     },
+     "read+track": {
+      "n": 5100,
+      "p50": 94.164,
+      "p95": 190.834,
+      "mean": 106.247,
+      "max": 897.02
+     },
+     "read+track+record": {
+      "n": 5100,
+      "p50": 94.217,
+      "p95": 190.894,
+      "mean": 106.297,
+      "max": 897.056
+     }
+    },
+    "outputs": {
+     "events": 58,
+     "event_counts": {
+      "death": 2,
+      "kill": 12,
+      "parry": 27,
+      "sever": 7,
+      "wound": 10
+     },
+     "events_sha1": "89158c200eb5",
+     "rows": 708,
+     "rows_sha1_3dp": "135d74375594"
+    },
+    "date": "2026-12-05 19:48",
+    "recorder": {
+     "folder": "/tmp/sb/runs/rec_session_20261130_212108_py3.13+files+after",
+     "readings": 5100,
+     "seconds": 176.9,
+     "states_bytes": 123744,
+     "clips_bytes": 10800484,
+     "hard_bytes": 1104985,
+     "meta_bytes": 2974,
+     "clips": 64,
+     "hard_frames": 16,
+     "error": null,
+     "close_s": 0.09
+    }
+   }
+  }
+ }
+}

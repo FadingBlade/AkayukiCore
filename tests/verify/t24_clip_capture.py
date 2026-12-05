@@ -14,7 +14,6 @@ Runs in a few seconds on the CPU. Needs OpenCV and the coach's imports (akayuki_
 import json
 import pathlib
 import sys
-import tarfile
 import tempfile
 import threading
 import time
@@ -95,11 +94,11 @@ def main():
     s = rec.close()
     assert s["error"] is None, s
     folder = tmp / "s"
-    with tarfile.open(next((folder / "clips").glob("clips_*.tar"))) as tf:
-        infos = [json.loads(tf.extractfile(m).read()) for m in tf if m.name.endswith(".json")]
-        assert len(infos) == 1, infos
-        info = infos[0]
-        jp = {int(m.name.split("/")[1][:-4]): tf.extractfile(m).read() for m in tf if m.name.endswith(".jpg")}
+    members = list(R.iter_clip_shard(next((folder / "clips").glob("clips_*.tar"))))
+    infos = [json.loads(d) for n, d in members if n.endswith(".json")]
+    assert len(infos) == 1, infos
+    info = infos[0]
+    jp = {int(n.split("/")[1][:-4]): d for n, d in members if n.endswith(".jpg")}
     m = json.loads((folder / "meta.json").read_text())["clips"]
     print(f"clip: {len(info['frames'])} frames over {len(set(info['rows']))} readings; "
           f"also readings {m['frames_also_readings']}, between {m['frames_between_readings']}, "

@@ -49,7 +49,8 @@ def env_info():
     return info
 
 
-def run(video, limit=None, split=False, post=print, record_dir=None, hud=True, clip_crop="main", clip_rate="reading"):
+def run(video, limit=None, split=False, post=print, record_dir=None, hud=True, clip_crop="main", clip_rate="reading",
+        clip_pack="zip"):
     video = pathlib.Path(video)
     times = np.load(video.with_suffix(".times.npy"))
     if limit:
@@ -59,7 +60,8 @@ def run(video, limit=None, split=False, post=print, record_dir=None, hud=True, c
         import akayuki_recorder as R
         meta = R.session_meta(control_mode="bench", game_version="bench")
         meta["bench_video"] = video.name
-        rec = R.Recorder(record_dir, meta, vis_hz=30, clip_crop=clip_crop, clip_rate=clip_rate)
+        rec = R.Recorder(record_dir, meta, vis_hz=30, clip_crop=clip_crop, clip_rate=clip_rate,
+                         clip_pack=clip_pack)
     pipe = S.Pipeline(split=split, recorder=rec, hud=hud)
     timer = T.StageTimer(keep_all=True)
     events, rows = [], []
@@ -137,6 +139,7 @@ def main(argv=None):
     ap.add_argument("--no-hud", action="store_true", help="HUD readers (tools/hud.py, Prompt 4) off: the 'before' run")
     ap.add_argument("--clip-crop", choices=("main", "steady", "hold"), default="main", help="with --record: clip crop mode")
     ap.add_argument("--clip-rate", choices=("reading", "capture"), default="reading", help="with --record: clip frame rate")
+    ap.add_argument("--clip-pack", choices=("zip", "files"), default="zip", help="with --record: clip JPEGs per clip zip / per tar member")
     ap.add_argument("--rec-tag", default="", help="with --record: extra name for the run folder / result key")
     a = ap.parse_args(argv)
     a.video = " ".join(a.video)
@@ -144,7 +147,8 @@ def main(argv=None):
     rsuf = ""
     if a.record:
         rsuf = "".join(f"+{x}" for x in (a.clip_crop if a.clip_crop != "main" else "",
-                                         "cap" if a.clip_rate == "capture" else "", a.rec_tag) if x)
+                                         "cap" if a.clip_rate == "capture" else "",
+                                         "files" if a.clip_pack == "files" else "", a.rec_tag) if x)
     rec_dir = None
     if a.record:
         rec_dir = pathlib.Path(a.out).parent / "runs" / f"rec_{pathlib.Path(a.video).stem}_{key}{rsuf}"
@@ -154,7 +158,7 @@ def main(argv=None):
         rec_dir.parent.mkdir(parents=True, exist_ok=True)
 
     res, events, rows = run(a.video, a.limit, a.split, record_dir=rec_dir, hud=not a.no_hud,
-                            clip_crop=a.clip_crop, clip_rate=a.clip_rate)
+                            clip_crop=a.clip_crop, clip_rate=a.clip_rate, clip_pack=a.clip_pack)
     print(f"\n{res['video']}: {res['frames']} frames {res['frame_size']}, "
           f"{res['video_seconds']} s of video in {res['wall_seconds']} s  (Python {res['env']['python']})")
     print(f"pipeline: {res['pipeline']}")

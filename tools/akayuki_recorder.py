@@ -20,6 +20,8 @@ data/sessions/ and the video in data/video/ keep working, the re-read loop needs
                         ev_t_ms, ev_kind   coach events (hit, death, parry, wound, sever, kill, manual marks)
       clips/clips_NNN.tar   attack clips: clip_XXXXXX/<frame index>.jpg (96x96 JPEG q90 enemy crops)
                             + clip_XXXXXX.json (frame indices, crop boxes, trigger, contacts)
+                            (pack "zip", the default since 5 Dec: each clip's JPEGs are ONE tar member,
+                             clip_XXXXXX.zip, stored uncompressed; read any shard with iter_clip_shard())
                             (--clip-crop steady / --clip-rate capture: other crop / frame rate, see
                              CLIP_CROPS / CLIP_RATES below and docs/recorder_v2.md "Clip modes")
       clips/index.json
@@ -40,6 +42,7 @@ import queue
 import sys
 import tarfile
 import threading
+import zipfile
 import time
 from collections import deque
 
@@ -73,6 +76,14 @@ CLIP_MAX = 240            # readings: a clip never runs longer than this (8 s at
 CLIP_SIZE = 96            # saved crop: 96x96 (design 8.1, user's choice 2 Dec)
 CLIP_WIN = 0.30           # crop window side, as a share of the game-area height (~430 px at 1440p)
 CLIP_JPEG_Q = 90
+# Optimised Huffman tables (libjpeg's optimize_coding): the SAME pixels after decoding, 12% fewer
+# bytes on 96x96 crops, +0.05 ms per crop on the writer thread (bench/storage_bench.py, 5 Dec).
+CLIP_JPEG_OPTIMIZE = True
+# How a clip's JPEGs go into the tar shard. tar pads every member to 512 bytes plus a 512-byte
+# header, ~770 bytes on a ~2.6 KB crop (24% of a shard). "zip": one member per clip, a stored
+# (uncompressed) zip of its JPEGs: same bytes, 19% smaller shards; still a tar, so a crash keeps every
+# finished clip. "files": one tar member per JPEG (the v2 layout up to 5 Dec). Readers take both.
+CLIP_PACKS = ("zip", "files")
 SHARD_BYTES = 64 << 20    # a new tar shard every 64 MB
 # clip modes (Prompt 6 follow-up, 5 Dec). Defaults = the measured v2 behaviour; the others are
 # switches (--clip-crop / --clip-rate on the coach and the bench) until measured live.
@@ -275,10 +286,13 @@ class ClipMaker:
     decides where to crop and when a clip starts / ends; on_frame() (the tap thread, every grabbed
     frame) cuts and shrinks the crop and keeps it in a time ring."""
 
-    def __init__(self, folder, writer, vi, crop="main", rate="reading", lock_on=False):
-        if crop not in CLIP_CROPS or rate not in CLIP_RATES:
-            raise ValueError(f"clip crop {crop!r} / rate {rate!r}: use {CLIP_CROPS} / {CLIP_RATES}")
+    def __init__(self, folder, writer, vi, crop="main", rate="reading", lock_on=False, pack="zip"):
+        if crop not in CLIP_CROPS or rate not in CLIP_RATES or pack not in CLIP_PACKS:
+            raise ValueError(f"clip crop {crop!r} / rate {rate!r} / pack {pack!r}: "
+                             f"use {CLIP_CROPS} / {CLIP_RATES} / {CLIP_PACKS}")
         self.dir = pathlib.Path(folder)
+        self.pack = pack
+        self._zip = None                  # pack "zip": the clip being written (writer thread)
         self.writer = writer
         self.vi = vi
         self.crop, self.rate = crop, rate
@@ -543,14 +557,37 @@ class ClipMaker:
         self.bytes += len(data)
 
     def _jpg(self, name, crop):
-        ok, buf = cv2.imencode(".jpg", np.ascontiguousarray(crop), [cv2.IMWRITE_JPEG_QUALITY, CLIP_JPEG_Q])
-        if ok:
+        ok, buf = cv2.imencode(".jpg", np.ascontiguousarray(crop),
+                               [cv2.IMWRITE_JPEG_QUALITY, CLIP_JPEG_Q, cv2.IMWRITE_JPEG_OPTIMIZE, int(CLIP_JPEG_OPTIMIZE)])
+        if not ok:
+            return
+        if self._zip is not None:         # pack "zip": "clip_XXXXXX/0000123.jpg" -> "0000123.jpg" in clip_XXXXXX.zip
+            self._zip[1].writestr(name.split("/", 1)[1], buf.tobytes())
+        else:
             self._add(name, buf.tobytes())
 
     def _write(self, c):
         if self.tar is None or self.shard_bytes > SHARD_BYTES:
             self._open_shard()
         name = f"clip_{c['id']:06d}"
+        if self.pack == "zip":
+            buf = io.BytesIO()
+            self._zip = (buf, zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED))
+        try:
+            first, last, info = self._write_frames(c, name)
+        finally:
+            if self._zip is not None:
+                buf, z = self._zip
+                self._zip = None
+                z.close()
+                self._add(f"{name}.zip", buf.getvalue())
+        self._add(f"{name}.json", json.dumps(info).encode())
+        self.index.append({"clip": c["id"], "shard": f"clips_{self.shard:03d}.tar",
+                           "first": first, "last": last,
+                           "contacts": c["contacts"], "end": c["end"]})
+
+    def _write_frames(self, c, name):
+        """writes the clip's JPEGs (to the tar, or to self._zip) -> (first row, last row, clip json)"""
         info = {"clip": c["id"], "trigger": int(c["trigger"]), "trigger_kind": c["trigger_kind"],
                 "contacts": c["contacts"], "end": c["end"], "size": CLIP_SIZE,
                 "crop": self.crop, "rate": self.rate}
@@ -592,10 +629,9 @@ class ClipMaker:
                                 "src": [f[4]["src"] if f[4] else None for f in c["frames"]],
                                 "id": [f[4]["id"] if f[4] else None for f in c["frames"]],
                                 "box": [f[4]["box"] if f[4] else None for f in c["frames"]]}
-        self._add(f"{name}.json", json.dumps(info).encode())
-        self.index.append({"clip": c["id"], "shard": f"clips_{self.shard:03d}.tar",
-                           "first": first, "last": last,
-                           "contacts": c["contacts"], "end": c["end"]})
+        if self.pack == "zip":
+            info["pack"] = "zip"
+        return first, last, info
 
     def close(self):
         """writer thread, at the very end"""
@@ -650,6 +686,25 @@ def unpack_keys(packed, n_keys):
     return np.unpackbits(np.asarray(packed, np.uint8), axis=1)[:, :n_keys].astype(bool)
 
 
+def iter_clip_shard(shard):
+    """Every file of a clips_NNN.tar shard as (name, bytes), in the shard's order, with the names of
+    the "files" layout: "clip_XXXXXX/0000123.jpg" and "clip_XXXXXX.json", whichever pack wrote it
+    (pack "zip" keeps a clip's JPEGs in one member, clip_XXXXXX.zip). Every reader of clip shards
+    should use this one function."""
+    with tarfile.open(shard) as tar:
+        for m in tar:
+            if not m.isfile():
+                continue
+            data = tar.extractfile(m).read()
+            if m.name.endswith(".zip"):
+                clip = m.name[:-4]
+                with zipfile.ZipFile(io.BytesIO(data)) as z:
+                    for zi in z.infolist():
+                        yield f"{clip}/{zi.filename}", z.read(zi)
+            else:
+                yield m.name, data
+
+
 def load_profile(path=PROFILE):
     try:
         return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
@@ -702,7 +757,7 @@ class Recorder:
     clip_rate="capture" call attach_source(screen_source) (live) or on_frame() per grabbed frame (bench)."""
 
     def __init__(self, folder, meta, vis_hz=30, keys=True, mouse=True, clips=True, hard=True, vis_cols=None,
-                 clip_crop="main", clip_rate="reading"):
+                 clip_crop="main", clip_rate="reading", clip_pack="zip"):
         import akayuki_vision as V
         self.V = V
         self.dir = pathlib.Path(folder)
@@ -723,8 +778,8 @@ class Recorder:
         self.writer = _Writer()
         self.writer.start()
         ok_cv = cv2 is not None
-        self.clip_crop, self.clip_rate = clip_crop, clip_rate
-        self.clips = ClipMaker(self.dir / "clips", self.writer, V.VI, crop=clip_crop, rate=clip_rate,
+        self.clip_crop, self.clip_rate, self.clip_pack = clip_crop, clip_rate, clip_pack
+        self.clips = ClipMaker(self.dir / "clips", self.writer, V.VI, crop=clip_crop, rate=clip_rate, pack=clip_pack,
                                lock_on=self.meta.get("control_mode") == "lock-on") if (clips and ok_cv) else None
         self._tap = None
         self._tap_halt = threading.Event()
@@ -830,6 +885,7 @@ class Recorder:
                       "frames": self.clips.n_frames if self.clips else 0,
                       "ring": CLIP_RING, "post": CLIP_POST, "no_contact_s": CLIP_NO_CONTACT_S,
                       "size": CLIP_SIZE, "window_of_height": CLIP_WIN, "jpeg_q": CLIP_JPEG_Q,
+                      "jpeg_optimize": CLIP_JPEG_OPTIMIZE, "pack": self.clip_pack,
                       "crop": self.clip_crop, "rate": self.clip_rate,
                       **({"follow": {"gate": FOLLOW_GATE, "hold_s": FOLLOW_HOLD_S, "alpha": FOLLOW_ALPHA, "switch_n": FOLLOW_SWITCH_N,
                                      "lock_on": self.clips.follow.lock_on,
