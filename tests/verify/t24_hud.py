@@ -107,7 +107,7 @@ def part2():
         print("  skip (no OpenCV)")
         return
     clip = ROOT / "data" / "video" / "raw_20261204_181428__crf14.mkv"
-    if not clip.exists():
+    if not clip.exists() or clip.stat().st_size < 1024:           # missing, or a Git LFS pointer
         clip = ROOT.parents[2] / "data" / "video" / clip.name     # worktree: the main folder's copy
     if not clip.exists():
         print("  skip (clip not here)")
@@ -129,6 +129,20 @@ def part2():
         flip = np.ascontiguousarray(rgb[:, ::-1])
         a, b = H.buttons_score(flip, tm), H.buttons_score(flip, tm, mirrored=True)
         check(b >= H.BUTTONS_MIN > a, f"frame {i} flipped: logo found top-right ({b:.2f}) not top-left ({a:.2f}) = mirrored")
+    cap.release()
+    # a taller game area (2552x1432, 1 Dec snowy clip): the logo must still be found, also on the
+    # death screen (before 6 Dec it scored 0.43-0.59 there, so the death at 102.3 s was skipped)
+    tall = ROOT / "data" / "video" / "raw_20261201_193435.mkv"
+    if not tall.exists() or tall.stat().st_size < 1024:
+        tall = ROOT.parents[2] / "data" / "video" / tall.name
+    if tall.exists() and tall.stat().st_size >= 1024:
+        tm = np.load(tall.with_suffix(".times.npy"))
+        cap = cv2.VideoCapture(str(tall))
+        for t, what in ((30.0, "fight"), (103.5, "death screen")):
+            cap.set(cv2.CAP_PROP_POS_FRAMES, int(np.searchsorted(tm - tm[0], t)))
+            ok, f = cap.read()
+            check(ok and H.HudReader().read(f[..., ::-1].copy())["game"], f"2552x1432 {what} ({t} s): game frame")
+        cap.release()
     black = np.zeros((1377, 2552, 3), np.uint8)
     check(not H.HudReader().read(black)["game"], "black frame: not a game frame (skipped)")
 
