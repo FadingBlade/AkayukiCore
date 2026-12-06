@@ -15,7 +15,7 @@ measured on the native 2552x1377 clips and checked on the 960x518 session videos
 | Own rating | offline | "Rating: 1046" bottom right | same templates |
 | 1v1 score | offline (every 15th frame) | banner "YOU a : b NAME", y 0.19-0.24 | finds the colon, reads the digit each side (`digits_white.*`) |
 | Name-tag rating | offline | under enemy names | **not working yet** (see below) |
-| Game frame | live | Roblox logo button, top left (2 layouts) | NCC with `roblox_buttons*.png`, or the bar readable |
+| Game frame | live | Roblox logo button, top left (2 layouts) | the logo's inner square (`BUTTONS_CORE`) from `roblox_buttons*.png`, matched in a small area placed by the frame WIDTH; or the bar readable. Fixed 6 Dec: on the 2552x1432 snowy clip the whole-button match gave 0.43-0.59 (dark sky around the button, rows placed by height), so its death screen counted as "not the game" and the death at 102.3 s was missed |
 | Mirrored / cut / text size | offline, per video | logo top-left vs flipped top-right; gaps in `.times.npy`; ping text height | `footage_check()` |
 | Event feed | offline | right side | gold "+NXP" anchors your own lines; word templates (`feed_words.npz`) found by matchTemplate in a line band scaled to the text size; votes over up to 6 frames per line |
 

@@ -97,6 +97,10 @@ SCORE_BOX = (0.38, 0.19, 0.62, 0.24)         # 1v1 banner "YOU 2 : 0 NAME"
 # (template cut from raw_20261204_181428) and the newer pill (session_20261204_194600).
 BUTTONS = (("roblox_buttons.png", (0.0, 0.0, 0.025, 0.052)), ("roblox_buttons_v2.png", (0.0, 0.0, 0.032, 0.07)))
 BUTTONS_MIN = 0.6
+BUTTONS_PAD = 0.25                           # search this share of the box around it
+BUTTONS_CORE = 0.28                          # share of the template cut from each side before matching:
+                                             # the logo square only. Whole template: 0.43-0.59 on the
+                                             # 1 Dec snowy clip (dark blue around the button), core 0.98
 DIGIT_H = 14 / REF_H                         # cap height of the ping digits at TEXT SIZE 100%
 TEXT_SIZE_TOL = 0.15                         # warn when the measured text height differs more than this
 GREY_CHROMA = 10                             # death screen (1.4.4): the whole frame turns grey
@@ -312,7 +316,12 @@ def load_buttons():
     for name, box in BUTTONS:
         p = TDIR / name
         if p.exists():
-            out.append((cv2.imread(str(p), 0).astype(np.float32), box))
+            t = cv2.imread(str(p), 0).astype(np.float32)
+            h, w = t.shape
+            dy, dx = int(round(BUTTONS_CORE * h)), int(round(BUTTONS_CORE * w))
+            # (core of the template, box, full template width): only the inside of the logo is
+            # matched, so the background around the button (dark night sky, snow) doesn't count
+            out.append((t[dy:h - dy, dx:w - dx], box, w))
     return out
 
 
@@ -323,19 +332,28 @@ def buttons_score(frame, tmpls, mirrored=False):
         return None
     H, W = frame.shape[:2]
     best = -1.0
-    for tmpl, (x0, y0, x1, y1) in tmpls:
+    for tmpl, (x0, y0, x1, y1), full_w in tmpls:
+        # The buttons keep their place and size from the top-left corner and scale with the WIDTH
+        # (the box rows were measured on 2552x1377 / 960x518 frames, the same shape). Scaling the
+        # rows by the height put the box off on taller game areas (2552x1432: score 0.43-0.59, so
+        # every frame without a readable bar, death screens too, counted as "not the game").
+        k = W * REF_H / REF_W                           # px per unit of the box's row fractions
+        bw, bh = (x1 - x0) * W, (y1 - y0) * k
+        px, py = int(BUTTONS_PAD * bw), int(BUTTONS_PAD * bh)
         if mirrored:
             x0, x1 = 1 - x1, 1 - x0
-        reg = frame[int(y0 * H):int(y1 * H) + 1, int(x0 * W):int(x1 * W) + 1, :3]
+        reg = frame[max(0, int(y0 * k) - py):min(H, int(y1 * k) + 1 + py),
+                    max(0, int(x0 * W) - px):min(W, int(x1 * W) + 1 + px), :3]
         if mirrored:
             reg = reg[:, ::-1]
         gy = cv2.cvtColor(np.ascontiguousarray(reg), cv2.COLOR_RGB2GRAY)
-        gy = cv2.resize(gy, (tmpl.shape[1], tmpl.shape[0]), interpolation=cv2.INTER_AREA).astype(np.float32)
+        s = full_w / max(1.0, bw)                       # region scale that makes the button template-sized
+        gy = cv2.resize(gy, (max(tmpl.shape[1], round(gy.shape[1] * s)), max(tmpl.shape[0], round(gy.shape[0] * s))),
+                        interpolation=cv2.INTER_AREA).astype(np.float32)
         if gy.std() < 15:                    # flat (black / one colour): no button
             continue
-        a = gy - gy.mean()
-        b = tmpl - tmpl.mean()
-        best = max(best, float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-6)))
+        # search a little around the box (small offsets between capture setups)
+        best = max(best, float(cv2.matchTemplate(gy, tmpl, cv2.TM_CCOEFF_NORMED).max()))
     return best
 
 
@@ -1026,8 +1044,8 @@ def footage_check(path, samples=40, post=None):
         rgb = f[..., ::-1]
         H, W = rgb.shape[:2]
         a, b = buttons_score(rgb, tm), buttons_score(rgb, tm, mirrored=True)
-        left += a is not None and a >= BUTTONS_MIN
-        right += b is not None and b >= BUTTONS_MIN
+        left += a is not None and a >= BUTTONS_MIN and a >= b
+        right += b is not None and b >= BUTTONS_MIN and b > a       # the logo's core can also fit other icons
         if W >= 1600:
             h = text_height(rgb)
             if h is not None and read_number(rgb, PING_BOX, "green", digits) is not None:
