@@ -8,6 +8,7 @@ akayuki.py, stays as it is; both run the same cards with the same commands.
     py akayuki_qt.py --list           print every card and the command it runs
     py akayuki_qt.py --smoke          start every card's tool with --help (no game, no GPU work)
     py akayuki_qt.py --no-snow        no falling snow and petals
+    py akayuki_qt.py --no-motion      no animations (sheet slides, hover fades, pulses: all instant)
     py akayuki_qt.py --here           run this copy even from a git worktree (normally a worktree
                                       copy opens the main project folder's launcher: its models/data)
     py akayuki_qt.py --shot F.png     open the window, save a picture of it to F.png, close
@@ -17,7 +18,8 @@ akayuki.py, stays as it is; both run the same cards with the same commands.
 The cards, their options, the Python each one runs in, Stop (= Ctrl+C for the tool) and
 Force stop all come from akayuki.py, so the two launchers can't drift apart. The launcher
 sends no input to the game; it only starts the tools. It binds no F-keys: F7-F10 stay the
-coach's and the bot's own hotkeys. If PySide6 isn't in the Python that started this file, it
+coach's and the bot's own hotkeys. The model picker (top right, Ctrl+M) chooses the model pack
+every tool started from here uses (tools/akayuki_models.py). If PySide6 isn't in the Python that started this file, it
 restarts itself in .venv-live, and opens the classic launcher if that isn't possible either.
 """
 import math
@@ -30,6 +32,8 @@ import sys
 import time
 
 import akayuki as base
+sys.path.insert(0, str(base.TOOLS))
+import akayuki_models as M  # noqa: E402  (model packs: the model picker)
 from akayuki import (ALL_CARDS, ANSI, ANSI_RE, ENVS, GROUPS, ROOT, WORD_RE, WORDS, Card, Choice,
                      File, Flag, Job, Number, Runner, open_path)
 
@@ -137,12 +141,13 @@ def search_text(card):
 
 
 # ------------------------------------------------------------------ UI
-def run_ui(shot=None, snow=True):
-    from PySide6.QtCore import QPointF, QRectF, QRegularExpression, QSize, Qt, QTimer
-    from PySide6.QtGui import (QBrush, QColor, QFont, QKeySequence, QLinearGradient, QPainter, QPen,
-                               QRegularExpressionValidator, QShortcut, QTextCharFormat, QTextCursor)
+def run_ui(shot=None, snow=True, motion=True):
+    from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRect, QRectF,
+                                QRegularExpression, QSize, Qt, QTimer, QVariantAnimation)
+    from PySide6.QtGui import (QBrush, QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter, QPen,
+                               QPixmap, QRegion, QRegularExpressionValidator, QShortcut, QTextCharFormat, QTextCursor)
     from PySide6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFileDialog, QFrame,
-                                   QHBoxLayout, QLabel, QLineEdit, QListWidget,
+                                   QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                    QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton,
                                    QScrollArea, QSizePolicy, QSplitter, QTabBar, QVBoxLayout, QWidget)
     import random
@@ -152,9 +157,9 @@ def run_ui(shot=None, snow=True):
 
     def font(kind="ui", size=10, weight=None, spacing=None):
         f = QFont()
-        f.setFamilies({"ui": ["Segoe UI", "Helvetica", "Arial"],
-                       "thin": ["Segoe UI Light", "Segoe UI", "Helvetica"],
-                       "semi": ["Segoe UI Semibold", "Segoe UI", "Helvetica"],
+        f.setFamilies({"ui": ["Segoe UI", "Inter", "Helvetica", "Arial"],
+                       "thin": ["Segoe UI Light", "Segoe UI", "Inter", "Helvetica"],
+                       "semi": ["Segoe UI Semibold", "Segoe UI", "Inter", "Helvetica"],
                        "kanji": ["Yu Mincho", "MS Mincho", "Yu Gothic UI", "Meiryo", "Segoe UI"],
                        "mono": ["Consolas", "Cascadia Mono", "Courier New"]}[kind])
         f.setPointSizeF(size)
@@ -167,32 +172,57 @@ def run_ui(shot=None, snow=True):
         return f
 
     app.setFont(font("ui", 10))
+
+    def app_icon():
+        """赤 on a blood-red rounded square, painted at start (no image file to ship)"""
+        icon = QIcon()
+        for n in (16, 32, 64, 256):
+            pm = QPixmap(n, n)
+            pm.fill(Qt.GlobalColor.transparent)
+            p = QPainter(pm)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            g = QLinearGradient(0, 0, n, n)
+            g.setColorAt(0, QColor(BLOOD_HI))
+            g.setColorAt(1, QColor("#7a0f1a"))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QBrush(g))
+            p.drawRoundedRect(QRectF(0, 0, n, n), n * 0.22, n * 0.22)
+            p.setPen(QColor(SNOW))
+            p.setFont(font("kanji", max(6.0, n * 0.42), QFont.Weight.Bold))
+            p.drawText(QRectF(0, 0, n, n * 0.98), Qt.AlignmentFlag.AlignCenter, "赤")
+            p.end()
+            icon.addPixmap(pm)
+        return icon
+
+    app.setWindowIcon(app_icon())
     app.setStyleSheet(f"""
         QWidget {{ color: {SNOW}; }}
-        QToolTip {{ background: #11141b; color: {SNOW}; border: 1px solid #ffffff30; padding: 4px; }}
+        QToolTip {{ background: #11141b; color: {SNOW}; border: 1px solid #ffffff30; padding: 4px; border-radius: 6px; }}
         QLabel#dim {{ color: {DIM}; }}
         QLabel#faint {{ color: {FAINT}; }}
         QLabel#warnlabel {{ color: {WARN}; }}
         QLabel#path {{ color: {GOLD}; }}
         QLabel#preview {{ color: #b98d99; }}
-        QFrame#panel {{ background: rgba(0,0,0,70); border: 1px solid rgba(255,255,255,26); }}
-        QFrame#console {{ background: rgba(5,6,10,235); border: 1px solid rgba(255,255,255,26); }}
-        QFrame#sheet {{ background: #0e1118; border-left: 1px solid rgba(231,133,159,110); }}
-        QFrame#tile {{ border: 1px solid rgba(255,255,255,34);
+        QFrame#panel {{ background: rgba(0,0,0,70); border: 1px solid rgba(255,255,255,26); border-radius: 10px; }}
+        QFrame#console {{ background: rgba(5,6,10,235); border: 1px solid rgba(255,255,255,26); border-radius: 10px; }}
+        QFrame#sheet {{ background: #0e1118; border-left: 1px solid rgba(231,133,159,110);
+                        border-top-left-radius: 14px; }}
+        QFrame#tile {{ border: 1px solid rgba(255,255,255,34); border-radius: 12px;
                        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 rgba(255,255,255,14), stop:1 rgba(255,255,255,4)); }}
-        QFrame#tile:hover {{ border: 1px solid rgba(255,255,255,80); }}
         QFrame#tile[main="true"] {{ border: 1px solid rgba(231,133,159,110);
                        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 rgba(231,133,159,40), stop:0.6 rgba(195,32,46,20), stop:1 rgba(0,0,0,0)); }}
-        QFrame#tile[main="true"]:hover {{ border: 1px solid {SAKURA}; }}
-        QPushButton {{ border: 1px solid rgba(255,255,255,85); background: rgba(0,0,0,40); padding: 5px 16px; }}
-        QPushButton:hover {{ border-color: {SNOW}; background: rgba(255,255,255,18); }}
+        QFrame#menu {{ background: #10131a; border: 1px solid rgba(255,255,255,38); border-radius: 12px; }}
+        QLabel#toast {{ background: rgba(16,19,26,245); border: 1px solid rgba(255,255,255,34); border-radius: 10px;
+                        padding: 9px 16px; }}
+        QPushButton {{ border: 1px solid rgba(255,255,255,85); background: rgba(0,0,0,40); padding: 5px 16px;
+                       border-radius: 6px; }}
         QPushButton:focus {{ outline: none; border-color: {SAKURA}; }}
         QPushButton[kind="run"] {{ background: {BLOOD}; border-color: {BLOOD}; color: white; }}
-        QPushButton[kind="run"]:hover {{ background: {BLOOD_HI}; border-color: {BLOOD_HI}; }}
         QPushButton[kind="stop"] {{ background: {BLOOD_D}; border-color: {BLOOD}; color: white; }}
-        QPushButton[kind="stop"]:hover {{ background: {BLOOD}; }}
         QPushButton[kind="open"] {{ background: rgba(216,182,106,40); border-color: {GOLD}; }}
         QPushButton[kind="small"] {{ padding: 2px 9px; }}
+        QPushButton[kind="chip"] {{ border: 1px solid rgba(255,255,255,46); background: rgba(255,255,255,10);
+                                     border-radius: 15px; padding: 0px 16px; min-height: 30px; max-height: 30px; }}
         QPushButton[kind="tabx"] {{ border: none; background: transparent; color: {FAINT}; padding: 0px 2px; }}
         QPushButton[kind="tabx"]:hover {{ color: {BLOOD_HI}; }}
         QPushButton[kind="flat"] {{ border: none; background: transparent; color: {DIM}; padding: 3px 6px; }}
@@ -200,33 +230,134 @@ def run_ui(shot=None, snow=True):
         QPushButton[kind="filter"] {{ border: none; background: transparent; color: {DIM}; padding: 7px 9px 6px 9px;
                                        border-bottom: 1px solid transparent; }}
         QPushButton[kind="filter"]:hover {{ color: {SNOW}; }}
-        QPushButton[kind="filter"]:checked {{ color: {SNOW}; border-bottom: 1px solid {SAKURA}; }}
-        QPushButton[kind="seg"] {{ border: none; background: rgba(255,255,255,10); color: {DIM}; padding: 2px 10px; }}
+        QPushButton[kind="filter"]:checked {{ color: {SNOW}; }}
+        QPushButton[kind="seg"] {{ border: none; background: rgba(255,255,255,10); color: {DIM}; padding: 2px 10px;
+                                    border-radius: 5px; }}
         QPushButton[kind="seg"]:hover {{ color: {SNOW}; }}
         QPushButton[kind="seg"]:checked {{ background: {BLOOD}; color: white; }}
-        QFrame#seg {{ border: 1px solid rgba(255,255,255,40); }}
+        QFrame#seg {{ border: 1px solid rgba(255,255,255,40); border-radius: 6px; padding: 1px; }}
         QLineEdit {{ background: rgba(0,0,0,70); border: 1px solid rgba(255,255,255,42); padding: 5px 10px;
-                     selection-background-color: {BLOOD}; }}
+                     selection-background-color: {BLOOD}; border-radius: 8px; }}
         QLineEdit:focus {{ border-color: {SAKURA}; }}
         QListWidget {{ background: transparent; border: none; outline: none; }}
         QListWidget::item {{ border: none; padding: 0; }}
         QListWidget::item:hover {{ background: rgba(231,133,159,18); }}
         QListWidget::item:selected {{ background: rgba(231,133,159,40); }}
         QPlainTextEdit {{ background: transparent; border: none; selection-background-color: {BLOOD}; }}
-        QTabBar::tab {{ background: rgba(255,255,255,8); color: {DIM}; padding: 5px 10px; margin-right: 2px; border: none; }}
+        QTabBar::tab {{ background: rgba(255,255,255,8); color: {DIM}; padding: 5px 10px; margin-right: 2px; border: none;
+                        border-top-left-radius: 6px; border-top-right-radius: 6px; }}
         QTabBar::tab:selected {{ background: rgba(255,255,255,22); color: {SNOW}; border-top: 2px solid {BLOOD}; }}
         QTabBar::tab:hover {{ color: {SNOW}; }}
         QScrollArea {{ background: transparent; border: none; }}
         QWidget#sheetbody {{ background: transparent; }}
         QScrollBar:vertical {{ background: transparent; width: 9px; margin: 0; }}
         QScrollBar:horizontal {{ background: transparent; height: 9px; margin: 0; }}
-        QScrollBar::handle {{ background: rgba(255,255,255,40); min-height: 24px; min-width: 24px; }}
+        QScrollBar::handle {{ background: rgba(255,255,255,40); min-height: 24px; min-width: 24px; border-radius: 4px; }}
         QScrollBar::handle:hover {{ background: rgba(231,133,159,120); }}
         QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
         QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
         QSplitter::handle {{ background: transparent; }}
         QMessageBox {{ background: {DUSK_MID}; }}
     """)
+
+    # ---------------------------------------------------------------- motion
+    # Every animation is short (120-260 ms), eased, and runs only while something changes: nothing
+    # ticks while the launcher sits idle. --no-motion makes them all instant.
+    OUT, IN = QEasingCurve.Type.OutCubic, QEasingCurve.Type.InCubic
+
+    def animate(obj, prop, start, end, ms, curve=OUT, done=None):
+        """a property animation kept alive on obj (one per property); instant with --no-motion"""
+        anims = obj.__dict__.setdefault("_anims", {})
+        old = anims.pop(prop, None)
+        if old is not None:
+            old.stop()
+        if not motion or ms <= 0:
+            obj.setProperty(prop, end)
+            if done:
+                done()
+            return None
+        a = QPropertyAnimation(obj, prop.encode())
+        a.setDuration(ms)
+        a.setStartValue(start)
+        a.setEndValue(end)
+        a.setEasingCurve(curve)
+        if done:
+            a.finished.connect(done)
+        anims[prop] = a
+        a.start()
+        return a
+
+    def fade(widget, start, end, ms, curve=OUT, done=None, keep=False):
+        """fade a widget through an opacity effect, removed afterwards (an effect costs a redraw per frame)"""
+        eff = QGraphicsOpacityEffect(widget)
+        eff.setOpacity(start)
+        widget.setGraphicsEffect(eff)
+
+        def fin():
+            if not keep:
+                try:
+                    widget.setGraphicsEffect(None)
+                except RuntimeError:          # widget already gone
+                    pass
+            if done:
+                done()
+        return animate(eff, "opacity", float(start), float(end), ms, curve, fin)
+
+    class HoverAnim:
+        """mixin: self._h eases 0 -> 1 while the mouse is over the widget (paintEvent reads it)"""
+        _h = 0.0
+
+        def _hover_to(self, target, ms=150):
+            if not motion:
+                self._h = float(target)
+                self.update()
+                return
+            a = self.__dict__.get("_ha")
+            if a is None:
+                a = self._ha = QVariantAnimation(self)
+                a.setEasingCurve(OUT)
+                a.valueChanged.connect(self._hover_tick)
+            a.stop()
+            a.setDuration(ms)
+            a.setStartValue(float(self._h))
+            a.setEndValue(float(target))
+            a.start()
+
+        def _hover_tick(self, v):
+            self._h = float(v)
+            self.update()
+
+        def enterEvent(self, e):
+            self._hover_to(1.0)
+            super().enterEvent(e)
+
+        def leaveEvent(self, e):
+            self._hover_to(0.0, 220)
+            super().leaveEvent(e)
+
+    class AnimButton(HoverAnim, QPushButton):
+        """QPushButton whose hover light fades in and out, and that darkens while pressed"""
+        TEXT_ONLY = ("flat", "filter", "tabx", "seg")
+
+        def paintEvent(self, e):
+            super().paintEvent(e)
+            kind = self.property("kind") or ""
+            if kind in self.TEXT_ONLY or not self.isEnabled():
+                return
+            down = self.isDown()
+            if self._h < 0.01 and not down:
+                return
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+            rad = 15 if kind == "chip" else 6
+            p.setPen(QPen(QColor(255, 255, 255, int((70 if kind in ("", "small", "chip") else 40) * self._h)), 1))
+            p.setBrush(QColor(255, 255, 255, int(26 * self._h)))
+            p.drawRoundedRect(r, rad, rad)
+            if down:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(0, 0, 0, 60))
+                p.drawRoundedRect(r, rad, rad)
 
     def set_kind(btn, kind):
         btn.setProperty("kind", kind)
@@ -242,7 +373,7 @@ def run_ui(shot=None, snow=True):
         return lab
 
     def button(text, kind=None, slot=None, size=None):
-        b = QPushButton(text)
+        b = AnimButton(text)
         b.setCursor(Qt.CursorShape.PointingHandCursor)
         if kind:
             b.setProperty("kind", kind)
@@ -301,7 +432,7 @@ def run_ui(shot=None, snow=True):
 
     def badge(text, color):
         lab = label(text, "semi", 7.5)
-        lab.setStyleSheet(f"color: {color}; border: 1px solid {color}; padding: 0px 5px;")
+        lab.setStyleSheet(f"color: {color}; border: 1px solid {color}; padding: 0px 5px; border-radius: 4px;")
         return lab
 
     # ---------------------------------------------------------------- backdrop: dusk + snow + petals
@@ -338,20 +469,28 @@ def run_ui(shot=None, snow=True):
             if not self.flakes:
                 self.seed()
             w = self.width()
+            dirty = QRegion()                 # repaint only around each flake, not the whole band
             for f in self.flakes:
+                dirty += QRect(int(f[0]) - 6, int(f[1]) - 6, 13, 13)
                 f[1] += f[3]
                 f[0] += 0.3 * math.sin(f[1] / 50 + f[5])
                 if f[1] > self.region_h:
                     f[1], f[0] = -4, random.uniform(0, w)
-            self.update(0, 0, w, self.region_h + 8)
+                dirty += QRect(int(f[0]) - 6, int(f[1]) - 6, 13, 13)
+            self.update(dirty)
 
         def paintEvent(self, e):
             p = QPainter(self)
-            g = QLinearGradient(0, 0, 0, self.height())
-            g.setColorAt(0, QColor(DUSK_TOP))
-            g.setColorAt(0.45, QColor(DUSK_MID))
-            g.setColorAt(1, QColor(DUSK_BOT))
-            p.fillRect(e.rect(), QBrush(g))
+            if self.__dict__.get("_sky") is None or self._sky.size() != self.size():
+                self._sky = QPixmap(self.size())   # the dusk gradient, drawn once per window size
+                sp = QPainter(self._sky)
+                g = QLinearGradient(0, 0, 0, self.height())
+                g.setColorAt(0, QColor(DUSK_TOP))
+                g.setColorAt(0.45, QColor(DUSK_MID))
+                g.setColorAt(1, QColor(DUSK_BOT))
+                sp.fillRect(self._sky.rect(), QBrush(g))
+                sp.end()
+            p.drawPixmap(e.rect(), self._sky, e.rect())
             if not self.snow:
                 return
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -374,7 +513,7 @@ def run_ui(shot=None, snow=True):
                     p.drawRect(QRectF(x, y, s, s))
 
     # ---------------------------------------------------------------- a quick-start tile
-    class Tile(QFrame):
+    class Tile(HoverAnim, QFrame):
         def __init__(self, card, main, on_open, on_run):
             super().__init__()
             self.card, self.on_open = card, on_open
@@ -412,13 +551,288 @@ def run_ui(shot=None, snow=True):
         def paintEvent(self, e):
             super().paintEvent(e)
             p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
             p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+            h = self._h
+            if h > 0.01:                      # hover: the edge lights up and a soft sheen fades in
+                r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+                g = QLinearGradient(0, 0, 0, self.height())
+                g.setColorAt(0, QColor(255, 255, 255, int(16 * h)))
+                g.setColorAt(0.5, QColor(255, 255, 255, 0))
+                edge = QColor(SAKURA if self.main else SNOW)
+                edge.setAlpha(int((150 if self.main else 70) * h))
+                p.setPen(QPen(edge, 1))
+                p.setBrush(QBrush(g))
+                p.drawRoundedRect(r, 12, 12)
             c = QColor(SAKURA if self.main else SNOW)
-            c.setAlpha(36 if self.main else 16)
+            c.setAlpha(int((36 if self.main else 16) + (30 if self.main else 18) * h))
             p.setPen(c)
             p.setFont(font("kanji", 66))
             p.drawText(QRectF(0, 0, self.width() - 14, self.height() + 18),
                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom, self.kanji)
+
+    class PulseDot(QWidget):
+        """status dot: off, steady, or breathing while its tool runs (the launcher's motion clock)"""
+        phase = 0.0                           # shared: set by Launcher.tick
+
+        def __init__(self):
+            super().__init__()
+            self.setFixedSize(10, 10)
+            self.color, self.pulse = None, False
+
+        def set(self, color, pulse):
+            if (color, pulse) != (self.color, self.pulse):
+                self.color, self.pulse = color, pulse
+                self.update()
+
+        def paintEvent(self, _e):
+            if not self.color:
+                return
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(Qt.PenStyle.NoPen)
+            c = QColor(self.color)
+            if self.pulse:
+                k = 0.5 + 0.5 * math.sin(PulseDot.phase * 4.2)
+                halo = QColor(c)
+                halo.setAlphaF(0.28 * k)
+                p.setBrush(halo)
+                p.drawEllipse(QRectF(0, 0, 10, 10))
+                c.setAlphaF(0.65 + 0.35 * k)
+            p.setBrush(c)
+            p.drawEllipse(QRectF(2, 2, 6, 6))
+
+    class ActivityBar(QWidget):
+        """2 px bar under the console title: a light sweeps along it while the shown tool runs"""
+
+        def __init__(self):
+            super().__init__()
+            self.setFixedHeight(2)
+            self.on = False
+
+        def set_on(self, on):
+            if on != self.on:
+                self.on = on
+                self.update()
+
+        def paintEvent(self, _e):
+            p = QPainter(self)
+            w = self.width()
+            if not self.on:
+                p.fillRect(0, 0, w, 2, QColor(255, 255, 255, 14))
+                return
+            p.fillRect(0, 0, w, 2, QColor(195, 32, 46, 60))
+            seg = w * 0.32
+            x = ((PulseDot.phase * 0.55) % 1.0) * (w + seg) - seg
+            g = QLinearGradient(x, 0, x + seg, 0)
+            g.setColorAt(0, QColor(231, 133, 159, 0))
+            g.setColorAt(0.5, QColor(SAKURA))
+            g.setColorAt(1, QColor(231, 133, 159, 0))
+            p.fillRect(QRectF(x, 0, seg, 2), QBrush(g))
+
+    class Toast(QLabel):
+        """a short note that fades in at the bottom right and fades out by itself"""
+
+        def __init__(self, parent):
+            super().__init__(parent)
+            self.setObjectName("toast")
+            self.setFont(font("ui", 9.5))
+            self.setTextFormat(Qt.TextFormat.RichText)
+            self.hide()
+            self.timer = QTimer(self)
+            self.timer.setSingleShot(True)
+            self.timer.timeout.connect(lambda: fade(self, 1, 0, 320, IN, self.hide))
+
+        def pop(self, text, color=SAKURA, secs=3.2):
+            self.setText(f"<span style='color:{color}'>●</span>&nbsp;&nbsp;{text}")
+            self.adjustSize()
+            par = self.parentWidget()
+            self.move(par.width() - self.width() - 30, par.height() - self.height() - 46)
+            self.show()
+            self.raise_()
+            fade(self, 0, 1, 180)
+            self.timer.start(int(secs * 1000))
+
+    # ---------------------------------------------------------------- the model picker
+    class PackRow(HoverAnim, QAbstractButton):
+        """one model pack in the picker: name, version, badge, tagline; a check on the one in use"""
+
+        def __init__(self, pack, active):
+            super().__init__()
+            self.pack, self.active = pack, active
+            self.setCursor(Qt.CursorShape.PointingHandCursor if pack.usable else Qt.CursorShape.ArrowCursor)
+            self.setEnabled(pack.usable)
+            self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            note = "; ".join(pack.problems) or pack.warning
+            tip = [pack.description, f"Uses: {pack.roles_text()}"]
+            if pack.folder is not None:
+                tip.append(f"Folder: models/{pack.folder.name}" + ("  (your training: mine/)" if pack.tuned else ""))
+            if pack.released:
+                tip.append(f"Released {pack.released}")
+            self.setToolTip("\n".join(t for t in tip + [note] if t))
+            self.note = note
+            self.setFixedHeight(64 if note or pack.tuned else 50)
+
+        def sizeHint(self):
+            return QSize(380, self.height())
+
+        def keyPressEvent(self, e):
+            if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self.click()
+            else:
+                super().keyPressEvent(e)
+
+        def paintEvent(self, _e):
+            pk = self.pack
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            r = QRectF(self.rect()).adjusted(6, 1, -6, -1)
+            lit = max(self._h, 0.55 if self.hasFocus() else 0.0)
+            if lit > 0.01 or self.active:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(231, 133, 159, int(14 * self.active + 22 * lit)))
+                p.drawRoundedRect(r, 8, 8)
+            on = pk.usable
+            x = r.left() + 14
+            p.setFont(font("semi", 10.5))
+            p.setPen(QColor(SNOW if on else FAINT))
+            p.drawText(QPointF(x, r.top() + 21), pk.name)
+            x += p.fontMetrics().horizontalAdvance(pk.name) + 8
+            if pk.version:
+                p.setFont(font("ui", 8.5))
+                p.setPen(QColor(FAINT))
+                v = pk.version if pk.local else "v" + pk.version.lstrip("v")
+                p.drawText(QPointF(x, r.top() + 20), v)
+                x += p.fontMetrics().horizontalAdvance(v) + 8
+            if pk.badge:
+                p.setFont(font("semi", 7))
+                bw = p.fontMetrics().horizontalAdvance(pk.badge.upper()) + 12
+                br = QRectF(x, r.top() + 9, bw, 15)
+                p.setPen(QPen(QColor(SAKURA), 1))
+                p.setBrush(QColor(231, 133, 159, 30))
+                p.drawRoundedRect(br, 7.5, 7.5)
+                p.drawText(br, Qt.AlignmentFlag.AlignCenter, pk.badge.upper())
+            p.setFont(font("ui", 9))
+            p.setPen(QColor(DIM if on else FAINT))
+            p.drawText(QRectF(r.left() + 14, r.top() + 27, r.width() - 50, 18),
+                       Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                       p.fontMetrics().elidedText(pk.tagline or pk.roles_text(), Qt.TextElideMode.ElideRight,
+                                                  int(r.width() - 50)))
+            extra = self.note or ("Trained further on your sessions (mine/)" if pk.tuned else "")
+            if extra:
+                p.setFont(font("ui", 8))
+                p.setPen(QColor(WARN if self.note else GOLD))
+                p.drawText(QRectF(r.left() + 14, r.top() + 44, r.width() - 50, 16),
+                           Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                           p.fontMetrics().elidedText(extra, Qt.TextElideMode.ElideRight, int(r.width() - 50)))
+            if self.active:                   # a check mark in a sakura circle
+                cx, cy = r.right() - 22, r.top() + 22
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(SAKURA))
+                p.drawEllipse(QPointF(cx, cy), 9, 9)
+                pen = QPen(QColor("#10131a"), 2)
+                pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+                p.setPen(pen)
+                p.drawPolyline([QPointF(cx - 4, cy), QPointF(cx - 1, cy + 3), QPointF(cx + 4.5, cy - 3)])
+
+    class ModelMenu(QFrame):
+        """the drop-down under the model chip; a see-through scrim behind it closes it on a click outside"""
+
+        def __init__(self, parent, on_pick):
+            super().__init__(parent)
+            self.setObjectName("menu")
+            self.on_pick = on_pick
+            self.scrim = QWidget(parent)
+            self.scrim.hide()
+            self.scrim.mousePressEvent = lambda _e: self.close_menu()
+            self.lay = QVBoxLayout(self)
+            self.lay.setContentsMargins(0, 12, 0, 10)
+            self.lay.setSpacing(2)
+            self.rows = []
+            self.hide()
+
+        def rebuild(self):
+            while self.lay.count():
+                it = self.lay.takeAt(0)
+                if it.widget():
+                    it.widget().deleteLater()
+                elif it.layout():
+                    while it.layout().count():
+                        w2 = it.layout().takeAt(0).widget()
+                        if w2:
+                            w2.deleteLater()
+            head = label("MODEL", "semi", 7.5, "faint", spacing=120)
+            head.setContentsMargins(20, 0, 20, 0)
+            self.lay.addWidget(head)
+            sub = label("Every tool you start from here uses it.", "ui", 8.5, "dim")
+            sub.setContentsMargins(20, 0, 20, 6)
+            self.lay.addWidget(sub)
+            cur = M.active_id()
+            self.rows = []
+            all_packs = M.packs()
+            for i, pk in enumerate(all_packs):
+                if pk.local and i:            # your own models below a thin line
+                    sep = QFrame()
+                    sep.setFixedHeight(1)
+                    sep.setStyleSheet("background: rgba(255,255,255,20); margin: 0 14px;")
+                    self.lay.addSpacing(4)
+                    self.lay.addWidget(sep)
+                    self.lay.addSpacing(4)
+                row = PackRow(pk, pk.id == cur)
+                row.clicked.connect(lambda *_, pid=pk.id: self.on_pick(pid))
+                self.lay.addWidget(row)
+                self.rows.append(row)
+            foot = QHBoxLayout()
+            foot.setContentsMargins(20, 8, 14, 0)
+            foot.addWidget(label("New model: put its folder (with model.json) in models/", "ui", 8, "faint"), 1)
+            foot.addWidget(button("Open folder", "flat", lambda: open_path(M.P.MODELS), 8))
+            self.lay.addLayout(foot)
+            self.setFixedWidth(410)
+            self.adjustSize()
+
+        def open_at(self, anchor):
+            self.rebuild()
+            par = self.parentWidget()
+            tl = anchor.mapTo(par, QPoint(0, 0))
+            x = max(10, min(tl.x() + anchor.width() - self.width(), par.width() - self.width() - 10))
+            y = tl.y() + anchor.height() + 8
+            self.scrim.setGeometry(par.rect())
+            self.scrim.show()
+            self.scrim.raise_()
+            self.move(x, y - 8)
+            self.show()
+            self.raise_()
+            animate(self, "pos", QPoint(x, y - 8), QPoint(x, y), 200)
+            fade(self, 0, 1, 170, done=self.add_shadow)
+
+        def add_shadow(self):
+            """a soft shadow once the fade is over (a widget holds one effect at a time)"""
+            if self.isVisible() and self.graphicsEffect() is None:
+                sh = QGraphicsDropShadowEffect(self)
+                sh.setBlurRadius(36)
+                sh.setOffset(0, 10)
+                sh.setColor(QColor(0, 0, 0, 150))
+                self.setGraphicsEffect(sh)
+            act = next((r for r in self.rows if r.active), self.rows[0] if self.rows else None)
+            if act is not None:
+                act.setFocus()
+
+        def close_menu(self):
+            self.scrim.hide()
+            if self.isVisible():
+                fade(self, 1, 0, 120, IN, self.hide)
+
+        def keyPressEvent(self, e):
+            rows = [r for r in self.rows if r.isEnabled()]
+            if e.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up) and rows:
+                i = next((k for k, r in enumerate(rows) if r.hasFocus()), -1)
+                i = (i + (1 if e.key() == Qt.Key.Key_Down else -1)) % len(rows)
+                rows[i].setFocus()
+            elif e.key() == Qt.Key.Key_Escape:
+                self.close_menu()
+            else:
+                super().keyPressEvent(e)
 
     # ---------------------------------------------------------------- one row in "All tools"
     class Row(QWidget):
@@ -428,8 +842,7 @@ def run_ui(shot=None, snow=True):
             lay = QHBoxLayout(self)
             lay.setContentsMargins(12, 6, 12, 6)
             lay.setSpacing(8)
-            self.dot = label("●", "ui", 8)
-            self.dot.setStyleSheet("color: transparent;")
+            self.dot = PulseDot()
             lay.addWidget(self.dot)
             self.title = label(card.title, "ui", 10)
             lay.addWidget(self.title, 1)
@@ -476,8 +889,12 @@ def run_ui(shot=None, snow=True):
             tb.addWidget(t)
             head.addLayout(tb)
             head.addStretch(1)
-            sb = QVBoxLayout()
-            sb.addStretch(1)
+            sb = QHBoxLayout()
+            sb.setSpacing(12)
+            sb.setAlignment(Qt.AlignmentFlag.AlignBottom)
+            self.chip = button("", "chip", self.toggle_models, 9)
+            self.chip.setToolTip("The model every tool started from here uses  (Ctrl+M)")
+            sb.addWidget(self.chip, 0, Qt.AlignmentFlag.AlignBottom)
             self.search = QLineEdit()
             self.search.setPlaceholderText('Find a tool…   e.g. "calib", "night", "bench"      Ctrl+K')
             self.search.setClearButtonEnabled(True)
@@ -485,7 +902,7 @@ def run_ui(shot=None, snow=True):
             self.search.setFont(font("ui", 9.5))
             self.search.textChanged.connect(self.apply_filter)
             self.search.returnPressed.connect(self.search_enter)
-            sb.addWidget(self.search)
+            sb.addWidget(self.search, 0, Qt.AlignmentFlag.AlignBottom)
             head.addLayout(sb)
             outer.addLayout(head)
 
@@ -508,9 +925,13 @@ def run_ui(shot=None, snow=True):
             tl = QVBoxLayout(tools)
             tl.setContentsMargins(0, 0, 0, 0)
             tl.setSpacing(0)
-            fb = QHBoxLayout()
+            self.fbw = QWidget()
+            fb = QHBoxLayout(self.fbw)
             fb.setContentsMargins(6, 2, 6, 0)
             fb.setSpacing(0)
+            self.underline = QFrame(self.fbw)
+            self.underline.setStyleSheet(f"background: {SAKURA}; border-radius: 1px;")
+            self.underline.setFixedHeight(2)
             self.filters = QButtonGroup(self)
             for i, (gk, name) in enumerate([("all", "All tools")] + [(g[0], SHORT.get(g[0], g[1])) for g in GROUPS]):
                 b = button(name.upper(), "filter")
@@ -521,8 +942,8 @@ def run_ui(shot=None, snow=True):
                 self.filters.addButton(b, i)
                 fb.addWidget(b)
             fb.addStretch(1)
-            self.filters.idClicked.connect(lambda *_: self.apply_filter())
-            tl.addLayout(fb)
+            self.filters.idClicked.connect(lambda *_: (self.apply_filter(), self.place_underline()))
+            tl.addWidget(self.fbw)
             line = QFrame()
             line.setFixedHeight(1)
             line.setStyleSheet("background: rgba(255,255,255,20);")
@@ -593,6 +1014,8 @@ def run_ui(shot=None, snow=True):
             self.stop_b.hide()
             jt.addWidget(self.stop_b)
             cl.addLayout(jt)
+            self.activity = ActivityBar()
+            cl.addWidget(self.activity)
             self.out = QPlainTextEdit()
             self.out.setReadOnly(True)
             self.out.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
@@ -618,11 +1041,16 @@ def run_ui(shot=None, snow=True):
                             f" · {what}</span>", "ui", 8.5)
                 lab.setTextFormat(Qt.TextFormat.RichText)
                 sbar.addWidget(lab)
+            self.model_lab = label("", "ui", 8.5)
+            self.model_lab.setTextFormat(Qt.TextFormat.RichText)
+            sbar.addWidget(self.model_lab)
             sbar.addStretch(1)
-            sbar.addWidget(label("F7 HUD  ·  F8 / F9 marks  ·  F10 stop  ·  Stop here = Ctrl+C: it still trains "
-                                 "and writes its report", "ui", 8.5, "dim"))
+            keys = label("F7 HUD  ·  F8 / F9 marks  ·  F10 stop", "ui", 8.5, "dim")
+            keys.setToolTip("Stop here = Ctrl+C for the tool: the coach still trains and writes its report")
+            sbar.addWidget(keys)
             self.snow_b = button("", "flat", self.toggle_snow, 8.5)
             sbar.addWidget(self.snow_b)
+            sbar.addWidget(label(f"v{M.APP_VERSION}", "ui", 8.5, "faint"))
             outer.addLayout(sbar)
             self.hero_region()
             self.paint_snow_button()
@@ -640,10 +1068,17 @@ def run_ui(shot=None, snow=True):
             self.sheet_scroll.setStyleSheet("QScrollArea { background: transparent; }")
             sl.addWidget(self.sheet_scroll)
 
+            self.toast = Toast(self.bg)
+            self.menu = ModelMenu(self.bg, self.pick_model)
+            self.paint_chip()
+            QShortcut(QKeySequence("Ctrl+M"), self, activated=self.toggle_models)
             QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_search)
             QShortcut(QKeySequence("Ctrl+F"), self, activated=self.focus_search)
             QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.escape)
 
+            # motion clock: runs only while a tool runs and the launcher is the active window
+            self.motion_timer = QTimer(self)
+            self.motion_timer.timeout.connect(self.motion_tick)
             self.apply_filter()
             self.refresh_all()
             self.poll_timer = QTimer(self)
@@ -659,7 +1094,68 @@ def run_ui(shot=None, snow=True):
         def resizeEvent(self, e):
             super().resizeEvent(e)
             QTimer.singleShot(0, self.hero_region)
+            QTimer.singleShot(0, lambda: self.place_underline(False))
             self.place_sheet()
+            if self.menu.isVisible():
+                self.menu.close_menu()
+
+        def showEvent(self, e):
+            super().showEvent(e)
+            QTimer.singleShot(0, lambda: self.place_underline(False))
+
+        def place_underline(self, slide=True):
+            b = self.filters.checkedButton()
+            if b is None:
+                return
+            g = b.geometry()
+            to = QRect(g.x() + 9, g.bottom() - 1, max(8, g.width() - 18), 2)
+            if slide and self.underline.isVisible():
+                animate(self.underline, "geometry", self.underline.geometry(), to, 260)
+            else:
+                animate(self.underline, "geometry", to, to, 0)
+
+        def motion_tick(self):
+            win = self.window()
+            if not win.isActiveWindow() or win.isMinimized():
+                return                        # the game has focus: spend nothing
+            PulseDot.phase = time.monotonic()
+            for _it, rw in self.rows.values():
+                if rw.dot.pulse:
+                    rw.dot.update()
+            if self.activity.on:
+                self.activity.update()
+
+        # ------------------------------------------------ the model picker
+        def paint_chip(self):
+            pid = M.active_id()
+            pk = next((k for k in M.packs() if k.id == pid), None)
+            name = pk.name if pk else pid
+            ver = f"  <span style='color:{FAINT}'>v{pk.version.lstrip('v')}</span>" if pk and pk.version else ""
+            self.chip.setText(f"◆   {name}    ▾")
+            self.model_lab.setText(f"<span style='color:{SAKURA}'>◆</span>&nbsp; MODEL&nbsp; "
+                                   f"<span style='color:{FAINT}'>{name}{ver}</span>")
+
+        def toggle_models(self):
+            if self.menu.isVisible() and self.menu.scrim.isVisible():
+                self.menu.close_menu()
+            else:
+                self.menu.open_at(self.chip)
+
+        def pick_model(self, pid):
+            pk = next((k for k in M.packs() if k.id == pid), None)
+            self.menu.close_menu()
+            if pk is None or not pk.usable:
+                self.toast.pop(f"Can't use that model: {'; '.join(pk.problems) if pk else 'it is gone'}", WARN)
+                return
+            os.environ["AKAYUKI_MODEL"] = pid     # every tool started from now on (Runner copies os.environ)
+            try:
+                M.set_active(pid)                  # and the command line, next time
+            except OSError as e:
+                self.toast.pop(f"Using {pk.name} here; couldn't save the choice ({e.__class__.__name__})", WARN)
+            else:
+                busy = any(j.status in ("starting", "running", "stopping") for j in self.jobs)
+                self.toast.pop(f"Now using <b>{pk.name}</b>" + (" for new runs" if busy else ""))
+            self.paint_chip()
 
         def place_sheet(self):
             if not self.sheet.isVisible():
@@ -681,7 +1177,9 @@ def run_ui(shot=None, snow=True):
             self.search.selectAll()
 
         def escape(self):
-            if self.sheet.isVisible():
+            if self.menu.isVisible():
+                self.menu.close_menu()
+            elif self.sheet.isVisible():
                 self.close_sheet()
             elif self.search.text():
                 self.search.clear()
@@ -696,6 +1194,7 @@ def run_ui(shot=None, snow=True):
                 if b.property("group") == key:
                     b.setChecked(True)
             self.apply_filter()
+            self.place_underline()
 
         def apply_filter(self, *_):
             words = self.search.text().lower().split()
@@ -733,6 +1232,7 @@ def run_ui(shot=None, snow=True):
 
         # ------------------------------------------------ the options sheet
         def open_sheet(self, card):
+            was_open = self.sheet.isVisible()
             self.sheet_card = card
             g = GROUP_OF[card.key]
             body = QWidget()
@@ -851,11 +1351,25 @@ def run_ui(shot=None, snow=True):
             self.sheet.show()
             self.sheet.raise_()
             self.place_sheet()
+            if was_open:
+                fade(body, 0, 1, 160)
+            else:
+                end = self.sheet.pos()
+                animate(self.sheet, "pos", end + QPoint(56, 0), end, 260)
+                fade(self.sheet, 0, 1, 200)
             self.refresh_all()
             it = self.rows[card.key][0]
             self.list.setCurrentItem(it)
 
         def close_sheet(self):
+            if motion and self.sheet.isVisible() and self.sheet.width() > 0:
+                ghost = QLabel(self.bg)           # the sheet hides at once; a picture of it slides away
+                ghost.setPixmap(self.sheet.grab())
+                ghost.setGeometry(self.sheet.geometry())
+                ghost.show()
+                ghost.raise_()
+                animate(ghost, "pos", ghost.pos(), ghost.pos() + QPoint(56, 0), 180, IN)
+                fade(ghost, 1, 0, 180, IN, ghost.deleteLater, keep=True)
             self.sheet.hide()
             self.sheet_card = None
             self.sheet_run = None
@@ -894,6 +1408,10 @@ def run_ui(shot=None, snow=True):
                     self.open_sheet(card)
                 return
             j = Job(card, card.commands())
+            if card.script:
+                pid = M.active_id()
+                if pid != M.P.LOCAL_PACK:
+                    j.chunks.append((f"model: {pid}\n", "dim"))
             self.jobs.append(j)
             self.select_job(j)
             self.runner.start(j)
@@ -919,6 +1437,7 @@ def run_ui(shot=None, snow=True):
             j.status, j.rc, j.t1 = "done", 0, time.time()
             j.title = "Note"
             j.chunks = [(msg + "\n", "warn")]
+            self.toast.pop(msg, WARN)
             self.jobs.append(j)
             self.select_job(j)
             self.refresh_all()
@@ -1001,7 +1520,7 @@ def run_ui(shot=None, snow=True):
             for key, (it, rw) in self.rows.items():
                 c = rw.card
                 j = self.running_job(c)
-                rw.dot.setStyleSheet(f"color: {self.status_color(j) if j else 'transparent'};")
+                rw.dot.set(self.status_color(j) if j else None, j is not None and j.status != "done")
                 rw.state.setText(f"{j.status} {j.elapsed()}" if j else "")
             self.refresh_tiles()
             if self.sheet_run is not None and self.sheet_card is not None:
@@ -1010,11 +1529,18 @@ def run_ui(shot=None, snow=True):
                 except RuntimeError:
                     self.sheet_run = None
             j = self.job
-            if j and j.status in ("starting", "running", "stopping"):
+            live = bool(j and j.status in ("starting", "running", "stopping"))
+            if live:
                 self.stop_b.setText("Force stop" if j.stopping else "■  Stop")
                 self.stop_b.show()
             else:
                 self.stop_b.hide()
+            self.activity.set_on(live)
+            want = motion and any(x.status != "done" for x in self.jobs)
+            if want and not self.motion_timer.isActive():
+                self.motion_timer.start(33)
+            elif not want and self.motion_timer.isActive():
+                self.motion_timer.stop()
             if j:
                 self.job_title.setText(f"{j.title}   ·   {self.status_text(j)}   {j.elapsed()}")
                 self.job_title.setStyleSheet(f"color: {self.status_color(j) if j.status == 'done' else SNOW};")
@@ -1161,6 +1687,7 @@ def run_ui(shot=None, snow=True):
                 for j in live:
                     Runner.stop(j, force=True)
             self.poll_timer.stop()
+            self.motion_timer.stop()
             self.bg.timer.stop()
             e.accept()
 
@@ -1198,7 +1725,12 @@ def run_ui(shot=None, snow=True):
             w.close()
         QTimer.singleShot(int(wait * 1000), grab)
     if os.environ.get("AKAYUKI_QT_NOSHOW") != "1":
+        fade_in = motion and not shot and app.platformName() not in ("offscreen", "minimal")
+        if fade_in:
+            w.setWindowOpacity(0.0)
         w.show()
+        if fade_in:
+            animate(w, "windowOpacity", 0.0, 1.0, 260)
     if os.environ.get("AKAYUKI_QT_NOEXEC") == "1":
         return w
     return app.exec()
@@ -1252,8 +1784,9 @@ def main():
         base.run_ui()
         return 0
     snow = "--no-snow" not in a
+    motion = "--no-motion" not in a and os.environ.get("AKAYUKI_QT_NOMOTION") != "1"
     shot = a[a.index("--shot") + 1] if "--shot" in a and a.index("--shot") + 1 < len(a) else None
-    return run_ui(shot=shot, snow=snow) or 0
+    return run_ui(shot=shot, snow=snow, motion=motion) or 0
 
 
 if __name__ == "__main__":

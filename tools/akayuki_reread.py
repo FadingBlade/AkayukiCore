@@ -38,7 +38,7 @@ def net_tag():
     """what the readings were made with: BladeNet + RangeNet versions and the record's width
     (a session is read again when any of them changes, so new columns get filled too)"""
     parts = []
-    for name, p in (("bladenet", P.BLADE_NET), ("range", P.MODELS / "range_net.pt")):
+    for name, p in (("bladenet", P.BLADE_NET), ("range", P.RANGE_NET)):
         parts.append(f"{name}-{hashlib.sha1(p.read_bytes()).hexdigest()[:10]}" if p.exists() else f"no-{name}")
     return "_".join(parts) + f"_vis{V.VIS_DIM}"
 

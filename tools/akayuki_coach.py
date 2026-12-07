@@ -1428,6 +1428,8 @@ class Session:
             torch.cuda.empty_cache()
         net = net.to(memory_format=torch.contiguous_format)   # live advice uses normal layout
         self.net = net.eval()
+        global MODEL_PATH
+        MODEL_PATH = P.save_path(MODEL_PATH)        # a shipped model pack stays as shipped
         torch.save(self.net.state_dict(), MODEL_PATH)
         self.last_train = (f"{n} moments, {labels} rewarded events, {self.epochs} epochs; final loss "
                            f"habits {last[0]:.3f}, mechanics {last[1]:.4f}, outcome {last[2]:.3f}")

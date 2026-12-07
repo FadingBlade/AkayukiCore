@@ -7,6 +7,8 @@ layout is defined in one place:
       tools/akayuki_*.py    the programs (python tools/akayuki_coach.py ...; this file is tools/akayuki_paths.py)
       setup/                requirements files + setup_envs.bat (.venv-live / .venv-lab)
       models/               trained networks: blade_net.pt, range_net.pt, model.pt, duel.pt, agent.pt
+        <name>_v<k>/        a model pack (model.json + its files): one entry in the launcher's model
+                            picker (tools/akayuki_models.py; models/active.json = the one in use)
         depth_anything/     the depth model that teaches RangeNet
         laptop/             FP16 ONNX copies for laptop mode
       data/
@@ -34,10 +36,79 @@ TOOLS = pathlib.Path(__file__).resolve().parent   # tools/: the akayuki_*.py pro
 ROOT = TOOLS.parent                               # the project folder
 
 MODELS = ROOT / "models"
-BLADE_NET = MODELS / "blade_net.pt"
-COACH_NET = MODELS / "model.pt"
-DUEL_NET = MODELS / "duel.pt"
-AGENT_NET = MODELS / "agent.pt"
+ACTIVE_MODEL_FILE = MODELS / "active.json"        # the model pack picked in the launcher (not in git)
+LOCAL_PACK = "local"                               # "Your models": the files right in models/ (default)
+ROLE_FILES = {"coach": "model.pt", "duel": "duel.pt", "blade": "blade_net.pt", "range": "range_net.pt",
+              "agent": "agent.pt"}
+
+
+def find_pack(pack_id):
+    """(folder, manifest) of the model pack with this id (models/*/model.json), or (None, {})"""
+    import json
+    for mf in sorted(MODELS.glob("*/model.json")):
+        try:
+            m = json.loads(mf.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(m, dict) and m.get("id") == pack_id:
+            return mf.parent, m
+    return None, {}
+
+
+def active_pack():
+    """(id, folder, manifest) of the model pack in use: $AKAYUKI_MODEL, else models/active.json,
+    else "local" (folder None): the files right in models/, exactly as before model packs existed"""
+    import json
+    import os
+    pid = os.environ.get("AKAYUKI_MODEL", "").strip()
+    if not pid:
+        try:
+            pid = str(json.loads(ACTIVE_MODEL_FILE.read_text(encoding="utf-8")).get("id", "")).strip()
+        except (OSError, ValueError, AttributeError):
+            pid = ""
+    if not pid or pid == LOCAL_PACK:
+        return LOCAL_PACK, None, {}
+    folder, m = find_pack(pid)
+    if folder is None:
+        import sys
+        print(f"[models] model pack '{pid}' not found in models/: using your own models", file=sys.stderr)
+        return LOCAL_PACK, None, {}
+    return pid, folder, m
+
+
+PACK_ID, PACK_DIR, PACK = active_pack()
+
+
+def _net(role):
+    """a network's file for the pack in use: the pack's own file (its mine/ copy once you have trained
+    it further), or the file in models/ for a role the pack doesn't ship"""
+    name = (PACK.get("files") or {}).get(role) if PACK_DIR is not None else None
+    if not name:
+        return MODELS / ROLE_FILES[role]
+    mine = PACK_DIR / "mine" / pathlib.Path(name).name
+    return mine if mine.exists() else PACK_DIR / name
+
+
+def save_path(path):
+    """where a training tool saves `path`. A shipped (locked) pack's files are never overwritten: what
+    you train on top of it goes to its mine/ folder (used from then on). Anything else: `path` itself."""
+    path = pathlib.Path(path)
+    if PACK_DIR is None or not PACK.get("locked", True) or path.parent.name == "mine":
+        return path
+    try:
+        path.resolve().relative_to(PACK_DIR.resolve())
+    except ValueError:
+        return path
+    out = PACK_DIR / "mine" / path.name
+    out.parent.mkdir(exist_ok=True)
+    return out
+
+
+BLADE_NET = _net("blade")
+COACH_NET = _net("coach")
+DUEL_NET = _net("duel")
+AGENT_NET = _net("agent")
+RANGE_NET = _net("range")
 LAPTOP_MODELS = MODELS / "laptop"
 DEPTH_MODEL = MODELS / "depth_anything"     # Depth Anything V2 Small (Apache-2.0): distance teacher
 

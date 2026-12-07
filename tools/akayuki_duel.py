@@ -194,6 +194,7 @@ PATIENCE = 8            # stop after this many epochs without a better held-out 
 def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False):
     """log: a list that gets one dict per epoch (seconds, train and held-out losses) for the epoch
     sweep (tools/akayuki_epochs.py). fresh: don't start from the saved model."""
+    global DUEL_PATH
     val_frac = VAL_FRAC if val_frac is None else val_frac
     patience = PATIENCE if patience is None else patience
     data, vdata, used = load_sessions(val_frac)
@@ -301,6 +302,7 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
     n_imp = int(sum(int(np.load(p)["events"][:, 0].sum()) for p in sorted(DATA_DIR.glob("session_*.npz"))
                     if "events" in np.load(p).files))
     n_tracked = int(en_m[:, EN_TRACKED].sum())       # moments with a tracked enemy tip to learn from
+    DUEL_PATH = P.save_path(DUEL_PATH)                # a shipped model pack stays as shipped
     torch.save({"state": net.state_dict(), "n": n, "n_impact": n_imp, "vis_dim": V.VIS_DIM,
                 "n_tracked": n_tracked, "version": 3}, DUEL_PATH)
     global TIP_LEARNED

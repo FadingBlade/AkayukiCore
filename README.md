@@ -62,11 +62,26 @@ as it is.
 py akayuki_qt.py              (pyw akayuki_qt.py: no console window)
 py akayuki_qt.py --classic    the classic launcher
 py akayuki_qt.py --no-snow    no falling snow
+py akayuki_qt.py --no-motion  no animations
 ```
 
 It needs PySide6 (`PySide6_Essentials` 6.12.1, pinned in both requirements files); if the Python
 that starts it doesn't have it, it restarts itself in `.venv-live`. The snow pauses whenever the
 launcher isn't the active window. Test: `tests/verify/t_launcher_qt.py` presses every button off-screen.
+
+**Model picker.** The chip at the top right (Ctrl+M) chooses which trained models every tool started
+from the launcher uses, like picking a model tier. "Your models" (the files right in `models/`) is
+the default, so nothing changes until you pick something else. Each other entry is a *model pack*:
+a folder in `models/` with a `model.json` next to its network files. To ship a new version, run
+`python tools/akayuki_models.py new akayuki_v2 --name "Akayuki 2" --version 2.0 --tagline "..."`
+(it copies the current networks and writes the manifest), then commit the folder. Shipped packs are
+never overwritten: training on top of one saves to its `mine/` folder. Details:
+[docs/MODEL_PACKS.md](docs/MODEL_PACKS.md). Test: `tests/verify/t30_model_packs.py`.
+
+![The model picker, with example packs](docs/img/launcher_model_picker.jpg)
+
+Animations are short (120 to 260 ms) and only run while something changes; `--no-motion` turns
+them off.
 
 ## Everyday use (commands)
 

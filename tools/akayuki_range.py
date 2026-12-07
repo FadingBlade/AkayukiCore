@@ -38,7 +38,7 @@ try:
 except ImportError:                                  # the coach still runs without it
     torch = None
 
-NET_PATH = P.MODELS / "range_net.pt"
+NET_PATH = P.RANGE_NET
 DATA = P.RANGE_DATA
 SAMPLES = DATA / "samples.json"
 EXTRA = DATA / "helper"                  # frames + depth from the live helper's confusing moments
@@ -276,7 +276,7 @@ def evaluate(net, val, cache, dev):
 def train(epochs=60, post=print, path=None, eval_every=5, log=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
     that gets one dict per epoch (seconds, held-out scores) for tools/akayuki_epochs.py"""
-    path = pathlib.Path(path) if path else NET_PATH
+    path = P.save_path(pathlib.Path(path) if path else NET_PATH)   # a shipped model pack stays as shipped
     samples = _all_samples()
     if len(samples) < 200:
         post(f"Only {len(samples)} swords with a depth teacher value: run  python tools/akayuki_range.py data")
