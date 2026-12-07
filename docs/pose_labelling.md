@@ -92,7 +92,8 @@ after drawing, G moves the box to another group.
 | Ctrl+Z | undo |
 | **Enter** | **frame done**: saves and marks it checked, then the next frame |
 | PgDn / PgUp | next / previous frame (saves changes, doesn't mark the frame done) |
-| J | jump to the next frame not done yet |
+| J | jump to the next frame that still needs you |
+| A | show / hide the frames that are properly labelled (hidden by default) |
 | X X | not gameplay: moves the `.jpg` and `.json` to `frames_skipped/` |
 | wheel, right drag, F | zoom at the cursor, pan, fit |
 | V | magnifier around the cursor on / off |
@@ -101,11 +102,28 @@ after drawing, G moves the box to another group.
 The tool writes a `.json` only when you changed something, or when you press Enter on a frame
 that isn't done yet. A frame with nothing to fix becomes done with Enter (top-level
 `"checked": true`), and flipping through frames with PgDn writes nothing. The bottom line shows
-"123 / 601 done", counted the same way `build_dataset.py` counts them. If a blade still has no
+"18 / 600 properly labelled". If a blade still has no
 box, the first Enter warns you; press Enter again to finish anyway (those points stay out of
 the dataset). Rectangles are saved as 2 corners, or as 4 if the file came from X-AnyLabeling;
 both build the same labels (checked with `tests/verify/label_tool_check.py`, which labels a copy
 of the trial set with scripted clicks and keys).
+
+**Which frames you see, and in what order.** Frames that are properly labelled are hidden: marked
+done (Enter, or saved after pre-labelling, the way `build_dataset.py` counts them) and with no
+errors. The rest come most-attention-first, and the side panel says why each frame is there:
+1. a `.json` that can't be read (for example zero bytes after a crash; restore it with
+   `git checkout -- <file>`);
+2. frames marked done that still have an error: a blade or points without a box (left out of the
+   dataset), two boxes or two of the same point in one group, an unknown label, a box with no size
+   or outside the image, a tanto with body points;
+3. frames not done yet, most work first: each fighter box counts 3 plus 1 per point still missing
+   (unchecked pre-fills such as the "claude 90%" box + head rank high), a blade without a box 2, an
+   unsure BladeNet blade (below 0.70) 1, and a frame with nothing pre-labelled 0.5.
+
+The order is worked out when the tool opens; frames you finish stay where they are until the next
+start. A shows everything (properly labelled frames last); `--all` and `--by-name` do the same
+from the command line. Each save is flushed to disk before it replaces the old file, so a freeze
+right after a save can't leave a zero-byte `.json` (that happened once, on 7 Dec 2026).
 
 ## Labelling by hand
 

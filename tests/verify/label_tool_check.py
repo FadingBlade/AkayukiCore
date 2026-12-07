@@ -103,7 +103,7 @@ def main():
     assert not any(C.reviewed(A / "frames" / n, state.get(n[:-5] + ".jpg")) for n in before), "copy is already reviewed"
 
     app = QApplication.instance() or QApplication([])
-    w = LT.Labeller(A / "frames")
+    w = LT.Labeller(A / "frames", show_all=True, order="name")
     w.resize(1600, 950)
     w.show()
     app.processEvents()
@@ -227,6 +227,23 @@ def main():
             assert jp.read_bytes() == b and jp.stat().st_mtime_ns == t, f"{jn} was written"
     print(f"tool: 3 frames labelled / marked, 1 moved to frames_skipped, {len(before) - 4} untouched "
           "(bytes and time stamps unchanged); reviewed() True / False as expected; prelabel.json unchanged")
+
+    # ---- the default list: properly labelled frames hidden, most attention first
+    assert not list((A / "frames").glob("*.tmp")), "a .tmp file was left behind"
+    w2 = LT.Labeller(A / "frames")
+    tiers = {n: w2.info[n][0] for n in w2.all_names}
+    assert tiers[names[0]] == tiers[names[1]] == 3, tiers          # done, no errors
+    assert tiers[names[3]] == 1, w2.info[names[3]]                  # done, but its blade has no box
+    assert names[0] not in w2.names and names[1] not in w2.names
+    assert w2.names[0] == names[3] and w2.fr.img.name == names[3], w2.names[:3]
+    keys = [(w2.info[n][0], -w2.info[n][1]) for n in w2.names]
+    assert keys == sorted(keys), "list not in attention order"
+    key(w2, Qt.Key_A)                                                # A: show all, clean ones last
+    assert len(w2.names) == len(w2.all_names) and w2.names[-1] in (names[0], names[1])
+    w2.close()
+    app.processEvents()
+    print(f"attention list: {len(w2.all_names) - 2} of {len(w2.all_names)} frames listed, "
+          f"first = the done frame with a blade but no box; A shows all")
 
     # ---- dataset: tool JSON vs the same shapes in X-AnyLabeling's format
     B = scratch / "B"

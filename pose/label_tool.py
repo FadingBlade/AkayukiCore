@@ -19,7 +19,9 @@ import argparse
 import copy
 import json
 import math
+import os
 import pathlib
+import re
 import shutil
 import signal
 import sys
@@ -73,7 +75,8 @@ HELP = """<h3 style='margin:2px'>Keys</h3><table cellspacing=3>
 <tr><td colspan=2><b>Frame</b></td></tr>
 <tr><td>Enter</td><td>frame done (saves, marks it checked) and next frame</td></tr>
 <tr><td>PgDn / PgUp</td><td>next / previous frame (saves changes, doesn't mark done)</td></tr>
-<tr><td>J</td><td>jump to the next frame not done yet</td></tr>
+<tr><td>J</td><td>jump to the next frame that still needs you</td></tr>
+<tr><td>A</td><td>show / hide frames that are properly labelled (hidden by default)</td></tr>
 <tr><td>X X</td><td>not gameplay: move the frame to frames_skipped</td></tr>
 <tr><td>Ctrl+S</td><td>save now</td></tr>
 <tr><td colspan=2><b>View</b></td></tr>
@@ -134,6 +137,95 @@ def kpts_for(label):
     return TANTO_KPTS if label in (C.CLASSES[7], C.CLASSES[8]) else C.KPTS
 
 
+PRELABEL_SRC = ("BladeNet", "pose model", "claude", "labels.json")   # descriptions prelabel.py / pre-fills write
+
+
+def group_shapes(shapes):
+    """gid -> {'box': index or None, 'boxes': n, 'pts': {label: index}, 'dup': [labels]}"""
+    g = {}
+    for i, s in enumerate(shapes):
+        d = g.setdefault(s.get("group_id"), {"box": None, "boxes": 0, "pts": {}, "dup": []})
+        if s.get("shape_type") == "rectangle":
+            d["boxes"] += 1
+            if d["box"] is None:
+                d["box"] = i
+        elif s.get("shape_type") == "point":
+            if s.get("label") in d["pts"]:
+                d["dup"].append(s.get("label"))
+            d["pts"].setdefault(s.get("label"), i)
+    return g
+
+
+def frame_issues(shapes, done, w=None, h=None):
+    """What in a frame still needs you -> (errors, todo), lists of (weight, text).
+    errors: wrong whatever its state (a done frame with errors is not properly labelled);
+    todo: work left on a frame that isn't done yet (pre-labels to check, points to place)."""
+    errors, todo = [], []
+    for gid, d in group_shapes(shapes).items():
+        name = gname(gid)
+        if gid is None:
+            errors.append((5, "shapes without a group id"))
+            continue
+        if d["boxes"] > 1:
+            errors.append((5, f"{name}: {d['boxes']} boxes in one group"))
+        if d["dup"]:
+            errors.append((4, f"{name}: two {', '.join(sorted(set(d['dup'])))} points"))
+        bad = sorted({shapes[i].get("label") for i in d["pts"].values()} - set(C.KPTS), key=str)
+        if bad:
+            errors.append((4, f"{name}: unknown point {', '.join(map(str, bad))}"))
+        if d["box"] is None:
+            if d["pts"]:
+                what = "blade" if set(d["pts"]) <= {"hilt", "tip"} else "points"
+                (errors if done else todo).append(
+                    (4 if done else 2, f"{name}: {what} without a box" + (" (left out of the dataset)" if done else "")))
+            continue
+        b = shapes[d["box"]]
+        label = b.get("label")
+        if label not in C.CLASSES:
+            errors.append((5, f"{name}: unknown box label {label}"))
+            continue
+        x0, y0, x1, y1 = rect_of(b)
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            errors.append((4, f"{name}: box has no size"))
+        if w and h and (x0 < -1 or y0 < -1 or x1 > w + 1 or y1 > h + 1):
+            errors.append((3, f"{name}: box outside the image"))
+        want = kpts_for(label)
+        if want == TANTO_KPTS and set(d["pts"]) & set(C.KPTS[:5]):
+            errors.append((3, f"{name}: {label} has body points"))
+        if done:
+            continue
+        missing = [k for k in want if k not in d["pts"]]
+        pre = all((shapes[i].get("description") or "").startswith(PRELABEL_SRC)
+                  for i in [d["box"]] + list(d["pts"].values()))
+        txt = f"{name} {short_class(label)}: " + (f"{len(want) - len(missing)} of {len(want)} points"
+                                                   if missing else "all points there")
+        if pre:
+            txt += ", pre-label to check"
+        if label == C.CLASSES[6] and pre:
+            txt += ", blade type not set"
+        todo.append((3 + len(missing), txt))
+    if not done:
+        for s in shapes:
+            m = re.match(r"BladeNet (0\.\d+)", s.get("description") or "")
+            if m and s.get("label") == "hilt" and float(m.group(1)) < 0.7:
+                todo.append((1, f"{gname(s.get('group_id'))}: unsure BladeNet blade ({m.group(1)}), check it"))
+        if not shapes:
+            todo.append((0.5, "nothing pre-labelled: any fighters?"))
+    return errors, todo
+
+
+def save_json_durable(path, obj):
+    """common.save_json (tmp + os.replace), plus the data is on disk before the rename. A freeze or
+    power cut right after a save otherwise can leave a file of zero bytes (seen 7 Dec 2026)."""
+    path = pathlib.Path(path)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(obj, indent=1))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 class Frame:
     """one image and its LabelMe JSON; every key of the file is kept, only 'shapes' is edited"""
 
@@ -167,7 +259,7 @@ class Frame:
             doc["imageHeight"], doc["imageWidth"] = h, w
         if checked:
             doc["checked"] = True
-        C.save_json(self.json, doc)                  # tmp file + os.replace
+        save_json_durable(self.json, doc)            # tmp file + fsync + os.replace
         self.doc = doc
         self.orig = canon(self.shapes)
         return True
@@ -332,7 +424,7 @@ class Canvas(QWidget):
 
 
 class Labeller(QMainWindow):
-    def __init__(self, fdir, start=None):
+    def __init__(self, fdir, start=None, show_all=False, order="attention"):
         super().__init__()
         self.fdir = pathlib.Path(fdir).resolve()
         self.root = self.fdir.parent
@@ -343,8 +435,12 @@ class Labeller(QMainWindow):
                 self.state = json.loads(sp.read_text(encoding="utf-8")).get("frames", {})
             except Exception:
                 self.state = {}
-        self.names = sorted(p.name for p in self.fdir.glob("*.jpg"))
-        self.done = {n: self.is_done(n) for n in self.names}
+        self.all_names = sorted(p.name for p in self.fdir.glob("*.jpg"))
+        self.done = {n: self.is_done(n) for n in self.all_names}
+        self.info = {n: self.assess(n) for n in self.all_names}
+        self.show_all, self.order = show_all, order
+        self.names = []
+        self.build_list()
 
         self.prompt = QLabel()
         self.prompt.setWordWrap(True)
@@ -389,7 +485,7 @@ class Labeller(QMainWindow):
             if start:
                 j = next((k for k, n in enumerate(self.names) if n == start or pathlib.Path(n).stem == start), None)
             if j is None:
-                j = next((k for k, n in enumerate(self.names) if not self.done[n]), 0)
+                j = next((k for k, n in enumerate(self.names) if self.info[n][0] < 3), 0)
             self.load(j)
         else:
             self.refresh()
@@ -404,6 +500,54 @@ class Labeller(QMainWindow):
             return bool(C.reviewed(jp, self.state.get(name)))
         except Exception:
             return False
+
+    def assess(self, name, shapes=None, doc=None):
+        """-> (tier, score, reasons). tier 0 = file can't be read, 1 = marked done but has errors,
+        2 = not done yet, 3 = properly labelled (done, no errors: hidden unless A / --all)"""
+        jp = self.fdir / (pathlib.Path(name).stem + ".json")
+        if shapes is None:
+            if not jp.exists():
+                return 2, 0.5, ["no .json yet: any fighters?"]
+            try:
+                doc = json.loads(jp.read_text(encoding="utf-8"))
+                shapes = doc.get("shapes", [])
+            except Exception:
+                return 0, 100, [f"{jp.name} can't be read (zero bytes after a crash?): restore it, "
+                                "e.g. git checkout -- that file"]
+        doc = doc or {}
+        errors, todo = frame_issues(shapes, self.done.get(name, False), doc.get("imageWidth"), doc.get("imageHeight"))
+        if self.done.get(name):
+            tier = 1 if errors else 3
+        else:
+            tier = 2
+        items = sorted(errors + todo, key=lambda t: -t[0])
+        return tier, sum(t[0] for t in errors) * 10 + sum(t[0] for t in todo), [t[1] for t in items]
+
+    def build_list(self, keep=None):
+        """the frames to go through: by attention (tier, then most work first) or by name"""
+        names = [n for n in self.all_names if self.show_all or self.info[n][0] < 3]
+        if self.order == "attention":
+            names.sort(key=lambda n: (self.info[n][0], -self.info[n][1], n))
+        self.names = names
+        if keep is not None:
+            self.i = self.names.index(keep) if keep in self.names else min(max(self.i, 0), len(names) - 1)
+
+    def note_saved(self, name):
+        self.done[name] = self.is_done(name)
+        self.info[name] = self.assess(name)
+
+    def toggle_all(self):
+        cur = self.fr.img.name if self.fr is not None else None
+        self.autosave()
+        self.show_all = not self.show_all
+        self.build_list()
+        if not self.names:
+            self.msg = "every frame is properly labelled: A shows them all"
+            return
+        j = self.names.index(cur) if cur in self.names else 0
+        self.load(j)
+        self.msg = ("showing all frames (properly labelled ones last)" if self.show_all
+                    else "hiding frames that are properly labelled")
 
     def reset_steps(self):
         self.step = "idle"            # idle | class | kpts
@@ -437,13 +581,13 @@ class Labeller(QMainWindow):
 
     def autosave(self):
         if self.fr is not None and self.fr.dirty() and self.fr.save(self.W, self.H):
-            self.done[self.fr.img.name] = self.is_done(self.fr.img.name)
+            self.note_saved(self.fr.img.name)
 
     def go(self, j):
         if not self.names:
             return
         if not 0 <= j < len(self.names):
-            self.msg = "first frame" if j < 0 else "last frame: J jumps to the next frame not done yet"
+            self.msg = "first frame" if j < 0 else "last frame in the list: J jumps to one that still needs you"
             return
         self.autosave()
         self.load(j)
@@ -461,24 +605,24 @@ class Labeller(QMainWindow):
         name = self.fr.img.name
         if self.fr.dirty() or not self.done[name]:
             self.fr.save(self.W, self.H, checked=True)
-            self.done[name] = self.is_done(name)
+            self.note_saved(name)
         if self.i + 1 < len(self.names):
             self.load(self.i + 1)
         else:
-            self.msg = "frame done. That was the last frame: J jumps to a frame not done yet"
+            self.msg = "frame done. That was the last frame in the list: J jumps to one that still needs you"
 
     def jump(self):
         n = len(self.names)
         for d in range(1, n + 1):
             j = (self.i + d) % n
-            if not self.done[self.names[j]]:
+            if self.info[self.names[j]][0] < 3:
                 if j == self.i:
-                    self.msg = "this is the only frame not done yet"
+                    self.msg = "this is the only frame that still needs you"
                     return
                 self.autosave()
                 self.load(j)
                 return
-        self.msg = "all frames are done"
+        self.msg = "every frame in the list is properly labelled"
 
     def skip_frame(self):
         if not self.x_armed:
@@ -495,7 +639,9 @@ class Labeller(QMainWindow):
         for f in files:
             shutil.move(str(f), str(dest / f.name))
         del self.names[self.i]
+        self.all_names.remove(name)
         del self.done[name]
+        del self.info[name]
         if self.names:
             self.load(min(self.i, len(self.names) - 1))
         else:
@@ -510,14 +656,7 @@ class Labeller(QMainWindow):
 
     def groups(self):
         """gid -> {'box': index or None, 'pts': {label: index}} (ungrouped shapes under None)"""
-        g = {}
-        for i, s in enumerate(self.shapes):
-            d = g.setdefault(s.get("group_id"), {"box": None, "pts": {}})
-            if s.get("shape_type") == "rectangle" and d["box"] is None:
-                d["box"] = i
-            elif s.get("shape_type") == "point":
-                d["pts"].setdefault(s.get("label"), i)
-        return g
+        return group_shapes(self.shapes)
 
     def boxless(self):
         return sorted((k for k, d in self.groups().items() if d["box"] is None and d["pts"] and k is not None),
@@ -922,7 +1061,7 @@ class Labeller(QMainWindow):
             self.undo()
         elif ctrl and k == Qt.Key_S:
             if self.fr.dirty() and self.fr.save(self.W, self.H):
-                self.done[self.fr.img.name] = self.is_done(self.fr.img.name)
+                self.note_saved(self.fr.img.name)
                 self.msg = "saved"
             else:
                 self.msg = self.fr.error or "nothing changed"
@@ -938,6 +1077,8 @@ class Labeller(QMainWindow):
             self.canvas.fit()
         elif k == Qt.Key_V:
             self.canvas.mag = not self.canvas.mag
+        elif k == Qt.Key_A:
+            self.toggle_all()
         elif k == Qt.Key_X:
             self.skip_frame()
         elif self.fr.error:
@@ -1002,7 +1143,7 @@ class Labeller(QMainWindow):
                    f"  ·  point {self.kp_i + 1} / {len(self.kp_list)}   "
                    "H = hidden   S = skip   Backspace = undo   Esc = stop this fighter   Shift+click = hidden")
             return head, sub
-        frame_keys = "Enter = frame done → next frame   J = next not done   X X = not gameplay   F1 = all keys"
+        frame_keys = "Enter = frame done → next frame   J = next that needs you   A = show all   X X = not gameplay   F1 = all keys"
         if self.target is not None:
             return (f"Drag a box around the fighter holding the highlighted blade ({gname(self.target)}): "
                     "whole body + head, NOT the blade", "Esc = cancel   " + frame_keys)
@@ -1052,6 +1193,15 @@ class Labeller(QMainWindow):
             out.append(f"<span style='color:{col}'>■</span> <b>{gname(gid)}</b> {head}{act}<br>"
                        f"&nbsp;&nbsp;&nbsp;<small>{' · '.join(marks)}</small><br>")
         out.append("<br><small>grey = not labelled, ° = hidden</small>")
+        tier, _, why = self.assess(self.fr.img.name, self.fr.shapes, self.fr.doc) if not self.fr.error             else self.info.get(self.fr.img.name, (0, 0, [self.fr.error]))
+        head = {0: "<span style='color:#ff6060'>File can't be read</span>",
+                1: "<span style='color:#ff6060'>Marked done, but needs fixing</span>",
+                2: "Still needs you", 3: "<span style='color:#8fd9ae'>Properly labelled</span>"}[tier]
+        out.append(f"<br><br><b>{head}</b><br>")
+        for t in why[:8]:
+            out.append(f"<small>• {t}</small><br>")
+        if len(why) > 8:
+            out.append(f"<small>… {len(why) - 8} more</small><br>")
         return "".join(out)
 
     def refresh(self):
@@ -1061,13 +1211,18 @@ class Labeller(QMainWindow):
         n = len(self.names)
         if self.fr is not None:
             name = self.fr.img.name
-            ndone = sum(self.done.values())
+            total = len(self.all_names)
+            proper = sum(1 for v in self.info.values() if v[0] == 3)
+            need = total - proper
             flag = "  ·  ✔ done" if self.done.get(name) else ""
             flag += "  ·  unsaved changes" if self.fr.dirty() else ""
             msg = f"   ·   <span style='color:#ffb347'>{self.msg}</span>" if self.msg else ""
-            self.status.setText(f"<b>{ndone} / {n} done</b>   ·   frame {self.i + 1} / {n}   ·   "
+            order = "most attention first" if self.order == "attention" else "by name"
+            shown = "all frames" if self.show_all else "properly labelled hidden"
+            self.status.setText(f"<b>{proper} / {total} properly labelled</b>, {need} need you   ·   "
+                                f"{self.i + 1} / {n} in the list ({order}, {shown}; A = toggle)   ·   "
                                 f"{name} ({self.W}x{self.H}){flag}{msg}")
-            self.setWindowTitle(f"Pose labeller: {name} ({ndone} / {n} done) - {self.fdir}")
+            self.setWindowTitle(f"Pose labeller: {name} ({proper} / {total} properly labelled) - {self.fdir}")
         else:
             self.status.setText(f"{n} frames   {self.msg}")
             self.setWindowTitle(f"Pose labeller - {self.fdir}")
@@ -1154,12 +1309,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("frames", nargs="?", default=str(C.DATA / "frames"), help="default: data/pose/frames")
     ap.add_argument("--start", help="open this frame first (name with or without .jpg)")
+    ap.add_argument("--all", action="store_true", help="also list frames that are properly labelled")
+    ap.add_argument("--by-name", action="store_true", help="go through frames by name, not most attention first")
     a = ap.parse_args(argv)
     fdir = pathlib.Path(a.frames)
     if not fdir.is_dir():
         sys.exit(f"{fdir} does not exist: run pose/sample_frames.py and pose/prelabel.py first")
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    w = Labeller(fdir, a.start)
+    w = Labeller(fdir, a.start, show_all=a.all, order="name" if a.by_name else "attention")
     w.showMaximized()
     # Ctrl+C in a terminal, or Stop in the launcher (akayuki.py; its sitecustomize sends the same
     # interrupt): close the window, which saves a changed frame. The timer lets Python run the
