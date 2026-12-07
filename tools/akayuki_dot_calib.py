@@ -108,6 +108,65 @@ def build_profile(frames, hints, r=R, note=""):
     return prof
 
 
+def build_profile_clicked(frames, hints, fill_bgr, r=R, note="", tol=30):
+    """profile from the followed dot when its fill colour is known (the click): the fill is the
+    blob of that colour at the centre of the aligned patches; a ring is the steady band just
+    outside it, kept only if its colour differs from the fill and from the background (with a
+    plain background, e.g. night snow, the band around the dot is steady too, which made the
+    steady-pixel method of build_profile pick wrong blobs, 7 Dec). -> profile dict or ValueError"""
+    import cv2
+    pts = [(f, (int(round(x)), int(round(y)))) for f, (x, y) in zip(frames, hints)
+           if r <= x < f.shape[1] - r and r <= y < f.shape[0] - r]
+    if len(pts) < 12:
+        raise ValueError(f"only {len(pts)} usable frames (need 12+ with the dot inside the game area)")
+    patches = np.stack([f[y - r:y + r, x - r:x + r, :3] for f, (x, y) in pts]).astype(np.float32)
+    med = np.median(patches, 0)
+    dev = np.median(np.abs(patches - med), 0).mean(-1)
+    hs = np.array([q for _, q in pts], np.float32)
+    if hs.std(0).max() < 25 and float(np.median(dev)) < 2:
+        raise ValueError("the dot and the scenery behind it hardly moved: move the mouse in big circles")
+    fill_bgr = np.asarray(fill_bgr, np.float32)
+    near = (np.abs(med - fill_bgr).max(-1) <= tol).astype(np.uint8)
+    n, lab, st, ce = cv2.connectedComponentsWithStats(near, connectivity=8)
+    ks = [k for k in range(1, n) if np.hypot(ce[k][0] - r, ce[k][1] - r) <= 6]
+    if not ks:
+        raise ValueError("the clicked colour is not at the followed spot: click the middle of the dot")
+    k = max(ks, key=lambda k: st[k, cv2.CC_STAT_AREA])
+    F = lab == k
+    area = int(F.sum())
+    if area > r * r:
+        raise ValueError(f"the clicked colour covers {area} px around the dot: it is the background, "
+                         "not the dot. Click the dot's own colour")
+    px = med[F]
+    c = np.median(px, 0)
+    ftol = float(np.percentile(np.abs(px - c).max(1), 80)) + 10
+    colors = [{"role": "fill", "bgr": [int(round(v)) for v in c], "tol": int(round(min(max(ftol, 16), 40))),
+               "pixels": area}]
+    rf = float(np.sqrt(area / np.pi))
+    d = max(2, int(round(0.6 * rf)))
+    ker = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))
+    Fu = F.astype(np.uint8)
+    band = cv2.dilate(Fu, ker(d)).astype(bool) & ~F
+    outer = cv2.dilate(Fu, ker(d + 8)).astype(bool) & ~cv2.dilate(Fu, ker(d + 3)).astype(bool)
+    ring_px, ring_area = None, 0
+    steady = band & (dev < STABLE)
+    if steady.sum() >= 0.5 * band.sum() and steady.sum() >= 6:
+        rp = med[steady]
+        rc = np.median(rp, 0)
+        bg_varies = float(np.median(dev[outer])) >= STABLE
+        bg_c = np.median(med[outer], 0)
+        if np.abs(rc - c).max() > 40 and (bg_varies or np.abs(rc - bg_c).max() > 40):
+            rtol = float(np.percentile(np.abs(rp - rc).max(1), 80)) + 10
+            colors.append({"role": "ring", "bgr": [int(round(v)) for v in rc],
+                           "tol": int(round(min(max(rtol, 16), 40))), "pixels": int(steady.sum())})
+            ring_area = int(steady.sum())
+    yy, xx = np.nonzero(F)
+    return {"colors": colors, "fill_area_px": area, "ring_area_px": ring_area,
+            "radius_px": round(float(np.sqrt((area + ring_area) / np.pi)), 2),
+            "cursor_offset_px": [round(float(xx.mean() - r), 2), round(float(yy.mean() - r), 2)],
+            "frames": len(pts), "made": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "note": note}
+
+
 def score(frames, hints, prof, offset=None, tol=6.0):
     """share of frames where DotFinder(profile) finds the dot within tol px of hint + offset"""
     f = W.DotFinder(profile=prof)
@@ -335,6 +394,75 @@ def _grab_live(seconds, hz=20):
     return frames, hints
 
 
+def save_debug(frames, pick, tracked, prof=None, result=None, every=3):
+    """debug/dot_calib/<time>/: what was clicked and followed, for checking a failed calibration.
+    pick.png (the click, 8x), followed.png (16 followed spots, 4x), frames/*.png (every 3rd
+    frame, lossless) and run.json, so the run can be redone offline with --replay <folder>."""
+    import cv2
+    out = P.DEBUG / "dot_calib" / datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    (out / "frames").mkdir(parents=True, exist_ok=True)
+    i, (x, y) = pick
+    f = np.ascontiguousarray(frames[i][..., :3])
+    H, W_ = f.shape[:2]
+    x0, y0 = int(min(max(0, x - 48), W_ - 96)), int(min(max(0, y - 48), H - 96))
+    z = cv2.resize(f[y0:y0 + 96, x0:x0 + 96], None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST)
+    cx, cy = int((x - x0) * 8), int((y - y0) * 8)
+    cv2.drawMarker(z, (cx, cy), (0, 255, 255), cv2.MARKER_CROSS, 40, 2)
+    cv2.imwrite(str(out / "pick.png"), z)
+    ks = [k for k, t in enumerate(tracked) if t is not None]
+    tiles = []
+    for k in [ks[int(j)] for j in np.linspace(0, len(ks) - 1, min(16, len(ks)))] if ks else []:
+        tx, ty = tracked[k]
+        g = np.ascontiguousarray(frames[k][..., :3])
+        a, b = int(min(max(0, tx - 32), W_ - 64)), int(min(max(0, ty - 32), H - 64))
+        t = cv2.resize(g[b:b + 64, a:a + 64], None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
+        cv2.drawMarker(t, (int((tx - a) * 4), int((ty - b) * 4)), (0, 255, 255), cv2.MARKER_CROSS, 24, 1)
+        cv2.putText(t, str(k), (4, 18), 0, 0.6, (0, 255, 255), 1)
+        tiles.append(t)
+    if tiles:
+        while len(tiles) % 4:
+            tiles.append(np.zeros_like(tiles[0]))
+        cv2.imwrite(str(out / "followed.png"), np.vstack([np.hstack(tiles[r:r + 4]) for r in range(0, len(tiles), 4)]))
+    kept = sorted(set(range(0, len(frames), every)) | {i})
+    for k in kept:
+        cv2.imwrite(str(out / "frames" / f"{k:04d}.png"), np.ascontiguousarray(frames[k][..., :3]))
+    (out / "run.json").write_text(json.dumps({
+        "pick": {"frame": i, "xy": [float(x), float(y)]}, "frames_saved": kept, "n_frames": len(frames),
+        "tracked": [None if t is None else [round(t[0], 2), round(t[1], 2)] for t in tracked],
+        "profile": prof, "score": result}, indent=1), encoding="utf-8")
+    return out
+
+
+def calibrate(frames, pick):
+    """click -> (profile or None, score or None, tracked positions, message)"""
+    i, xy = pick
+    tracked, _ = track(frames, i, xy)
+    keep = [k for k, h in enumerate(tracked) if h is not None]
+    print(f"dot followed on {len(keep)}/{len(frames)} frames")
+    fr, hints = [frames[k] for k in keep], [tracked[k] for k in keep]
+    x, y = int(round(xy[0])), int(round(xy[1]))
+    fill = np.median(frames[i][y - 1:y + 2, x - 1:x + 2, :3].reshape(-1, 3), 0)
+    try:
+        prof = build_profile_clicked(fr, hints, fill, note="live calibration (clicked dot, followed by colour)")
+    except ValueError as e:
+        return None, None, tracked, f"calibration failed: {e}"
+    s = score(fr, hints, prof)
+    print(f"profile: {json.dumps(prof['colors'])}, radius {prof['radius_px']} px, "
+          f"cursor offset {prof['cursor_offset_px']}")
+    print(f"on the calibration frames: dot found {s['found'] * 100:.0f}%, at the dot {s['right'] * 100:.0f}% "
+          f"(median error {s['err_px_median']} px)")
+    if s["right"] >= 0.95:
+        return prof, s, tracked, "ok"
+    why = []
+    if s["found"] >= 0.5 and (s["err_px_median"] or 0) > 20:
+        why.append("the learned colour also matches scenery elsewhere on the screen")
+    if prof["radius_px"] < 3:
+        why.append(f"the learned dot is tiny ({prof['fill_area_px']} px): the click may have missed the dot")
+    if abs(prof["cursor_offset_px"][0]) > 5 or abs(prof["cursor_offset_px"][1]) > 5:
+        why.append("the steady spot is not where you clicked")
+    return None, s, tracked, "under 95%: not saved" + (" (" + "; ".join(why) + ")" if why else "")
+
+
 def live(seconds):
     print(f"move the mouse slowly in big circles over the game for {seconds:.0f} s ...")
     frames, _cursor = _grab_live(seconds)       # Windows cursor: unused (Roblox re-centres it)
@@ -343,25 +471,33 @@ def live(seconds):
     if picked is None:
         print("cancelled: nothing saved")
         return
-    i, xy = picked
-    tracked, scores = track(frames, i, xy)
-    keep = [k for k, h in enumerate(tracked) if h is not None]
-    print(f"dot followed on {len(keep)}/{len(frames)} frames")
-    frames = [frames[k] for k in keep]
-    hints = [tracked[k] for k in keep]
     try:
-        prof = build_profile(frames, hints, note="live calibration (clicked dot, followed by colour)")
+        prof, s, tracked, msg = calibrate(frames, picked)
     except ValueError as e:
-        sys.exit(f"calibration failed: {e}. Nothing saved; run it again.")
-    s = score(frames, hints, prof)
-    print(f"profile: {json.dumps(prof['colors'])}, radius {prof['radius_px']} px, "
-          f"cursor offset {prof['cursor_offset_px']}")
-    print(f"on the calibration frames: dot found {s['found'] * 100:.0f}%, at the cursor {s['right'] * 100:.0f}% "
-          f"(median error {s['err_px_median']} px)")
-    if s["right"] < 0.95:
-        print("under 95%: not saved. Try again in a quieter spot, moving more slowly.")
-        return
-    save(prof)
+        prof, s, tracked, msg = None, None, [None] * len(frames), f"calibration failed: {e}"
+    dbg = save_debug(frames, picked, tracked, prof, s)
+    print(msg)
+    print(f"pictures of the click and the followed dot: {dbg}")
+    if prof is not None:
+        save(prof)
+    else:
+        print("Nothing saved. Look at pick.png and followed.png there, or send them to Claude.")
+
+
+def replay(folder):
+    """redo a calibration offline from a debug/dot_calib/<time> folder (same click)"""
+    import cv2
+    folder = pathlib.Path(folder)
+    run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+    idx = run["frames_saved"]
+    frames = [cv2.imread(str(folder / "frames" / f"{k:04d}.png")) for k in idx]
+    pick = (idx.index(run["pick"]["frame"]), tuple(run["pick"]["xy"]))
+    try:
+        prof, s, tracked, msg = calibrate(frames, pick)
+    except ValueError as e:
+        prof, s, msg = None, None, f"calibration failed: {e}"
+    print(msg)
+    return prof, s
 
 
 def check(seconds):
@@ -455,6 +591,7 @@ def main():
     ap.add_argument("--seconds", type=float, default=6)
     ap.add_argument("--selftest", action="store_true", help="offline test on the raw bench clip")
     ap.add_argument("--reset", action="store_true", help="remove the profile (built-in colours again)")
+    ap.add_argument("--replay", metavar="FOLDER", help="redo a calibration offline from debug/dot_calib/<time>")
     a = ap.parse_args()
     if a.reset:
         if PROFILE.exists():
@@ -462,7 +599,9 @@ def main():
             PROFILE.replace(old)
             print(f"profile moved to {old.name}; DotFinder uses the built-in cyan / red colours")
         return
-    if a.live:
+    if a.replay:
+        replay(a.replay)
+    elif a.live:
         live(a.seconds)
     elif a.check:
         check(a.seconds)
