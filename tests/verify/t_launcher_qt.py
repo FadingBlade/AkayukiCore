@@ -21,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AKAYUKI_QT_NOEXEC"] = "1"
+os.environ["AKAYUKI_SETTINGS"] = os.path.join(tempfile.mkdtemp(), "launcher_settings.json")  # not the real one
 
 import akayuki as base                   # noqa: E402
 import akayuki_qt as aq                  # noqa: E402
@@ -115,8 +116,8 @@ for card in base.ALL_CARDS:
         if p is not None and p.exists():
             check(len(opened) == n + 1 and opened[-1] == p, f"[{card.key}] Open opens {p.name}")
         else:
-            check(len(opened) == n and w.jobs[-1].title == "Note" and len(w.jobs) == before + 1,
-                  f"[{card.key}] Open with nothing yet shows a note")
+            check(len(opened) == n and w.toast.isVisible() and "nothing yet" in w.toast.text()
+                  and len(w.jobs) == before, f"[{card.key}] Open with nothing yet shows a note")
         continue
     for t in [x for x in sheet_widgets(QAbstractButton) if type(x).__name__ == "Toggle"]:
         was = t.var.get()
@@ -165,7 +166,8 @@ for key, tile in w.tiles.items():
 w.search.setFocus()
 QTest.keyClicks(w.search, "calib")
 vis = w.visible_cards()
-check([c.key for c in vis] == ["calib"], f"search 'calib' finds Vision calibration ({[c.key for c in vis]})")
+check([c.key for c in vis][:1] == ["calib"] and set(c.key for c in vis) <= {"calib", "dot"},
+      f"search 'calib' finds Vision calibration first, aim dot second ({[c.key for c in vis]})")
 QTest.keyClick(w.search, Qt.Key.Key_Return)
 check(w.sheet_card is not None and w.sheet_card.key == "calib", "Enter in search opens the first match")
 QTest.keyClick(w, Qt.Key.Key_Escape)
@@ -185,7 +187,7 @@ next(o for o in bench.opts if isinstance(o, base.File)).var.set("")
 w.close_sheet()
 n = len(w.jobs)
 w.run_card(bench)
-check(len(w.jobs) == n + 1 and w.jobs[-1].title == "Note" and "choose a file first" in console_text()
+check(len(w.jobs) == n and w.toast.isVisible() and "choose a file first" in w.toast.text()
       and w.sheet_card is bench, "Run without a video: note + sheet")
 
 # ---- 5. Stop (Ctrl+C) and Force stop with stand-in tools
@@ -222,7 +224,7 @@ click(w.tabs.tabButton(0, QTabBar.ButtonPosition.RightSide))
 check(len(w.jobs) == n - 1, "the tab's ✕ closes a finished run")
 w.run_card(g)
 jr = w.jobs[-1]
-wait(lambda: jr.status == "running", 30)
+wait(lambda: "started" in "".join(c for c, _ in jr.chunks), 30)  # its Ctrl+C handler is in place
 click(w.tabs.tabButton(len(w.jobs) - 1, QTabBar.ButtonPosition.RightSide))
 check(jr in w.jobs, "a running tab can't be closed")
 click(w.clear_b)

@@ -351,6 +351,8 @@ def train(args, log=None):
     if best is not None:
         net.load_state_dict(best[2])
         print(f"  kept epoch {best[1] + 1} (best held-out loss {best[0]:.4f})")
+    global AGENT_PATH
+    AGENT_PATH = C.P.save_path(AGENT_PATH)            # a shipped model pack stays as shipped
     torch.save({"state": net.state_dict(), "keys": KEYS, "version": AGENT_VERSION, "nf": NF,
                 "has_mouse": n_dot > 0, "has_vision": bool((ftr[:, -1] > 0).any())},
                AGENT_PATH)

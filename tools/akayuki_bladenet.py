@@ -552,7 +552,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
           eval_every=5, log=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
     that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py"""
-    path = path or NET_PATH
+    path = P.save_path(path or NET_PATH)              # a shipped model pack stays as shipped
     compile_mode = TRAIN_COMPILE if compile_mode is None else compile_mode
     blur = BLUR_P if blur is None else blur
     near_w = NEAR_WEIGHT if near_weight is None else near_weight
