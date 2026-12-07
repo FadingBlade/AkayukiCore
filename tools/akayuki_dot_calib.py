@@ -9,9 +9,11 @@ screenshots and reads the cursor position, and sends nothing to the game.
 Recalibrate whenever you change the dot setting:
 
     python tools/akayuki_dot_calib.py --live --seconds 6
-        Roblox borderless, in a quiet spot (PvE arena or dojo), your dot visible. Start it, then
-        move the mouse slowly in big circles over the game for the whole time (the dot must move
-        over different backgrounds). Writes assets/dot_profile.json (the old one is kept as
+        Roblox borderless, in a quiet spot (PvE arena or dojo), your dot visible. Start it, click
+        into the game during the 3 s countdown, then move the mouse slowly in big circles for the
+        whole time (the dot and the camera must move over different backgrounds). Afterwards a
+        window shows one frame: click the middle of your aim dot (a second, zoomed view lets you
+        click it exactly), then Enter. Writes assets/dot_profile.json (the old one is kept as
         dot_profile.<date>.json) and prints how often the new profile finds the dot.
     python tools/akayuki_dot_calib.py --check --seconds 20
         live check with the saved profile: share of frames with the dot found (target >= 95%).
@@ -20,9 +22,10 @@ Recalibrate whenever you change the dot setting:
         calibrates on them and measures detection. Also calibrates on the clip's real dot.
     python tools/akayuki_dot_calib.py --reset      back to the built-in cyan / red colours
 
-How it works: in every frame the screen patch around the cursor position is cut out. The
-background changes as you move, the dot doesn't, so the pixels that stay the same across patches
-are the dot. Their colours (1 or 2 clusters: fill and ring) become the profile, with a tolerance
+How it works: you click the dot once; it is then followed through the other frames by its colour (the Windows cursor can't be used: Roblox hides and re-centres the real mouse, so its
+position isn't where the dot is; that made --live stop with "the cursor hardly moved", 7 Dec). In
+every frame the screen patch around the dot is cut out. The background changes as you move, the
+dot doesn't, so the pixels that stay the same across patches are the dot. Their colours (1 or 2 clusters: fill and ring) become the profile, with a tolerance
 from how much they vary.
 """
 import argparse
@@ -51,12 +54,15 @@ def build_profile(frames, hints, r=R, note=""):
            if r <= x < f.shape[1] - r and r <= y < f.shape[0] - r]
     if len(pts) < 12:
         raise ValueError(f"only {len(pts)} usable frames (need 12+ with the cursor inside the game area)")
-    hs = np.array([p for _, p in pts], np.float32)
-    if hs.std(0).max() < 25:
-        raise ValueError("the cursor hardly moved: move it in big circles while calibrating")
     patches = np.stack([f[y - r:y + r, x - r:x + r, :3] for f, (x, y) in pts]).astype(np.float32)
     med = np.median(patches, 0)
     dev = np.median(np.abs(patches - med), 0).mean(-1)
+    # the dot must be seen over different backgrounds: either it moved on screen or the camera
+    # turned under it (the scenery around it changed)
+    hs = np.array([p for _, p in pts], np.float32)
+    if hs.std(0).max() < 25 and float(np.median(dev)) < 2 * STABLE:
+        raise ValueError("the background behind the dot hardly changed: move the mouse in big "
+                         "circles (camera and dot moving) for the whole time")
     stable = (dev < STABLE).astype(np.uint8)
     n, lab, stats, cents = cv2.connectedComponentsWithStats(stable, connectivity=8)
     best, best_d = None, 1e9
@@ -130,6 +136,175 @@ def save(prof):
     print(f"saved {PROFILE}")
 
 
+def track(frames, pick_idx, pick_xy, tol=30, jump=400):
+    """follow the dot clicked at pick_xy in frames[pick_idx] through all frames by its colour:
+    the clicked colour's blob around the click gives the dot's size; in every other frame the
+    blob of that colour and about that size nearest to the dot's last place is taken (the dot is
+    a flat UI colour, so lighting and fog don't change it). -> (hints, scores): hints[i] =
+    (x, y) or None, scores[i] = how well the blob's size matches (1 = same)"""
+    import cv2
+    f0 = frames[pick_idx][..., :3]
+    H, W = f0.shape[:2]
+    x, y = int(round(pick_xy[0])), int(round(pick_xy[1]))
+    if not (2 <= x < W - 2 and 2 <= y < H - 2):
+        raise ValueError("the clicked point is outside the game area")
+    col = np.median(f0[y - 1:y + 2, x - 1:x + 2].reshape(-1, 3), 0).astype(np.int16)
+
+    def blobs(f):
+        d = np.abs(f[..., :3].astype(np.int16) - col).max(-1)
+        n, lab, st, ce = cv2.connectedComponentsWithStats((d <= tol).astype(np.uint8), connectivity=8)
+        return n, lab, st, ce
+
+    n, lab, st, ce = blobs(f0)
+    k0 = lab[y, x]
+    if k0 == 0:     # click landed a pixel off the colour: take the nearest blob within 6 px
+        win = lab[max(0, y - 6):y + 7, max(0, x - 6):x + 7]
+        ks = [k for k in np.unique(win) if k]
+        if not ks:
+            raise ValueError("no flat colour under the click: click the middle of the dot")
+        k0 = min(ks, key=lambda k: np.hypot(ce[k][0] - x, ce[k][1] - y))
+    area0 = int(st[k0, cv2.CC_STAT_AREA])
+    if not (4 <= area0 <= 4000):
+        raise ValueError(f"the clicked colour patch is {area0} px, not dot-sized: click the dot itself")
+    hints, scores = [None] * len(frames), [0.0] * len(frames)
+    hints[pick_idx], scores[pick_idx] = (float(ce[k0][0]), float(ce[k0][1])), 1.0
+    for order in (range(pick_idx + 1, len(frames)), range(pick_idx - 1, -1, -1)):
+        last = hints[pick_idx]
+        for i in order:
+            n, lab, st, ce = blobs(frames[i])
+            best, best_d, cands = None, 1e9, 0
+            for k in range(1, n):
+                a = st[k, cv2.CC_STAT_AREA]
+                if not (0.4 * area0 <= a <= 2.5 * area0):
+                    continue
+                cands += 1
+                dd = float(np.hypot(ce[k][0] - last[0], ce[k][1] - last[1]))
+                if dd < best_d:
+                    best, best_d = k, dd
+            if best is None or (best_d > jump and cands != 1):
+                continue    # not seen, or far away with look-alikes around: skip this frame
+            a = st[best, cv2.CC_STAT_AREA]
+            hints[i] = (float(ce[best][0]), float(ce[best][1]))
+            scores[i] = float(min(a, area0) / max(a, area0))
+            last = hints[i]
+    return hints, scores
+
+
+def pick_dot(frames):
+    """window: click the aim dot on one frame (then once more in a zoomed view), Enter to accept.
+    -> (frame index, (x, y)) in game-area pixels, or None if cancelled"""
+    from PySide6 import QtCore, QtGui, QtWidgets
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    idx = [len(frames) // 2]
+    state = {"pick": None, "zoom": None}            # zoom: (x0, y0, scale) of the zoomed view
+    ZW, ZS = 48, 10                                 # zoom: a 96 px square shown 10x
+
+    def qimg(a):
+        a = np.ascontiguousarray(a[..., :3])
+        return QtGui.QImage(a.data, a.shape[1], a.shape[0], 3 * a.shape[1],
+                            QtGui.QImage.Format.Format_BGR888).copy()
+
+    class View(QtWidgets.QLabel):
+        def __init__(self):
+            super().__init__()
+            self.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+            self.setMinimumSize(640, 400)
+            self.setCursor(QtCore.Qt.CursorShape.CrossCursor)
+            self.geo = None
+
+        def show_frame(self):
+            f = frames[idx[0]]
+            if state["zoom"] is None:
+                img = qimg(f)
+                scr = app.primaryScreen().availableGeometry()
+                pm = QtGui.QPixmap.fromImage(img).scaled(int(scr.width() * 0.85), int(scr.height() * 0.75),
+                                                          QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                                                          QtCore.Qt.TransformationMode.SmoothTransformation)
+                self.geo = (0, 0, pm.width() / f.shape[1])
+            else:
+                x0, y0 = state["zoom"]
+                crop = f[y0:y0 + 2 * ZW, x0:x0 + 2 * ZW]
+                pm = QtGui.QPixmap.fromImage(qimg(crop)).scaled(crop.shape[1] * ZS, crop.shape[0] * ZS)
+                self.geo = (x0, y0, float(ZS))
+            if state["pick"] is not None:
+                p = QtGui.QPainter(pm)
+                p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 0), 2))
+                gx, gy, sc = self.geo
+                cx, cy = (state["pick"][0] - gx) * sc, (state["pick"][1] - gy) * sc
+                p.drawLine(int(cx - 14), int(cy), int(cx - 4), int(cy)); p.drawLine(int(cx + 4), int(cy), int(cx + 14), int(cy))
+                p.drawLine(int(cx), int(cy - 14), int(cx), int(cy - 4)); p.drawLine(int(cx), int(cy + 4), int(cx), int(cy + 14))
+                p.end()
+            self.setPixmap(pm)
+            self.resize(pm.size())
+
+        def mousePressEvent(self, e):
+            pm = self.pixmap()
+            if pm is None or self.geo is None:
+                return
+            ox, oy = (self.width() - pm.width()) / 2, (self.height() - pm.height()) / 2
+            gx, gy, sc = self.geo
+            x, y = gx + (e.position().x() - ox) / sc, gy + (e.position().y() - oy) / sc
+            f = frames[idx[0]]
+            if not (0 <= x < f.shape[1] and 0 <= y < f.shape[0]):
+                return
+            state["pick"] = (x, y)
+            if state["zoom"] is None:               # first click: zoom in around it
+                state["zoom"] = (int(min(max(0, x - ZW), f.shape[1] - 2 * ZW)),
+                                 int(min(max(0, y - ZW), f.shape[0] - 2 * ZW)))
+            update()
+
+    dlg = QtWidgets.QDialog()
+    dlg.setWindowTitle("AKAYUKI aim-dot calibration")
+    lay = QtWidgets.QVBoxLayout(dlg)
+    tip = QtWidgets.QLabel()
+    tip.setStyleSheet("font-size: 15px; padding: 6px;")
+    view = View()
+    lay.addWidget(tip)
+    lay.addWidget(view, 1)
+    row = QtWidgets.QHBoxLayout()
+    b_other = QtWidgets.QPushButton("Other frame (N)")
+    b_back = QtWidgets.QPushButton("Zoom out (Z)")
+    b_ok = QtWidgets.QPushButton("Use this point (Enter)")
+    b_cancel = QtWidgets.QPushButton("Cancel (Esc)")
+    for b in (b_other, b_back, b_ok, b_cancel):
+        row.addWidget(b)
+    lay.addLayout(row)
+
+    def update():
+        if state["zoom"] is None:
+            tip.setText(f"Frame {idx[0] + 1} of {len(frames)}: click the MIDDLE of your aim dot. "
+                        "Dot not on this frame? Other frame (N).")
+        else:
+            tip.setText("Zoomed in: click exactly on the middle of the dot, then Enter. "
+                        "Wrong place? Zoom out (Z).")
+        b_ok.setEnabled(state["zoom"] is not None and state["pick"] is not None)
+        view.show_frame()
+        dlg.adjustSize()
+
+    def other():
+        idx[0] = (idx[0] + max(1, len(frames) // 7)) % len(frames)
+        state["pick"], state["zoom"] = None, None
+        update()
+
+    def back():
+        state["zoom"], state["pick"] = None, None
+        update()
+
+    b_other.clicked.connect(other)
+    b_back.clicked.connect(back)
+    b_ok.clicked.connect(dlg.accept)
+    b_cancel.clicked.connect(dlg.reject)
+    QtGui.QShortcut(QtGui.QKeySequence("N"), dlg, activated=other)
+    QtGui.QShortcut(QtGui.QKeySequence("Z"), dlg, activated=back)
+    QtGui.QShortcut(QtGui.QKeySequence(QtCore.Qt.Key.Key_Return), dlg,
+                    activated=lambda: b_ok.isEnabled() and dlg.accept())
+    update()
+    ok = dlg.exec() == QtWidgets.QDialog.DialogCode.Accepted
+    if not ok or state["pick"] is None:
+        return None
+    return idx[0], state["pick"]
+
+
 def _grab_live(seconds, hz=20):
     """(frames BGRA, cursor positions inside the game area) for `seconds`"""
     import ctypes
@@ -144,6 +319,10 @@ def _grab_live(seconds, hz=20):
         sys.exit("Roblox window not found: start the game (borderless) first")
     pt = (ctypes.c_long * 2)()
     frames, hints = [], []
+    for k in (3, 2, 1):
+        print(f"  starting in {k} s: click into the game window now ...", flush=True)
+        time.sleep(1)
+    print("  recording: move the mouse slowly in big circles", flush=True)
     with mss.MSS() as sct:
         t_end = time.time() + seconds
         while time.time() < t_end:
@@ -158,8 +337,22 @@ def _grab_live(seconds, hz=20):
 
 def live(seconds):
     print(f"move the mouse slowly in big circles over the game for {seconds:.0f} s ...")
-    frames, hints = _grab_live(seconds)
-    prof = build_profile(frames, hints, note="live calibration")
+    frames, _cursor = _grab_live(seconds)       # Windows cursor: unused (Roblox re-centres it)
+    print(f"{len(frames)} frames. In the window that opens, click the middle of your aim dot.")
+    picked = pick_dot(frames)
+    if picked is None:
+        print("cancelled: nothing saved")
+        return
+    i, xy = picked
+    tracked, scores = track(frames, i, xy)
+    keep = [k for k, h in enumerate(tracked) if h is not None]
+    print(f"dot followed on {len(keep)}/{len(frames)} frames")
+    frames = [frames[k] for k in keep]
+    hints = [tracked[k] for k in keep]
+    try:
+        prof = build_profile(frames, hints, note="live calibration (clicked dot, followed by colour)")
+    except ValueError as e:
+        sys.exit(f"calibration failed: {e}. Nothing saved; run it again.")
     s = score(frames, hints, prof)
     print(f"profile: {json.dumps(prof['colors'])}, radius {prof['radius_px']} px, "
           f"cursor offset {prof['cursor_offset_px']}")
@@ -235,6 +428,19 @@ def selftest():
     res["synthetic_profile"] = prof["colors"]
     res["synthetic_on_other_frames"] = score(synth[half:], hints[half:], prof)
     res["synthetic_false_hits_without_dot"] = sum(W.DotFinder(profile=prof).find(f) is not None for f in frames[half:])
+    # 3) the same synthetic dot moving smoothly in big circles (as the mouse does), found from
+    #    ONE click (as --live does): follow it by colour, then calibrate on those positions
+    t = np.linspace(0, 4 * np.pi, len(frames))
+    circ = [(int(w / 2 + 0.3 * w * np.cos(a)), int(h / 2 + 0.3 * h * np.sin(1.3 * a))) for a in t]
+    moving = [draw(f, x, y) for f, (x, y) in zip(frames, circ)]
+    th, _ = track(moving[:half], 0, (circ[0][0] + 1, circ[0][1] - 1))    # a click 1-2 px off
+    ok_t = [k for k, p in enumerate(th) if p is not None]
+    err = [float(np.hypot(th[k][0] - circ[k][0], th[k][1] - circ[k][1])) for k in ok_t]
+    res["tracked_from_one_click"] = (f"{len(ok_t)}/{half} frames, error median {np.median(err):.2f} / "
+                                     f"max {max(err):.2f} px") if ok_t else f"0/{half} frames"
+    prof_t = build_profile([moving[k] for k in ok_t], [th[k] for k in ok_t], note="selftest: tracked")
+    res["tracked_profile"] = prof_t["colors"]
+    res["tracked_profile_on_other_frames"] = score(moving[half:], circ[half:], prof_t, offset=[0, 0])
     res["builtin_finder_on_synthetic"] = sum(W.DotFinder(profile=None).find(f) is not None and
                                              abs(W.DotFinder(profile=None).find(f)[0] - x) < 6
                                              for f, (x, y) in zip(synth[half:], pos[half:]))
