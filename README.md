@@ -32,8 +32,9 @@ report after every session.
 
 ## The launcher
 
-`akayuki.py` is one window for everything below. Pick a group on the left, set the switches on a
-card, press **Run**. Each card runs its tool in the right Python (`.venv-live` 3.13 for playing,
+`py akayuki.py` opens the launcher (the PySide6 one, see below; `py akayuki.py --classic` opens the
+classic Tk window, and it opens by itself if PySide6 can't load). Both run the same cards, defined
+in `akayuki.py`. Pick a tool, set its switches, press **Run**. Each card runs its tool in the right Python (`.venv-live` 3.13 for playing,
 `.venv-lab` 3.15 for labelling and training; the health check, calibration and replay bench let
 you pick either or both), and the output shows in the console on the right. **Stop** works like
 Ctrl+C in a terminal (the coach still trains and writes its report); press it again to force-stop.
@@ -42,7 +43,7 @@ Ctrl+C in a terminal (the coach still trains and writes its report); press it ag
 |---|---|
 | Play | Play with the coach (GPU light / full, live HUD overlay, footage / frame saving, record-only, auto-stop), HUD demo, HUD over a screenshot, Laptop mode |
 | Label & train | Sword labeller (swords / distance / tracking clip), BladeNet train / check / self-train, tracking test, re-read old sessions, RangeNet, depth teacher, retrain the coach, night school |
-| Check | Health check (quick / full / profile), vision calibration, replay bench, record a raw clip |
+| Check | Health check (quick / full / profile), vision calibration, aim dot calibration, replay bench, record a raw clip |
 | Laptop | Export bundle, check DirectML, pack sessions, import from the laptop |
 | Reports | Latest session report, latest night-school report, latest flame graph, the reports folder |
 
@@ -50,17 +51,16 @@ Badges: **NEEDS GAME** (Roblox must be open), **GPU** (heavy GPU work), **LAPTOP
 laptop). `py akayuki.py --list` prints every card's command; `py akayuki.py --smoke` starts each
 one with `--help` to check they all still start.
 
-### The new launcher (PySide6)
+### The main launcher (PySide6)
 
-`akayuki_qt.py` is the same launcher with a new look (snow dusk, sakura and blood red): three big
+`akayuki_qt.py` (opened by `py akayuki.py`) has the snow dusk, sakura and blood red look: three big
 tiles for Play with the coach, the sword labeller and the health check, every other tool in one
 list you can filter by group or search (Ctrl+K), an options sheet when you click a tool, and one
-console tab per run. It runs the same cards with the same commands as `akayuki.py`, which stays
-as it is.
+console tab per run. It runs the same cards with the same commands as the classic window.
 
 ```
-py akayuki_qt.py              (pyw akayuki_qt.py: no console window)
-py akayuki_qt.py --classic    the classic launcher
+py akayuki.py                 (pyw akayuki.py: no console window)
+py akayuki.py --classic       the classic launcher
 py akayuki_qt.py --no-snow    no falling snow
 py akayuki_qt.py --no-motion  no animations
 py akayuki_qt.py --offline    no update check
@@ -87,8 +87,9 @@ them off.
 More in the launcher: a **setup checklist** on first start (venvs, model files pulled from LFS, aim
 dot calibrated, Roblox recording settings; "Setup n/7" in the status bar reopens it), **Pinned** and
 **Recent** tools at the top of All tools (☆ Pin on a tool's panel), short pop-up notes, and
-**⚙ Settings**: snow, the daily update check (one anonymous request to the GitHub releases page;
-`--offline` skips it), and on Windows 10/11 the launcher's own dark title bar and a **glass** look
+**⚙ Settings**: snow, the daily update check (off by default; one anonymous request to the GitHub
+releases page, so it only finds something once the repo is public and has releases; `--offline`
+skips it), and on Windows 10/11 the launcher's own dark title bar and a **glass** look
 (the desktop blurred through the window). With the normal frame the Windows title bar is made dark.
 Settings live in `launcher_settings.json` (not in git). Drop a `.modelpack.zip` on the window to
 install a model pack.

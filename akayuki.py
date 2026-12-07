@@ -2,10 +2,14 @@
 """
 AKAYUKI launcher: one window for every tool in tools/, bench/ and the reports.
 
-    py akayuki.py                (or double-click it; pyw akayuki.py for no console window)
+    py akayuki.py                the launcher: the PySide6 one (akayuki_qt.py), or this classic Tk
+                                 one when PySide6 can't be found (double-click it; pyw: no console)
+    py akayuki.py --classic      this classic Tk launcher
     py akayuki.py --list         print every card and the command it runs
     py akayuki.py --smoke        start every card's tool with --help (no game, no GPU work)
-    py akayuki.py --shot F.png   open the window, save a picture of it to F.png, close
+    py akayuki.py --shot F.png   open the classic window, save a picture of it to F.png, close
+
+This file holds the cards (both launchers use them) and the classic window.
 
 Each card runs its tool in the right Python (CLAUDE.md): the live coach in .venv-live
 (Python 3.13), training and labelling in .venv-lab (Python 3.15); the health check,
@@ -238,6 +242,13 @@ GROUPS = [
              opts=[File("Video", VIDEO, initial=ROOT / "data" / "video"),
                    Flag("Also time the parts of FrameReader.read", ["--split"]),
                    Number("Only the first", "--limit", unit="frames")]),
+        Card("dot", "Aim dot calibration",
+             "Learns YOUR aim dot's colours (never assumed). Roblox borderless, dot visible: move the mouse "
+             "slowly in big circles. Again whenever you change the dot. Reads the screen, sends nothing.",
+             "tools/akayuki_dot_calib.py", env="live", needs={"game"},
+             opts=[Choice("Do", [("calibrate", ["--live"]), ("check", ["--check"]),
+                                 ("self-test (no game)", ["--selftest"])]),
+                   Number("For", "--seconds", default="6", width=4, unit="s")]),
         Card("record", "Record a raw clip", "Native-resolution clip of the game for the bench (task 1c).",
              "bench/record_raw.py", env="live", needs={"game"},
              opts=[Number("Seconds", "--seconds", default="120", width=5),
@@ -1048,8 +1059,19 @@ def main():
         print(__doc__)
     elif a[:1] == ["--shot"] and len(a) > 1:
         run_ui(shot=a[1])
-    else:
+    elif a[:1] == ["--classic"]:
         run_ui()
+    else:
+        # the PySide6 launcher is the main one; it starts itself in .venv-live if this Python lacks
+        # PySide6, and falls back to run_ui() here if that isn't possible either
+        try:
+            sys.path.insert(0, str(ROOT))
+            import akayuki_qt
+        except Exception as e:           # a broken new launcher must never lock you out
+            print(f"New launcher unavailable ({e.__class__.__name__}: {e}): opening the classic one")
+            run_ui()
+            return
+        sys.exit(akayuki_qt.main())
 
 
 if __name__ == "__main__":

@@ -166,7 +166,8 @@ for key, tile in w.tiles.items():
 w.search.setFocus()
 QTest.keyClicks(w.search, "calib")
 vis = w.visible_cards()
-check([c.key for c in vis] == ["calib"], f"search 'calib' finds Vision calibration ({[c.key for c in vis]})")
+check([c.key for c in vis][:1] == ["calib"] and set(c.key for c in vis) <= {"calib", "dot"},
+      f"search 'calib' finds Vision calibration first, aim dot second ({[c.key for c in vis]})")
 QTest.keyClick(w.search, Qt.Key.Key_Return)
 check(w.sheet_card is not None and w.sheet_card.key == "calib", "Enter in search opens the first match")
 QTest.keyClick(w, Qt.Key.Key_Escape)
@@ -223,7 +224,7 @@ click(w.tabs.tabButton(0, QTabBar.ButtonPosition.RightSide))
 check(len(w.jobs) == n - 1, "the tab's ✕ closes a finished run")
 w.run_card(g)
 jr = w.jobs[-1]
-wait(lambda: jr.status == "running", 30)
+wait(lambda: "started" in "".join(c for c, _ in jr.chunks), 30)  # its Ctrl+C handler is in place
 click(w.tabs.tabButton(len(w.jobs) - 1, QTabBar.ButtonPosition.RightSide))
 check(jr in w.jobs, "a running tab can't be closed")
 click(w.clear_b)

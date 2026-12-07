@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-AKAYUKI launcher, PySide6 version ("Sakura snow, quick start"). The classic Tk launcher,
-akayuki.py, stays as it is; both run the same cards with the same commands.
+AKAYUKI launcher ("Sakura snow, quick start"): the main launcher. py akayuki.py opens it too;
+the classic Tk launcher (py akayuki.py --classic) stays, and both run the same cards with the
+same commands.
 
-    py akayuki_qt.py                  the new launcher (pyw akayuki_qt.py: no console window)
-    py akayuki_qt.py --classic        the classic launcher (same as py akayuki.py)
+    py akayuki_qt.py                  the launcher (pyw akayuki_qt.py: no console window)
+    py akayuki_qt.py --classic        the classic launcher (same as py akayuki.py --classic)
     py akayuki_qt.py --list           print every card and the command it runs
     py akayuki_qt.py --smoke          start every card's tool with --help (no game, no GPU work)
     py akayuki_qt.py --no-snow        no falling snow and petals
@@ -78,7 +79,7 @@ base.env_python = env_python             # Card.commands and Runner look it up i
 
 HERO = ("coach", "label", "health")      # the three big quick-start tiles
 SETTINGS_FILE = pathlib.Path(os.environ.get("AKAYUKI_SETTINGS") or ROOT / "launcher_settings.json")  # not in git
-SETTINGS_DEFAULT = {"snow": True, "glass": False, "titlebar": False, "check_updates": True, "setup_seen": False,
+SETTINGS_DEFAULT = {"snow": True, "glass": False, "titlebar": False, "check_updates": False, "setup_seen": False,
                     "game_settings_ok": False, "pinned": [], "recent": [], "update_checked": 0, "update": None}
 
 
@@ -236,7 +237,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
         QFrame#panel {{ background: rgba(0,0,0,70); border: 1px solid rgba(255,255,255,26); border-radius: 10px; }}
         QFrame#console {{ background: rgba(5,6,10,235); border: 1px solid rgba(255,255,255,26); border-radius: 10px; }}
         QFrame#sheet {{ background: #0e1118; border-left: 1px solid rgba(231,133,159,110);
-                        border-top-left-radius: 14px; }}
+                        border-bottom: 1px solid rgba(231,133,159,50);
+                        border-top-left-radius: 14px; border-bottom-left-radius: 14px; }}
         QFrame#tile {{ border: 1px solid rgba(255,255,255,34); border-radius: 12px;
                        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 rgba(255,255,255,14), stop:1 rgba(255,255,255,4)); }}
         QFrame#tile[main="true"] {{ border: 1px solid rgba(231,133,159,110);
@@ -599,25 +601,41 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.setFixedHeight(30)
             lay = QHBoxLayout(self)
             lay.setContentsMargins(4, 0, 0, 0)
-            lay.setSpacing(2)
+            lay.setSpacing(0)
             ic = QLabel()
             ic.setPixmap(app.windowIcon().pixmap(16, 16))
             lay.addWidget(ic)
             lay.addSpacing(6)
             lay.addWidget(label("AKAYUKI", "semi", 8, "faint", spacing=130))
             lay.addStretch(1)
-            for text, slot, tip in (("—", win.showMinimized, "Minimise"),
-                                    ("▢", self.toggle_max, "Maximise"),
-                                    ("✕", win.close, "Close")):
-                b = button(text, "winbtn", slot, 9.5)
+            from PySide6.QtGui import QFontDatabase
+            mdl = "Segoe MDL2 Assets" in QFontDatabase.families()     # Windows 10/11 caption glyphs
+            self.glyphs = ({"min": "\ue921", "max": "\ue922", "restore": "\ue923", "close": "\ue8bb"} if mdl else
+                           {"min": "—", "max": "□", "restore": "❐", "close": "✕"})
+            self.btns = {}
+            for key, slot, tip in (("min", win.showMinimized, "Minimise"), ("max", self.toggle_max, "Maximise"),
+                                   ("close", win.close, "Close")):
+                b = button(self.glyphs[key], "winbtn", slot)
+                if mdl:
+                    f = QFont("Segoe MDL2 Assets")
+                    f.setPointSizeF(7.5)
+                    b.setFont(f)
+                else:
+                    b.setFont(font("ui", 9.5))
                 b.setToolTip(tip)
-                b.setFixedSize(44, 28)
-                if text == "✕":
+                b.setFixedSize(46, 30)
+                if key == "close":
                     b.setObjectName("winclose")
                 lay.addWidget(b)
+                self.btns[key] = b
 
         def toggle_max(self):
             self.win.showNormal() if self.win.isMaximized() else self.win.showMaximized()
+
+        def paint_max(self):
+            m = self.win.isMaximized()
+            self.btns["max"].setText(self.glyphs["restore" if m else "max"])
+            self.btns["max"].setToolTip("Restore" if m else "Maximise")
 
         def mousePressEvent(self, e):
             if e.button() == Qt.MouseButton.LeftButton and self.win.windowHandle():
@@ -1076,7 +1094,7 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             outer.addLayout(hero)
 
             # lower: all tools | console
-            split = QSplitter(Qt.Orientation.Horizontal)
+            split = self.split = QSplitter(Qt.Orientation.Horizontal)
             split.setHandleWidth(14)
             split.setChildrenCollapsible(False)
             tools = QFrame()
@@ -1267,6 +1285,11 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             if t is not None:
                 self.bg.region_h = max(200, t.geometry().bottom() + 10)
 
+        def changeEvent(self, e):
+            super().changeEvent(e)
+            if e.type() == e.Type.WindowStateChange and not framed:
+                self.titlebar.paint_max()     # maximise <-> restore glyph
+
         def resizeEvent(self, e):
             super().resizeEvent(e)
             QTimer.singleShot(0, self.hero_region)
@@ -1339,7 +1362,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             w = max(420, min(520, int(self.bg.width() * 0.36)))
             t = self.tiles.get(HERO[0])
             top = max(0, t.geometry().top() - 4) if t is not None else 74
-            self.sheet.setGeometry(self.bg.width() - w, top, w, self.bg.height() - top)
+            bottom = self.split.geometry().bottom() + 1 if self.split.isVisible() else self.bg.height()
+            self.sheet.setGeometry(self.bg.width() - w, top, w, max(200, bottom - top))   # status bar stays visible
 
         def paint_snow_button(self):
             self.snow_b.setText("❄  snow: on" if self.bg.snow else "❄  snow: off")
@@ -1508,7 +1532,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                             if on != self.bg.snow else None, "Pauses by itself while the game has focus.")
             self.switch_row(lay, "Check GitHub for updates and new model packs", st["check_updates"],
                             lambda on: self.save({"check_updates": on}),
-                            "Once a day at most: one anonymous request to the releases page. Nothing is sent about you.")
+                            "Once a day at most: one anonymous request to the releases page. Nothing is sent about "
+                            "you. Off by default: it only finds something once the GitHub repo is public and has releases.")
             lay.addSpacing(6)
             lay.addWidget(label("WINDOW  (applies next time the launcher opens)", "semi", 7.5, "faint", spacing=118))
             self.switch_row(lay, "Launcher's own title bar", st["titlebar"], lambda on: self.save({"titlebar": on}),
@@ -1558,8 +1583,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             dot = (ROOT / "assets" / "dot_profile.json").exists()
             items.append((dot, "Aim dot calibrated", "assets/dot_profile.json found" if dot else
                           "Run once with Roblox open, and again whenever you change your aim dot",
-                          None if dot else "Copy command",
-                          lambda: QApplication.clipboard().setText(r".venv-live\Scripts\python tools\akayuki_dot_calib.py")))
+                          None if dot else "Open",
+                          lambda: self.open_sheet(next(c for c in ALL_CARDS if c.key == "dot"))))
             g = bool(self.settings["game_settings_ok"])
             items.append((g, "Roblox settings for recording", "Text size 100%, your own aim dot, Tanto outline on, "
                           "chat bubbles off, invert look/swing off, borderless 2560x1440 at 180 fps",
@@ -1843,8 +1868,9 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             lay.addSpacing(4)
             lay.addLayout(run_row)
             if "game" in card.needs:
-                lay.addWidget(label("Open Roblox first. F10 ends the session; Stop here does the same.",
-                                    "ui", 8.5, "faint", wrap=True))
+                coach = card.script == "tools/akayuki_coach.py"     # F10 is the coach's own stop key
+                lay.addWidget(label("Open Roblox first." + (" F10 ends the session; Stop here does the same."
+                                                            if coach else ""), "ui", 8.5, "faint", wrap=True))
             lay.addStretch(1)
             self.show_panel(body, was_open)
             self.refresh_all()
