@@ -23,6 +23,8 @@ data/video/ext_*.mp4
 # The model pack picked in the launcher (per PC)
 models/active.json
 models/active.tmp
+launcher_settings.json
+launcher_settings.tmp
 
 # Secrets
 .env

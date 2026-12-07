@@ -63,6 +63,7 @@ py akayuki_qt.py              (pyw akayuki_qt.py: no console window)
 py akayuki_qt.py --classic    the classic launcher
 py akayuki_qt.py --no-snow    no falling snow
 py akayuki_qt.py --no-motion  no animations
+py akayuki_qt.py --offline    no update check
 ```
 
 It needs PySide6 (`PySide6_Essentials` 6.12.1, pinned in both requirements files); if the Python
@@ -82,6 +83,15 @@ never overwritten: training on top of one saves to its `mine/` folder. Details:
 
 Animations are short (120 to 260 ms) and only run while something changes; `--no-motion` turns
 them off.
+
+More in the launcher: a **setup checklist** on first start (venvs, model files pulled from LFS, aim
+dot calibrated, Roblox recording settings; "Setup n/7" in the status bar reopens it), **Pinned** and
+**Recent** tools at the top of All tools (☆ Pin on a tool's panel), short pop-up notes, and
+**⚙ Settings**: snow, the daily update check (one anonymous request to the GitHub releases page;
+`--offline` skips it), and on Windows 10/11 the launcher's own dark title bar and a **glass** look
+(the desktop blurred through the window). With the normal frame the Windows title bar is made dark.
+Settings live in `launcher_settings.json` (not in git). Drop a `.modelpack.zip` on the window to
+install a model pack.
 
 ## Everyday use (commands)
 

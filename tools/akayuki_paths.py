@@ -46,6 +46,8 @@ def find_pack(pack_id):
     """(folder, manifest) of the model pack with this id (models/*/model.json), or (None, {})"""
     import json
     for mf in sorted(MODELS.glob("*/model.json")):
+        if mf.parent.name.startswith("."):          # an install in progress
+            continue
         try:
             m = json.loads(mf.read_text(encoding="utf-8"))
         except (OSError, ValueError):

@@ -9,6 +9,7 @@ akayuki.py, stays as it is; both run the same cards with the same commands.
     py akayuki_qt.py --smoke          start every card's tool with --help (no game, no GPU work)
     py akayuki_qt.py --no-snow        no falling snow and petals
     py akayuki_qt.py --no-motion      no animations (sheet slides, hover fades, pulses: all instant)
+    py akayuki_qt.py --offline        don't check GitHub for a newer AKAYUKI or new model packs
     py akayuki_qt.py --here           run this copy even from a git worktree (normally a worktree
                                       copy opens the main project folder's launcher: its models/data)
     py akayuki_qt.py --shot F.png     open the window, save a picture of it to F.png, close
@@ -34,7 +35,7 @@ import time
 import akayuki as base
 sys.path.insert(0, str(base.TOOLS))
 import akayuki_models as M  # noqa: E402  (model packs: the model picker)
-from akayuki import (ALL_CARDS, ANSI, ANSI_RE, ENVS, GROUPS, ROOT, WORD_RE, WORDS, Card, Choice,
+from akayuki import (ALL_CARDS, ANSI, ANSI_RE, ENVS, GROUPS, ROOT, WORD_RE, WORDS, Choice,
                      File, Flag, Job, Number, Runner, open_path)
 
 
@@ -76,6 +77,28 @@ def env_python(env):
 base.env_python = env_python             # Card.commands and Runner look it up in akayuki's namespace
 
 HERO = ("coach", "label", "health")      # the three big quick-start tiles
+SETTINGS_FILE = pathlib.Path(os.environ.get("AKAYUKI_SETTINGS") or ROOT / "launcher_settings.json")  # not in git
+SETTINGS_DEFAULT = {"snow": True, "glass": False, "titlebar": False, "check_updates": True, "setup_seen": False,
+                    "game_settings_ok": False, "pinned": [], "recent": [], "update_checked": 0, "update": None}
+
+
+def load_settings():
+    import json
+    try:
+        got = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        got = {}
+    return {**SETTINGS_DEFAULT, **(got if isinstance(got, dict) else {})}
+
+
+def save_settings(st):
+    import json
+    try:
+        tmp = SETTINGS_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(st, indent=1), encoding="utf-8")
+        tmp.replace(SETTINGS_FILE)
+    except OSError:
+        pass                              # read-only folder: the launcher still works, it just forgets
 FLOAT_FLAGS = {"--minutes", "--seconds"}  # the other Number options are whole numbers
 GROUP_OF = {c.key: g for g in GROUPS for c in g[4]}
 SHORT = {"play": "Play", "train": "Train", "check": "Check", "laptop": "Laptop", "reports": "Reports"}
@@ -141,10 +164,12 @@ def search_text(card):
 
 
 # ------------------------------------------------------------------ UI
-def run_ui(shot=None, snow=True, motion=True):
+def run_ui(shot=None, snow=True, motion=True, online=True):
+    import threading
     from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRect, QRectF,
-                                QRegularExpression, QSize, Qt, QTimer, QVariantAnimation)
-    from PySide6.QtGui import (QBrush, QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter, QPen,
+                                QRegularExpression, QSize, Qt, QTimer, QUrl, QVariantAnimation)
+    from PySide6.QtGui import (QBrush, QColor, QDesktopServices, QFont, QIcon, QKeySequence, QLinearGradient,
+                               QPainter, QPen,
                                QPixmap, QRegion, QRegularExpressionValidator, QShortcut, QTextCharFormat, QTextCursor)
     from PySide6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFileDialog, QFrame,
                                    QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QListWidget,
@@ -154,6 +179,11 @@ def run_ui(shot=None, snow=True, motion=True):
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName("AKAYUKI")
+    settings = load_settings()
+    test_mode = os.environ.get("AKAYUKI_QT_NOEXEC") == "1"
+    snow = snow and settings["snow"]
+    glass = bool(settings["glass"] and base.WIN)             # blur behind the window (Windows 10/11)
+    framed = not (settings["titlebar"] or glass)            # glass needs the launcher's own title bar
 
     def font(kind="ui", size=10, weight=None, spacing=None):
         f = QFont()
@@ -221,6 +251,9 @@ def run_ui(shot=None, snow=True, motion=True):
         QPushButton[kind="stop"] {{ background: {BLOOD_D}; border-color: {BLOOD}; color: white; }}
         QPushButton[kind="open"] {{ background: rgba(216,182,106,40); border-color: {GOLD}; }}
         QPushButton[kind="small"] {{ padding: 2px 9px; }}
+        QPushButton[kind="winbtn"] {{ border: none; background: transparent; color: {DIM}; padding: 0; border-radius: 0; }}
+        QPushButton[kind="winbtn"]:hover {{ background: rgba(255,255,255,22); color: {SNOW}; }}
+        QPushButton#winclose:hover {{ background: {BLOOD}; color: white; }}
         QPushButton[kind="chip"] {{ border: 1px solid rgba(255,255,255,46); background: rgba(255,255,255,10);
                                      border-radius: 15px; padding: 0px 16px; min-height: 30px; max-height: 30px; }}
         QPushButton[kind="tabx"] {{ border: none; background: transparent; color: {FAINT}; padding: 0px 2px; }}
@@ -337,7 +370,7 @@ def run_ui(shot=None, snow=True, motion=True):
 
     class AnimButton(HoverAnim, QPushButton):
         """QPushButton whose hover light fades in and out, and that darkens while pressed"""
-        TEXT_ONLY = ("flat", "filter", "tabx", "seg")
+        TEXT_ONLY = ("flat", "filter", "tabx", "seg", "winbtn")
 
         def paintEvent(self, e):
             super().paintEvent(e)
@@ -447,6 +480,44 @@ def run_ui(shot=None, snow=True, motion=True):
             if snow:
                 self.timer.start(40)
 
+        EDGE = 6
+
+        def edges_at(self, pos):
+            if framed or self.window().isMaximized():
+                return Qt.Edge(0)
+            e, w, h, m = Qt.Edge(0), self.width(), self.height(), self.EDGE
+            if pos.x() < m:
+                e |= Qt.Edge.LeftEdge
+            if pos.x() > w - m:
+                e |= Qt.Edge.RightEdge
+            if pos.y() < m:
+                e |= Qt.Edge.TopEdge
+            if pos.y() > h - m:
+                e |= Qt.Edge.BottomEdge
+            return e
+
+        def mouseMoveEvent(self, e):
+            ed = self.edges_at(e.position().toPoint())
+            L, R, T, B = Qt.Edge.LeftEdge, Qt.Edge.RightEdge, Qt.Edge.TopEdge, Qt.Edge.BottomEdge
+            if ed in (L | T, R | B):
+                self.setCursor(Qt.CursorShape.SizeFDiagCursor)
+            elif ed in (R | T, L | B):
+                self.setCursor(Qt.CursorShape.SizeBDiagCursor)
+            elif ed in (L, R):
+                self.setCursor(Qt.CursorShape.SizeHorCursor)
+            elif ed in (T, B):
+                self.setCursor(Qt.CursorShape.SizeVerCursor)
+            else:
+                self.unsetCursor()
+            super().mouseMoveEvent(e)
+
+        def mousePressEvent(self, e):
+            ed = self.edges_at(e.position().toPoint())
+            if ed and e.button() == Qt.MouseButton.LeftButton and self.window().windowHandle():
+                self.window().windowHandle().startSystemResize(ed)
+                return
+            super().mousePressEvent(e)
+
         def set_snow(self, on):
             self.snow = on
             if on:
@@ -483,14 +554,20 @@ def run_ui(shot=None, snow=True, motion=True):
             p = QPainter(self)
             if self.__dict__.get("_sky") is None or self._sky.size() != self.size():
                 self._sky = QPixmap(self.size())   # the dusk gradient, drawn once per window size
+                self._sky.fill(Qt.GlobalColor.transparent)
                 sp = QPainter(self._sky)
                 g = QLinearGradient(0, 0, 0, self.height())
-                g.setColorAt(0, QColor(DUSK_TOP))
-                g.setColorAt(0.45, QColor(DUSK_MID))
-                g.setColorAt(1, QColor(DUSK_BOT))
+                for at, col in ((0, DUSK_TOP), (0.45, DUSK_MID), (1, DUSK_BOT)):
+                    c = QColor(col)
+                    c.setAlpha(205 if glass else 255)   # glass: the blurred desktop shows through
+                    g.setColorAt(at, c)
                 sp.fillRect(self._sky.rect(), QBrush(g))
                 sp.end()
+            if glass:
+                p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
             p.drawPixmap(e.rect(), self._sky, e.rect())
+            if glass:
+                p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
             if not self.snow:
                 return
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -511,6 +588,44 @@ def run_ui(shot=None, snow=True, motion=True):
                     c.setAlphaF(0.35 * fade)
                     p.setBrush(c)
                     p.drawRect(QRectF(x, y, s, s))
+
+    # ---------------------------------------------------------------- own title bar (Settings: custom title bar / glass)
+    class TitleBar(QWidget):
+        """drag to move (Windows snap still works), double-click to maximise, — ▢ ✕ on the right"""
+
+        def __init__(self, win):
+            super().__init__()
+            self.win = win
+            self.setFixedHeight(30)
+            lay = QHBoxLayout(self)
+            lay.setContentsMargins(4, 0, 0, 0)
+            lay.setSpacing(2)
+            ic = QLabel()
+            ic.setPixmap(app.windowIcon().pixmap(16, 16))
+            lay.addWidget(ic)
+            lay.addSpacing(6)
+            lay.addWidget(label("AKAYUKI", "semi", 8, "faint", spacing=130))
+            lay.addStretch(1)
+            for text, slot, tip in (("—", win.showMinimized, "Minimise"),
+                                    ("▢", self.toggle_max, "Maximise"),
+                                    ("✕", win.close, "Close")):
+                b = button(text, "winbtn", slot, 9.5)
+                b.setToolTip(tip)
+                b.setFixedSize(44, 28)
+                if text == "✕":
+                    b.setObjectName("winclose")
+                lay.addWidget(b)
+
+        def toggle_max(self):
+            self.win.showNormal() if self.win.isMaximized() else self.win.showMaximized()
+
+        def mousePressEvent(self, e):
+            if e.button() == Qt.MouseButton.LeftButton and self.win.windowHandle():
+                self.win.windowHandle().startSystemMove()
+
+        def mouseDoubleClickEvent(self, e):
+            if e.button() == Qt.MouseButton.LeftButton:
+                self.toggle_max()
 
     # ---------------------------------------------------------------- a quick-start tile
     class Tile(HoverAnim, QFrame):
@@ -672,6 +787,19 @@ def run_ui(shot=None, snow=True, motion=True):
             self.setToolTip("\n".join(t for t in tip + [note] if t))
             self.note = note
             self.setFixedHeight(64 if note or pack.tuned else 50)
+            self.reset_b = None
+            if pack.tuned:
+                self.reset_b = button("Reset", "small", None, 8)
+                self.reset_b.setParent(self)
+                self.reset_b.setToolTip("Back to the shipped networks. Your trained copy moves to "
+                                        "backups/model_packs/ (kept, not deleted).")
+
+        def resizeEvent(self, e):
+            super().resizeEvent(e)
+            if self.reset_b is not None:
+                self.reset_b.adjustSize()
+                self.reset_b.move(self.width() - self.reset_b.width() - (50 if self.active else 16),
+                                  (self.height() - self.reset_b.height()) // 2)
 
         def sizeHint(self):
             return QSize(380, self.height())
@@ -739,10 +867,11 @@ def run_ui(shot=None, snow=True, motion=True):
     class ModelMenu(QFrame):
         """the drop-down under the model chip; a see-through scrim behind it closes it on a click outside"""
 
-        def __init__(self, parent, on_pick):
+        def __init__(self, parent, on_pick, host):
             super().__init__(parent)
             self.setObjectName("menu")
             self.on_pick = on_pick
+            self.host = host                      # the Launcher: install / reset / downloads
             self.scrim = QWidget(parent)
             self.scrim.hide()
             self.scrim.mousePressEvent = lambda _e: self.close_menu()
@@ -781,12 +910,27 @@ def run_ui(shot=None, snow=True, motion=True):
                     self.lay.addSpacing(4)
                 row = PackRow(pk, pk.id == cur)
                 row.clicked.connect(lambda *_, pid=pk.id: self.on_pick(pid))
+                if row.reset_b is not None:
+                    row.reset_b.clicked.connect(lambda *_, pid=pk.id: self.host.reset_pack(pid))
                 self.lay.addWidget(row)
                 self.rows.append(row)
+            upd = self.host.settings.get("update") or {}
+            if upd.get("packs"):                  # new packs in the latest GitHub release
+                head2 = label("ON GITHUB", "semi", 7.5, "faint", spacing=120)
+                head2.setContentsMargins(20, 10, 20, 2)
+                self.lay.addWidget(head2)
+                for a in upd["packs"]:
+                    r = QHBoxLayout()
+                    r.setContentsMargins(20, 0, 14, 0)
+                    r.addWidget(label(f"{a['name'].replace(M.PACK_ZIP, '')}  ·  {a['size'] / 1e6:.0f} MB",
+                                      "ui", 9, "dim"), 1)
+                    r.addWidget(button("Get", "small", lambda a=a: self.host.get_pack(a), 8.5))
+                    self.lay.addLayout(r)
             foot = QHBoxLayout()
             foot.setContentsMargins(20, 8, 14, 0)
-            foot.addWidget(label("New model: put its folder (with model.json) in models/", "ui", 8, "faint"), 1)
-            foot.addWidget(button("Open folder", "flat", lambda: open_path(M.P.MODELS), 8))
+            foot.addWidget(label("Add one: drop its .zip on this window", "ui", 8, "faint"), 1)
+            foot.addWidget(button("Install zip…", "flat", self.host.install_dialog, 8))
+            foot.addWidget(button("Folder", "flat", lambda: open_path(M.P.MODELS), 8))
             self.lay.addLayout(foot)
             self.setFixedWidth(410)
             self.adjustSize()
@@ -872,11 +1016,26 @@ def run_ui(shot=None, snow=True, motion=True):
             self.resize(1500, 920)
             self.setMinimumSize(1020, 660)
 
+            self.settings = settings
+            self.tasks = queue.Queue()            # (callback, result) from background threads
             self.bg = Backdrop()
             self.setCentralWidget(self.bg)
-            outer = QVBoxLayout(self.bg)
-            outer.setContentsMargins(30, 18, 30, 0)
+            if not framed:
+                self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+                self.bg.setMouseTracking(True)    # resize cursors at the edges
+            if glass:
+                self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+            shell = QVBoxLayout(self.bg)
+            shell.setContentsMargins(6 if not framed else 0, 0 if framed else 4, 6 if not framed else 0, 0)
+            shell.setSpacing(0)
+            if not framed:
+                self.titlebar = TitleBar(self)
+                shell.addWidget(self.titlebar)
+            outer = QVBoxLayout()
+            shell.addLayout(outer, 1)
+            outer.setContentsMargins(24 if not framed else 30, 6 if not framed else 18, 24 if not framed else 30, 0)
             outer.setSpacing(14)
+            self.setAcceptDrops(True)              # drop a model pack .zip to install it
 
             # header: kanji line + thin title, search on the right
             head = QHBoxLayout()
@@ -1037,8 +1196,9 @@ def run_ui(shot=None, snow=True, motion=True):
                 ok = env_python(env)[1]
                 where = "" if not ok or venv_dir(env) == ROOT else " (main project folder)"
                 lab = label(f"<span style='color:{GOOD if ok else BAD}'>●</span>&nbsp; {env.upper()} {ver}"
-                            f"&nbsp; <span style='color:{FAINT}'>{name}{where}{'' if ok else '  missing: using this Python'}"
-                            f" · {what}</span>", "ui", 8.5)
+                            f"{'' if ok else f'&nbsp; <span style={chr(39)}color:{FAINT}{chr(39)}>missing</span>'}",
+                            "ui", 8.5)
+                lab.setToolTip(f"{name}{where}: {what}" + ("" if ok else f". Missing: tools use {sys.executable}"))
                 lab.setTextFormat(Qt.TextFormat.RichText)
                 sbar.addWidget(lab)
             self.model_lab = label("", "ui", 8.5)
@@ -1048,8 +1208,15 @@ def run_ui(shot=None, snow=True, motion=True):
             keys = label("F7 HUD  ·  F8 / F9 marks  ·  F10 stop", "ui", 8.5, "dim")
             keys.setToolTip("Stop here = Ctrl+C for the tool: the coach still trains and writes its report")
             sbar.addWidget(keys)
+            self.update_b = button("", "flat", self.open_update, 8.5)
+            self.update_b.setStyleSheet(f"color: {GOLD};")
+            self.update_b.hide()
+            sbar.addWidget(self.update_b)
+            self.setup_b = button("", "flat", self.open_setup, 8.5)
+            sbar.addWidget(self.setup_b)
             self.snow_b = button("", "flat", self.toggle_snow, 8.5)
             sbar.addWidget(self.snow_b)
+            sbar.addWidget(button("⚙  Settings", "flat", self.open_settings, 8.5))
             sbar.addWidget(label(f"v{M.APP_VERSION}", "ui", 8.5, "faint"))
             outer.addLayout(sbar)
             self.hero_region()
@@ -1069,7 +1236,7 @@ def run_ui(shot=None, snow=True, motion=True):
             sl.addWidget(self.sheet_scroll)
 
             self.toast = Toast(self.bg)
-            self.menu = ModelMenu(self.bg, self.pick_model)
+            self.menu = ModelMenu(self.bg, self.pick_model, self)
             self.paint_chip()
             QShortcut(QKeySequence("Ctrl+M"), self, activated=self.toggle_models)
             QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_search)
@@ -1084,6 +1251,15 @@ def run_ui(shot=None, snow=True, motion=True):
             self.poll_timer = QTimer(self)
             self.poll_timer.timeout.connect(self.poll)
             self.poll_timer.start(60)
+            self.quick = []                       # (item, row) of the Pinned / Recent sections
+            self.rebuild_quick()
+            self.paint_setup_button()
+            self.paint_update_button()
+            if online and settings["check_updates"] and not shot and not test_mode \
+                    and time.time() - float(settings.get("update_checked") or 0) > 20 * 3600:
+                self.run_bg(M.check_update, self.update_checked)     # at most once a day, in the background
+            if not settings["setup_seen"] and not shot and not test_mode:
+                QTimer.singleShot(500, self.open_setup)              # first start: the setup checklist
 
         # ------------------------------------------------ layout helpers
         def hero_region(self):
@@ -1119,7 +1295,7 @@ def run_ui(shot=None, snow=True, motion=True):
             if not win.isActiveWindow() or win.isMinimized():
                 return                        # the game has focus: spend nothing
             PulseDot.phase = time.monotonic()
-            for _it, rw in self.rows.values():
+            for _it, rw in list(self.rows.values()) + [q for q in self.quick if q[1] is not None]:
                 if rw.dot.pulse:
                     rw.dot.update()
             if self.activity.on:
@@ -1171,6 +1347,336 @@ def run_ui(shot=None, snow=True, motion=True):
         def toggle_snow(self):
             self.bg.set_snow(not self.bg.snow)
             self.paint_snow_button()
+            self.save({"snow": self.bg.snow})
+
+        def save(self, changes):
+            self.settings.update(changes)
+            save_settings(self.settings)
+
+        # ------------------------------------------------ background work (installs, downloads, update check)
+        def run_bg(self, fn, done, *args):
+            """fn(*args) on a thread; done(result or exception) back on the UI thread (poll)"""
+            def work():
+                try:
+                    r = fn(*args)
+                except Exception as e:            # handed to done, which reports it
+                    r = e
+                self.tasks.put((done, r))
+            threading.Thread(target=work, daemon=True).start()
+
+        # ------------------------------------------------ drag a model pack in
+        def dragEnterEvent(self, e):
+            urls = e.mimeData().urls() if e.mimeData().hasUrls() else []
+            if len(urls) == 1 and urls[0].isLocalFile():
+                pth = pathlib.Path(urls[0].toLocalFile())
+                if pth.suffix.lower() == ".zip" or (pth / "model.json").exists():
+                    e.acceptProposedAction()
+                    return
+            e.ignore()
+
+        def dropEvent(self, e):
+            self.install_from(pathlib.Path(e.mimeData().urls()[0].toLocalFile()))
+            e.acceptProposedAction()
+
+        def install_dialog(self):
+            self.menu.close_menu()
+            pth, _ = QFileDialog.getOpenFileName(self, "Install a model pack", str(pathlib.Path.home()),
+                                                 "Model pack (*.zip)")
+            if pth:
+                self.install_from(pathlib.Path(pth))
+
+        def install_from(self, pth):
+            self.toast.pop(f"Installing {pth.name}…", GOLD, 60)
+            self.run_bg(M.install, self.installed, pth)
+
+        def installed(self, r):
+            if isinstance(r, Exception):
+                self.toast.pop(f"Not installed: {r}", WARN, 6)
+                return
+            self.toast.pop(f"Installed <b>{r.name}</b> {r.version}. Pick it with the model chip (Ctrl+M).", GOOD, 5)
+            self.paint_setup_button()
+
+        def get_pack(self, asset):
+            self.menu.close_menu()
+            self.toast.pop(f"Downloading {asset['name']}…", GOLD, 600)
+            self.run_bg(M.download_and_install, self.got_pack, asset)
+
+        def got_pack(self, r):
+            if not isinstance(r, Exception):
+                upd = self.settings.get("update") or {}
+                upd["packs"] = [a for a in upd.get("packs", []) if a["name"][:-len(M.PACK_ZIP)] != r.folder.name]
+                self.save({"update": upd})
+            self.installed(r)
+
+        def reset_pack(self, pid):
+            self.menu.close_menu()
+            pk = next((k for k in M.packs() if k.id == pid), None)
+            if pk is None:
+                return
+            r = QMessageBox.question(self, "AKAYUKI", f"Go back to the shipped {pk.name}? What you trained on top "
+                                     "of it moves to backups/model_packs/ (kept, not deleted).")
+            if r != QMessageBox.StandardButton.Yes:
+                return
+            try:
+                dest = M.reset(pid)
+            except OSError as e:
+                self.toast.pop(f"Couldn't reset: {e}", WARN, 6)
+                return
+            self.toast.pop(f"{pk.name} is back to the shipped networks" + (f" (yours: backups/{dest.parent.name}/"
+                           f"{dest.name})" if dest else ""), GOOD, 5)
+
+        # ------------------------------------------------ update check (GitHub releases)
+        def update_checked(self, r):
+            if isinstance(r, Exception) or r is None:
+                return                            # offline / no public release: say nothing
+            self.save({"update_checked": time.time(), "update": r})
+            self.paint_update_button()
+            if r["newer"]:
+                self.toast.pop(f"AKAYUKI {r['version']} is out: see the status bar", GOLD, 5)
+            elif r["packs"]:
+                self.toast.pop(f"{len(r['packs'])} new model pack(s) on GitHub: open the model chip", GOLD, 5)
+
+        def paint_update_button(self):
+            u = self.settings.get("update") or {}
+            if u.get("newer") and M.vtuple(u.get("version", "0")) > M.vtuple(M.APP_VERSION):
+                self.update_b.setText(f"⬆  Update {u['version']}")
+                self.update_b.setToolTip("Open the release page")
+                self.update_b.show()
+            else:
+                self.update_b.hide()
+
+        def open_update(self):
+            u = self.settings.get("update") or {}
+            if str(u.get("url", "")).startswith("https://"):
+                QDesktopServices.openUrl(QUrl(u["url"]))
+
+        # ------------------------------------------------ shared right-hand panel (options, settings, setup)
+        def new_panel(self, kanji, kicker, title):
+            body = QWidget()
+            body.setObjectName("sheetbody")
+            lay = QVBoxLayout(body)
+            lay.setContentsMargins(26, 18, 26, 22)
+            lay.setSpacing(8)
+            top = QHBoxLayout()
+            kj = label(kanji, "kanji", 22)
+            kj.setStyleSheet(f"color: {SAKURA};")
+            top.addWidget(kj)
+            top.addWidget(label(kicker.upper(), "semi", 8, "dim", spacing=118))
+            top.addStretch(1)
+            body.top = top
+            top.addWidget(button("✕", "flat", self.close_sheet, 11))
+            lay.addLayout(top)
+            lay.addWidget(label(title, "thin", 20))
+            return body, lay
+
+        def show_panel(self, body, was_open):
+            self.sheet_scroll.setWidget(body)
+            self.sheet.show()
+            self.sheet.raise_()
+            self.place_sheet()
+            if was_open:
+                fade(body, 0, 1, 160)
+            else:
+                end = self.sheet.pos()
+                animate(self.sheet, "pos", end + QPoint(56, 0), end, 260)
+                fade(self.sheet, 0, 1, 200)
+
+        def switch_row(self, lay, text, on, slot, note=""):
+            r = QHBoxLayout()
+            r.setSpacing(8)
+            col = QVBoxLayout()
+            col.setSpacing(1)
+            col.addWidget(label(text, "ui", 9.5, wrap=True))
+            if note:
+                col.addWidget(label(note, "ui", 8.5, "faint", wrap=True))
+            r.addLayout(col, 1)
+            v = Var(bool(on))
+            t = Toggle(v)
+            v.listeners.append(lambda: slot(v.get()))
+            r.addWidget(t, 0, Qt.AlignmentFlag.AlignTop)
+            lay.addLayout(r)
+            lay.addSpacing(4)
+            return t
+
+        def open_settings(self):
+            was_open = self.sheet.isVisible()
+            self.sheet_card, self.sheet_run = None, None
+            body, lay = self.new_panel("設", "Launcher", "Settings")
+            lay.addSpacing(6)
+            st = self.settings
+            self.switch_row(lay, "Falling snow and petals", self.bg.snow, lambda on: self.toggle_snow()
+                            if on != self.bg.snow else None, "Pauses by itself while the game has focus.")
+            self.switch_row(lay, "Check GitHub for updates and new model packs", st["check_updates"],
+                            lambda on: self.save({"check_updates": on}),
+                            "Once a day at most: one anonymous request to the releases page. Nothing is sent about you.")
+            lay.addSpacing(6)
+            lay.addWidget(label("WINDOW  (applies next time the launcher opens)", "semi", 7.5, "faint", spacing=118))
+            self.switch_row(lay, "Launcher's own title bar", st["titlebar"], lambda on: self.save({"titlebar": on}),
+                            "Dark, borderless window. Drag the bar to move (snapping still works), drag the edges "
+                            "to resize. Off: the normal Windows frame, made dark.")
+            self.switch_row(lay, "Glass: see the desktop blurred through the window", st["glass"],
+                            lambda on: self.save({"glass": on}),
+                            "Windows 10/11 blur (not acrylic, which lags when you drag the window on Windows 10). "
+                            "Uses the launcher's own title bar. Costs a little GPU while the launcher is visible.")
+            lay.addSpacing(6)
+            lay.addWidget(label("MORE", "semi", 7.5, "faint", spacing=118))
+            r = QHBoxLayout()
+            r.addWidget(button("Setup checklist", "small", self.open_setup, 9))
+            r.addWidget(button("Model packs  (Ctrl+M)", "small", self.toggle_models, 9))
+            r.addStretch(1)
+            lay.addLayout(r)
+            lay.addSpacing(10)
+            lay.addWidget(label(f"AKAYUKI {M.APP_VERSION}  ·  settings: {SETTINGS_FILE.name}", "ui", 8, "faint"))
+            lay.addStretch(1)
+            self.show_panel(body, was_open)
+
+        # ------------------------------------------------ first-run setup checklist
+        def setup_items(self):
+            """(done?, title, detail, button text, action) for each step"""
+            items = []
+            for env in ("live", "lab"):
+                ok, (name, ver, what) = env_python(env)[1], ENVS[env]
+                items.append((ok, f"{name} (Python {ver})", f"for {what}" if ok else
+                              f"Not found. setup/setup_envs.bat makes it (needs Python {ver} installed).",
+                              None if ok else "Run setup", lambda: open_path(ROOT / "setup" / "setup_envs.bat")))
+            live = venv_dir("live")
+            site = (live / ENVS["live"][0] / "Lib" / "site-packages" / "PySide6") if live and base.WIN else None
+            ok = site is None or site.exists()
+            items.append((ok, "This launcher's look in .venv-live", "PySide6 is installed" if ok else
+                          "PySide6 missing: setup_envs.bat installs it", None if ok else "Run setup",
+                          lambda: open_path(ROOT / "setup" / "setup_envs.bat")))
+            pid = M.active_id()
+            pk = next((k for k in M.packs() if k.id == pid), None)
+            pulled = pk is not None and not pk.problems and "git lfs" not in pk.warning
+            items.append((pulled, "Model files downloaded", "ok" if pulled else
+                          "Some model files are Git LFS placeholders: run  git lfs pull  in the project folder",
+                          None if pulled else "Copy command", lambda: QApplication.clipboard().setText("git lfs pull")))
+            have = pk is not None and bool(pk.paths())
+            items.append((have, "A model to coach with", f"{pk.name}: {pk.roles_text()}" if have else
+                          "Nothing trained yet: play a coach session, or pick or install a model pack",
+                          None if have else "Model packs", self.toggle_models))
+            dot = (ROOT / "assets" / "dot_profile.json").exists()
+            items.append((dot, "Aim dot calibrated", "assets/dot_profile.json found" if dot else
+                          "Run once with Roblox open, and again whenever you change your aim dot",
+                          None if dot else "Copy command",
+                          lambda: QApplication.clipboard().setText(r".venv-live\Scripts\python tools\akayuki_dot_calib.py")))
+            g = bool(self.settings["game_settings_ok"])
+            items.append((g, "Roblox settings for recording", "Text size 100%, your own aim dot, Tanto outline on, "
+                          "chat bubbles off, invert look/swing off, borderless 2560x1440 at 180 fps",
+                          None if g else "They're set", lambda: (self.save({"game_settings_ok": True}), self.open_setup())))
+            return items
+
+        def paint_setup_button(self):
+            items = self.setup_items()
+            done = sum(1 for i in items if i[0])
+            col = GOOD if done == len(items) else WARN
+            self.setup_b.setText(f"● Setup {done}/{len(items)}")
+            self.setup_b.setStyleSheet(f"color: {col};")
+
+        def open_setup(self):
+            was_open = self.sheet.isVisible()
+            self.sheet_card, self.sheet_run = None, None
+            items = self.setup_items()
+            done = sum(1 for i in items if i[0])
+            body, lay = self.new_panel("始", "First steps", "Set up AKAYUKI")
+            lay.addWidget(label(f"{done} of {len(items)} done. Everything here can also wait: the launcher works "
+                                "without it.", "ui", 9.5, "dim", wrap=True))
+            lay.addSpacing(8)
+            for ok, title, detail, btext, act in items:
+                r = QHBoxLayout()
+                r.setSpacing(10)
+                mark = label("✓" if ok else "○", "semi", 12)
+                mark.setStyleSheet(f"color: {GOOD if ok else FAINT};")
+                mark.setFixedWidth(18)
+                r.addWidget(mark, 0, Qt.AlignmentFlag.AlignTop)
+                col = QVBoxLayout()
+                col.setSpacing(1)
+                col.addWidget(label(title, "semi" if not ok else "ui", 10, None if not ok else "dim"))
+                col.addWidget(label(detail, "ui", 8.5, "faint", wrap=True))
+                r.addLayout(col, 1)
+                if btext:
+                    r.addWidget(button(btext, "small", act, 8.5), 0, Qt.AlignmentFlag.AlignTop)
+                lay.addLayout(r)
+                lay.addSpacing(6)
+            lay.addSpacing(6)
+            r = QHBoxLayout()
+            r.addWidget(button("Run the health check", "run", lambda: self.run_card(
+                next(c for c in ALL_CARDS if c.key == "health")), 9.5))
+            r.addWidget(button("Done", None, self.close_sheet, 9.5))
+            r.addStretch(1)
+            lay.addLayout(r)
+            lay.addStretch(1)
+            self.save({"setup_seen": True})
+            self.show_panel(body, was_open)
+            self.paint_setup_button()
+
+        # ------------------------------------------------ pinned + recent
+        def toggle_pin(self, card):
+            pins = [k for k in self.settings["pinned"] if k != card.key]
+            if card.key not in self.settings["pinned"]:
+                pins.insert(0, card.key)
+            self.save({"pinned": pins})
+            self.rebuild_quick()
+            if self.sheet_card is card:
+                self.paint_pin(card)
+            self.toast.pop(("Pinned " if card.key in pins else "Unpinned ") + card.title, SAKURA, 2)
+
+        def paint_pin(self, card):
+            b = getattr(self, "pin_b", None)
+            if b is not None:
+                try:
+                    on = card.key in self.settings["pinned"]
+                    b.setText("★  Pinned" if on else "☆  Pin")
+                    b.setStyleSheet(f"color: {GOLD};" if on else "")
+                except RuntimeError:
+                    self.pin_b = None
+
+        def note_recent(self, card):
+            rec = [card.key] + [k for k in self.settings["recent"] if k != card.key]
+            if rec[:5] != self.settings["recent"][:5]:
+                self.save({"recent": rec[:5]})
+                self.rebuild_quick()
+
+        def rebuild_quick(self):
+            """Pinned and Recent sections at the top of All tools"""
+            for it, _rw in self.quick:
+                self.list.takeItem(self.list.row(it))
+            self.quick = []
+            keys = {c.key for c in ALL_CARDS}
+            pinned = [k for k in self.settings["pinned"] if k in keys]
+            recent = [k for k in self.settings["recent"] if k in keys and k not in pinned][:3]
+            pos = 0
+            for title, kanji, ks in (("Pinned", "★", pinned), ("Recent", "近", recent)):
+                if not ks:
+                    continue
+                hi = QListWidgetItem()
+                hi.setFlags(Qt.ItemFlag.NoItemFlags)
+                hw = QWidget()
+                hl = QHBoxLayout(hw)
+                hl.setContentsMargins(12, 10, 12, 2)
+                kj = label(kanji, "kanji", 12)
+                kj.setStyleSheet(f"color: {GOLD if title == 'Pinned' else SAKURA};")
+                hl.addWidget(kj)
+                hl.addWidget(label(title.upper(), "semi", 8, "faint", spacing=118))
+                hl.addStretch(1)
+                hi.setSizeHint(hw.sizeHint())
+                self.list.insertItem(pos, hi)
+                self.list.setItemWidget(hi, hw)
+                self.quick.append((hi, None))
+                pos += 1
+                for k in ks:
+                    c = next(x for x in ALL_CARDS if x.key == k)
+                    it = QListWidgetItem()
+                    it.setData(Qt.ItemDataRole.UserRole, c.key)
+                    it.setToolTip(c.desc)
+                    rw = Row(c)
+                    it.setSizeHint(QSize(rw.sizeHint().width(), max(34, rw.sizeHint().height())))
+                    self.list.insertItem(pos, it)
+                    self.list.setItemWidget(it, rw)
+                    self.quick.append((it, rw))
+                    pos += 1
+            self.apply_filter()
+            self.refresh_all()
 
         def focus_search(self):
             self.search.setFocus()
@@ -1207,9 +1713,11 @@ def run_ui(shot=None, snow=True, motion=True):
                 shown[gk] = shown.get(gk, 0) + ok
             for gk, hi in self.headers.items():
                 hi.setHidden(not shown.get(gk))
+            for it, _rw in getattr(self, "quick", []):
+                it.setHidden(bool(words) or grp != "all")
 
         def visible_cards(self):
-            return [c for c in ALL_CARDS if not self.rows[c.key][0].isHidden()]
+            return [c for c in ALL_CARDS if not self.rows[c.key][0].isHidden()]   # Pinned/Recent repeat these
 
         def search_enter(self):
             v = self.visible_cards()
@@ -1235,20 +1743,11 @@ def run_ui(shot=None, snow=True, motion=True):
             was_open = self.sheet.isVisible()
             self.sheet_card = card
             g = GROUP_OF[card.key]
-            body = QWidget()
-            body.setObjectName("sheetbody")
-            lay = QVBoxLayout(body)
-            lay.setContentsMargins(26, 18, 26, 22)
-            lay.setSpacing(8)
-            top = QHBoxLayout()
-            kj = label(g[2], "kanji", 22)
-            kj.setStyleSheet(f"color: {SAKURA};")
-            top.addWidget(kj)
-            top.addWidget(label(g[1].upper(), "semi", 8, "dim", spacing=118))
-            top.addStretch(1)
-            top.addWidget(button("✕", "flat", self.close_sheet, 11))
-            lay.addLayout(top)
-            lay.addWidget(label(card.title, "thin", 20))
+            body, lay = self.new_panel(g[2], g[1], card.title)
+            self.pin_b = button("", "flat", lambda: self.toggle_pin(card), 8.5)
+            self.pin_b.setToolTip("Pinned tools sit at the top of All tools")
+            body.top.insertWidget(body.top.count() - 1, self.pin_b)
+            self.paint_pin(card)
             badges = QHBoxLayout()
             badges.setSpacing(6)
             for n in ("game", "gpu", "laptop"):
@@ -1347,16 +1846,7 @@ def run_ui(shot=None, snow=True, motion=True):
                 lay.addWidget(label("Open Roblox first. F10 ends the session; Stop here does the same.",
                                     "ui", 8.5, "faint", wrap=True))
             lay.addStretch(1)
-            self.sheet_scroll.setWidget(body)
-            self.sheet.show()
-            self.sheet.raise_()
-            self.place_sheet()
-            if was_open:
-                fade(body, 0, 1, 160)
-            else:
-                end = self.sheet.pos()
-                animate(self.sheet, "pos", end + QPoint(56, 0), end, 260)
-                fade(self.sheet, 0, 1, 200)
+            self.show_panel(body, was_open)
             self.refresh_all()
             it = self.rows[card.key][0]
             self.list.setCurrentItem(it)
@@ -1415,6 +1905,7 @@ def run_ui(shot=None, snow=True, motion=True):
             self.jobs.append(j)
             self.select_job(j)
             self.runner.start(j)
+            self.note_recent(card)
             self.refresh_all()
 
         def open_card(self, card):
@@ -1433,14 +1924,8 @@ def run_ui(shot=None, snow=True, motion=True):
                 self.refresh_all()
 
         def show_note(self, msg):
-            j = Job(Card("note", "Note", ""), [])
-            j.status, j.rc, j.t1 = "done", 0, time.time()
-            j.title = "Note"
-            j.chunks = [(msg + "\n", "warn")]
-            self.toast.pop(msg, WARN)
-            self.jobs.append(j)
-            self.select_job(j)
-            self.refresh_all()
+            """a short note as a toast (it used to be a console tab)"""
+            self.toast.pop(msg, WARN, 5)
 
         def stop_selected(self):
             j = self.job
@@ -1517,7 +2002,7 @@ def run_ui(shot=None, snow=True, motion=True):
             return "finished" if j.rc == 0 else ("stopped" if j.stopping else f"failed (exit {j.rc})")
 
         def refresh_all(self):
-            for key, (it, rw) in self.rows.items():
+            for it, rw in list(self.rows.values()) + [q for q in getattr(self, "quick", []) if q[1] is not None]:
                 c = rw.card
                 j = self.running_job(c)
                 rw.dot.set(self.status_color(j) if j else None, j is not None and j.status != "done")
@@ -1636,6 +2121,12 @@ def run_ui(shot=None, snow=True, motion=True):
                 self.scroll_end()
 
         def poll(self):
+            while True:
+                try:
+                    done, r = self.tasks.get_nowait()
+                except queue.Empty:
+                    break
+                done(r)
             dirty = set()
             try:
                 for _ in range(400):
@@ -1705,6 +2196,12 @@ def run_ui(shot=None, snow=True, motion=True):
 
     w = Launcher()
     run_ui.window = w                     # for tests
+    if base.WIN:
+        import akayuki_winlook as winlook
+        if framed:
+            winlook.dark_title_bar(w)
+        if glass and not winlook.blur_behind(w):
+            print("Glass isn't available on this Windows: plain background")
     if shot:
         spec, wait = "", 1.8
         if ":" in shot and not re.match(r"^[A-Za-z]:[\\/]", shot):
@@ -1785,8 +2282,9 @@ def main():
         return 0
     snow = "--no-snow" not in a
     motion = "--no-motion" not in a and os.environ.get("AKAYUKI_QT_NOMOTION") != "1"
+    online = "--offline" not in a and os.environ.get("AKAYUKI_OFFLINE") != "1"
     shot = a[a.index("--shot") + 1] if "--shot" in a and a.index("--shot") + 1 < len(a) else None
-    return run_ui(shot=shot, snow=snow, motion=motion) or 0
+    return run_ui(shot=shot, snow=snow, motion=motion, online=online) or 0
 
 
 if __name__ == "__main__":

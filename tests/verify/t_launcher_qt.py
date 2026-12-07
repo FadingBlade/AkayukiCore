@@ -21,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AKAYUKI_QT_NOEXEC"] = "1"
+os.environ["AKAYUKI_SETTINGS"] = os.path.join(tempfile.mkdtemp(), "launcher_settings.json")  # not the real one
 
 import akayuki as base                   # noqa: E402
 import akayuki_qt as aq                  # noqa: E402
@@ -115,8 +116,8 @@ for card in base.ALL_CARDS:
         if p is not None and p.exists():
             check(len(opened) == n + 1 and opened[-1] == p, f"[{card.key}] Open opens {p.name}")
         else:
-            check(len(opened) == n and w.jobs[-1].title == "Note" and len(w.jobs) == before + 1,
-                  f"[{card.key}] Open with nothing yet shows a note")
+            check(len(opened) == n and w.toast.isVisible() and "nothing yet" in w.toast.text()
+                  and len(w.jobs) == before, f"[{card.key}] Open with nothing yet shows a note")
         continue
     for t in [x for x in sheet_widgets(QAbstractButton) if type(x).__name__ == "Toggle"]:
         was = t.var.get()
@@ -185,7 +186,7 @@ next(o for o in bench.opts if isinstance(o, base.File)).var.set("")
 w.close_sheet()
 n = len(w.jobs)
 w.run_card(bench)
-check(len(w.jobs) == n + 1 and w.jobs[-1].title == "Note" and "choose a file first" in console_text()
+check(len(w.jobs) == n and w.toast.isVisible() and "choose a file first" in w.toast.text()
       and w.sheet_card is bench, "Run without a video: note + sheet")
 
 # ---- 5. Stop (Ctrl+C) and Force stop with stand-in tools

@@ -54,6 +54,20 @@ sessions. It is the default.
    from Git LFS, unknown role, duplicate id, needs a newer program).
 5. Commit the folder (the `.pt` files go through Git LFS like the other models).
 
+## Sharing packs (GitHub releases)
+
+- `python tools/akayuki_models.py zip akayuki-2` writes `dist/akayuki_v2.modelpack.zip` (the shipped
+  files only, never `mine/`). Attach it to a GitHub release.
+- The launcher checks the latest release at most once a day (Settings can turn it off; `--offline`
+  skips it): a newer tag than `APP_VERSION` shows "Update x.y" in the status bar, and any
+  `*.modelpack.zip` asset you don't have yet shows under "On GitHub" in the model picker with a Get
+  button. The release repo is `UPDATE_REPO` in `tools/akayuki_models.py`; it must be public for this.
+- Install a pack by dropping its zip (or its folder) on the launcher, "Install zip…" in the picker,
+  or `python tools/akayuki_models.py install F.zip`. Refused: no or several model.json, paths that
+  leave the pack folder, links, more than 200 files or 4 GB, a bad manifest, an id already installed.
+- "Reset" in the picker (or `akayuki_models.py reset <id>`) moves your `mine/` copy to
+  `backups/model_packs/` and goes back to the shipped networks.
+
 ## How the tools use it
 
 `tools/akayuki_paths.py` resolves `COACH_NET`, `DUEL_NET`, `BLADE_NET`, `RANGE_NET` and `AGENT_NET`
@@ -63,6 +77,6 @@ for the pack in use: `$AKAYUKI_MODEL` if set, else `models/active.json` (written
 
 Training on top of a locked pack (a coach session, BladeNet train, ...) saves to the pack's `mine/`
 folder through `P.save_path()`, and that copy is used from then on; the picker marks the pack
-"Trained further on your sessions". Delete `mine/` to go back to the shipped networks.
+"Trained further on your sessions". Reset goes back to the shipped networks.
 
 Laptop mode keeps using its own ONNX copies in `models/laptop/` (exported from your own models).

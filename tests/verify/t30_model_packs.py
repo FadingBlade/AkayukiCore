@@ -8,7 +8,8 @@ folder. Checks: with no choice made every tool keeps using the files right in mo
 a pack's files are used once it is picked, and roles it doesn't ship fall back to models/; a locked
 pack is never overwritten (training goes to its mine/ folder, used from then on); broken, duplicate,
 not-downloaded and too-new packs can't be picked; `new` copies the current models and refuses an
-existing folder. If PySide6 is installed: the picker opens, lists the packs, switches (models/active.json
+existing folder; zip -> install round trip; unsafe zips refused; reset keeps your copy in backups/;
+the update check reads a (local, fake) releases page. If PySide6 is installed: the picker opens, lists the packs, switches (models/active.json
 + AKAYUKI_MODEL for the tools it starts), refuses a pack it can't use, and Esc closes it; --no-motion works.
 """
 import json
@@ -38,6 +39,8 @@ def check(ok, what):
 
 tmp = pathlib.Path(tempfile.mkdtemp(prefix="akayuki_packs_"))
 P.MODELS, P.ACTIVE_MODEL_FILE = tmp, tmp / "active.json"
+P.DIST, P.BACKUPS = tmp / "_dist", tmp / "_backups"
+os.environ["AKAYUKI_SETTINGS"] = str(tmp / "launcher_settings.json")
 for f in ("model.pt", "duel.pt", "blade_net.pt"):
     (tmp / f).write_bytes(b"local " + f.encode() * 50)
 
@@ -121,6 +124,78 @@ try:
 except SystemExit:
     check(True, "new refuses an existing folder (packs are never overwritten)")
 
+# ---- 4b. share / install / reset / update
+import zipfile  # noqa: E402
+
+zp = M.zip_pack("akayuki-2")
+names = zipfile.ZipFile(zp).namelist()
+check(zp.name == "akayuki_v2.modelpack.zip" and "akayuki_v2/model.json" in names
+      and not any("/mine/" in n for n in names), f"zip: shipped files only, not mine/ ({names})")
+try:
+    M.install(zp)
+    check(False, "install refuses a pack that is already installed")
+except ValueError as e:
+    check("already installed" in str(e), "install refuses a pack that is already installed")
+other = pathlib.Path(tempfile.mkdtemp())
+with zipfile.ZipFile(other / "new.modelpack.zip", "w") as z:
+    z.writestr("akayuki_v4/model.json", json.dumps({"id": "akayuki-4", "name": "Akayuki 4", "version": "4.0",
+                                                     "files": {"coach": "model.pt"}}))
+    z.writestr("akayuki_v4/model.pt", b"x" * 500)
+pk = M.install(other / "new.modelpack.zip")
+check(pk.id == "akayuki-4" and pk.folder == tmp / "akayuki_v4" and pk.usable, "install: a new pack from a zip")
+check(not any(d.name.startswith(".install_") for d in tmp.iterdir()), "install leaves no temp folder behind")
+for nm, members in (("evil", {"../../evil/model.json": "{}"}),
+                    ("two", {"a/model.json": "{}", "b/model.json": "{}"}),
+                    ("none", {"a/model.pt": "x"}),
+                    ("outside", {"p/model.json": json.dumps({"id": "o", "name": "O", "version": "1",
+                                                             "files": {"coach": "m.pt"}}), "p/m.pt": "x",
+                                 "q/other.txt": "x"})):
+    with zipfile.ZipFile(other / f"{nm}.zip", "w") as z:
+        for k, v in members.items():
+            z.writestr(k, v)
+    try:
+        M.install(other / f"{nm}.zip")
+        check(False, f"unsafe zip refused: {nm}")
+    except ValueError:
+        check(True, f"unsafe zip refused: {nm}")
+check(not (tmp.parent / "evil").exists(), "nothing written outside models/")
+dest = M.reset("akayuki-2")
+check(dest is not None and (dest / "model.pt").read_bytes() == b"tuned" and not (v2 / "mine").exists()
+      and resolve()["coach"] == v2 / "model.pt", "reset: shipped networks again, your copy kept in backups/")
+check(M.reset("akayuki-2") is None, "reset with nothing trained further does nothing")
+
+import http.server  # noqa: E402
+import threading  # noqa: E402
+
+rel = {"tag_name": "v9.1.0", "html_url": "https://example.invalid/r",
+       "assets": [{"name": "akayuki_v5.modelpack.zip", "browser_download_url": "https://example.invalid/a.zip", "size": 9},
+                  {"name": "akayuki_v2.modelpack.zip", "browser_download_url": "https://example.invalid/b.zip", "size": 9},
+                  {"name": "notes.txt", "browser_download_url": "https://example.invalid/n", "size": 1},
+                  {"name": "plain.modelpack.zip", "browser_download_url": "http://example.invalid/p.zip", "size": 1}]}
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps(rel).encode()
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+os.environ["AKAYUKI_UPDATE_URL"] = f"http://127.0.0.1:{srv.server_port}/latest"
+u = M.check_update()
+check(u and u["newer"] and u["version"] == "9.1.0" and [a["name"] for a in u["packs"]] == ["akayuki_v5.modelpack.zip"],
+      f"update check: newer version + only new https packs ({u})")
+os.environ["AKAYUKI_UPDATE_URL"] = "http://127.0.0.1:9/none"
+check(M.check_update(timeout=1) is None, "update check offline: None, no error")
+os.environ.pop("AKAYUKI_UPDATE_URL")
+srv.shutdown()
+
 # ---- 5. the launcher's picker
 try:
     import PySide6  # noqa: F401
@@ -190,6 +265,46 @@ if have_qt:
         os.environ.pop("AKAYUKI_MODEL", None)
         w.close()
         pump(0.1)
+
+if have_qt:
+    # ---- 6. settings, setup checklist, pinned + recent, own title bar
+    aq.SETTINGS_FILE = tmp / "launcher_settings.json"
+    aq.save_settings({**aq.SETTINGS_DEFAULT, "titlebar": True, "setup_seen": True})
+    aq.run_ui(snow=False, motion=True)
+    w = aq.run_ui.window
+    w.resize(1500, 920)
+    w.show()
+    pump(0.3)
+    check(hasattr(w, "titlebar") and bool(w.windowFlags() & Qt.WindowType.FramelessWindowHint),
+          "own title bar setting: borderless window with the launcher's title bar")
+    w.open_settings()
+    pump(0.3)
+    check(w.sheet.isVisible() and w.sheet_card is None, "Settings opens in the side panel")
+    w.open_setup()
+    pump(0.3)
+    items = w.setup_items()
+    check(len(items) >= 6 and "Setup" in w.setup_b.text() and f"/{len(items)}" in w.setup_b.text(),
+          f"setup checklist: {sum(i[0] for i in items)}/{len(items)} done, shown in the status bar")
+    coach = next(c for c in aq.ALL_CARDS if c.key == "coach")
+    w.open_sheet(coach)
+    w.toggle_pin(coach)
+    pump(0.1)
+    st = aq.load_settings()
+    quick = [rw.card.key for _it, rw in w.quick if rw is not None]
+    check(st["pinned"] == ["coach"] and quick[:1] == ["coach"] and "Pinned" in w.pin_b.text(),
+          "pin: saved, shown at the top of All tools")
+    w.note_recent(next(c for c in aq.ALL_CARDS if c.key == "health"))
+    quick = [rw.card.key for _it, rw in w.quick if rw is not None]
+    check(quick == ["coach", "health"] and aq.load_settings()["recent"][0] == "health", "recent runs listed under Pinned")
+    w.set_group("play")
+    check(all(it.isHidden() for it, _ in w.quick), "Pinned/Recent hide when a group is picked")
+    w.set_group("all")
+    w.toggle_pin(coach)
+    check(aq.load_settings()["pinned"] == [], "unpin")
+    w.show_note("hello there")
+    check(w.toast.isVisible() and "hello there" in w.toast.text(), "notes pop up as a toast")
+    w.close()
+    pump(0.1)
 
 print(f"\n{len(FAILS)} FAILED" if FAILS else "\nall passed", f" (Python {sys.version.split()[0]})")
 sys.exit(1 if FAILS else 0)
