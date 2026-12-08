@@ -8944,23 +8944,9 @@
    "suggest_own": [
     0.4115,
     0.6442,
-    0.3385,
+    0.3438,
     0.6538
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4115,
-     0.6442,
-     0.3385,
-     0.6538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_002052.jpg": {
    "blades": [],
@@ -8969,25 +8955,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5208,
+    0.526,
     0.6827,
-    0.6198,
-    0.7885
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5208,
-     0.6827,
-     0.6198,
-     0.7885
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.625,
+    0.7981
+   ]
   },
   "self_session_20261125_195556_002232.jpg": {
    "blades": [],
@@ -9000,21 +8972,7 @@
     0.6827,
     0.6562,
     0.7981
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5938,
-     0.6827,
-     0.6615,
-     0.7981
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_002760.jpg": {
    "blades": [],
@@ -9049,25 +9007,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.474,
+    0.4688,
     0.6346,
     0.4323,
     0.6538
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.471,
-     0.636,
-     0.426,
-     0.66
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my coordinates (BladeNet line sat slightly above the blade)"
-   }
+   ]
   },
   "self_session_20261125_195556_004044.jpg": {
    "blades": [],
@@ -9104,9 +9048,9 @@
    "source": "pseudo",
    "suggest": [
     [
-     0.474,
+     0.4792,
      0.5192,
-     0.4271,
+     0.4583,
      0.5192
     ]
    ],
@@ -9122,22 +9066,8 @@
     0.526,
     0.6058,
     0.5729,
-    0.5962
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.526,
-     0.6058,
-     0.5729,
-     0.5962
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.5865
+   ]
   },
   "self_session_20261125_195556_006036.jpg": {
    "blades": [],
@@ -9146,25 +9076,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5417,
+    0.5365,
     0.6058,
-    0.5729,
+    0.5677,
     0.5577
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5417,
-     0.6058,
-     0.5729,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_006156.jpg": {
    "blades": [],
@@ -9174,24 +9090,10 @@
    "suggest": [],
    "suggest_own": [
     0.5208,
-    0.6923,
+    0.7019,
     0.5938,
-    0.8077
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5208,
-     0.6923,
-     0.5938,
-     0.8077
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.8173
+   ]
   },
   "self_session_20261125_195556_006552.jpg": {
    "blades": [],
@@ -9226,9 +9128,9 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5156,
+    0.5104,
     0.7019,
-    0.5312,
+    0.526,
     0.7885
    ]
   },
@@ -9239,25 +9141,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.526,
-    0.7308,
-    0.526,
+    0.5208,
+    0.7212,
+    0.5312,
     0.8077
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.526,
-     0.7308,
-     0.5312,
-     0.8077
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade going into the scabbard: tip is where it disappears"
-   }
+   ]
   },
   "self_session_20261125_195556_007188.jpg": {
    "blades": [
@@ -9330,23 +9218,9 @@
    "suggest_own": [
     0.5052,
     0.7212,
-    0.5208,
-    0.7981
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5052,
-     0.7212,
-     0.5208,
-     0.8077
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade going into the scabbard: tip is where it disappears"
-   }
+    0.5156,
+    0.7885
+   ]
   },
   "self_session_20261125_195556_007632.jpg": {
    "blades": [],
@@ -9355,25 +9229,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.4948,
+    0.5,
     0.7115,
     0.5052,
-    0.7788
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.497,
-     0.721,
-     0.507,
-     0.79
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip; blade going into the scabbard"
-   }
+    0.7692
+   ]
   },
   "self_session_20261125_195556_007668.jpg": {
    "blades": [],
@@ -9413,21 +9273,7 @@
     0.7212,
     0.5156,
     0.7885
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.7308,
-     0.5156,
-     0.7885
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade going into the scabbard: tip is where it disappears"
-   }
+   ]
   },
   "self_session_20261125_195556_011160.jpg": {
    "blades": [],
@@ -9436,25 +9282,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5104,
-    0.7115,
+    0.5052,
+    0.7019,
     0.5156,
     0.7981
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5104,
-     0.7115,
-     0.5156,
-     0.7981
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade going into the scabbard: tip is where it disappears"
-   }
+   ]
   },
   "self_session_20261125_195556_011532.jpg": {
    "blades": [],
@@ -9464,24 +9296,10 @@
    "suggest": [],
    "suggest_own": [
     0.5312,
-    0.625,
-    0.5677,
+    0.6154,
+    0.5729,
     0.6346
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5312,
-     0.625,
-     0.5729,
-     0.6346
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_011616.jpg": {
    "blades": [
@@ -9527,23 +9345,9 @@
    "suggest_own": [
     0.5052,
     0.7019,
-    0.5208,
-    0.7788
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.501,
-     0.711,
-     0.51,
-     0.757
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip (BladeNet's ran over the scabbard); blade going into the scabbard"
-   }
+    0.5104,
+    0.7308
+   ]
   },
   "self_session_20261125_195556_012624.jpg": {
    "blades": [],
@@ -9607,24 +9411,10 @@
    "suggest": [],
    "suggest_own": [
     0.5052,
-    0.6442,
-    0.5208,
-    0.6827
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5052,
-     0.6538,
-     0.5208,
-     0.6923
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.6346,
+    0.5156,
+    0.6731
+   ]
   },
   "self_session_20261125_195556_014028.jpg": {
    "blades": [],
@@ -9633,25 +9423,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5052,
-    0.5577,
+    0.5,
+    0.5673,
     0.5208,
     0.5192
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5052,
-     0.5577,
-     0.5208,
-     0.5192
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_016932.jpg": {
    "blades": [],
@@ -9663,22 +9439,8 @@
     0.5469,
     0.5865,
     0.6042,
-    0.5769
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.5865,
-     0.6042,
-     0.5769
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.5865
+   ]
   },
   "self_session_20261125_195556_017016.jpg": {
    "blades": [],
@@ -9714,25 +9476,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5156,
-    0.5385,
     0.5104,
-    0.4808
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.5385,
-     0.5104,
-     0.4808
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: please check, this red blade is in front of the enemy and might be theirs"
-   }
+    0.5288,
+    0.5104,
+    0.4712
+   ]
   },
   "self_session_20261125_195556_018612.jpg": {
    "blades": [
@@ -9805,23 +9553,9 @@
    "suggest_own": [
     0.5833,
     0.6058,
-    0.6979,
+    0.6927,
     0.6154
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5833,
-     0.6058,
-     0.6979,
-     0.625
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_022800.jpg": {
    "blades": [],
@@ -9834,21 +9568,7 @@
     0.6154,
     0.4271,
     0.625
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4479,
-     0.6154,
-     0.4271,
-     0.625
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: short because it points at the camera"
-   }
+   ]
   },
   "self_session_20261125_195556_024312.jpg": {
    "blades": [],
@@ -9888,21 +9608,7 @@
     0.625,
     0.4479,
     0.625
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.625,
-     0.4479,
-     0.625
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: short because it points at the camera"
-   }
+   ]
   },
   "self_session_20261125_195556_025560.jpg": {
    "blades": [],
@@ -9911,25 +9617,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.4688,
-    0.625,
-    0.4427,
-    0.6154
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.625,
-     0.4427,
-     0.625
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": "all",
-    "note": "own: short because it points at the camera; the enemy guess was red armour, not a blade"
-   }
+    0.474,
+    0.6154,
+    0.4375,
+    0.625
+   ]
   },
   "self_session_20261125_195556_025596.jpg": {
    "blades": [],
@@ -9938,25 +9630,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.4635,
-    0.6154,
+    0.4688,
+    0.6058,
     0.4323,
     0.6154
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.6154,
-     0.4323,
-     0.6154
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: short because it points at the camera"
-   }
+   ]
   },
   "self_session_20261125_195556_025812.jpg": {
    "blades": [
@@ -9988,23 +9666,9 @@
    "suggest_own": [
     0.4844,
     0.5481,
-    0.4896,
-    0.5
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.493,
-     0.555,
-     0.501,
-     0.505
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": "all",
-    "note": "own: my line (BladeNet's sat to the left); the enemy guess was a kill-feed portrait"
-   }
+    0.4948,
+    0.5096
+   ]
   },
   "self_session_20261125_195556_027276.jpg": {
    "blades": [],
@@ -10015,23 +9679,9 @@
    "suggest_own": [
     0.5521,
     0.7019,
-    0.5833,
-    0.7885
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.553,
-     0.7,
-     0.585,
-     0.775
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip (BladeNet's ran over the scabbard)"
-   }
+    0.5885,
+    0.7788
+   ]
   },
   "self_session_20261125_195556_027816.jpg": {
    "blades": [],
@@ -10175,21 +9825,7 @@
     0.6538,
     0.375,
     0.6731
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.445,
-     0.656,
-     0.373,
-     0.681
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip"
-   }
+   ]
   },
   "self_session_20261125_195556_030312.jpg": {
    "blades": [],
@@ -10279,25 +9915,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5156,
+    0.5104,
     0.5769,
-    0.5365,
+    0.5417,
     0.5577
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5208,
-     0.5865,
-     0.5365,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_031224.jpg": {
    "blades": [],
@@ -10307,24 +9929,10 @@
    "suggest": [],
    "suggest_own": [
     0.5208,
-    0.6442,
-    0.5312,
-    0.6731
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5208,
-     0.6442,
-     0.5365,
-     0.6731
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.6346,
+    0.5365,
+    0.6923
+   ]
   },
   "self_session_20261125_195556_031620.jpg": {
    "blades": [],
@@ -10333,25 +9941,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.4844,
-    0.5673,
+    0.4792,
+    0.5577,
     0.4479,
     0.5288
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4844,
-     0.5673,
-     0.4531,
-     0.5288
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_033324.jpg": {
    "blades": [],
@@ -10360,25 +9954,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.4896,
-    0.5481,
     0.4948,
+    0.5385,
+    0.4896,
     0.5
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.497,
-     0.548,
-     0.505,
-     0.49
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my line (BladeNet's sat to the left)"
-   }
+   ]
   },
   "self_session_20261125_195556_033768.jpg": {
    "blades": [],
@@ -10389,23 +9969,9 @@
    "suggest_own": [
     0.4635,
     0.5577,
-    0.4531,
+    0.4583,
     0.5096
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.487,
-     0.553,
-     0.476,
-     0.513
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my line (BladeNet's sat to the left)"
-   }
+   ]
   },
   "self_session_20261125_195556_034140.jpg": {
    "blades": [],
@@ -10451,24 +10017,10 @@
    "suggest": [],
    "suggest_own": [
     0.4844,
-    0.6538,
+    0.6635,
     0.4635,
     0.7115
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4844,
-     0.6538,
-     0.4635,
-     0.7115
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_034836.jpg": {
    "blades": [],
@@ -10479,23 +10031,9 @@
    "suggest_own": [
     0.4896,
     0.5385,
-    0.4844,
-    0.5
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.488,
-     0.545,
-     0.483,
-     0.497
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my line"
-   }
+    0.4896,
+    0.4904
+   ]
   },
   "self_session_20261125_195556_035016.jpg": {
    "blades": [],
@@ -10565,32 +10103,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5469,
+    0.5417,
     0.5673,
-    0.5521,
-    0.5288
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.545,
-     0.565,
-     0.538,
-     0.532
-    ],
-    "own_checked": true,
-    "blades": [
-     [
-      0.528,
-      0.508,
-      0.505,
-      0.497
-     ]
-    ],
-    "enemy_checked": "some",
-    "note": "own: my tip (BladeNet's ran onto the enemy); enemy: thin grey blade in the white-shirt enemy's hand, please check"
-   }
+    0.5469,
+    0.5
+   ]
   },
   "self_session_20261125_195556_036192.jpg": {
    "blades": [],
@@ -10600,24 +10117,10 @@
    "suggest": [],
    "suggest_own": [
     0.4948,
-    0.5577,
-    0.5156,
+    0.5481,
+    0.5208,
     0.5
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4948,
-     0.5577,
-     0.5156,
-     0.5096
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_036228.jpg": {
    "blades": [],
@@ -10652,25 +10155,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5052,
-    0.5481,
+    0.5,
+    0.5385,
     0.4948,
     0.4808
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5052,
-     0.5481,
-     0.4948,
-     0.4808
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   ]
   },
   "self_session_20261125_195556_036876.jpg": {
    "blades": [],
@@ -10748,25 +10237,11 @@
    "source": "pseudo",
    "suggest": [],
    "suggest_own": [
-    0.5052,
-    0.4615,
     0.5104,
-    0.2981
-   ],
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5052,
-     0.4615,
-     0.5104,
-     0.2981
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+    0.4423,
+    0.5104,
+    0.3077
+   ]
   },
   "self_session_20261126_011156_000564.jpg": {
    "blades": [
@@ -19806,20 +19281,16 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.462,
-     0.64,
-     0.435,
-     0.637
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4896,
+     0.5192,
+     0.4844,
+     0.4808
+    ]
+   ],
+   "suggest_own": null
   },
   "live_20261125_200410_4.jpg": {
    "blades": [],
@@ -19839,20 +19310,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.492,
-     0.65,
-     0.522,
-     0.705
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "e0 rejected (campfire)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.6442,
+    0.5208,
+    0.6923
+   ]
   },
   "live_20261125_200509_9.jpg": {
    "blades": [],
@@ -19900,20 +19365,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.493,
-     0.637,
-     0.497,
-     0.682
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "e0 rejected (arm)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.6346,
+    0.4896,
+    0.6731
+   ]
   },
   "live_20261125_200731_9.jpg": {
    "blades": [],
@@ -20140,22 +19599,16 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": null,
-    "own_checked": false,
-    "blades": [
-     [
-      0.4948,
-      0.5288,
-      0.474,
-      0.5481
-     ]
-    ],
-    "enemy_checked": "some",
-    "note": "e0 checked (Kenshin red blade); own character not in view"
-   }
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4948,
+     0.5288,
+     0.4792,
+     0.5385
+    ]
+   ],
+   "suggest_own": null
   },
   "live_20261125_201512_9.jpg": {
    "blades": [],
@@ -20273,15 +19726,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": null,
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "death screen"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3125,
+    0.5027,
+    0.2292,
+    0.5032
+   ]
   },
   "live_20261125_201958_7.jpg": {
    "blades": [
@@ -20319,58 +19771,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5573,
-     0.5962,
-     0.599,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "e0 rejected"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5573,
+    0.5962,
+    0.5938,
+    0.5577
+   ]
   },
   "live_20261125_202039_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.5962,
-     0.5677,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5521,
+    0.5962,
+    0.5729,
+    0.5673
+   ]
   },
   "live_20261125_202115_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.6635,
-     0.5312,
-     0.6827
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.6635,
+    0.5312,
+    0.6827
+   ]
   },
   "live_20261125_202144_5.jpg": {
    "blades": [],
@@ -20753,65 +20187,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.53,
-     0.572,
-     0.554,
-     0.495
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my coordinates"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.5673,
+    0.5573,
+    0.5
+   ]
   },
   "live_20261130_205215_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5625,
-     0.5192,
-     0.5677,
-     0.4519
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5625,
+    0.5288,
+    0.5729,
+    0.4615
+   ]
   },
   "live_20261130_205228_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6979,
-     0.5096,
-     0.8021,
-     0.3654
-    ],
-    "own_checked": true,
-    "blades": [
-     [
-      0.606,
-      0.648,
-      0.683,
-      0.739
-     ]
-    ],
-    "enemy_checked": "some",
-    "note": "enemy (Sasaki) green blade added"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6979,
+    0.5096,
+    0.8021,
+    0.375
+   ]
   },
   "live_20261130_205232_2.jpg": {
    "blades": [
@@ -20852,39 +20261,29 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5573,
-     0.5192,
-     0.5729,
-     0.4615
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5573,
+    0.5288,
+    0.5729,
+    0.4519
+   ]
   },
   "live_20261130_205240_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.648,
-     0.5,
-     0.578,
-     0.452
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: pale (staggered) blade, my coordinates; enemy's long thin weapon not labelled"
-   }
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6197,
+     0.4812,
+     0.5659,
+     0.4407
+    ]
+   ],
+   "suggest_own": null
   },
   "live_20261130_205246_4.jpg": {
    "blades": [],
@@ -20904,20 +20303,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.467,
-     0.462,
-     0.495,
-     0.287
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: BladeNet had hilt and tip swapped"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.2788,
+    0.4792,
+    0.4615
+   ]
   },
   "live_20261130_205306_7.jpg": {
    "blades": [
@@ -21012,20 +20405,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4323,
-     0.5096,
-     0.401,
-     0.4327
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.5096,
+    0.401,
+    0.4327
+   ]
   },
   "live_20261130_205338_8.jpg": {
    "blades": [],
@@ -21092,77 +20479,53 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5938,
-     0.6346,
-     0.4531,
-     0.6442
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.6442,
+    0.5938,
+    0.6346
+   ]
   },
   "live_20261130_205416_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.849,
-     0.5865,
-     0.8177,
-     0.5673
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.8542,
+    0.5865,
+    0.8229,
+    0.5673
+   ]
   },
   "live_20261130_205424_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.2188,
-     0.7981,
-     0.0312,
-     0.9423
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2135,
+    0.7981,
+    0.026,
+    0.9519
+   ]
   },
   "live_20261130_205428_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.2396,
-     0.6538,
-     0.349,
-     0.6538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2448,
+    0.6442,
+    0.349,
+    0.6538
+   ]
   },
   "live_20261130_205435_9.jpg": {
    "blades": [],
@@ -21182,20 +20545,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5781,
-     0.6154,
-     0.6667,
-     0.6538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5781,
+    0.6154,
+    0.6667,
+    0.6442
+   ]
   },
   "live_20261130_205446_5.jpg": {
    "blades": [],
@@ -21215,20 +20572,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6354,
-     0.6058,
-     0.7812,
-     0.6058
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6354,
+    0.6058,
+    0.7812,
+    0.6058
+   ]
   },
   "live_20261130_205457_5.jpg": {
    "blades": [],
@@ -21283,20 +20634,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5312,
-     0.625,
-     0.5573,
-     0.6731
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.625,
+    0.5573,
+    0.6827
+   ]
   },
   "live_20261130_205516_3.jpg": {
    "blades": [],
@@ -21330,20 +20675,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.7969,
-     0.5481,
-     0.7552,
-     0.5
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "thin grey line near Musashi not labelled"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.7917,
+    0.5385,
+    0.7552,
+    0.5
+   ]
   },
   "live_20261130_205532_8.jpg": {
    "blades": [],
@@ -21377,20 +20716,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3177,
-     0.7596,
-     0.1562,
-     0.8942
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3177,
+    0.7596,
+    0.1562,
+    0.8942
+   ]
   },
   "live_20261130_205552_6.jpg": {
    "blades": [
@@ -21445,58 +20778,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4115,
-     0.7404,
-     0.3281,
-     0.8654
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "BladeNet enemy guess rejected (not a blade)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4115,
+    0.7404,
+    0.3281,
+    0.8654
+   ]
   },
   "live_20261130_205615_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.5673,
-     0.6042,
-     0.5385
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.5673,
+    0.6042,
+    0.5385
+   ]
   },
   "live_20261130_205627_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3333,
-     0.5096,
-     0.1979,
-     0.4231
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3333,
+    0.5096,
+    0.1927,
+    0.4135
+   ]
   },
   "live_20261130_205634_8.jpg": {
    "blades": [],
@@ -21604,58 +20919,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6458,
-     0.5481,
-     0.7865,
-     0.4327
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.651,
+    0.5385,
+    0.7865,
+    0.4327
+   ]
   },
   "live_20261130_210608_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.599,
-     0.6635,
-     0.4844,
-     0.6635
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.599,
+    0.6731,
+    0.4844,
+    0.6635
+   ]
   },
   "live_20261130_210612_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4323,
-     0.6442,
-     0.3281,
-     0.6538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.6442,
+    0.3281,
+    0.6538
+   ]
   },
   "live_20261130_210616_5.jpg": {
    "blades": [
@@ -21754,77 +21051,53 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4323,
-     0.6154,
-     0.3854,
-     0.6346
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4271,
+    0.6154,
+    0.3854,
+    0.625
+   ]
   },
   "live_20261130_210657_7.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5781,
-     0.5769,
-     0.6823,
-     0.5192
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5781,
+    0.5769,
+    0.6823,
+    0.5192
+   ]
   },
   "live_20261130_210803_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5365,
-     0.4231,
-     0.5312,
-     0.2019
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.4135,
+    0.5312,
+    0.1923
+   ]
   },
   "live_20261130_210815_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3698,
-     0.7885,
-     0.2083,
-     0.9231
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3698,
+    0.7885,
+    0.2083,
+    0.9231
+   ]
   },
   "live_20261130_210823_4.jpg": {
    "blades": [],
@@ -21886,39 +21159,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.651,
-     0.6058,
-     0.9479,
-     0.5962
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.651,
+    0.6058,
+    0.9479,
+    0.5865
+   ]
   },
   "live_20261130_210839_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6458,
-     0.5865,
-     0.7656,
-     0.5481
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6458,
+    0.5769,
+    0.7656,
+    0.5481
+   ]
   },
   "live_20261130_210849_3.jpg": {
    "blades": [],
@@ -21973,20 +21234,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.7308,
-     0.4271,
-     0.8077
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.7212,
+    0.4271,
+    0.8077
+   ]
   },
   "live_20261130_210916_8.jpg": {
    "blades": [],
@@ -22007,78 +21262,53 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.0729,
-     0.6154,
-     0.1979,
-     0.4904
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   },
-   "dist": []
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.0729,
+    0.6058,
+    0.1979,
+    0.4904
+   ]
   },
   "live_20261130_212118_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3385,
-     0.4327,
-     0.2865,
-     0.1346
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3438,
+    0.4423,
+    0.2812,
+    0.125
+   ]
   },
   "live_20261130_212122_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6615,
-     0.5865,
-     0.7292,
-     0.5481
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6615,
+    0.5865,
+    0.7292,
+    0.5481
+   ]
   },
   "live_20261130_212127_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4844,
-     0.5673,
-     0.4583,
-     0.5385
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.5673,
+    0.4583,
+    0.5385
+   ]
   },
   "live_20261130_212131_4.jpg": {
    "blades": [
@@ -22119,39 +21349,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4271,
-     0.5962,
-     0.3906,
-     0.5865
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4271,
+    0.5962,
+    0.3906,
+    0.5865
+   ]
   },
   "live_20261130_212143_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3281,
-     0.7404,
-     0.0677,
-     0.7115
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own blade passes in front of Raijin; glowing, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3281,
+    0.7404,
+    0.0729,
+    0.7115
+   ]
   },
   "live_20261130_212204_3.jpg": {
    "blades": [],
@@ -22171,20 +21389,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6406,
-     0.5865,
-     0.7604,
-     0.5673
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6458,
+    0.5865,
+    0.7604,
+    0.5577
+   ]
   },
   "live_20261130_212216_5.jpg": {
    "blades": [
@@ -22253,39 +21465,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.5288,
-     0.5625,
-     0.4615
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5385,
+    0.5677,
+    0.4519
+   ]
   },
   "live_20261130_212243_6.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4323,
-     0.5769,
-     0.3542,
-     0.5288
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4271,
+    0.5769,
+    0.3594,
+    0.5288
+   ]
   },
   "live_20261130_212249_4.jpg": {
    "blades": [],
@@ -22317,39 +21517,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3958,
-     0.8846,
-     0.3073,
-     0.9904
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3958,
+    0.8846,
+    0.3542,
+    0.9615
+   ]
   },
   "live_20261130_212301_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.7135,
-     0.3846,
-     0.7448,
-     0.0096
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.7135,
+    0.375,
+    0.7448,
+    0.0192
+   ]
   },
   "live_20261130_212310_7.jpg": {
    "blades": [],
@@ -22374,172 +21562,118 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3802,
-     0.6442,
-     0.3021,
-     0.5865
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3802,
+    0.6442,
+    0.2969,
+    0.5769
+   ]
   },
   "live_20261130_212322_7.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3021,
-     0.75,
-     0.0052,
-     0.9038
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2969,
+    0.75,
+    0.0156,
+    0.9038
+   ]
   },
   "live_20261130_212326_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5104,
-     0.4231,
-     0.4948,
-     0.2019
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.4135,
+    0.4948,
+    0.2019
+   ]
   },
   "live_20261130_212330_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3906,
-     0.7019,
-     0.1719,
-     0.75
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3906,
+    0.7019,
+    0.1719,
+    0.7404
+   ]
   },
   "live_20261130_212334_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4948,
-     0.4615,
-     0.6094,
-     0.6923
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "\"take hold of the sword\" prompt on screen; blade tip at the scabbard mouth"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6094,
+    0.6827,
+    0.4948,
+    0.4615
+   ]
   },
   "live_20261130_212338_9.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6823,
-     0.7596,
-     0.9323,
-     0.7692
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6823,
+    0.75,
+    0.7552,
+    0.7596
+   ]
   },
   "live_20261130_212342_9.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4844,
-     0.5577,
-     0.5156,
-     0.5192
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "BladeNet enemy guess was on your own blade"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.5577,
+    0.5208,
+    0.5192
+   ]
   },
   "live_20261130_212347_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3281,
-     0.6442,
-     0.0938,
-     0.625
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3281,
+    0.6442,
+    0.0938,
+    0.625
+   ]
   },
   "live_20261130_212351_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.6058,
-     0.3854,
-     0.5962
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.5962,
+    0.3906,
+    0.5962
+   ]
   },
   "live_20261130_212355_3.jpg": {
    "blades": [],
@@ -22564,39 +21698,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.2917,
-     0.5865,
-     0.1146,
-     0.4615
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2917,
+    0.5962,
+    0.1198,
+    0.4519
+   ]
   },
   "live_20261130_212403_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4583,
-     0.5865,
-     0.4062,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.5865,
+    0.4062,
+    0.5577
+   ]
   },
   "live_20261130_212407_4.jpg": {
    "blades": [
@@ -22679,39 +21801,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.5385,
-     0.4688,
-     0.3942
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5192,
+    0.4635,
+    0.3942
+   ]
   },
   "live_20261204_194623_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5573,
-     0.6731,
-     0.6979,
-     0.8365
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5573,
+    0.6731,
+    0.7031,
+    0.8462
+   ]
   },
   "live_20261204_194627_1.jpg": {
    "blades": [
@@ -22759,58 +21869,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.6346,
-     0.7135,
-     0.6538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.6442,
+    0.7135,
+    0.6442
+   ]
   },
   "live_20261204_194635_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5208,
-     0.6154,
-     0.7083,
-     0.4519
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.6154,
+    0.7083,
+    0.4615
+   ]
   },
   "live_20261204_194639_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.7448,
-     0.5769,
-     0.8021,
-     0.5865
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "dropped sword on the ground and Kobayashi's raised weapon (blocky end, maybe not a sword) not labelled"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.75,
+    0.5769,
+    0.8021,
+    0.5865
+   ]
   },
   "live_20261204_194644_6.jpg": {
    "blades": [],
@@ -22830,212 +21922,146 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": null,
-    "own_checked": false,
-    "blades": [
-     [
-      0.481,
-      0.482,
-      0.422,
-      0.326
-     ]
-    ],
-    "enemy_checked": "some",
-    "note": "enemy (Sakakibara) blade added, my tip (BladeNet's was short); own not visible"
-   }
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.4808,
+     0.4792,
+     0.4519
+    ]
+   ],
+   "suggest_own": null
   },
   "live_20261204_194700_7.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5677,
-     0.6442,
-     0.7396,
-     0.8365
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5729,
+    0.6442,
+    0.7396,
+    0.8365
+   ]
   },
   "live_20261204_194704_7.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.6154,
-     0.3646,
-     0.6154
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.6154,
+    0.3646,
+    0.6154
+   ]
   },
   "live_20261204_194708_7.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.7404,
-     0.7031,
-     0.9808
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.7404,
+    0.7031,
+    0.9808
+   ]
   },
   "live_20261204_194712_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4375,
-     0.5962,
-     0.5365,
-     0.7212
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.5962,
+    0.5365,
+    0.7308
+   ]
   },
   "live_20261204_194716_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6354,
-     0.6731,
-     0.8646,
-     0.9038
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6354,
+    0.6827,
+    0.8646,
+    0.9135
+   ]
   },
   "live_20261204_194730_0.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5729,
-     0.7692,
-     0.7656,
-     0.8654
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "third-person view: the glowing red blade held by your armoured character, taken as yours - please check; BladeNet enemy guess in the sky rejected"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5781,
+    0.7692,
+    0.7656,
+    0.8558
+   ]
   },
   "live_20261204_194738_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4896,
-     0.5673,
-     0.5156,
-     0.5
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5673,
+    0.5156,
+    0.5096
+   ]
   },
   "live_20261204_194746_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.6442,
-     0.5365,
-     0.6923
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.6442,
+    0.5417,
+    0.7019
+   ]
   },
   "live_20261204_194750_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4583,
-     0.6442,
-     0.5,
-     0.6923
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4635,
+    0.6442,
+    0.5,
+    0.6827
+   ]
   },
   "live_20261204_194754_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.511,
-     0.586,
-     0.568,
-     0.549
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my coordinates (BladeNet line sat slightly above the blade)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5769,
+    0.5625,
+    0.5481
+   ]
   },
   "live_20261204_194805_6.jpg": {
    "blades": [],
@@ -23055,128 +22081,79 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4583,
-     0.5865,
-     0.4115,
-     0.5481
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4583,
+    0.5865,
+    0.4167,
+    0.5481
+   ]
   },
   "live_20261204_194813_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.5962,
-     0.4271,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5962,
+    0.4323,
+    0.5673
+   ]
   },
   "live_20261204_194817_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.512,
-     0.586,
-     0.58,
-     0.538
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip (BladeNet's was short)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5769,
+    0.5781,
+    0.5481
+   ]
   },
   "live_20261204_194821_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.599,
-     0.6923,
-     0.8177,
-     0.7885
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.599,
+    0.6923,
+    0.8177,
+    0.7981
+   ]
   },
   "live_20261204_194825_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.5962,
-     0.375,
-     0.5769
-    ],
-    "own_checked": true,
-    "blades": [
-     [
-      0.149,
-      0.486,
-      0.084,
-      0.391
-     ],
-     [
-      0.552,
-      0.453,
-      0.599,
-      0.326
-     ]
-    ],
-    "enemy_checked": "some",
-    "note": "enemy blades added: Musashi (left, my tip) and Date (thin dark blade, close)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.5962,
+    0.3698,
+    0.5673
+   ]
   },
   "live_20261204_194829_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5885,
-     0.6923,
-     0.7917,
-     0.9231
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5885,
+    0.6923,
+    0.7917,
+    0.9231
+   ]
   },
   "live_20261204_194833_9.jpg": {
    "blades": [],
@@ -23201,20 +22178,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4844,
-     0.5865,
-     0.4479,
-     0.5481
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4792,
+    0.5865,
+    0.4531,
+    0.5577
+   ]
   },
   "live_20261204_194842_9.jpg": {
    "blades": [
@@ -23262,58 +22233,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5365,
-     0.5481,
-     0.6875,
-     0.4327
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade's hilt is next to Date; glowing, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.5481,
+    0.6875,
+    0.4327
+   ]
   },
   "live_20261204_194859_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3594,
-     0.5673,
-     0.1354,
-     0.4423
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3594,
+    0.5577,
+    0.1354,
+    0.4423
+   ]
   },
   "live_20261204_194907_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4948,
-     0.5385,
-     0.4479,
-     0.4327
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5288,
+    0.4479,
+    0.4327
+   ]
   },
   "live_20261204_194911_5.jpg": {
    "blades": [
@@ -23354,20 +22307,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.7212,
-     0.4479,
-     0.7019
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5417,
+    0.7212,
+    0.4479,
+    0.7019
+   ]
   },
   "live_20261204_194921_4.jpg": {
    "blades": [],
@@ -23453,20 +22400,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5417,
-     0.6827,
-     0.7812,
-     0.8462
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5417,
+    0.6827,
+    0.7865,
+    0.8365
+   ]
   },
   "live_20261204_194948_7.jpg": {
    "blades": [],
@@ -23570,20 +22511,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.7083,
-     0.8077,
-     0.849,
-     0.75
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "glowing blade lying low along the fallen enemy, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.7083,
+    0.7981,
+    0.849,
+    0.75
+   ]
   },
   "live_20261204_195204_7.jpg": {
    "blades": [],
@@ -23633,20 +22568,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.6731,
-     0.6875,
-     0.7596
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "\"take hold of the sword\" prompt on screen, but the blade is visible"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.6731,
+    0.6823,
+    0.7596
+   ]
   },
   "live_20261204_195220_7.jpg": {
    "blades": [],
@@ -23671,39 +22600,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.629,
-     0.605,
-     0.803,
-     0.234
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip (BladeNet's stopped halfway along the blade)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6302,
+    0.6058,
+    0.6927,
+    0.5192
+   ]
   },
   "live_20261204_195243_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5573,
-     0.6635,
-     0.7083,
-     0.7308
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "\"take hold of the sword\" prompt on screen, but the blade is visible"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5625,
+    0.6731,
+    0.7135,
+    0.7308
+   ]
   },
   "live_20261204_195247_2.jpg": {
    "blades": [],
@@ -23749,58 +22666,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6771,
-     0.5769,
-     0.8542,
-     0.4615
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6771,
+    0.5769,
+    0.8542,
+    0.4519
+   ]
   },
   "live_20261204_195309_0.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.6923,
-     0.4271,
-     0.7692
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "BladeNet enemy guess (at Hara's nameplate) not used"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.6923,
+    0.4323,
+    0.7692
+   ]
   },
   "live_20261204_195314_0.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3177,
-     0.5577,
-     0.1458,
-     0.4038
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "third-person view: the glowing blade held by your armoured character, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3125,
+    0.5577,
+    0.1458,
+    0.4038
+   ]
   },
   "live_20261204_195325_4.jpg": {
    "blades": [],
@@ -23834,20 +22733,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4375,
-     0.6827,
-     0.3438,
-     0.7212
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.6827,
+    0.3438,
+    0.7212
+   ]
   },
   "live_20261204_195350_5.jpg": {
    "blades": [],
@@ -23881,58 +22774,40 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5781,
-     0.75,
-     0.6979,
-     0.8558
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "third-person view: the glowing blade held by your armoured character, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5833,
+    0.75,
+    0.6823,
+    0.8558
+   ]
   },
   "live_20261204_195423_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.35,
-     0.596,
-     0.361,
-     0.65
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my tip (BladeNet's was short); close enemy's white blade not labelled (hilt hidden in his body)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.349,
+    0.5962,
+    0.3542,
+    0.6538
+   ]
   },
   "live_20261204_195427_1.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.479,
-     0.5846,
-     0.6201,
-     0.5419
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5865,
+    0.625,
+    0.5385
+   ]
   },
   "live_20261204_195443_4.jpg": {
    "blades": [],
@@ -23952,77 +22827,53 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.599,
-     0.7692,
-     0.7135,
-     0.9038
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "third-person view: the glowing blade held by your armoured character, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.599,
+    0.7692,
+    0.7135,
+    0.8942
+   ]
   },
   "live_20261204_195451_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.5962,
-     0.3958,
-     0.5673
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.5962,
+    0.3958,
+    0.5673
+   ]
   },
   "live_20261204_195455_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5573,
-     0.625,
-     0.7083,
-     0.6058
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5573,
+    0.625,
+    0.7083,
+    0.6058
+   ]
   },
   "live_20261204_195459_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.511,
-     0.575,
-     0.568,
-     0.525
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "own: my coordinates (BladeNet line sat above the blade)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5769,
+    0.5729,
+    0.5192
+   ]
   },
   "live_20261204_195503_5.jpg": {
    "blades": [
@@ -24070,96 +22921,66 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6667,
-     0.625,
-     0.7969,
-     0.75
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6667,
+    0.6154,
+    0.7865,
+    0.7404
+   ]
   },
   "live_20261204_195511_6.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.526,
-     0.5962,
-     0.5938,
-     0.5769
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.5962,
+    0.5885,
+    0.5673
+   ]
   },
   "live_20261204_195515_6.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.6827,
-     0.6094,
-     0.8846
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.6827,
+    0.6094,
+    0.8846
+   ]
   },
   "live_20261204_195536_2.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5104,
-     0.5096,
-     0.4844,
-     0.375
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "BladeNet enemy guess rejected"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5096,
+    0.4844,
+    0.375
+   ]
   },
   "live_20261204_195540_3.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4635,
-     0.4038,
-     0.4531,
-     0.1827
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4635,
+    0.4038,
+    0.4531,
+    0.1731
+   ]
   },
   "live_20261204_195545_4.jpg": {
    "blades": [],
@@ -24179,153 +23000,105 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4427,
-     0.5962,
-     0.3906,
-     0.5962
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.5962,
+    0.3958,
+    0.5865
+   ]
   },
   "live_20261204_195553_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.3282,
-     0.6613,
-     0.2655,
-     0.6645
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3177,
+    0.6635,
+    0.276,
+    0.6538
+   ]
   },
   "live_20261204_195557_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4688,
-     0.5962,
-     0.5521,
-     0.7596
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "blade tip at the scabbard mouth (drawing or sheathing)"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5521,
+    0.7596,
+    0.4688,
+    0.6058
+   ]
   },
   "live_20261204_195601_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5,
-     0.7212,
-     0.4531,
-     0.8654
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.7212,
+    0.4531,
+    0.8558
+   ]
   },
   "live_20261204_195614_4.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.7448,
-     0.5577,
-     0.9896,
-     0.4423
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.7448,
+    0.5577,
+    0.9844,
+    0.4327
+   ]
   },
   "live_20261204_195618_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.7596,
-     0.6875,
-     0.9327
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "third-person view: the glowing blade held by your armoured character, taken as yours - please check"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.7596,
+    0.6875,
+    0.9231
+   ]
   },
   "live_20261204_195622_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4635,
-     0.5865,
-     0.3646,
-     0.5192
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4583,
+    0.5769,
+    0.3646,
+    0.5096
+   ]
   },
   "live_20261204_195634_8.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5156,
-     0.5096,
-     0.4896,
-     0.3462
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5096,
+    0.4948,
+    0.3462
+   ]
   },
   "live_20261204_195638_9.jpg": {
    "blades": [],
@@ -24357,20 +23130,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5104,
-     0.6442,
-     0.6562,
-     0.8173
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.6442,
+    0.6562,
+    0.8173
+   ]
   },
   "live_20261204_195657_0.jpg": {
    "blades": [],
@@ -24427,39 +23194,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5469,
-     0.6154,
-     0.6719,
-     0.6923
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5521,
+    0.625,
+    0.6719,
+    0.6923
+   ]
   },
   "live_20261204_195723_5.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5365,
-     0.625,
-     0.6094,
-     0.6635
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.6346,
+    0.6094,
+    0.6538
+   ]
   },
   "live_20261204_195731_0.jpg": {
    "blades": [],
@@ -24479,34 +23234,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6979,
-     0.625,
-     0.9896,
-     0.5577
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6979,
+    0.625,
+    0.9844,
+    0.5577
+   ]
   },
   "live_20261204_195741_0.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": null,
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": "death screen"
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2917,
+    0.3558,
+    0.3073,
+    0.3558
+   ]
   },
   "live_20261204_195745_1.jpg": {
    "blades": [],
@@ -24538,39 +23286,27 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.5677,
-     0.6635,
-     0.7188,
-     0.8269
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5729,
+    0.6635,
+    0.7188,
+    0.8269
+   ]
   },
   "live_20261204_195753_6.jpg": {
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.2357,
-     0.6502,
-     0.3657,
-     0.5534
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2448,
+    0.6442,
+    0.3542,
+    0.5673
+   ]
   },
   "live_20261204_195758_5.jpg": {
    "blades": [],
@@ -24590,20 +23326,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.526,
-     0.6058,
-     0.6354,
-     0.6346
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5417,
+    0.6058,
+    0.6302,
+    0.6346
+   ]
   },
   "live_20261204_195811_4.jpg": {
    "blades": [],
@@ -24653,20 +23383,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.6927,
-     0.625,
-     0.9635,
-     0.5
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6875,
+    0.625,
+    0.9635,
+    0.5
+   ]
   },
   "live_20261204_195852_4.jpg": {
    "blades": [],
@@ -24714,20 +23438,14 @@
    "blades": [],
    "own": null,
    "done": false,
-   "claude": {
-    "by": "Claude (pre-label, NOT confirmed)",
-    "date": "2026-12-08",
-    "own": [
-     0.4167,
-     0.625,
-     0.2865,
-     0.6154
-    ],
-    "own_checked": true,
-    "blades": [],
-    "enemy_checked": false,
-    "note": ""
-   }
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4219,
+    0.6154,
+    0.2865,
+    0.6154
+   ]
   },
   "live_20261204_195920_2.jpg": {
    "blades": [
@@ -25100,6 +23818,4123 @@
     "near"
    ],
    "source": "you"
+  },
+  "self_ext_pro_medal_20261130_720p60_000240.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.5288,
+    0.5521,
+    0.5
+   ]
+  },
+  "self_ext_pro_render_1080p60_000792.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5303,
+     0.6069,
+     0.5604,
+     0.6581
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_render_1080p60_000864.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5417,
+     0.6442,
+     0.5625,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_render_1080p60_000936.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5573,
+     0.6538,
+     0.5729,
+     0.6538
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_render_1080p60_001248.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7754,
+     0.2491,
+     0.6883,
+     0.2145
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_000492.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5771,
+     0.7126,
+     0.5911,
+     0.7622
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_000636.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5469,
+     0.7019,
+     0.5885,
+     0.7788
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_001908.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.599,
+     0.75,
+     0.599,
+     0.7788
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_001944.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.4615,
+    0.4427,
+    0.5096
+   ]
+  },
+  "self_ext_pro_yt0_360p_001980.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5677,
+     0.7115,
+     0.599,
+     0.7788
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_002016.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5625,
+     0.7115,
+     0.599,
+     0.7788
+    ]
+   ],
+   "suggest_own": [
+    0.4635,
+    0.4135,
+    0.4427,
+    0.5
+   ]
+  },
+  "self_ext_pro_yt0_360p_002052.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5677,
+     0.7019,
+     0.599,
+     0.7788
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt0_360p_002160.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.5,
+    0.3906,
+    0.3846
+   ]
+  },
+  "self_ext_pro_yt1_360p_000240.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.7596,
+     0.5885,
+     0.8462
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_000276.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5417,
+     0.7692,
+     0.5677,
+     0.8654
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_000564.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.5962,
+    0.5677,
+    0.5385
+   ]
+  },
+  "self_ext_pro_yt1_360p_000780.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5625,
+     0.75,
+     0.5938,
+     0.8077
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_000888.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.1611,
+     0.5666,
+     0.1975,
+     0.5088
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_000960.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5625,
+     0.7019,
+     0.5885,
+     0.7212
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_001284.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.7404,
+     0.5781,
+     0.8365
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_001992.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.5673,
+    0.3281,
+    0.5577
+   ]
+  },
+  "self_ext_pro_yt1_360p_002088.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.6346,
+    0.3385,
+    0.6346
+   ]
+  },
+  "self_ext_pro_yt1_360p_002280.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5469,
+     0.7596,
+     0.5781,
+     0.8173
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_002436.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5729,
+    0.7404,
+    0.625,
+    0.7788
+   ]
+  },
+  "self_ext_pro_yt1_360p_002736.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.564,
+    0.6313,
+    0.6259,
+    0.7287
+   ]
+  },
+  "self_ext_pro_yt1_360p_002832.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5858,
+    0.6688,
+    0.6366,
+    0.7578
+   ]
+  },
+  "self_ext_pro_yt1_360p_002904.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5781,
+     0.6635,
+     0.6094,
+     0.7019
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt1_360p_003228.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.7404,
+    0.5833,
+    0.7885
+   ]
+  },
+  "self_ext_pro_yt1_360p_003528.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5771,
+    0.7618,
+    0.6074,
+    0.8118
+   ]
+  },
+  "self_ext_pro_yt1_360p_003660.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5518,
+    0.6932,
+    0.6137,
+    0.7532
+   ]
+  },
+  "self_ext_pro_yt2_360p_000045.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0887,
+     0.6167,
+     0.1766,
+     0.5733
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_000072.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0884,
+     0.5939,
+     0.146,
+     0.579
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_000261.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.1035,
+     0.3701,
+     0.2547,
+     0.304
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_001917.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.844,
+     0.5255,
+     0.8914,
+     0.5364
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_002826.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5417,
+     0.6442,
+     0.5521,
+     0.6731
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_003177.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4767,
+    0.5505,
+    0.5407,
+    0.6331
+   ]
+  },
+  "self_ext_pro_yt2_360p_003267.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.5962,
+     0.5521,
+     0.6442
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_004500.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.5962,
+    0.5781,
+    0.6442
+   ]
+  },
+  "self_ext_pro_yt2_360p_004527.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.588,
+     0.6744,
+     0.5452,
+     0.6198
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_004563.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5104,
+     0.625,
+     0.5625,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_004779.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5388,
+     0.6987,
+     0.5094,
+     0.6264
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_004860.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.6058,
+     0.5469,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_004977.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6147,
+     0.5555,
+     0.672,
+     0.5645
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_005013.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5962,
+    0.5208,
+    0.6538
+   ]
+  },
+  "self_ext_pro_yt2_360p_005040.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7501,
+     0.5364,
+     0.6563,
+     0.5266
+    ]
+   ],
+   "suggest_own": [
+    0.5208,
+    0.6154,
+    0.599,
+    0.5865
+   ]
+  },
+  "self_ext_pro_yt2_360p_005319.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5962,
+    0.474,
+    0.5673
+   ]
+  },
+  "self_ext_pro_yt2_360p_005346.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.6058,
+    0.526,
+    0.6538
+   ]
+  },
+  "self_ext_pro_yt2_360p_005436.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.494,
+     0.5514,
+     0.2917,
+     0.6346
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_005481.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.2911,
+     0.5927,
+     0.4323,
+     0.5196
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_005616.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.625,
+     0.5521,
+     0.6538
+    ],
+    [
+     0.5469,
+     0.5192,
+     0.5677,
+     0.5192
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_005733.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.1454,
+     0.6507,
+     0.3743,
+     0.5521
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_005787.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.1667,
+     0.6443,
+     0.3285,
+     0.5501
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_006705.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3853,
+     0.574,
+     0.4116,
+     0.5714
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_007407.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0834,
+     0.5298,
+     0.1308,
+     0.5165
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_007497.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7812,
+     0.4558,
+     0.8386,
+     0.4543
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_007938.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.6346,
+     0.4635,
+     0.6442
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_007974.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0883,
+     0.2933,
+     0.1929,
+     0.273
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008100.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5521,
+     0.6154,
+     0.5781,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008136.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4635,
+     0.5385,
+     0.4479,
+     0.5288
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008334.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0825,
+     0.6001,
+     0.2183,
+     0.5355
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008514.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.6731,
+     0.5469,
+     0.7115
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008541.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.6635,
+     0.5521,
+     0.7115
+    ]
+   ],
+   "suggest_own": [
+    0.526,
+    0.6154,
+    0.5312,
+    0.6442
+   ]
+  },
+  "self_ext_pro_yt2_360p_008568.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.6731,
+     0.5521,
+     0.7115
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_008595.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.6058,
+    0.5312,
+    0.6442
+   ]
+  },
+  "self_ext_pro_yt2_360p_008622.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5312,
+     0.6538,
+     0.5469,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt2_360p_009126.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5155,
+    0.9348,
+    0.6617,
+    0.9252
+   ]
+  },
+  "self_ext_pro_yt2_360p_009360.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.5962,
+     0.5573,
+     0.625
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000009.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3177,
+     0.8846,
+     0.3333,
+     0.8558
+    ],
+    [
+     0.4115,
+     0.8654,
+     0.4271,
+     0.8558
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000045.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3958,
+     0.8654,
+     0.4115,
+     0.8462
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000072.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3385,
+     0.8654,
+     0.3594,
+     0.8462
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000306.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0729,
+     0.3654,
+     0.0469,
+     0.3654
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000333.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0729,
+     0.3654,
+     0.0469,
+     0.3654
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000432.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5361,
+    0.6394,
+    0.5893,
+    0.6519
+   ]
+  },
+  "self_ext_pro_yt3_360p_000486.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5133,
+     0.6214,
+     0.5556,
+     0.6774
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000702.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5573,
+     0.5192,
+     0.5781,
+     0.5192
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000954.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0885,
+     0.5473,
+     0.1664,
+     0.5341
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_001134.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.6442,
+     0.5521,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_001215.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3906,
+    0.9285,
+    0.6563,
+    0.9321
+   ]
+  },
+  "self_ext_pro_yt3_360p_001467.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5769,
+    0.5677,
+    0.6827
+   ]
+  },
+  "self_ext_pro_yt3_360p_001494.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.6154,
+    0.5521,
+    0.6538
+   ]
+  },
+  "self_ext_pro_yt3_360p_001656.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.6058,
+    0.5625,
+    0.6827
+   ]
+  },
+  "self_ext_pro_yt3_360p_001683.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.6154,
+     0.5677,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_001710.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5104,
+     0.6442,
+     0.5312,
+     0.6635
+    ]
+   ],
+   "suggest_own": [
+    0.5052,
+    0.5962,
+    0.5417,
+    0.6635
+   ]
+  },
+  "self_ext_pro_yt3_360p_001737.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5104,
+     0.6346,
+     0.5469,
+     0.6731
+    ]
+   ],
+   "suggest_own": [
+    0.5104,
+    0.5962,
+    0.5625,
+    0.6635
+   ]
+  },
+  "self_ext_pro_yt3_360p_001764.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5962,
+    0.5417,
+    0.6538
+   ]
+  },
+  "self_ext_pro_yt3_360p_001989.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5577,
+    0.526,
+    0.5673
+   ]
+  },
+  "self_ext_pro_yt3_360p_002943.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.5385,
+     0.4635,
+     0.5481
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003096.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5521,
+     0.6442,
+     0.5677,
+     0.6346
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003123.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.1512,
+     0.3957,
+     0.0471,
+     0.444
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003420.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.8376,
+     0.1003,
+     0.9247,
+     0.1649
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003447.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.8537,
+     0.1179,
+     0.9331,
+     0.1686
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003735.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5417,
+     0.6346,
+     0.5573,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003762.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7706,
+     0.5593,
+     0.6925,
+     0.5207
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003789.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7866,
+     0.566,
+     0.6679,
+     0.51
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_003852.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4977,
+     0.5534,
+     0.5495,
+     0.6308
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_004032.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5417,
+     0.6346,
+     0.5573,
+     0.6538
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_004437.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3179,
+     0.1844,
+     0.2653,
+     0.2088
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_005067.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5365,
+     0.6538,
+     0.5521,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_005382.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.526,
+     0.5865,
+     0.5677,
+     0.6635
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_005715.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4427,
+     0.5865,
+     0.4219,
+     0.5865
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_006975.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5,
+     0.5481,
+     0.5052,
+     0.5769
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_007875.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5104,
+     0.5192,
+     0.5365,
+     0.5192
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_008100.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4688,
+     0.5577,
+     0.4427,
+     0.5577
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_008127.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4635,
+     0.5577,
+     0.4375,
+     0.5577
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_008784.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4688,
+     0.5577,
+     0.4792,
+     0.5192
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_002292.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.7212,
+    0.4479,
+    0.75
+   ]
+  },
+  "self_session_20261125_195556_006000.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.6154,
+    0.5625,
+    0.5962
+   ]
+  },
+  "self_session_20261125_195556_006576.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.7019,
+    0.5156,
+    0.7692
+   ]
+  },
+  "self_session_20261125_195556_007236.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.7115,
+    0.5312,
+    0.7885
+   ]
+  },
+  "self_session_20261125_195556_007692.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.6923,
+    0.6094,
+    0.7788
+   ]
+  },
+  "self_session_20261125_195556_012648.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.7115,
+    0.5052,
+    0.7885
+   ]
+  },
+  "self_session_20261125_195556_013116.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6406,
+     0.7885,
+     0.651,
+     0.8173
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_018324.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.5096,
+     0.4844,
+     0.4808
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_018444.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.5312,
+    0.5288
+   ]
+  },
+  "self_session_20261125_195556_020472.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4375,
+     0.5096,
+     0.4688,
+     0.4904
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_021768.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5417,
+    0.7115,
+    0.5469,
+    0.7885
+   ]
+  },
+  "self_session_20261125_195556_024300.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.5865,
+    0.5677,
+    0.5769
+   ]
+  },
+  "self_session_20261125_195556_025464.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.7917,
+     0.4904,
+     0.8125,
+     0.4904
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_025824.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.6154,
+    0.4688,
+    0.6154
+   ]
+  },
+  "self_session_20261125_195556_028800.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5577,
+    0.5052,
+    0.5288
+   ]
+  },
+  "self_session_20261125_195556_030324.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4792,
+    0.5192,
+    0.4844,
+    0.4615
+   ]
+  },
+  "self_session_20261125_195556_030360.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5769,
+    0.4948,
+    0.5577
+   ]
+  },
+  "self_session_20261125_195556_032004.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.5288,
+    0.5,
+    0.4808
+   ]
+  },
+  "self_session_20261125_195556_032904.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4792,
+     0.5192,
+     0.4583,
+     0.5481
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261125_195556_033036.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5673,
+    0.4948,
+    0.5481
+   ]
+  },
+  "self_session_20261125_195556_033732.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5288,
+    0.5104,
+    0.4808
+   ]
+  },
+  "self_session_20261125_195556_035004.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.5673,
+    0.4896,
+    0.5385
+   ]
+  },
+  "self_session_20261125_195556_035544.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.5673,
+    0.5469,
+    0.5385
+   ]
+  },
+  "self_session_20261125_195556_035964.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5577,
+    0.5,
+    0.5288
+   ]
+  },
+  "self_session_20261125_195556_038232.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5288,
+    0.5,
+    0.4904
+   ]
+  },
+  "self_session_20261130_205123_000348.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.625,
+    0.4531,
+    0.6154
+   ]
+  },
+  "self_session_20261130_205123_000456.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.6923,
+    0.4635,
+    0.7692
+   ]
+  },
+  "self_session_20261130_205123_000492.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.6923,
+    0.4635,
+    0.7692
+   ]
+  },
+  "self_session_20261130_205123_000552.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.6346,
+    0.5156,
+    0.625
+   ]
+  },
+  "self_session_20261130_205123_000648.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.7212,
+    0.4271,
+    0.7981
+   ]
+  },
+  "self_session_20261130_205123_000684.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.6731,
+    0.4583,
+    0.7404
+   ]
+  },
+  "self_session_20261130_205123_000744.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.5673,
+    0.5625,
+    0.5385
+   ]
+  },
+  "self_session_20261130_205123_000780.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5625,
+    0.5385,
+    0.5729,
+    0.5
+   ]
+  },
+  "self_session_20261130_205123_000828.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.5673,
+    0.5521,
+    0.5096
+   ]
+  },
+  "self_session_20261130_205123_001020.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.6731,
+    0.4635,
+    0.7308
+   ]
+  },
+  "self_session_20261130_205123_001368.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.7596,
+    0.4167,
+    0.8558
+   ]
+  },
+  "self_session_20261130_205123_001464.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5,
+    0.5052,
+    0.4327
+   ]
+  },
+  "self_session_20261130_205123_002004.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.5192,
+    0.5417,
+    0.4615
+   ]
+  },
+  "self_session_20261130_205123_002388.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.4519,
+    0.5104,
+    0.2885
+   ]
+  },
+  "self_session_20261130_205123_002424.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.4423,
+    0.5208,
+    0.2885
+   ]
+  },
+  "self_session_20261130_205123_002508.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5192,
+    0.5,
+    0.4615
+   ]
+  },
+  "self_session_20261130_205123_002544.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.7115,
+    0.5312,
+    0.7885
+   ]
+  },
+  "self_session_20261130_205123_002580.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5729,
+    0.7596,
+    0.5938,
+    0.8462
+   ]
+  },
+  "self_session_20261130_205123_002616.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5677,
+    0.7212,
+    0.5833,
+    0.8077
+   ]
+  },
+  "self_session_20261130_205123_002676.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5417,
+    0.7115,
+    0.5573,
+    0.7788
+   ]
+  },
+  "self_session_20261130_205123_002712.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.7212,
+    0.526,
+    0.8077
+   ]
+  },
+  "self_session_20261130_205123_002856.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.7115,
+    0.5469,
+    0.7981
+   ]
+  },
+  "self_session_20261130_205123_004920.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5673,
+    0.4896,
+    0.5481
+   ]
+  },
+  "self_session_20261130_205123_005220.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5311,
+    0.6128,
+    0.6042,
+    0.6096
+   ]
+  },
+  "self_session_20261130_205123_006000.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.6442,
+    0.4635,
+    0.6538
+   ]
+  },
+  "self_session_20261130_205123_006276.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4792,
+    0.5865,
+    0.4375,
+    0.5577
+   ]
+  },
+  "self_session_20261130_205123_006504.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5573,
+    0.5385,
+    0.5625,
+    0.5096
+   ]
+  },
+  "self_session_20261130_205123_007860.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5577,
+    0.4531,
+    0.5288
+   ]
+  },
+  "self_session_20261130_205123_008196.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5,
+    0.4808
+   ]
+  },
+  "self_session_20261130_205123_008412.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5769,
+    0.5469,
+    0.5577
+   ]
+  },
+  "self_session_20261130_205123_008448.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5521,
+    0.5769,
+    0.6198,
+    0.5481
+   ]
+  },
+  "self_session_20261130_210506_000552.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5786,
+    0.9143,
+    0.5344,
+    0.9962
+   ]
+  },
+  "self_session_20261130_210506_000588.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5788,
+    0.8952,
+    0.537,
+    0.9912
+   ]
+  },
+  "self_session_20261130_210506_000876.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6406,
+     0.4808,
+     0.6615,
+     0.4615
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261130_210506_000924.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4635,
+    0.5481,
+    0.4479,
+    0.5192
+   ]
+  },
+  "self_session_20261130_210506_000984.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4792,
+    0.5481,
+    0.4844,
+    0.5
+   ]
+  },
+  "self_session_20261130_210506_001140.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5769,
+    0.5208,
+    0.5577
+   ]
+  },
+  "self_session_20261130_210506_001260.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4219,
+    0.5962,
+    0.3698,
+    0.5769
+   ]
+  },
+  "self_session_20261130_210506_001296.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.5865,
+    0.3958,
+    0.5769
+   ]
+  },
+  "self_session_20261130_210506_001332.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5673,
+    0.4688,
+    0.5577
+   ]
+  },
+  "self_session_20261130_210506_001392.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.5673,
+    0.4115,
+    0.5481
+   ]
+  },
+  "self_session_20261130_210506_001596.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5385,
+    0.4583,
+    0.4808
+   ]
+  },
+  "self_session_20261130_210506_001800.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5208,
+    0.4808
+   ]
+  },
+  "self_session_20261130_210506_002904.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.8228,
+     0.5016,
+     0.8646,
+     0.5026
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261130_210506_002952.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5385,
+    0.4948,
+    0.4904
+   ]
+  },
+  "self_session_20261130_210506_002988.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5,
+    0.4904
+   ]
+  },
+  "self_session_20261130_210506_003372.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.7115,
+    0.4271,
+    0.7885
+   ]
+  },
+  "self_session_20261130_210506_003432.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.5577,
+    0.4531,
+    0.5288
+   ]
+  },
+  "self_session_20261130_210506_003984.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5666,
+    0.8279,
+    0.6115,
+    0.9978
+   ]
+  },
+  "self_session_20261130_210506_004704.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.8698,
+    0.8462,
+    0.8802,
+    0.8846
+   ]
+  },
+  "self_session_20261130_210506_004872.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5481,
+    0.4896,
+    0.5096
+   ]
+  },
+  "self_session_20261130_210506_004908.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.5481,
+    0.5156,
+    0.5096
+   ]
+  },
+  "self_session_20261130_210506_004992.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.4948,
+    0.5385
+   ]
+  },
+  "self_session_20261130_210506_005028.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5673,
+    0.474,
+    0.5385
+   ]
+  },
+  "self_session_20261130_210506_005088.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.4135,
+    0.5312,
+    0.1923
+   ]
+  },
+  "self_session_20261130_210506_005304.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5288,
+    0.4792,
+    0.4808
+   ]
+  },
+  "self_session_20261130_210506_005340.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5288,
+    0.4688,
+    0.4808
+   ]
+  },
+  "self_session_20261130_210506_005484.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3854,
+    0.7115,
+    0.2812,
+    0.7596
+   ]
+  },
+  "self_session_20261130_210506_006024.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3854,
+    0.5673,
+    0.3698,
+    0.5673
+   ]
+  },
+  "self_session_20261130_210506_006120.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.599,
+    0.5865,
+    0.7292,
+    0.5673
+   ]
+  },
+  "self_session_20261130_210506_006168.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6615,
+    0.5769,
+    0.7292,
+    0.5481
+   ]
+  },
+  "self_session_20261130_210506_006228.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.5769,
+    0.4792,
+    0.5481
+   ]
+  },
+  "self_session_20261130_210506_006264.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5481,
+    0.5104,
+    0.5096
+   ]
+  },
+  "self_session_20261130_210506_006480.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5625,
+    0.6346,
+    0.7292,
+    0.6442
+   ]
+  },
+  "self_session_20261130_210506_006516.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5677,
+    0.6442,
+    0.7188,
+    0.6154
+   ]
+  },
+  "self_session_20261130_212108_000264.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5481,
+    0.4896,
+    0.5
+   ]
+  },
+  "self_session_20261130_212108_000468.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5481,
+    0.4948,
+    0.5096
+   ]
+  },
+  "self_session_20261130_212108_000768.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3177,
+    0.6442,
+    0.1771,
+    0.6346
+   ]
+  },
+  "self_session_20261130_212108_001044.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5385,
+    0.5365,
+    0.4712
+   ]
+  },
+  "self_session_20261130_212108_001080.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5312,
+    0.4712
+   ]
+  },
+  "self_session_20261130_212108_001116.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.5288,
+    0.5365,
+    0.4615
+   ]
+  },
+  "self_session_20261130_212108_001152.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5385,
+    0.5052,
+    0.4904
+   ]
+  },
+  "self_session_20261130_212108_001644.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5,
+    0.5192,
+    0.5156,
+    0.4327
+   ]
+  },
+  "self_session_20261130_212108_001920.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.6731,
+    0.5521,
+    0.75
+   ]
+  },
+  "self_session_20261130_212108_002148.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3906,
+    0.625,
+    0.3229,
+    0.6346
+   ]
+  },
+  "self_session_20261130_212108_002196.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.6635,
+    0.3438,
+    0.6635
+   ]
+  },
+  "self_session_20261130_212108_002520.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5288,
+    0.5625,
+    0.4712
+   ]
+  },
+  "self_session_20261130_212108_002772.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5962,
+    0.4896,
+    0.5769
+   ]
+  },
+  "self_session_20261130_212108_002988.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3802,
+    0.5769,
+    0.3073,
+    0.5096
+   ]
+  },
+  "self_session_20261130_212108_003048.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.5385,
+     0.4531,
+     0.5192
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261130_212108_003936.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.4135,
+    0.5,
+    0.2019
+   ]
+  },
+  "self_session_20261130_212108_004056.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3906,
+    0.7019,
+    0.1823,
+    0.7692
+   ]
+  },
+  "self_session_20261130_212108_004380.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.5673,
+    0.4531,
+    0.5288
+   ]
+  },
+  "self_session_20261130_212108_004416.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.474,
+    0.5385,
+    0.4896,
+    0.5096
+   ]
+  },
+  "self_session_20261130_212108_004452.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5385,
+    0.4688,
+    0.5096
+   ]
+  },
+  "self_session_20261130_212108_004932.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5521,
+    0.5769,
+    0.5573,
+    0.5481
+   ]
+  },
+  "self_session_20261130_212108_004980.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.474,
+    0.5673,
+    0.4531,
+    0.5577
+   ]
+  },
+  "self_session_20261130_212108_005016.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.401,
+    0.6346,
+    0.2396,
+    0.6058
+   ]
+  },
+  "self_session_20261204_194600_000024.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0625,
+     0.5288,
+     0.0469,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_000060.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0625,
+     0.5288,
+     0.0469,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_000096.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0625,
+     0.5385,
+     0.0469,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_000132.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.0625,
+     0.5385,
+     0.0469,
+     0.6923
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_000912.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6407,
+     0.526,
+     0.5832,
+     0.5294
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_001476.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5577,
+    0.5052,
+    0.4808
+   ]
+  },
+  "self_session_20261204_194600_001512.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5577,
+    0.5052,
+    0.4808
+   ]
+  },
+  "self_session_20261204_194600_002376.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.8825,
+    0.8921,
+    0.7864,
+    0.8271
+   ]
+  },
+  "self_session_20261204_194600_002592.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.6198,
+     0.9423,
+     0.625,
+     0.9712
+    ]
+   ],
+   "suggest_own": [
+    0.6025,
+    0.909,
+    0.5643,
+    0.8055
+   ]
+  },
+  "self_session_20261204_194600_002820.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4323,
+    0.6058,
+    0.3646,
+    0.5962
+   ]
+  },
+  "self_session_20261204_194600_002856.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.6058,
+    0.3698,
+    0.5962
+   ]
+  },
+  "self_session_20261204_194600_002904.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3802,
+    0.6154,
+    0.349,
+    0.5962
+   ]
+  },
+  "self_session_20261204_194600_002952.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.625,
+    0.5469,
+    0.6538
+   ]
+  },
+  "self_session_20261204_194600_003684.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.5865,
+    0.4271,
+    0.5481
+   ]
+  },
+  "self_session_20261204_194600_003720.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4583,
+    0.5865,
+    0.4271,
+    0.5577
+   ]
+  },
+  "self_session_20261204_194600_003756.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.474,
+    0.5962,
+    0.4375,
+    0.5577
+   ]
+  },
+  "self_session_20261204_194600_003792.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5865,
+    0.4271,
+    0.5577
+   ]
+  },
+  "self_session_20261204_194600_003840.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.5962,
+    0.4062,
+    0.5577
+   ]
+  },
+  "self_session_20261204_194600_003948.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5769,
+    0.5729,
+    0.5385
+   ]
+  },
+  "self_session_20261204_194600_004416.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.5469,
+    0.5096
+   ]
+  },
+  "self_session_20261204_194600_004560.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3646,
+    0.2692,
+    0.6198,
+    0.2788
+   ]
+  },
+  "self_session_20261204_194600_005544.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5769,
+    0.5469,
+    0.5192
+   ]
+  },
+  "self_session_20261204_194600_005580.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5673,
+    0.4948,
+    0.5
+   ]
+  },
+  "self_session_20261204_194600_006384.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.5385,
+    0.5625,
+    0.4231
+   ]
+  },
+  "self_session_20261204_194600_008076.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.6146,
+    0.2788,
+    0.6302,
+    0.2788
+   ]
+  },
+  "self_session_20261204_194600_008544.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.1146,
+    0.2692,
+    0.1302,
+    0.2404
+   ]
+  },
+  "self_session_20261204_194600_010140.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5208,
+     0.5,
+     0.5365,
+     0.4808
+    ]
+   ],
+   "suggest_own": [
+    0.5156,
+    0.5192,
+    0.5365,
+    0.4904
+   ]
+  },
+  "self_session_20261204_194600_012612.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.7212,
+    0.4375,
+    0.7788
+   ]
+  },
+  "self_session_20261204_194600_012984.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3906,
+    0.6058,
+    0.25,
+    0.5481
+   ]
+  },
+  "self_session_20261204_194600_015648.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5156,
+    0.5673,
+    0.5677,
+    0.5096
+   ]
+  },
+  "self_session_20261204_194600_015828.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4948,
+     0.5481,
+     0.4948,
+     0.5096
+    ]
+   ],
+   "suggest_own": null
+  },
+  "self_session_20261204_194600_016188.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.5469,
+    0.5096
+   ]
+  },
+  "self_session_20261204_194600_017052.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.5769,
+    0.4062,
+    0.5288
+   ]
+  },
+  "self_session_20261204_194600_017088.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.6058,
+    0.4062,
+    0.5865
+   ]
+  },
+  "self_session_20261204_194600_017316.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.526,
+    0.5673,
+    0.5885,
+    0.4904
+   ]
+  },
+  "self_session_20261204_194600_018108.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5208,
+    0.5865,
+    0.5052,
+    0.5673
+   ]
+  },
+  "self_session_20261204_194600_018144.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.4844,
+    0.5288
+   ]
+  },
+  "self_session_20261204_194600_018720.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4271,
+    0.625,
+    0.3438,
+    0.5962
+   ]
+  },
+  "self_session_20261204_194600_018756.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4531,
+    0.5962,
+    0.4062,
+    0.5577
+   ]
+  },
+  "self_session_20261204_194600_019848.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.625,
+    0.6094,
+    0.6635
+   ]
+  },
+  "self_session_20261204_194600_021576.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.5865,
+    0.4115,
+    0.5769
+   ]
+  },
+  "self_session_20261204_194600_021876.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.6058,
+    0.4115,
+    0.5962
+   ]
+  },
+  "self_session_20261204_194600_022176.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4583,
+    0.5962,
+    0.3594,
+    0.5673
+   ]
+  },
+  "self_session_20261204_194600_022284.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4427,
+    0.6154,
+    0.4115,
+    0.625
+   ]
+  },
+  "self_session_20261204_194600_022776.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.6442,
+    0.4635,
+    0.6731
+   ]
+  },
+  "live_20261125_195716_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3646,
+    0.7115,
+    0.3646,
+    0.7692
+   ]
+  },
+  "live_20261125_195749_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4844,
+    0.6731,
+    0.4635,
+    0.6635
+   ]
+  },
+  "live_20261125_201114_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.6442,
+    0.4583,
+    0.6731
+   ]
+  },
+  "live_20261125_201746_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4896,
+     0.548,
+     0.4165,
+     0.511
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261125_202103_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5833,
+     0.4712,
+     0.6094,
+     0.4231
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261126_011251_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.375,
+     0.4808,
+     0.3594,
+     0.4808
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261130_205139_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5769,
+    0.4688,
+    0.5577
+   ]
+  },
+  "live_20261130_205143_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.6923,
+    0.4688,
+    0.7692
+   ]
+  },
+  "live_20261130_205254_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5469,
+    0.7596,
+    0.5521,
+    0.8269
+   ]
+  },
+  "live_20261130_205302_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4479,
+    0.7019,
+    0.4375,
+    0.7692
+   ]
+  },
+  "live_20261130_205319_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5521,
+     0.6346,
+     0.5521,
+     0.6827
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261130_205548_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.0156,
+    0.5577,
+    0.0,
+    0.5962
+   ]
+  },
+  "live_20261130_205607_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5288,
+    0.5,
+    0.4808
+   ]
+  },
+  "live_20261130_210536_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5052,
+    0.4808
+   ]
+  },
+  "live_20261130_210556_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5729,
+     0.4904,
+     0.5885,
+     0.4808
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261130_210604_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5385,
+    0.4583,
+    0.4712
+   ]
+  },
+  "live_20261130_210637_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5288,
+    0.5156,
+    0.4615
+   ]
+  },
+  "live_20261130_210755_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5385,
+    0.4948,
+    0.5
+   ]
+  },
+  "live_20261130_210811_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4948,
+    0.5288,
+    0.4688,
+    0.4808
+   ]
+  },
+  "live_20261130_210925_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5288,
+    0.4792,
+    0.5
+   ]
+  },
+  "live_20261130_212147_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.5288,
+    0.5312,
+    0.4712
+   ]
+  },
+  "live_20261130_212151_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5673,
+    0.4115,
+    0.7019
+   ]
+  },
+  "live_20261130_212208_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4688,
+    0.5192,
+    0.5,
+    0.4519
+   ]
+  },
+  "live_20261130_212253_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4375,
+    0.5385,
+    0.4271,
+    0.4904
+   ]
+  },
+  "live_20261204_194758_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5052,
+    0.5577,
+    0.5052,
+    0.5192
+   ]
+  },
+  "live_20261204_195136_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.4844,
+     0.5192,
+     0.4688,
+     0.4808
+    ]
+   ],
+   "suggest_own": null
+  },
+  "live_20261204_195305_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4896,
+    0.5673,
+    0.5208,
+    0.5481
+   ]
+  },
+  "live_20261204_195519_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5104,
+    0.625,
+    0.5365,
+    0.625
+   ]
+  },
+  "live_20261204_195527_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5312,
+    0.625,
+    0.5469,
+    0.6154
+   ]
+  },
+  "live_20261204_195710_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.5203,
+     0.5848,
+     0.5676,
+     0.5381
+    ]
+   ],
+   "suggest_own": [
+    0.5156,
+    0.5673,
+    0.6042,
+    0.5096
+   ]
+  },
+  "live_20261204_195819_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.5365,
+    0.5865,
+    0.6146,
+    0.5577
+   ]
+  },
+  "live_20261204_195827_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.8854,
+    0.6154,
+    0.8438,
+    0.6635
+   ]
+  },
+  "live_20261204_195832_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.4792,
+    0.5962,
+    0.4115,
+    0.5481
+   ]
+  },
+  "live_20261204_195930_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.1146,
+    0.3462,
+    0.1302,
+    0.3269
+   ]
   }
  }
 }
