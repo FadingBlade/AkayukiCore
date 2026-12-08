@@ -5,18 +5,18 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_tachi_onehand",
    "points": [
     [
      396.0,
      211.8
     ],
     [
-     558.6,
+     627.4,
      514.1
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
    "description": "pose model 0.35",
    "difficult": false,
@@ -26,11 +26,11 @@
    "label": "chest",
    "points": [
     [
-     478.6,
-     287.5
+     476.6,
+     373.1
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.35",
    "difficult": false,
@@ -40,13 +40,27 @@
    "label": "hips",
    "points": [
     [
-     479.6,
-     412.2
+     477.9,
+     427.9
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.35",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     477.9,
+     276.3
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   }
@@ -54,5 +68,6 @@
  "imagePath": "bf_live_20261125_200438_9.jpg",
  "imageData": null,
  "imageHeight": 518,
- "imageWidth": 960
+ "imageWidth": 960,
+ "checked": true
 }

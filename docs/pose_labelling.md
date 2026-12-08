@@ -19,6 +19,20 @@ Keypoints, in this order: `head`, `chest`, `hips`, `left_hand`, `right_hand`, `h
 side of the screen. For someone facing you, their right hand is on your left. `flip_idx [0,1,2,4,3,5,6]`
 depends on this.
 
+### Outfits, head items and blade skins (game notes, "Cosmetics")
+- **Class = blade type, never colour.** Skins make a katana red, green, purple, orange, dark blue or striped,
+  and a tachi silver, red or a pine branch (Evergreen). Tell the type from length, curve, one or two hands, two
+  blades (dual) or the short tanto. If only the colour tells you, use `fighter_unknown`.
+- **Evergreen** (pine branch): label it like a blade. `hilt` = where the hand holds it, `tip` = the far end.
+- **Candy Cane** (striped stick): the same. `tip` = the end of the stick.
+- **Box:** hats, helmets, crests, horns, ears and a pumpkin head are part of the head, so they go inside the box.
+  The blade still stays out.
+- **`head` point:** the centre of the head itself, not the top of a hat, crest or horns. On a wide straw hat
+  it sits under the hat's middle; on a pumpkin head, at the pumpkin's centre.
+- **Armour:** shoulder guards and the plated skirt are inside the box. `chest` and `hips` stay on the body's
+  centre line, not on a shoulder guard.
+- A red blade is not proof that it's yours: many enemy skins are red too.
+
 ## Is a COCO pose model any use on Roblox R15 bodies? Mostly not
 
 I checked this on 1 Dec 2026 with `yolo26x-pose.pt`, the largest COCO pose model, at confidence 0.15:
