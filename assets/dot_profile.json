@@ -1,0 +1,34 @@
+{
+ "colors": [
+  {
+   "role": "fill",
+   "bgr": [
+    243,
+    255,
+    0
+   ],
+   "tol": 16,
+   "pixels": 239
+  },
+  {
+   "role": "ring",
+   "bgr": [
+    84,
+    0,
+    254
+   ],
+   "tol": 40,
+   "pixels": 238
+  }
+ ],
+ "fill_area_px": 239,
+ "ring_area_px": 238,
+ "radius_px": 12.32,
+ "cursor_offset_px": [
+  0.24,
+  -0.24
+ ],
+ "frames": 63,
+ "made": "2026-12-07 19:31",
+ "note": "live calibration (clicked dot, followed by colour)"
+}

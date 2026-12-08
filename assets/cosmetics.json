@@ -1,0 +1,81 @@
+{
+ "about": "Akayuki cosmetics: every look a fighter and their blade can have (shop screens sent by the user, 7 Dec 2026, game v1.4.6). Read by tools/akayuki_cosmetics.py; studio/lua/Cosmetics.lua copies the palette and blade colours for the Studio look-alikes (generic plain-part shapes, nothing copied from the game). Colours: 'rgb' values were measured from the shop pictures (menu lighting, not in-game lighting; the 20 body colours are flat UI swatches and exact). 'look' words were read by eye. 'locked' means locked for the user in the screenshot, not rare: other players can still wear it.",
+ "game_version": "1.4.6",
+ "source": "user screenshots, shop menus, 7 Dec 2026",
+ "body_palette": {
+  "about": "The same 20 swatches for HEAD, TORSO, LEFT ARM, RIGHT ARM, LEFT LEG and RIGHT LEG; each part is picked on its own. Index 0-19, left to right. Exact pixel values of the swatches.",
+  "rgb": [
+   [245, 222, 196], [234, 200, 160], [214, 170, 128], [180, 132, 92], [138, 94, 62],
+   [92, 62, 44], [38, 48, 82], [24, 30, 52], [30, 30, 34], [44, 44, 50],
+   [88, 96, 108], [150, 148, 144], [206, 198, 182], [70, 52, 40], [150, 112, 56],
+   [46, 72, 60], [92, 104, 64], [130, 30, 36], [74, 44, 70], [140, 70, 44]
+  ],
+  "names": ["pale", "light", "tan", "medium", "brown", "dark brown", "navy", "dark navy", "black",
+            "charcoal", "slate", "grey", "bone", "umber", "ochre", "dark green", "olive", "crimson",
+            "plum", "rust"]
+ },
+ "outfits": [
+  {"name": "Gi", "shape": "plain", "look": "no clothing over the body colours: the fighter is drawn in their six body colours"},
+  {"name": "Kimono", "shape": "robe", "look": "black robe, light collar and belt"},
+  {"name": "Hakama", "shape": "robe", "look": "black robe and trousers, almost black overall", "price": 50, "locked": true},
+  {"name": "Shinobi", "shape": "robe", "look": "black, white trim and white markings on the chest"},
+  {"name": "Yoroi", "shape": "armour", "look": "dark red plated armour", "price": 8000, "locked": true},
+  {"name": "Oni Yoroi", "shape": "armour", "look": "dark armour, dull red plates", "price": 15000, "locked": true},
+  {"name": "Aka Yoroi", "shape": "armour", "look": "red and black plates, red shoulder guards"},
+  {"name": "Kuro Yoroi", "shape": "armour", "look": "all-black plated armour, nearly invisible on dark ground", "price": 20000, "locked": true},
+  {"name": "Green Samurai", "shape": "armour", "look": "olive-green and black plates"},
+  {"name": "Kage Yoroi", "shape": "armour", "look": "dark navy-grey robe-armour, wide shoulders"}
+ ],
+ "head_items": [
+  {"name": "None", "shape": "bare", "look": "bare head in the head colour"},
+  {"name": "Scarf", "shape": "scarf", "look": "black scarf round the neck and lower face", "price": 150, "locked": true},
+  {"name": "Straw Hat", "shape": "wide_hat", "look": "wide flat straw-yellow cone hat, much wider than the head"},
+  {"name": "Ninja Mask", "shape": "hood", "look": "black hood, only a skin-coloured eye slit shows"},
+  {"name": "Megane", "shape": "glasses", "look": "thin dark glasses", "price": 700, "locked": true},
+  {"name": "Kabuto", "shape": "helmet", "look": "black helmet with a neck guard", "price": 3000, "locked": true},
+  {"name": "Menpo", "shape": "lower_mask", "look": "red lower-face mask with white teeth", "price": 3000, "locked": true},
+  {"name": "Kuro Menpo", "shape": "lower_mask", "look": "black lower-face mask with white teeth", "price": 3000, "locked": true},
+  {"name": "Noh Mask", "shape": "full_mask", "look": "white full face mask", "price": 3750, "locked": true},
+  {"name": "Half Oni", "shape": "half_mask", "look": "black mask over half the face, white fangs", "price": 4500, "locked": true},
+  {"name": "Shiro Oni", "shape": "half_mask", "look": "white mask over half the face", "price": 4500, "locked": true},
+  {"name": "Rising Sun", "shape": "helmet_crest", "look": "black helmet, gold crest, gold/green markings", "price": 4000, "locked": true},
+  {"name": "Sapphire Kabuto", "shape": "helmet_crest", "look": "blue helmet, gold crest", "price": 6000, "locked": true},
+  {"name": "Crimson Kabuto", "shape": "helmet_crest", "look": "red and black helmet, gold crest", "price": 6000, "locked": true},
+  {"name": "Pearl Kabuto", "shape": "helmet", "look": "silver-grey layered helmet", "price": 6000, "locked": true},
+  {"name": "Royal Kabuto", "shape": "helmet", "look": "red-brown helmet, gold trim", "price": 7500, "locked": true},
+  {"name": "Kuro Kabuto", "shape": "helmet", "look": "black helmet", "price": 7500, "locked": true},
+  {"name": "Oni Kabuto", "shape": "helmet_face", "look": "red demon skull face under a dark helmet, horns", "price": 10000, "locked": true},
+  {"name": "Dragon Helm", "shape": "helmet_crest", "look": "grey helmet, gold crest", "price": 15000, "locked": true},
+  {"name": "Tokugawa Kabuto", "shape": "helmet_face", "look": "black helmet with a green leaf wreath, green lower mask"},
+  {"name": "Warlord", "shape": "helmet_face", "look": "dark helmet, orange crest, red demon face with white fangs"},
+  {"name": "Oni Mask", "shape": "full_mask", "look": "red full face mask, white horns and fangs (horns stick up past the head)"},
+  {"name": "Tengu Mask", "shape": "full_mask", "look": "red full face mask, black brows"},
+  {"name": "Fox Mask", "shape": "full_mask", "look": "white fox face with red marks, pointed ears", "price": 12000, "locked": true},
+  {"name": "Pumpkin Head", "shape": "pumpkin", "look": "orange jack-o'-lantern replacing the head, bigger than it", "event": true, "locked": true}
+ ],
+ "blade_skins": {
+  "about": "Skins change the COLOUR of a blade, not its type, length or how it is held: never tell blade type from colour. rgb = median of the coloured blade pixels in the shop picture. The katana list covers Katana, Dual and Iai (same blades); the tachi list covers Tachi and Tachi: One Hand. No tanto skins were shown.",
+  "katana": [
+   {"name": "Forged", "family": "red", "rgb": [142, 21, 27], "look": "red blade, black grip, gold guard (the first, starting skin)"},
+   {"name": "Blue Moon", "family": "dark_blue", "rgb": null, "look": "very dark navy blade, dark grip: hard to see at night", "event": true, "locked": true},
+   {"name": "Akayuki", "family": "red", "rgb": [148, 24, 29], "look": "red blade with a light steel edge, dark red grip"},
+   {"name": "Shoots and Leaves", "family": "green", "rgb": [25, 139, 80], "look": "green blade"},
+   {"name": "Discombobulate", "family": "purple", "rgb": [134, 79, 188], "look": "purple-violet blade, blue grip with light dots"},
+   {"name": "Communiblade", "family": "orange", "rgb": [188, 89, 51], "look": "orange blade, dark grip"},
+   {"name": "Candy Cane", "family": "striped", "rgb": null, "look": "red-and-white striped stick, green grip", "event": true, "locked": true}
+  ],
+  "tachi": [
+   {"name": "Forged", "family": "steel", "rgb": [176, 178, 184], "look": "silver steel blade, purple grip"},
+   {"name": "Izanami's Woe", "family": "red", "rgb": [254, 51, 33], "look": "bright red-orange blade, dark red grip"},
+   {"name": "Evergreen", "family": "branch", "rgb": null, "look": "a dark green pine branch, not a blade at all: same length and hold as a tachi", "event": true, "locked": true}
+  ]
+ },
+ "loadout_from_screenshots": {
+  "about": "What was highlighted (white border) in the user's shop screenshots on 7 Dec 2026. Copied into assets/recorder_profile.json 'cosmetics' and from there into every meta.json. Edit recorder_profile.json when you change any of it.",
+  "outfit": "Kage Yoroi",
+  "head": "Warlord",
+  "katana_skin": "Akayuki",
+  "tachi_skin": "Izanami's Woe",
+  "body_colours": {"head": 1, "torso": 10, "left_arm": 10, "right_arm": 10, "left_leg": 9, "right_leg": 9}
+ }
+}

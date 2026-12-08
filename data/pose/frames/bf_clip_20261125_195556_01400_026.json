@@ -267,6 +267,126 @@
    "description": "",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_katana",
+   "points": [
+    [
+     445.5,
+     247.2
+    ],
+    [
+     465.7,
+     276.7
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     456.8,
+     256.5
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     456.8,
+     262.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     457.3,
+     267.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_katana",
+   "points": [
+    [
+     465.7,
+     247.6
+    ],
+    [
+     484.6,
+     276.3
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     477.9,
+     256.1
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     477.9,
+     264.5
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     477.5,
+     268.7
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "bf_clip_20261125_195556_01400_026.jpg",

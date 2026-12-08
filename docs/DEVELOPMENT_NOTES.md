@@ -688,3 +688,50 @@ PATH; open a new terminal afterwards):
     $p = [Environment]::GetEnvironmentVariable('PATH','Machine'); [Environment]::SetEnvironmentVariable('PATH', $p.Replace('Windows Performance Toolkit"', 'Windows Performance Toolkit'), 'Machine')
 
 The helper works without it; running `vcvars64.bat` by hand in a terminal needs it.
+
+## Cosmetics: every look a fighter and blade can have (7 Dec 2026)
+From your shop screenshots (v1.4.6): `assets/cosmetics.json` holds 10 outfits, 25 head items, 7 katana + 3 tachi
+skins and the 20 body colours. The body colours are exact swatch values; blade colours are measured from the shop
+pictures. `tools/akayuki_cosmetics.py` prints a summary. What uses it:
+- `recorder_profile.json` `cosmetics` (your loadout) is copied into every `meta.json`.
+- Vision start-up: `own_mode` gets a WARNING when your equipped skin isn't red. Both the own-blade colour rules
+  and BladeNet's own head were made on your red skin. Your current skins (Akayuki, Izanami's Woe) give no warning.
+  No per-frame code changed, so replay-bench outputs are unchanged.
+- Studio (not run here, no Studio open): `Cosmetics.lua` (new, installed by InstallFromDisk), OutfitBuilder body
+  colours from the palette (`COLOURS = "game"`), DuelOutfit armour / helmets / masks / hats / pumpkin
+  (`LOOK = "catalogue"`), and SynthDriver dressing fighters and skinning blades (`DRESS, SKINS = true, true`).
+  Each has a switch back to the old look. Labels are unchanged: keypoints come from body parts and the Hilt/Tip
+  attachments, and clothes are CanQuery = false.
+- BladeNet `train --hue P` (recolour P of the frames, own blade not taught on them; saved as
+  `blade_net_hue.pt`) and pose `train.py --hsv-h`: both OFF by default. With hue off, augment is identical
+  to the old code (200 of 200 samples: same picture, labels and random draws).
+- **Not measured:** the hue-off vs hue 0.3 BladeNet comparison. The hue-off run (old training code) died at
+  about epoch 40 with `CUDA error: unknown error` and the PC hard-rebooted (Kernel-Power 41, 19:51:58). Same
+  signature as 5 Dec; there were also unexpected shutdowns on 6 Dec and at 18:24 on 7 Dec. Rerun it only after
+  checking the GPU power connector.
+- Test: `tests/verify/t31_cosmetics.py` (3.13 and 3.15: all pass). t22, t24, t27, t28, t30 and t11 still pass.
+
+
+## Night school: crash safety and fair checks (8 Dec 2026)
+`tools/akayuki_night.py` reviewed and updated (not run for real: GPU jobs wait for the power connector check).
+- Crash safety: the report is rewritten after every step, `reports/night/running.json` names the running step (the
+  next run reports where a crash stopped it), model installs are atomic, the coach and sword model are backed up first,
+  damaged model files are put aside and the newest backup restored, a GPU error stops the run, and steps are skipped
+  below `--min-free-gb` (10 GB). `--schedule` now uses `.venv-lab` and prints an optional `nvidia-smi -pl` power cap.
+- Fair checks: the BladeNet held-out split moves as labels are added. Measured: of today's 114 held-out frames, the
+  model committed before 8 Dec had trained on 71. Night school now compares old and new only on frames held out for
+  both (`<model>.heldout.json` next to each installed model; with no list yet, same frame counts = same split,
+  otherwise the report says the check is biased). It needs 30 such frames (a setting).
+  RangeNet: the same, in sword showings.
+- The coach and sword model keep the old version unless the new one's held-out loss (the end of every session) is
+  at most 1% worse: `retrain(gate=True)` / `duel.train(gate=True)`, off by default, so after a session the coach
+  trains exactly as before. `--no-coach-gate` gives the old behaviour. Their saves are atomic now.
+  Both gates were run for one epoch on copies of the models (real files untouched). Sword model: 0.3171 vs old
+  0.3202 on 2612 moments (installed) and 0.3263 vs 0.3202 (kept old). Coach, on 2 sessions: 0.4366 vs old 0.4148 on
+  162 moments (kept old); without the gate it saves as before. (Some of these checks first ran briefly on the GPU by
+  mistake: on Windows CUDA_VISIBLE_DEVICES="" un-sets the variable; use -1 to hide the GPU.)
+- A step whose inputs haven't changed since its last good run is skipped (`--force` runs it anyway).
+  `--cooldown S` pauses between GPU steps.
+- The report starts with a status line and the coach's game versions (now 1.4.2 x7, 1.4.4 x1, one untagged:
+  session_20261204_194600). Versions are still pooled. Recorder v2 sessions aren't used by night school yet.
+- Test: `tests/verify/t32_night_safety.py` (3.13 and 3.15 pass). t28, t29, t30 and t11 still pass.
