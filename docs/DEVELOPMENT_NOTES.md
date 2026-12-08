@@ -726,8 +726,10 @@ pictures. `tools/akayuki_cosmetics.py` prints a summary. What uses it:
 - The coach and sword model keep the old version unless the new one's held-out loss (the end of every session) is
   at most 1% worse: `retrain(gate=True)` / `duel.train(gate=True)`, off by default, so after a session the coach
   trains exactly as before. `--no-coach-gate` gives the old behaviour. Their saves are atomic now.
-  The sword-model gate was run on CPU on a copy of duel.pt (new 0.3171 vs old 0.3202 on 2612 moments: installed).
-  The coach gate wasn't run (that needs a full coach training).
+  Both gates were run for one epoch on copies of the models (real files untouched). Sword model: 0.3171 vs old
+  0.3202 on 2612 moments (installed) and 0.3263 vs 0.3202 (kept old). Coach, on 2 sessions: 0.4366 vs old 0.4148 on
+  162 moments (kept old); without the gate it saves as before. (Some of these checks first ran briefly on the GPU by
+  mistake: on Windows CUDA_VISIBLE_DEVICES="" un-sets the variable; use -1 to hide the GPU.)
 - A step whose inputs haven't changed since its last good run is skipped (`--force` runs it anyway).
   `--cooldown S` pauses between GPU steps.
 - The report starts with a status line and the coach's game versions (now 1.4.2 x7, 1.4.4 x1, one untagged:

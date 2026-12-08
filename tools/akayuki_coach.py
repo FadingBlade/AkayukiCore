@@ -1378,11 +1378,7 @@ class Session:
              f"deaths) on {dev}, batch {bs}"
              + (", mixed precision" if cuda else "") + "...")
         net = (self.net or Net()).to(dev).to(memory_format=torch.channels_last)
-        old_v = old_state = None
-        if gate and self.net is not None:          # the model in use, scored before any training
-            old_v = val_loss()
-            old_state = {k: t.detach().clone() for k, t in net.state_dict().items()}
-        lr = getattr(self, "lr", None) or (2e-3 if cuda else 1e-3)
+        lr =getattr(self, "lr", None) or (2e-3 if cuda else 1e-3)
         opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
         steps = self.epochs * ((n + bs - 1) // bs)
         sched = torch.optim.lr_scheduler.OneCycleLR(opt, opt.param_groups[0]["lr"], total_steps=steps,
@@ -1392,6 +1388,10 @@ class Session:
         scaler = torch.amp.GradScaler("cuda", enabled=cuda)
         if cuda:
             torch.backends.cudnn.benchmark = True
+        old_v = old_state = None
+        if gate and self.net is not None:          # the model in use, scored before any training (needs amp)
+            old_v = val_loss()
+            old_state = {k: t.detach().clone() for k, t in net.state_dict().items()}
         last = (0.0, 0.0, 0.0)
         best = None
         self.epoch_log = []                   # per epoch: seconds, losses (tools/akayuki_epochs.py)
