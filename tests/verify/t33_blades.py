@@ -1,15 +1,18 @@
-"""Test 32: play styles and swords (anticip/blades.py, labeller 3, train.py --cond). No game, no GPU.
+"""Test 33: play styles and swords (anticip/blades.py, labeller 3, train.py --cond). No game, no GPU.
 
 1. tags: meta.json own_blade, blades.json ranges, the tag CLI
-2. the pose guess names the right sword family on every stretch of a synthetic --blades session
+2. the pose guess is OFF without measured thresholds (everything untagged = unknown); `measure` on tagged
+   synthetic sessions finds thresholds that separate the swords, and with them the guess names the right
+   family on every stretch (synthetic lengths: a mechanism check, not the game's real lengths)
 3. the labeller writes own_blade / opp_blade, puts both on every swing and death, and splits the summary
 4. the clip cache carries the cond vector; labels from before labeller 3 read as "unknown"
 5. Anticipator(cond_dim=0) is the old model (same weights, same outputs); a cond model starts as the
    old one plus heads that see the sword (FiLM starts at the identity)
 6. (torch only) a tiny CPU training run with --cond --cond-heads writes per-sword scores, the "sword unknown" scores
    and cond_dim into model.pt
+7. (torch only) --init from an old (no-cond) model into a --cond --cond-heads net works (grown heads start fresh)
 
-    python tests/verify/t32_blades.py
+    python tests/verify/t33_blades.py
 """
 import json
 import pathlib
@@ -26,7 +29,7 @@ from anticip import blades as BL  # noqa: E402
 from anticip import labeller as L  # noqa: E402
 from anticip import synth  # noqa: E402
 
-tmp = pathlib.Path(tempfile.mkdtemp(prefix="akayuki_t32_"))
+tmp = pathlib.Path(tempfile.mkdtemp(prefix="akayuki_t33_"))
 ok = 0
 try:
     # 1. tags
@@ -58,7 +61,18 @@ try:
     pose = I.load_pose(held, len(st["t_ms"]))
     hud = I.load_hud(held, st)
     truth = json.loads((held / "blades_truth.json").read_text())
-    _, guesses = BL.opp_blade(st["t_ms"], pose, {}, hud)          # no tags: the pose guess alone
+    off = BL.guess_cfg(tmp / "no_such_file.json")                 # nothing measured yet
+    probs, guesses = BL.opp_blade(st["t_ms"], pose, {}, hud, off)
+    assert np.allclose(probs[:, 0], 1) and not any("family" in g for g in guesses), guesses
+    sessions = sorted(q for q in (tmp / "s").iterdir() if (q / "blades.json").exists())
+    res = BL.measure(sessions, min_stretches=2)
+    for k in ("tanto_max_ratio", "tachi_min_ratio", "sheathed_iai"):
+        assert res[k] is not None, (k, res)
+    assert BL.measure(sessions[:1], min_stretches=2)["tanto_max_ratio"] is None   # too few tags: stays off
+    gf = tmp / "blade_guess.json"
+    gf.write_text(json.dumps(res))
+    cfg = BL.guess_cfg(gf)
+    _, guesses = BL.opp_blade(st["t_ms"], pose, {}, hud, cfg)     # no tags: the pose guess alone
     fam_of = {b: f for f, members in BL.FAMILY.items() for b in members}
     checked = 0
     for g in guesses:
@@ -107,7 +121,7 @@ try:
     except ImportError:
         torch = None
     if torch is None:
-        print(f"t32 blades: PASS {ok}/4 (parts 5-6 SKIPPED: no torch)")
+        print(f"t33 blades: PASS {ok}/4 (parts 5-6 SKIPPED: no torch)")
         sys.exit(0)
 
     # 5. the old model is unchanged; a cond model adds only new parameters
@@ -158,6 +172,15 @@ try:
     net = Anticipator(ck["encoder"], cond_dim=ck["cond_dim"], cond_heads=ck["cond_heads"])
     net.load_state_dict(ck["state_dict"], strict=True)
     ok += 1
-    print(f"t32 blades: PASS {ok}/6")
+
+    # 7. --init from an old (no-cond) model into a --cond --cond-heads net
+    T.main(["--synth", "--synth-dir", str(tmp / "s"), "--device", "cpu", "--steps", "2", "--batch", "4",
+            "--T", "8", "--out", str(tmp / "plain")])
+    T.main(["--synth", "--synth-dir", str(tmp / "s"), "--device", "cpu", "--steps", "2", "--batch", "4",
+            "--T", "8", "--cond", "--cond-heads", "--init", str(tmp / "plain" / "model.pt"),
+            "--out", str(tmp / "grown")])
+    assert (tmp / "grown" / "model.pt").exists()
+    ok += 1
+    print(f"t33 blades: PASS {ok}/7")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

@@ -32,6 +32,14 @@ None of the models knew which sword was in play:
    "unknown". A hand tag (`--opp tachi --from-s 0 --to-s 45`) overrides it. Dual blades and Tachi
    One Hand can't be told apart by length; a learned sword classifier on the crops (trained from
    your tags) is the follow-up for those.
+   **The guess is off until it's measured.** The game notes give Katana 2.9-3.1 studs and Tachi
+   3.20-3.45 studs (a Tachi is only 3-19% longer), and nothing documents the Tanto's length, so the
+   thresholds can't be taken from the wiki. Tag the opponent's sword on some sessions, then
+   `python -m anticip.blades measure` shows the length ratio per tagged sword, and `measure --write`
+   saves thresholds to `assets/blade_guess.json`, only for swords that really separate (3+ tagged
+   stretches each side, no overlap). Until then every untagged stretch is "unknown", which the
+   `--cond` net is trained to handle. Katana vs Tachi may never separate by length; that's what the
+   learned classifier is for.
 3. **One shared net, told the sword, with a head per sword** (`--cond --cond-heads`), instead of
    one net per sword. It was the clear winner on the synthetic proof below. A small embedding
    of [your style, opponent's sword] scales and shifts the GRU's input (FiLM) and goes to the heads.
@@ -61,13 +69,14 @@ synthetic proof it was better than the separate models on every sword).
   change lands) and record new ones with `--blade`.
 - **A learned sword classifier** on the opponent crops, trained from your tags, to replace the
   length rule and to tell Dual / One Hand apart.
-- **Measure the length thresholds** (`anticip/blades.py` CFG) on tagged real sessions; the
-  current ones come from the Trello lengths in studs, not from footage.
+- **Measure the length thresholds** on tagged real sessions: `python -m anticip.blades measure --write`
+  (the guess stays off until then; see step 2 above).
 
 ## Synthetic proof (8 Dec 2026, cloud CPU, Python 3.13, torch 2.15)
 
 `python -m anticip.synth --blades` makes sessions with four opponents in a row (Katana, Tachi,
-Tanto, Iai), different blade lengths and timing per sword, Iai sheathed between cuts, and, **on
+Tanto, Iai), different blade lengths (Tanto 0.6, Katana 1.2, Tachi 1.55 body heights: the Tachi is
+29% longer than the Katana here, more than the game's 3-19%) and timing per sword, Iai sheathed between cuts, and, **on
 purpose**, the same pull-back meaning a different zone per sword. That last part is a stress test,
 not a game fact: it's the case where a mixed model has to blur. Training sessions are tagged with
 your three styles (one per session).

@@ -221,7 +221,12 @@ def train_one(encoder, g_tr, g_ho, d_ho, a, post, emb_tr=None):
         .to(memory_format=torch.channels_last)
     if a.init:
         sd = torch.load(a.init, map_location=dev, weights_only=True)["state_dict"]
-        post(f"  init from {a.init}: {net.load_state_dict(sd, strict=False)}")
+        # an old (no-cond) model into a --cond net: the heads grew (they also see the sword, one per sword
+        # with --cond-heads), so those start fresh; everything else (encoder, GRU, ...) is reused
+        own = net.state_dict()
+        skip = sorted(k for k, v in sd.items() if k in own and own[k].shape != v.shape)
+        res = net.load_state_dict({k: v for k, v in sd.items() if k not in skip}, strict=False)
+        post(f"  init from {a.init}: {res}" + (f"; started fresh (new shape): {', '.join(skip)}" if skip else ""))
     net.set_aux_stats(g_tr.aux)                                 # always from THIS training set (fine-tuning too)
     params = [p for p in net.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd)
