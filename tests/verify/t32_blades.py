@@ -6,7 +6,7 @@
 4. the clip cache carries the cond vector; labels from before labeller 3 read as "unknown"
 5. Anticipator(cond_dim=0) is the old model (same weights, same outputs); a cond model starts as the
    old one plus heads that see the sword (FiLM starts at the identity)
-6. (torch only) a tiny CPU training run with --cond writes per-sword scores, the "sword unknown" scores
+6. (torch only) a tiny CPU training run with --cond --cond-heads writes per-sword scores, the "sword unknown" scores
    and cond_dim into model.pt
 
     python tests/verify/t32_blades.py
@@ -135,6 +135,11 @@ try:
         cnd[..., BL.NB + BL.B["tanto"]] = 1
         o1, o2 = b(x, aux, cond=cnd), b(x, aux)                   # None = unknown, must run
         assert o1["zone"].shape == o2["zone"].shape == (1, 6, 6)
+        hd = Anticipator("cnn", cond_dim=BL.COND_DIM, cond_heads=True).eval()   # one head per sword
+        o3 = hd(x, aux, cond=cnd)
+        assert o3["zone"].shape == (1, 6, 6) and o3["path"].shape == (1, 6, 18) and o3["tti"].shape == (1, 6)
+        z_all = hd.zone_head(torch.zeros(1, hd.zone_head.in_features)).view(BL.NB, 6)
+        assert z_all.shape == (BL.NB, 6)
     ok += 1
 
     # 6. tiny CPU training run with --cond
@@ -142,14 +147,15 @@ try:
     T.CACHE = D.CACHE
     out = tmp / "m"
     T.main(["--synth", "--synth-dir", str(tmp / "s"), "--device", "cpu", "--steps", "3", "--batch", "4",
-            "--T", "8", "--cond", "--balance-blades", "--out", str(out)])
+            "--T", "8", "--cond", "--cond-heads", "--balance-blades", "--out", str(out)])
     m = json.loads((out / "metrics.json").read_text())
     h = m["heldout"]
     assert h["cond"] is True and set(h["by_opp_blade"]) == {"katana", "tachi", "tanto", "iai"}
     assert "sword_unknown" in h and "by_own_blade" in h
     ck = torch.load(out / "model.pt", map_location="cpu", weights_only=True)
     assert ck["cond_dim"] == BL.COND_DIM and ck["blades"] == list(BL.BLADES)
-    net = Anticipator(ck["encoder"], cond_dim=ck["cond_dim"])
+    assert ck["cond_heads"] is True
+    net = Anticipator(ck["encoder"], cond_dim=ck["cond_dim"], cond_heads=ck["cond_heads"])
     net.load_state_dict(ck["state_dict"], strict=True)
     ok += 1
     print(f"t32 blades: PASS {ok}/6")

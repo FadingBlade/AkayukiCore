@@ -32,8 +32,11 @@ None of the models knew which sword was in play:
    "unknown". A hand tag (`--opp tachi --from-s 0 --to-s 45`) overrides it. Dual blades and Tachi
    One Hand can't be told apart by length; a learned sword classifier on the crops (trained from
    your tags) is the follow-up for those.
-3. **One shared net, told the sword** (`--cond`), instead of one net per sword. A small embedding
+3. **One shared net, told the sword, with a head per sword** (`--cond --cond-heads`), instead of
+   one net per sword. It was the clear winner on the synthetic proof below. A small embedding
    of [your style, opponent's sword] scales and shifts the GRU's input (FiLM) and goes to the heads.
+   With `--cond-heads` the zone, path, time-to-contact and miss outputs have one head per
+   opponent sword, mixed by the sword's probability ("unknown" has its own head).
    The net still shares everything it learns about bodies, blades and range across all swords, so a
    rare sword (Tanto) borrows from the common ones. 15% of training windows are shown as "sword
    unknown", so it still works in the first seconds before the sword is known; `metrics.json`
@@ -46,7 +49,8 @@ None of the models knew which sword was in play:
 
 Separate model packs per style (the launcher's model picker) stay possible, and `--only-blade`
 trains that baseline, but each pack then sees only a third (or a sixth) of the data. Use packs only
-if the shared `--cond` net is clearly worse on one sword's held-out row.
+if the shared `--cond --cond-heads` net is clearly worse on one sword's held-out row (on the
+synthetic proof it was better than the separate models on every sword).
 
 ## Not changed yet (next steps, in order)
 
@@ -68,7 +72,30 @@ purpose**, the same pull-back meaning a different zone per sword. That last part
 not a game fact: it's the case where a mixed model has to blur. Training sessions are tagged with
 your three styles (one per session).
 
-RESULTS_TABLE
+| Model | Zone acc (all) | Katana | Tachi | Tanto | Iai | TTI median (ms) | False misses | Sword unknown: zone acc | Latency p50 / p95 (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mixed (no sword info), seed 0 | 0.46 | 0.47 | 0.66 | 0.48 | 0.31 | 47 | 0.00 | – | 0.87 / 1.13 |
+| Mixed, seed 1 | 0.41 | 0.29 | 0.70 | 0.47 | 0.28 | 54 | 0.07 | – | 0.90 / 1.33 |
+| `--cond`, seed 0 | 0.48 | 0.59 | 0.78 | 0.52 | 0.22 | 39 | 0.04 | 0.47 | 0.90 / 1.10 |
+| `--cond`, seed 1 | 0.54 | 0.55 | 0.86 | 0.56 | 0.35 | 43 | 0.00 | 0.51 | 0.89 / 1.01 |
+| `--cond --cond-heads`, seed 0 | 0.66 | 0.86 | 0.87 | 0.67 | 0.41 | 53 | 0.05 | 0.34 | 1.58 / 2.01 |
+| One model per sword (`--only-blade`, 1000 steps each), each on its own sword | – | 0.77 | 0.85 | 0.53 | 0.25 | – | – | – | – |
+
+Setup: 3 training sessions + 1 held-out (80 swings each, 20 per opponent sword), CNN encoder, batch 16,
+windows up to 12 frames, 4000 steps (~10 min each on 4 CPU threads). Zone accuracy = attack frames with a
+zone. Miss recall was 1.00 in every run. Latency: one frame, batch 1, eager, **cloud CPU** (no GPU here),
+so it only ranks the variants; the GPU numbers come from the desktop.
+
+What it shows:
+- Told the sword, the net does better on both seeds (zone 0.46 / 0.41 -> 0.48 / 0.54).
+- A **head per sword** does much better: 0.66, and higher than the mixed model on every sword. It also
+  beats one separate model per sword on every sword, because the body and the GRU are shared.
+- Costs of the head-per-sword model: when the sword is NOT known it drops to 0.34 (worse than mixed),
+  its TTI error is higher (53 ms vs 39-47), Katana false misses rose to 0.21, and CPU latency went
+  0.90 -> 1.58 ms p50. One seed only. So the opponent-sword guess has to be in place before it goes live,
+  and the desktop run must confirm the trade.
+- Iai stays the hardest in every variant: its blade is hidden until the cut, so the tell is only the arm.
+
 
 These are flat drawings, a small CNN and a short CPU budget: the numbers only show whether the
 conditioning works, not how the real game will score. Real numbers come from the desktop GPU once
@@ -82,11 +109,12 @@ conditioning works, not how the real game will score. Real numbers come from the
 .venv-lab\Scripts\python -m anticip.blades show data/sessions/<date>_<n>
 # label (adds own_blade / opp_blade) and train the sword-aware net next to the old one
 .venv-lab\Scripts\python -m anticip.labeller --all
-.venv-lab\Scripts\python -m anticip.train --compare --pretrained --cond --out models/anticip_v1_cond
+.venv-lab\Scripts\python -m anticip.train --compare --pretrained --cond --cond-heads --out models/anticip_v1_cond
 # synthetic check of the same thing (a few minutes on the GPU)
 .venv-lab\Scripts\python -m anticip.synth --blades --out debug/anticip_synth_blades --swings 80
-.venv-lab\Scripts\python -m anticip.train --synth --synth-dir debug/anticip_synth_blades --cond --out models/anticip_v0_synth_cond
+.venv-lab\Scripts\python -m anticip.train --synth --synth-dir debug/anticip_synth_blades --cond --cond-heads --out models/anticip_v0_synth_cond
 ```
 
-Compare `heldout.by_opp_blade` of the `--cond` model with the model trained without it, and keep the
-`--cond` one only if no sword's row gets worse and the total improves (CLAUDE.md).
+Train the same data three ways (no flag, `--cond`, `--cond --cond-heads`), compare `heldout.by_opp_blade`,
+`sword_unknown` and the latency, and keep a sword-aware model only if the total improves, no sword's row
+gets worse, and the live p95 latency stays in budget (CLAUDE.md).

@@ -97,10 +97,13 @@ def make_encoder(name, pretrained=False):
 
 class Anticipator(nn.Module):
     def __init__(self, encoder="cnn", aux_dim=AUX_DIM, hid=128, emb=16, pretrained=False, aux_hid=32,
-                 cond_dim=0, cond_hid=16):
+                 cond_dim=0, cond_hid=16, cond_heads=False):
         super().__init__()
         self.encoder_name = encoder
         self.cond_dim = cond_dim
+        # cond_heads: one zone / path / tti / miss head per opponent sword, mixed by the sword's probability
+        # (a shared body with a head per sword; "unknown" has its own head, trained by --cond-drop)
+        self.n_heads = cond_dim // 2 if (cond_dim and cond_heads) else 1
         self.takes_embeddings = encoder == "dinov2"
         self.enc = make_encoder(encoder, pretrained)
         if getattr(self.enc, "imagenet", False):
@@ -128,10 +131,11 @@ class Anticipator(nn.Module):
             nn.init.zeros_(self.film.weight)
             nn.init.zeros_(self.film.bias)
             head_in += cond_hid
-        self.zone_head = nn.Linear(head_in, len(ZONES))
-        self.path_head = nn.Linear(head_in, 2 * PATH_STEPS)
-        self.tti_head = nn.Linear(head_in, 1)
-        self.miss_head = nn.Linear(head_in, 1)
+        nh = self.n_heads
+        self.zone_head = nn.Linear(head_in, len(ZONES) * nh)
+        self.path_head = nn.Linear(head_in, 2 * PATH_STEPS * nh)
+        self.tti_head = nn.Linear(head_in, nh)
+        self.miss_head = nn.Linear(head_in, nh)
         self.emb_head = nn.Linear(head_in, emb)
 
     @torch.no_grad()
@@ -166,8 +170,14 @@ class Anticipator(nn.Module):
             f = f * (1 + g) + b
         out, h = self.gru(f, h)
         out = torch.cat([out, a, c] if self.cond_dim else [out, a], -1)
-        return {"zone": self.zone_head(out), "path": self.path_head(out),
-                "tti": torch.sigmoid(self.tti_head(out)).squeeze(-1), "miss": self.miss_head(out).squeeze(-1),
+        if self.n_heads > 1:
+            w = cond[..., self.cond_dim // 2:].float()                  # opponent sword probabilities [B, T, NB]
+            mix = lambda y: torch.einsum("btkd,btk->btd", y.view(B, T, self.n_heads, -1), w.to(y.dtype))
+            zone, path, tti, miss = (mix(hd(out)) for hd in (self.zone_head, self.path_head, self.tti_head,
+                                                              self.miss_head))
+        else:
+            zone, path, tti, miss = self.zone_head(out), self.path_head(out), self.tti_head(out), self.miss_head(out)
+        return {"zone": zone, "path": path, "tti": torch.sigmoid(tti).squeeze(-1), "miss": miss.squeeze(-1),
                 "emb": torch.tanh(self.emb_head(out)), "h": h}
 
 

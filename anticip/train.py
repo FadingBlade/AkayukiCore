@@ -216,7 +216,8 @@ def train_one(encoder, g_tr, g_ho, d_ho, a, post, emb_tr=None):
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     rng_t = torch.Generator(device=dev).manual_seed(a.seed)
-    net = Anticipator(encoder, pretrained=a.pretrained, cond_dim=COND_DIM if a.cond else 0).to(dev) \
+    net = Anticipator(encoder, pretrained=a.pretrained, cond_dim=COND_DIM if a.cond else 0,
+                      cond_heads=a.cond_heads).to(dev) \
         .to(memory_format=torch.channels_last)
     if a.init:
         sd = torch.load(a.init, map_location=dev, weights_only=True)["state_dict"]
@@ -267,6 +268,7 @@ def train_one(encoder, g_tr, g_ho, d_ho, a, post, emb_tr=None):
                   "step_ms_p95": round(float(np.percentile(sm, 95)), 2), "compile": bool(a.compile)}
     m["encoder_latency"] = encoder_latency(net, emb_tr is not None)
     m["cond"] = bool(a.cond)
+    m["cond_heads"] = bool(a.cond and a.cond_heads)
     m["params"] = sum(p.numel() for p in net.parameters())
     m["trainable_params"] = sum(p.numel() for p in params)
     return net, m
@@ -464,6 +466,7 @@ def main(argv=None):
     ap.add_argument("--init", help="start from this model.pt (13.6: pretrain on Studio clips, fine-tune on real)")
     ap.add_argument("--compile", action="store_true", help="torch.compile (tools/akayuki_compile.py), off by default")
     ap.add_argument("--cond", action="store_true", help="condition on your style + the opponent's sword (blades.py)")
+    ap.add_argument("--cond-heads", action="store_true", help="with --cond: one output head per opponent sword")
     ap.add_argument("--cond-drop", type=float, default=0.15, help="with --cond: share of windows trained as 'unknown'")
     ap.add_argument("--balance-blades", action="store_true", help="sample clips evenly across opponent swords")
     ap.add_argument("--only-blade", choices=BLADES[1:], help="train only on clips against this opponent sword "
@@ -474,6 +477,8 @@ def main(argv=None):
     ap.add_argument("--out", default=str(MODELS / "anticip_v1"))
     a = ap.parse_args(argv)
     post = lambda s: print(s, flush=True)
+    if a.cond_heads and not a.cond:
+        ap.error("--cond-heads needs --cond")
     if a.device == "auto":
         a.device = "cuda" if torch.cuda.is_available() else None
     if a.device is None or (a.device == "cuda" and not torch.cuda.is_available()):
@@ -562,7 +567,8 @@ def main(argv=None):
     metrics["passes_5_5"] = all(v for v in m["pass"].values() if v is not None) and None not in m["pass"].values()
     torch.save({"state_dict": net.state_dict(), "encoder": enc, "aux_cols": list(__import__("anticip.common").common.AUX_COLS),
                 "zones": list(ZONES), "pretrained": bool(a.pretrained), "synthetic": bool(a.synth),
-                "cond_dim": COND_DIM if a.cond else 0, "blades": list(BLADES)}, out_dir / "model.pt")
+                "cond_dim": COND_DIM if a.cond else 0, "cond_heads": bool(a.cond and a.cond_heads),
+                "blades": list(BLADES)}, out_dir / "model.pt")
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1, default=str), encoding="utf-8")
     post(f"wrote {out_dir / 'model.pt'} and metrics.json")
     post("5.5 on the held-out session:")
