@@ -11,6 +11,7 @@ import pathlib
 
 import numpy as np
 
+from anticip import blades as BL
 from anticip import interfaces as I
 from anticip.common import AUX_DIM, CACHE, K, PATH_STEPS
 import akayuki_recorder as REC  # noqa: E402  (common puts tools/ on the path; iter_clip_shard)
@@ -20,7 +21,8 @@ try:
 except Exception:  # noqa: BLE001
     cv2 = None
 
-FIELDS = ("clip", "row", "t_ms", "aux", "zone", "tti", "miss", "mask", "swing", "attack", "path", "swing_id")
+FIELDS = ("clip", "row", "t_ms", "aux", "zone", "tti", "miss", "mask", "swing", "attack", "path", "swing_id", "cond")
+CACHE_VERSION = 2               # 2: + cond (own style + opponent sword, anticip/blades.py)
 
 
 def _fname(field):
@@ -29,7 +31,7 @@ def _fname(field):
 
 
 def _key(session):
-    h = hashlib.sha1()
+    h = hashlib.sha1(f"cache{CACHE_VERSION}".encode())
     for name in ("labels.npz", "pose.npz", "hud.npz", "states.npz"):
         p = session / name
         if p.exists():
@@ -85,6 +87,15 @@ def aux_features(pose, hud, rows, boxes):
         aux[:, 8] = np.asarray(hud.get("opp_stagger", np.zeros(len(hud["t_ms"]))))[rows]
         aux[:, 10] = np.isfinite(p).astype(np.float32)
     return np.nan_to_num(aux, nan=0, posinf=0, neginf=0)
+
+
+def session_cond(lab, rows):
+    """[F, COND_DIM]: your style one-hot + opponent sword probabilities at these rows. Labels from
+    before labeller 3 have neither: both read as "unknown", which the --cond model is trained to handle."""
+    n = len(lab["t_ms"])
+    own = lab["own_blade"] if "own_blade" in lab else np.zeros(n, np.int8)
+    opp = lab["opp_blade"] if "opp_blade" in lab else BL.one_hot(np.zeros(n, np.int64))
+    return BL.cond_vector(own[rows], opp[rows])
 
 
 def build_session(session, rebuild=False, post=print):
@@ -155,7 +166,8 @@ def build_session(session, rebuild=False, post=print):
          "zone": lab["zone"][rows].astype(np.int64), "tti": tti,
          "miss": lab["miss"][rows], "mask": lab["mask"][rows], "swing": lab["swing"][rows],
          "attack": attack, "swing_id": swing_id[rows],
-         "path": lab["path"][rows].reshape(len(rows), PATH_STEPS * 2).astype(np.float32)}
+         "path": lab["path"][rows].reshape(len(rows), PATH_STEPS * 2).astype(np.float32),
+         "cond": session_cond(lab, rows)}
     for k, v in d.items():
         np.save(out_dir / _fname(k), v)
     (out_dir / "done").write_text(json.dumps({"frames": int(f), "clips": len(clips)}))

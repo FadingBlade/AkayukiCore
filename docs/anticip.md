@@ -3,6 +3,12 @@
 Written 5 Dec 2026. Design sections 5, 0c, 13.6, 14.5 and 14.7; gap report tasks 6a and 6b.
 The code is in `anticip/`; the training runs in `.venv-lab`.
 
+## Styles and swords (8 Dec 2026)
+
+Labeller 3 adds your style and the opponent's sword to every reading, swing and death, and
+`train.py --cond` trains a net that is told both (off by default; old models are unchanged and load
+as before). Every `metrics.json` now splits the held-out scores per sword. See `docs/styles_and_swords.md`.
+
 ## What runs now
 
 | Part | File | Status |

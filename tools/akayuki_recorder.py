@@ -917,12 +917,15 @@ class Recorder:
         return self.summary
 
 
-def session_meta(profile=None, control_mode=None, game_version=None, source=None, vision_hz=30):
-    """meta.json fields from assets/recorder_profile.json + the coach's flags (flags win)"""
+def session_meta(profile=None, control_mode=None, game_version=None, source=None, vision_hz=30, own_blade=None):
+    """meta.json fields from assets/recorder_profile.json + the coach's flags (flags win).
+    own_blade: the style you play this session (anticip/blades.py BLADES: katana, dual, iai, tachi,
+    tachi_one_hand, tanto); None = not tagged. Tag a session later with blades.json if it changes mid-way."""
     pr = dict(profile if profile is not None else load_profile())
     meta = {
         "game_version": game_version or pr.get("game_version"),
         "control_mode": control_mode or pr.get("control_mode"),
+        "own_blade": own_blade or pr.get("own_blade"),
         "settings": pr.get("settings", {}),
         # your outfit, head item, blade skins and body colours (assets/cosmetics.json names): the
         # own-blade colour rules depend on the skin, and the look tells you from enemies

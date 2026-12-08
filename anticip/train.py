@@ -15,6 +15,11 @@ is 4..T frames long, so the GRU learns to answer from partial swings. 5% of fram
 Image augmentation: brightness / colour jitter, shift +-8 px, scale +-10%, no flips. Split by session.
 --compare: the one-off encoder comparison (cnn, resnet18, mobilenet, dinov2 with cached frozen embeddings).
 --compile: torch.compile through tools/akayuki_compile.py (off by default; see bench/compile.json).
+--cond: tell the net your style and the opponent's sword (anticip/blades.py) so it keeps one "reading" per
+sword instead of averaging them. Off by default (= the old model). 15% of windows train with both set to
+"unknown" (--cond-drop) so it still works before the opponent's sword is known. --balance-blades samples
+clips evenly across opponent swords. metrics.json splits the held-out scores by sword either way.
+--device cpu: runs without CUDA (slow; only for small synthetic proofs in the cloud).
 """
 import argparse
 import hashlib
@@ -34,8 +39,9 @@ import torch.nn.functional as F  # noqa: E402
 
 from anticip import dataset as D  # noqa: E402
 from anticip import labeller as L  # noqa: E402
+from anticip.blades import BLADES, COND_DIM, NB  # noqa: E402
 from anticip.common import AUX_DIM, CACHE, HELDOUT, MODELS, SESSIONS, SYNTH_DIR, ZONES  # noqa: E402
-from anticip.model import DINO_DIM, ENCODERS, Anticipator, dino_embed  # noqa: E402
+from anticip.model import DINO_DIM, ENCODERS, Anticipator, dino_embed, unknown_cond  # noqa: E402
 
 CRITERIA = {"zone_acc": (">=", 0.90), "tti_median_err_ms": ("<=", 40.0), "miss_recall": (">=", 0.60),
             "false_miss_rate": ("<=", 0.10)}
@@ -65,13 +71,13 @@ def load(sessions, post):
     return d
 
 
-def dino_cache(d, pretrained, post):
+def dino_cache(d, pretrained, post, device="cuda"):
     key = hashlib.sha1(json.dumps([d["session"], len(d["clip"]), bool(pretrained)]).encode()).hexdigest()[:12]
     p = CACHE / f"dinov2_{key}.npy"
     if p.exists():
         return np.load(p), True
     t = time.perf_counter()
-    e = dino_embed(d["frames"], pretrained=pretrained, post=post)
+    e = dino_embed(d["frames"], pretrained=pretrained, device=device, post=post)
     CACHE.mkdir(parents=True, exist_ok=True)
     np.save(p, e)
     post(f"  DINOv2 embeddings for {len(e)} frames: {time.perf_counter() - t:.1f} s (cached -> {p.name})")
@@ -96,16 +102,27 @@ class GPUData:
         path = np.asarray(d["path"])
         self.path_ok = t(np.isfinite(path).all(1), torch.bool)
         self.path = t(np.nan_to_num(path), torch.float32)
+        self.cond = t(d["cond"], torch.float32)
         self.ranges = d["ranges"]
         self.clip_of = np.asarray(d["clip"])
         self.swing_frames = np.asarray(d["swing"] & d["mask"])
+        # opponent sword per clip (most likely at its first frame), for --balance-blades and the per-sword scores
+        opp = np.asarray(d["cond"])[:, NB:].argmax(1)
+        self.clip_blade = np.array([opp[a] for a, _ in self.ranges], np.int64)
+        self.range_p = None
+
+    def balance_blades(self):
+        """sample clips evenly across opponent swords (each sword's clips share 1 / swords)"""
+        cnt = np.bincount(self.clip_blade, minlength=NB).astype(np.float64)
+        w = 1.0 / cnt[self.clip_blade]
+        self.range_p = w / w.sum()
 
 
 def sample_windows(g, B, T, rng, p_swing=0.6, drop=0.05):
     """[B, T] frame indices (-1 = padding) of windows cut short (see the module doc)"""
     idx = np.full((B, T), -1, np.int64)
     for b in range(B):
-        a, e = g.ranges[rng.integers(len(g.ranges))]
+        a, e = g.ranges[rng.choice(len(g.ranges), p=g.range_p) if g.range_p is not None else rng.integers(len(g.ranges))]
         sw = np.flatnonzero(g.swing_frames[a:e])
         end = a + (sw[rng.integers(len(sw))] if len(sw) and rng.random() < p_swing else rng.integers(e - a))
         L_ = int(rng.integers(4, T + 1))
@@ -139,7 +156,7 @@ def augment(x, rng_t):
     return x.view(B, T, 3, 96, 96)
 
 
-def batch(g, idx, train, rng_t):
+def batch(g, idx, train, rng_t, cond_drop=0.0):
     dev = g.aux.device
     it = torch.from_numpy(idx).to(dev)
     valid = it >= 0
@@ -149,9 +166,13 @@ def batch(g, idx, train, rng_t):
         x = augment(x, rng_t) if train else x.float().div(255)
     x = x * valid.view(*valid.shape, *([1] * (x.dim() - 2))).to(x.dtype)
     aux = g.aux[i] * valid[..., None]
+    cond = g.cond[i]
+    if train and cond_drop > 0:                                    # whole windows: "sword not known yet"
+        drop = torch.rand(cond.shape[0], 1, 1, device=dev, generator=rng_t) < cond_drop
+        cond = torch.where(drop, unknown_cond(*cond.shape[:2], cond.shape[-1], dev), cond)
     tg = {"zone": torch.where(valid, g.zone[i], -1), "tti": g.tti[i], "attack": g.attack[i] & valid,
           "miss": g.miss[i], "swmask": g.swmask[i] & valid, "path": g.path[i], "path_ok": g.path_ok[i] & valid}
-    return x, aux, tg
+    return x, aux, cond, tg
 
 
 def losses(out, tg, zone_w, miss_pw):
@@ -180,15 +201,32 @@ def lr_lambda(steps, warm=0.05, floor=0.01):
     return f
 
 
+def _sync(dev):
+    if dev.type == "cuda":
+        torch.cuda.synchronize()
+
+
+def _autocast(dev):
+    # bfloat16 on the GPU (5.3); plain float32 on the CPU (CPU autocast is slower than fp32 for the GRU)
+    return torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else torch.autocast("cpu", enabled=False)
+
+
 def train_one(encoder, g_tr, g_ho, d_ho, a, post, emb_tr=None):
-    dev = torch.device("cuda")
+    dev = g_tr.aux.device
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     rng_t = torch.Generator(device=dev).manual_seed(a.seed)
-    net = Anticipator(encoder, pretrained=a.pretrained).to(dev).to(memory_format=torch.channels_last)
+    net = Anticipator(encoder, pretrained=a.pretrained, cond_dim=COND_DIM if a.cond else 0,
+                      cond_heads=a.cond_heads).to(dev) \
+        .to(memory_format=torch.channels_last)
     if a.init:
         sd = torch.load(a.init, map_location=dev, weights_only=True)["state_dict"]
-        post(f"  init from {a.init}: {net.load_state_dict(sd, strict=False)}")
+        # an old (no-cond) model into a --cond net: the heads grew (they also see the sword, one per sword
+        # with --cond-heads), so those start fresh; everything else (encoder, GRU, ...) is reused
+        own = net.state_dict()
+        skip = sorted(k for k, v in sd.items() if k in own and own[k].shape != v.shape)
+        res = net.load_state_dict({k: v for k, v in sd.items() if k not in skip}, strict=False)
+        post(f"  init from {a.init}: {res}" + (f"; started fresh (new shape): {', '.join(skip)}" if skip else ""))
     net.set_aux_stats(g_tr.aux)                                 # always from THIS training set (fine-tuning too)
     params = [p for p in net.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd)
@@ -208,45 +246,77 @@ def train_one(encoder, g_tr, g_ho, d_ho, a, post, emb_tr=None):
     t0 = time.perf_counter()
     for s in range(a.steps):
         idx = sample_windows(g_tr, a.batch, a.T, rng)
-        x, aux, tg = batch(g_tr, idx, True, rng_t)
-        torch.cuda.synchronize()
+        x, aux, cond, tg = batch(g_tr, idx, True, rng_t, a.cond_drop if a.cond else 0.0)
+        _sync(dev)
         ts = time.perf_counter()
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            out = fwd(x, aux)
+        with _autocast(dev):
+            out = fwd(x, aux, cond=cond) if a.cond else fwd(x, aux)
         loss, parts = losses(out, tg, zone_w, miss_pw)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
         sched.step()
-        torch.cuda.synchronize()
+        _sync(dev)
         step_ms.append((time.perf_counter() - ts) * 1000)
         if s % max(1, a.steps // 5) == 0 or s == a.steps - 1:
             post(f"  [{encoder}] step {s:5d}  loss {float(loss):.3f}  " +
                  "  ".join(f"{k} {v:.3f}" for k, v in parts.items()))
     train_s = time.perf_counter() - t0
     m = evaluate(net, g_ho, d_ho)
+    if a.cond:                                      # the same net before the opponent's sword is known
+        u = evaluate(net, g_ho, d_ho, cond_unknown=True)
+        m["sword_unknown"] = {k: u[k] for k in ("zone_acc", "tti_median_err_ms", "miss_recall", "false_miss_rate")}
     sm = np.array(step_ms[5:] or step_ms)
     m["train"] = {"steps": a.steps, "batch": a.batch, "T": a.T, "seconds": round(train_s, 1),
                   "step_ms_p50": round(float(np.percentile(sm, 50)), 2),
                   "step_ms_p95": round(float(np.percentile(sm, 95)), 2), "compile": bool(a.compile)}
     m["encoder_latency"] = encoder_latency(net, emb_tr is not None)
+    m["cond"] = bool(a.cond)
+    m["cond_heads"] = bool(a.cond and a.cond_heads)
     m["params"] = sum(p.numel() for p in net.parameters())
     m["trainable_params"] = sum(p.numel() for p in params)
     return net, m
 
 
+def _core(zone_p, tti_p, miss_p, d, sel):
+    """the four 5.5 numbers on the frames in sel (one sword, say)"""
+    zone, tti, attack = np.asarray(d["zone"]), np.asarray(d["tti"]), np.asarray(d["attack"])
+    za = attack & (zone >= 1) & sel
+    at = attack & sel
+    err_ms = np.abs(tti_p[at] - tti[at]) * 1000
+    sw = np.asarray(d["swing"] & d["mask"]) & sel
+    sid, miss = np.asarray(d["swing_id"]), np.asarray(d["miss"])
+    tm, ta = [], []
+    for k in np.unique(sid[sw]):
+        f = sw & (sid == k)
+        is_miss = bool(miss[f].any())
+        use = f if is_miss else (f & at)
+        if use.any():
+            (tm if is_miss else ta).append(float(miss_p[use].mean()))
+    return {"zone_acc": float((zone_p[za] == zone[za]).mean()) if za.any() else None,
+            "tti_median_err_ms": float(np.median(err_ms)) if len(err_ms) else None,
+            "miss_recall": float(np.mean(np.array(tm) > 0.5)) if tm else None,
+            "false_miss_rate": float(np.mean(np.array(ta) > 0.5)) if ta else None,
+            "zone_frames": int(za.sum()), "miss_swings": len(tm), "contact_swings": len(ta)}
+
+
 @torch.inference_mode()
-def evaluate(net, g, d):
+def evaluate(net, g, d, cond_unknown=False):
     """run every held-out clip from a zero state, like live; score against 5.5"""
     net.eval()
+    dev = g.aux.device
+    use_cond = getattr(net, "cond_dim", 0) > 0
     zone_p, tti_p, miss_p = (np.zeros(g.n, np.int64), np.zeros(g.n, np.float32), np.zeros(g.n, np.float32))
     path_p = np.zeros((g.n, D.PATH_STEPS * 2), np.float32)
     for a, e in g.ranges:
         x = g.x[a:e][None]
         x = x if g.emb else x.float() / 255
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            out = net(x, g.aux[a:e][None])
+        with _autocast(dev):
+            if use_cond:
+                out = net(x, g.aux[a:e][None], cond=None if cond_unknown else g.cond[a:e][None])
+            else:
+                out = net(x, g.aux[a:e][None])
         zone_p[a:e] = out["zone"][0].float().argmax(-1).cpu().numpy()
         tti_p[a:e] = out["tti"][0].float().cpu().numpy()
         miss_p[a:e] = torch.sigmoid(out["miss"][0].float()).cpu().numpy()
@@ -325,6 +395,12 @@ def evaluate(net, g, d):
          "counts": {"attack_frames": int(attack.sum()), "zone_frames": int(za.sum()), "swings_scored": len(verdict),
                     "miss_swings": len(tm), "contact_swings": len(ta)},
          "zone_confusion": {"rows_true_cols_pred": list(ZONES), "matrix": conf.tolist()}}
+    # the same scores per opponent sword and per own style (most likely sword at each frame): a mixed model
+    # that blurs the swords shows up here as one sword far below the others
+    cnd = np.asarray(d["cond"])
+    for key, part in (("by_opp_blade", cnd[:, NB:]), ("by_own_blade", cnd[:, :NB])):
+        b = part.argmax(1)
+        m[key] = {BLADES[k]: _core(zone_p, tti_p, miss_p, d, b == k) for k in np.unique(b)}
     m["pass"] = {k: (None if m[k] is None else (m[k] >= v if op == ">=" else m[k] <= v))
                  for k, (op, v) in CRITERIA.items()}
     return m
@@ -336,17 +412,18 @@ def encoder_latency(net, takes_emb, n=200):
     For dinov2 the frozen ViT pass is timed too (it runs live on every frame)."""
     dev = next(net.parameters()).device
     net.eval()
+    cond = unknown_cond(1, 1, net.cond_dim, dev) if getattr(net, "cond_dim", 0) else None
     x = torch.zeros(1, 1, DINO_DIM, device=dev) if takes_emb else torch.zeros(1, 1, 3, 96, 96, dtype=torch.uint8, device=dev)
     aux = torch.zeros(1, 1, AUX_DIM, device=dev)
     h = None
     ts = []
     for i in range(n + 20):
-        torch.cuda.synchronize()
+        _sync(dev)
         t = time.perf_counter()
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            out = net(x, aux, h)
+        with _autocast(dev):
+            out = net(x, aux, h, cond=cond) if cond is not None else net(x, aux, h)
         h = out["h"]
-        torch.cuda.synchronize()
+        _sync(dev)
         if i >= 20:
             ts.append((time.perf_counter() - t) * 1000)
     net.train()
@@ -354,14 +431,15 @@ def encoder_latency(net, takes_emb, n=200):
     if takes_emb:
         from transformers import Dinov2Config, Dinov2Model
         vit = Dinov2Model(Dinov2Config(hidden_size=384, num_hidden_layers=12, num_attention_heads=6,
-                                       intermediate_size=1536, patch_size=14)).to(dev).eval().half()
-        px = torch.zeros(1, 3, 224, 224, device=dev, dtype=torch.half)
+                                       intermediate_size=1536, patch_size=14)).to(dev).eval()
+        vit = vit.half() if dev.type == "cuda" else vit
+        px = torch.zeros(1, 3, 224, 224, device=dev, dtype=torch.half if dev.type == "cuda" else torch.float32)
         tv = []
         for i in range(n + 20):
-            torch.cuda.synchronize()
+            _sync(dev)
             t = time.perf_counter()
             vit(pixel_values=px)
-            torch.cuda.synchronize()
+            _sync(dev)
             if i >= 20:
                 tv.append((time.perf_counter() - t) * 1000)
         r["dinov2_vit_p50_ms"] = round(float(np.percentile(tv, 50)), 3)
@@ -392,12 +470,24 @@ def main(argv=None):
     ap.add_argument("--pretrained", action="store_true", help="ImageNet / DINOv2 weights (downloads ~140 MB once)")
     ap.add_argument("--init", help="start from this model.pt (13.6: pretrain on Studio clips, fine-tune on real)")
     ap.add_argument("--compile", action="store_true", help="torch.compile (tools/akayuki_compile.py), off by default")
+    ap.add_argument("--cond", action="store_true", help="condition on your style + the opponent's sword (blades.py)")
+    ap.add_argument("--cond-heads", action="store_true", help="with --cond: one output head per opponent sword")
+    ap.add_argument("--cond-drop", type=float, default=0.15, help="with --cond: share of windows trained as 'unknown'")
+    ap.add_argument("--balance-blades", action="store_true", help="sample clips evenly across opponent swords")
+    ap.add_argument("--only-blade", choices=BLADES[1:], help="train only on clips against this opponent sword "
+                    "(the one-model-per-sword baseline; read its row in heldout.by_opp_blade)")
+    ap.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto",
+                    help="cpu only for small synthetic proofs (slow)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(MODELS / "anticip_v1"))
     a = ap.parse_args(argv)
     post = lambda s: print(s, flush=True)
-    if not torch.cuda.is_available():
-        sys.exit("needs CUDA (.venv-lab)")
+    if a.cond_heads and not a.cond:
+        ap.error("--cond-heads needs --cond")
+    if a.device == "auto":
+        a.device = "cuda" if torch.cuda.is_available() else None
+    if a.device is None or (a.device == "cuda" and not torch.cuda.is_available()):
+        sys.exit("needs CUDA (.venv-lab); --device cpu runs small synthetic proofs without it")
     out_dir = pathlib.Path(a.out)
     if (out_dir / "model.pt").exists():                 # CLAUDE.md: never overwrite model files
         sys.exit(f"{out_dir / 'model.pt'} exists: models are never overwritten. Pick a new --out "
@@ -415,7 +505,7 @@ def main(argv=None):
         sys.exit(f"need training and held-out sessions (train {len(tr_s)}, held-out {len(ho_s)})")
     post(f"train: {[s.name for s in tr_s]}  held-out: {[s.name for s in ho_s]}")
     d_tr, d_ho = load(tr_s, post), load(ho_s, post)
-    dev = torch.device("cuda")
+    dev = torch.device(a.device)
     out_dir.mkdir(parents=True, exist_ok=True)
     metrics = {"synthetic": bool(a.synth),
                "note": ("SYNTHETIC flat drawings (anticip/synth.py): proves the pipeline runs end to end. "
@@ -425,7 +515,8 @@ def main(argv=None):
                         "train_frames": int(len(d_tr["clip"])), "heldout_frames": int(len(d_ho["clip"])),
                         "train_clips": len(d_tr["ranges"]), "heldout_clips": len(d_ho["ranges"])},
                "config": {k: v for k, v in vars(a).items()}, "torch": torch.__version__,
-               "python": sys.version.split()[0], "gpu": torch.cuda.get_device_name(0),
+               "python": sys.version.split()[0],
+               "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else f"cpu ({torch.get_num_threads()} threads)",
                "pretrained_weights": bool(a.pretrained)}
     g_cache = {}
 
@@ -434,14 +525,22 @@ def main(argv=None):
         if kind not in g_cache:
             for k in list(g_cache):
                 del g_cache[k]
-            torch.cuda.empty_cache()
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
             if kind == "emb":
-                e_tr, hit_tr = dino_cache(d_tr, a.pretrained, post)
-                e_ho, _ = dino_cache(d_ho, a.pretrained, post)
+                e_tr, hit_tr = dino_cache(d_tr, a.pretrained, post, dev)
+                e_ho, _ = dino_cache(d_ho, a.pretrained, post, dev)
                 g_cache[kind] = (GPUData(d_tr, dev, e_tr), GPUData(d_ho, dev, e_ho), e_tr)
                 metrics.setdefault("dinov2_cache", {})["train_cache_hit"] = hit_tr
             else:
                 g_cache[kind] = (GPUData(d_tr, dev), GPUData(d_ho, dev), None)
+            if a.only_blade:                        # one model per sword (the "separate packs" baseline)
+                g = g_cache[kind][0]
+                keep = g.clip_blade == BLADES.index(a.only_blade)
+                g.ranges = [r for r, k in zip(g.ranges, keep) if k]
+                g.clip_blade = g.clip_blade[keep]
+            if a.balance_blades:
+                g_cache[kind][0].balance_blades()
         return g_cache[kind]
 
     enc = a.encoder
@@ -457,7 +556,8 @@ def main(argv=None):
             post(f"  {e}: zone {m['zone_acc']:.3f}  TTI median {m['tti_median_err_ms']:.1f} ms  "
                  f"miss recall {m['miss_recall']}  false miss {m['false_miss_rate']}  "
                  f"latency {m['encoder_latency']}")
-            torch.cuda.empty_cache()
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
         a.steps = steps_main
         winner = sorted(cmp, key=lambda k: rank_key(cmp[k]))[0]
         metrics["encoder_comparison"] = {"steps_each": a.compare_steps or a.steps, "results": cmp, "winner": winner,
@@ -471,7 +571,9 @@ def main(argv=None):
     metrics.update({"encoder": enc, "heldout": m})
     metrics["passes_5_5"] = all(v for v in m["pass"].values() if v is not None) and None not in m["pass"].values()
     torch.save({"state_dict": net.state_dict(), "encoder": enc, "aux_cols": list(__import__("anticip.common").common.AUX_COLS),
-                "zones": list(ZONES), "pretrained": bool(a.pretrained), "synthetic": bool(a.synth)}, out_dir / "model.pt")
+                "zones": list(ZONES), "pretrained": bool(a.pretrained), "synthetic": bool(a.synth),
+                "cond_dim": COND_DIM if a.cond else 0, "cond_heads": bool(a.cond and a.cond_heads),
+                "blades": list(BLADES)}, out_dir / "model.pt")
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1, default=str), encoding="utf-8")
     post(f"wrote {out_dir / 'model.pt'} and metrics.json")
     post("5.5 on the held-out session:")

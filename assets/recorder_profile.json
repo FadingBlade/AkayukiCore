@@ -1,7 +1,8 @@
 {
- "about": "Recorder v2 settings copied into every session's meta.json (tools/akayuki_recorder.py). Edit when anything changes; coach flags --control-mode / --game-version override. control_mode: 'free' (swing without lock-on) or 'lock-on'; null = the coach asks for --control-mode.",
+ "about": "Recorder v2 settings copied into every session's meta.json (tools/akayuki_recorder.py). Edit when anything changes; coach flags --control-mode / --game-version override. control_mode: 'free' (swing without lock-on) or 'lock-on'; null = the coach asks for --control-mode. own_blade: the style you play (katana, dual, iai, tachi, tachi_one_hand, tanto); coach --blade overrides; null = untagged.",
  "game_version": "1.4.6",
  "control_mode": null,
+ "own_blade": null,
  "settings": {
   "text_size": "100%",
   "aim_dot": "custom (own); colour profile in assets/dot_profile.json (python tools/akayuki_dot_calib.py)",

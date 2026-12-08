@@ -9,6 +9,8 @@ Per recorder-v2 reading (states.npz row) it writes:
     mask      False = leave this frame out of swing-level training (a swing you dashed away from, or one
               cut off by your death from bleeding: what it would have done is unknown)
     path      opponent tip at +0..150 ms (9 points), relative to its chest now, in crop sides
+    own_blade / opp_blade   your style and the opponent's sword (anticip/blades.py: tags, else a pose guess);
+              every swing and death in swings.json carries both, and the summary is split by sword
 
 Contacts follow the game (docs/game_notes.md): bleed_start, killed_outright (zone forced to head or
 torso) and clash end a swing; bled_out is the result of earlier wounds, so a swing it cuts off is
@@ -29,6 +31,7 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
+from anticip import blades as BL  # noqa: E402
 from anticip import interfaces as I  # noqa: E402
 from anticip.common import (CLIP_WIN, CONTACT_KINDS, K, LABELLER_VERSION, LETHAL_ZONES, PATH_MS,  # noqa: E402
                             PATH_STEPS, TERMINAL_KINDS, Z, ZONES, HELDOUT, SESSIONS)
@@ -362,6 +365,24 @@ def summary(lab):
     out["zones"] = {z: zs.count(z) for z in ZONES[1:] if zs.count(z)}
     out["zone_unknown"] = zs.count(None)
     out["deaths"] = {k: sum(d["kind"] == k for d in lab.get("deaths", [])) for k in ("killed_outright", "bled_out")}
+    if sw and "opp_blade" in sw[0]:
+        out["by_opp_blade"] = _split(lab, "opp_blade")
+        out["by_own_blade"] = _split(lab, "own_blade")
+    return out
+
+
+def _split(lab, key):
+    """per-sword counts: the same numbers as the summary, one row per sword (unknown included)"""
+    out = {}
+    for b in dict.fromkeys(r[key] for r in lab["swings"]):
+        sw = [r for r in lab["swings"] if r[key] == b]
+        row = {"swings": len(sw), "contacts": sum(r["outcome"] == "contact" for r in sw),
+               "misses": sum(r["outcome"] == "miss" for r in sw)}
+        for k in CONTACT_KINDS:
+            row[k] = sum(r.get("contact") == k for r in sw)
+        row["deaths"] = {k: sum(d["kind"] == k and d.get(key) == b for d in lab.get("deaths", []))
+                         for k in ("killed_outright", "bled_out")}
+        out[b] = row
     return out
 
 
@@ -370,7 +391,8 @@ def save_labels(session, lab):
     arrays = {k: v for k, v in lab.items() if isinstance(v, np.ndarray)}
     I.save_npz(session / "labels.npz", labeller=np.int32(lab["labeller"]), **arrays)
     (session / "swings.json").write_text(json.dumps({"labeller": lab["labeller"], "summary": summary(lab),
-                                                     "swings": lab["swings"], "deaths": lab.get("deaths", [])},
+                                                     "swings": lab["swings"], "deaths": lab.get("deaths", []),
+                                                     "opp_blades": lab.get("opp_blade_info", [])},
                                                     indent=1), encoding="utf-8")
 
 
@@ -384,7 +406,28 @@ def label_folder(session, cfg=CFG, need_pose=True):
             raise
     hud = I.load_hud(session, st)
     lab = label_session(st, pose, hud, cfg)
+    add_blades(lab, BL.session_blades(session, st, pose, hud))
     save_labels(session, lab)
+    return lab
+
+
+def add_blades(lab, bl):
+    """own style + opponent sword per reading (anticip/blades.py) -> labels.npz, each swing and death,
+    and a per-sword split of the summary (so a report can say "vs Tachi" / "as Iai")"""
+    lab["own_blade"] = bl["own"]
+    lab["opp_blade"] = bl["opp"]
+    lab["opp_blade_info"] = bl["opp_info"]
+    opp_best = np.argmax(bl["opp"], 1)
+    for r in lab["swings"]:
+        lab_i = r["start"]
+        r["own_blade"] = BL.BLADES[int(bl["own"][lab_i])]
+        r["opp_blade"] = BL.BLADES[int(opp_best[lab_i])]
+        r["opp_blade_p"] = round(float(bl["opp"][lab_i].max()), 2)
+    t_ms = lab["t_ms"]
+    for d in lab["deaths"]:
+        j = min(int(np.searchsorted(t_ms, d["t_ms"])), len(t_ms) - 1)
+        d["own_blade"] = BL.BLADES[int(bl["own"][j])]
+        d["opp_blade"] = BL.BLADES[int(opp_best[j])]
     return lab
 
 
