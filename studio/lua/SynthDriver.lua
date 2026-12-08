@@ -64,6 +64,16 @@ local cam = workspace.CurrentCamera
 local Code = require(RS:WaitForChild("SynthCode"))
 local swings = require(RS:WaitForChild("SwingLibrary"))
 local blades = RS:WaitForChild("Blades")
+-- 16. (7 Dec 2026) Looks from the game's shop (assets/cosmetics.json): DRESS puts DuelOutfit's clothes
+--     on every fighter (robes, armour, helmets, masks, hats; boxes include them, like your labels:
+--     whole body + head), SKINS recolours the blades like the shop's skins (red, green, purple,
+--     orange, dark blue, striped, a pine branch, silver). Labels are unchanged: keypoints come from
+--     the body parts and the Hilt / Tip attachments. Set both false for the earlier bare look.
+local DRESS, SKINS = true, true
+local Outfit = DRESS and RS:FindFirstChild("DuelOutfit") and require(RS.DuelOutfit) or nil
+local Cosmetics = SKINS and RS:FindFirstChild("Cosmetics") and require(RS.Cosmetics) or nil
+if DRESS and not Outfit then warn("SynthDriver: ReplicatedStorage.DuelOutfit missing: fighters stay bare") end
+if SKINS and not Cosmetics then warn("SynthDriver: ReplicatedStorage.Cosmetics missing: blades stay steel") end
 local outfits = RS:WaitForChild("Outfits", 60)
 assert(outfits, "ReplicatedStorage.Outfits never appeared: is OutfitBuilder in ServerScriptService?")
 while not outfits:GetAttribute("Ready") do task.wait(0.1) end
@@ -102,14 +112,17 @@ local function spawnFighter(cf, bladeId)
 	local lift = hum.HipHeight + rig.HumanoidRootPart.Size.Y / 2          -- review 5
 	rig:PivotTo(cf + Vector3.new(0, lift, 0))
 	rig.Parent = workspace
+	if Outfit then Outfit.dress(rig, rng:NextInteger(1, 2 ^ 30)) end      -- review 16
 	local proto = blades[BLADE_MODEL[bladeId]]
 	local sword = proto:Clone(); sword.Parent = rig
+	local skin = Cosmetics and Cosmetics.skinBlade(sword, bladeId, rng) or nil
 	local target = Instance.new("Attachment"); target.Parent = workspace.Terrain
 	ikTo(rig, rig.RightUpperArm, rig.RightHand, target)
 	local f = {rig = rig, sword = sword, target = target, blade = bladeId,
 		len = proto:GetAttribute("Length") or 3}
 	if proto:GetAttribute("Dual") then                                    -- review 9
 		f.sword2 = proto:Clone(); f.sword2.Parent = rig
+		if skin then Cosmetics.skinBlade(f.sword2, bladeId, rng, skin) end   -- both blades in one skin
 		f.target2 = Instance.new("Attachment"); f.target2.Parent = workspace.Terrain
 		ikTo(rig, rig.LeftUpperArm, rig.LeftHand, f.target2)
 	elseif proto:GetAttribute("TwoHanded") then

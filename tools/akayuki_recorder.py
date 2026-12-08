@@ -924,6 +924,9 @@ def session_meta(profile=None, control_mode=None, game_version=None, source=None
         "game_version": game_version or pr.get("game_version"),
         "control_mode": control_mode or pr.get("control_mode"),
         "settings": pr.get("settings", {}),
+        # your outfit, head item, blade skins and body colours (assets/cosmetics.json names): the
+        # own-blade colour rules depend on the skin, and the look tells you from enemies
+        "cosmetics": {k: v for k, v in pr.get("cosmetics", {}).items() if k != "about"} or None,
         "sensitivity": pr.get("sensitivity", {}),
         "px_per_count": pr.get("px_per_count"),
         "ping_ms": pr.get("ping_ms"),

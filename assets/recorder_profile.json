@@ -11,6 +11,21 @@
   "display": "borderless 2560x1440",
   "fps_cap": 180
  },
+ "cosmetics": {
+  "about": "Your look (assets/cosmetics.json names; body colours = palette index 0-19). Read from your shop screenshots 7 Dec 2026: edit when you change any of it. The own-blade colour rules cover red skins only (python tools/akayuki_cosmetics.py).",
+  "outfit": "Kage Yoroi",
+  "head": "Warlord",
+  "katana_skin": "Akayuki",
+  "tachi_skin": "Izanami's Woe",
+  "body_colours": {
+   "head": 1,
+   "torso": 10,
+   "left_arm": 10,
+   "right_arm": 10,
+   "left_leg": 9,
+   "right_leg": 9
+  }
+ },
  "sensitivity": {
   "mouse_dpi": 3600,
   "counts_per_inch": 3600,

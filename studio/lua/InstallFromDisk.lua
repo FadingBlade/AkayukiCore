@@ -9,6 +9,7 @@ local HS = game:GetService("HttpService")
 local BASE = "http://127.0.0.1:34999/"
 local TARGETS = {
 	{"SynthCode.lua", game:GetService("ReplicatedStorage"), "SynthCode", "ModuleScript"},
+	{"Cosmetics.lua", game:GetService("ReplicatedStorage"), "Cosmetics", "ModuleScript"},
 	{"SwingLibrary.lua", game:GetService("ReplicatedStorage"), "SwingLibrary", "ModuleScript"},
 	{"OutfitBuilder.lua", game:GetService("ServerScriptService"), "OutfitBuilder", "Script"},
 	{"LabelKit.lua", game:GetService("ReplicatedStorage"), "LabelKit", "ModuleScript"},

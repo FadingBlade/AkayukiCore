@@ -595,6 +595,17 @@ class FrameReader:
                     self.steel_mode += " + close-ups of far enemies"
         except Exception:
             self.blade_det = None
+        # the colour rules were measured on, and BladeNet's own-blade head learned from, your red blade
+        # skin (assets/cosmetics.json): say so when the skin in assets/recorder_profile.json is another
+        # colour. Nothing else changes.
+        self.skin_note = None
+        try:
+            import akayuki_cosmetics
+            self.skin_note = akayuki_cosmetics.own_blade_warning()
+        except Exception:
+            self.skin_note = None
+        if self.skin_note:
+            self.own_mode += f" (WARNING {self.skin_note})"
         # how near each enemy sword is (akayuki_range.py), on the CPU: a few 64x64 close-ups
         # cost well under a millisecond there, and on the GPU every frame would wait for it
         self.range = None

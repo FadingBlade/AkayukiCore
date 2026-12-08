@@ -12,7 +12,9 @@
                                                           # output in data/pose_trial/runs (not models/)
 
 Flip augmentation swaps left/right hand through flip_idx. Mosaic, HSV and scale augmentation
-are Ultralytics defaults. --plots draws label/curve images (Ultralytics downloads its Arial.ttf
+are Ultralytics defaults (hue jitter 0.015). Blade skins come in many colours (assets/cosmetics.json)
+and the class is the blade TYPE, never its colour: --hsv-h 0.5 turns colours anywhere round the wheel
+so the model can't lean on colour. Off until measured against the default on held-out frames. --plots draws label/curve images (Ultralytics downloads its Arial.ttf
 font once for that, about 0.8 MB), so it is off by default.
 """
 import argparse
@@ -45,6 +47,8 @@ def main():
     ap.add_argument("--patience", type=int, default=40)
     ap.add_argument("--crops", type=int, default=2, help="native 640 crops per frame")
     ap.add_argument("--plots", action="store_true")
+    ap.add_argument("--hsv-h", type=float, default=None,
+                    help="hue jitter (0-0.5, share of the colour wheel); default: Ultralytics' 0.015")
     ap.add_argument("--dry-run", action="store_true", help="1 epoch on pre-labels, not saved to models/")
     a = ap.parse_args()
 
@@ -66,7 +70,8 @@ def main():
     model.train(data=str(yaml_p), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, workers=a.workers,
                 patience=a.patience, device=0 if torch.cuda.is_available() else "cpu",
                 project=str(runs.resolve()), name=name, exist_ok=False, seed=0, deterministic=True,
-                plots=a.plots, fliplr=0.5, verbose=True)
+                plots=a.plots, fliplr=0.5, verbose=True,
+                **({} if a.hsv_h is None else {"hsv_h": a.hsv_h}))
     train_s = time.perf_counter() - t0
     run_dir = runs / name
     best = run_dir / "weights" / "best.pt"

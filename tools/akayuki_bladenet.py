@@ -298,11 +298,13 @@ def enemy_crop(name_x, name_y, aspect):
     return crop_box(name_x, name_y + 0.13, CROP_SCALE, aspect)
 
 
-def augment(img, blades, own=None, mot=None, out_size=None, blur_p=0.0):
+def augment(img, blades, own=None, mot=None, out_size=None, blur_p=0.0, hue_p=0.0):
     """Random lighting / colour / flip / zoom so it copes with day, night, fog, sunset, and
     close-up crops around one enemy (what the vision does with far-away enemies). The motion
     map (if any) gets the same flip / zoom, never the lighting changes. out_size: shrink to
     this (the network's input) BEFORE the lighting changes, which then touch 4x fewer pixels.
+    hue_p: share of frames whose colours are turned round the colour wheel (blade skins come in red,
+    green, purple, orange, dark blue, silver: assets/cosmetics.json); your blade isn't taught on those.
     -> img, blades, own, own_known (False when your blade was cut off by the zoom), mot"""
     own_known = True
     if random.random() < 0.5:
@@ -347,7 +349,19 @@ def augment(img, blades, own=None, mot=None, out_size=None, blur_p=0.0):
     img = ImageEnhance.Brightness(img).enhance(random.uniform(0.6, 1.4))
     img = ImageEnhance.Contrast(img).enhance(random.uniform(0.7, 1.3))
     img = ImageEnhance.Color(img).enhance(random.uniform(0.6, 1.4))
+    if hue_p > 0 and random.random() < hue_p:
+        img = hue_shift(img, random.uniform(0.08, 0.92))
+        own_known = False          # your blade's look is your skin's: don't teach it in other colours
     return img, blades, own, own_known, mot
+
+
+def hue_shift(img, turn):
+    """PIL RGB image with every colour turned `turn` of the way round the colour wheel (0-1):
+    a red enemy blade becomes green / blue / purple, like the other blade skins"""
+    h, s_, v = img.convert("HSV").split()
+    k = int(round(turn * 256)) % 256
+    h = h.point(lambda x: (x + k) % 256)
+    return Image.merge("HSV", (h, s_, v)).convert("RGB")
 
 
 def motion_blur(img, length, angle):
@@ -460,9 +474,9 @@ class TrainFrames(torch.utils.data.Dataset):
     worker), crops / flips / shrinks it to the network size, then changes the lighting.
     -> (input [N_IN, IN_H, IN_W], targets [6, OUT_H, OUT_W], loss mask [6, OUT_H, OUT_W])"""
 
-    def __init__(self, items, fmt, motion, n_out=N_OUT, blur_p=0.0):
+    def __init__(self, items, fmt, motion, n_out=N_OUT, blur_p=0.0, hue_p=0.0):
         self.items = [(str(p), bl, own, kind) for p, bl, own, kind in items]
-        self.fmt, self.motion, self.n_out, self.blur_p = fmt, motion, n_out, blur_p
+        self.fmt, self.motion, self.n_out, self.blur_p, self.hue_p = fmt, motion, n_out, blur_p, hue_p
 
     def __len__(self):
         return len(self.items)
@@ -478,7 +492,8 @@ class TrainFrames(torch.utils.data.Dataset):
             mot = load_motion(p)
             if mot is not None and mot.size != img.size:
                 mot = mot.resize(img.size, Image.BILINEAR)
-        img, bb, oo, known, mot = augment(img, bl, own, mot, out_size=(IN_W, IN_H), blur_p=self.blur_p)
+        img, bb, oo, known, mot = augment(img, bl, own, mot, out_size=(IN_W, IN_H), blur_p=self.blur_p,
+                                           hue_p=self.hue_p)
         return (to_input(img, mot), targets(bb, oo, self.n_out),
                 loss_mask(kind, bb, oo, known, self.n_out))
 
@@ -487,9 +502,9 @@ def _worker_init(_):
     torch.set_num_threads(1)                    # 6 workers x 1 thread, not 6 x 24
 
 
-def _loader(items, batch, motion, workers=None, n_out=N_OUT, blur_p=0.0):
+def _loader(items, batch, motion, workers=None, n_out=N_OUT, blur_p=0.0, hue_p=0.0):
     """DataLoader with worker processes and prefetching; falls back to the main process."""
-    ds = TrainFrames(items, (IN_W, IN_H, N_IN), motion, n_out, blur_p)
+    ds = TrainFrames(items, (IN_W, IN_H, N_IN), motion, n_out, blur_p, hue_p)
     if workers is None:
         workers = TRAIN_WORKERS
     kw = dict(batch_size=batch, shuffle=True, drop_last=False, pin_memory=DEV == "cuda",
@@ -517,6 +532,12 @@ NEAR_WEIGHT = 1.0        # how much the nearness output counts in the loss (vs b
 # blurred frames only at a cost on sharp ones, so off; train(blur=0.3) to try again.
 BLUR_P = 0.0
 BLUR_LEN = (3, 11)       # its length in network pixels (384 wide)
+# Blade skins (assets/cosmetics.json, 7 Dec 2026): enemy blades can be red, green, purple, orange, dark
+# blue, striped, silver or a pine branch, but the labelled frames so far show few colours. HUE_P = share
+# of training frames turned round the colour wheel so enemy blades are learned by shape, not colour.
+# Off (0) until measured: train --hue 0.3 saves models/blade_net_hue.pt next to blade_net.pt; keep it
+# only if its held-out F1 is at least as good (CLAUDE.md), and better on frames with non-red skins.
+HUE_P = 0.0
 # torch.compile (lab, design 8.6 / 14.5; tools/akayuki_compile.py sets up Triton + MSVC, falls back
 # to eager). TRAIN_COMPILE: "off" or a torch.compile mode for the training forward/backward.
 # BLADE_RUNNER: how BladeDetector runs the FP16 net on CUDA: "graph" = hand-written CUDA graph
@@ -549,12 +570,13 @@ def _with_nearness(items):
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
           workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None,
-          eval_every=5, log=None):
+          eval_every=5, log=None, hue=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
     that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py"""
     path = P.save_path(path or NET_PATH)              # a shipped model pack stays as shipped
     compile_mode = TRAIN_COMPILE if compile_mode is None else compile_mode
     blur = BLUR_P if blur is None else blur
+    hue = HUE_P if hue is None else hue
     near_w = NEAR_WEIGHT if near_weight is None else near_weight
     batch = batch or TRAIN_BATCH
     lr = lr or TRAIN_LR * (batch / 16) ** 0.5     # bigger batches take bigger steps
@@ -589,13 +611,14 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
          + (f" + {len(pseudo)} self-trained frames" if pseudo else "")
          + (f"; {n_mot} frames have a motion map" if motion else "")
          + (f"; nearness taught on {n_near} enemy sword showings" if n_out >= 7 else "")
+         + (f"; {hue * 100:.0f}% of frames recoloured (blade skins)" if hue else "")
          + f", checking on {len(val)} held-out frames, on {DEV}")
     try:
-        loader = _loader(tr, batch, motion, workers, n_out, blur)
+        loader = _loader(tr, batch, motion, workers, n_out, blur, hue)
         it0 = iter(loader)                       # start the workers now (fails here, not mid-run)
     except Exception as e:
         post(f"  (parallel data loading unavailable: {e}; preparing frames in this process)")
-        loader = _loader(tr, batch, motion, 0, n_out, blur)
+        loader = _loader(tr, batch, motion, 0, n_out, blur, hue)
         it0 = None
     if DEV == "cuda":
         torch.backends.cudnn.benchmark = True    # fixed input size: let cuDNN pick its fastest kernels
@@ -668,7 +691,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     torch.save({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
                 "n_val": len(val), "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
                 "precision": m["precision"], "recall": m["recall"], "thr": thr,
-                "in_size": (IN_W, IN_H), "crops": True, "n_motion": len(mots)}, path)
+                "in_size": (IN_W, IN_H), "crops": True, "n_motion": len(mots), "hue_p": hue}, path)
     use_e = "the coach will use it for enemy blades" if m["f1"] >= MIN_F1 else \
         f"enemy blades: below {MIN_F1:.2f}, so the coach keeps the old line finder (label more enemy blades)"
     use_o = "it reads your blade" if m["own"] >= MIN_OWN else "your blade: the colour rules stay"
@@ -1614,7 +1637,12 @@ def main():
     t = sub.add_parser("train")
     t.add_argument("--epochs", type=int, default=120)
     t.add_argument("--no-pseudo", action="store_true", help="ignore self-training labels")
-    sub.add_parser("check")
+    t.add_argument("--hue", type=float, default=None, metavar="P",
+                   help="recolour this share of training frames (blade skins); with P > 0 the model is "
+                        "saved as blade_net_hue.pt unless --out says otherwise")
+    t.add_argument("--out", default=None, help="save the model here instead of models/blade_net.pt")
+    ck = sub.add_parser("check")
+    ck.add_argument("--net", default=None, help="another model file to check (e.g. models/blade_net_hue.pt)")
     s = sub.add_parser("show")
     s.add_argument("frame")
     st = sub.add_parser("selftrain", help="pseudo-label frames from session videos / clips")
@@ -1636,8 +1664,9 @@ def main():
     a = ap.parse_args()
     if a.cmd == "train":
         w, h = (int(v) for v in a.size.lower().split("x"))
+        out = a.out or (NET_PATH.with_name("blade_net_hue.pt") if a.hue else None)
         train(a.epochs, use_pseudo=not a.no_pseudo, size=(w, h), motion=a.motion or TRAIN_MOTION,
-              compile_mode=a.compile)
+              compile_mode=a.compile, hue=a.hue, path=out)
     elif a.cmd == "motion":
         make_motion(redo=a.redo)
     elif a.cmd == "clip":
@@ -1647,7 +1676,10 @@ def main():
     elif a.cmd == "selftrain":
         selftrain(a.video, a.every)
     elif a.cmd == "check":
-        det = load_detector(require_good=False)
+        if a.net:
+            det = BladeDetector(a.net) if pathlib.Path(a.net).exists() else None
+        else:
+            det = load_detector(require_good=False)
         items = dataset()
         if det is None or not items:
             print("Need blade_net.pt and labelled frames.")

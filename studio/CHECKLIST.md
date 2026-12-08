@@ -51,7 +51,7 @@ steps 6-8 below.
       `data\synth\AkayukiSynth.rbxl` (`data/` stays out of git). Never "Publish to Roblox".
 - [ ] To reinstall the scripts later from the repo (after `make_swing_library.py` or an edit):
       run `.venv-lab\Scripts\python studio\serve_lua.py`, then paste `studio\lua\InstallFromDisk.lua`
-      into View > Command Bar. Done when Output prints `InstallFromDisk: ...` with 12 scripts.
+      into View > Command Bar. Done when Output prints `InstallFromDisk: ...` with 14 scripts (Cosmetics added 7 Dec).
       (Tested through Studio MCP; not tested from the Command Bar itself. If it says HTTP requests are
       not allowed, ask Claude to install through MCP instead.)
 

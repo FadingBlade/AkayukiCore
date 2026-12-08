@@ -70,6 +70,30 @@ No notes for 1.4.5 were provided.
 - Less memory builds up over long sessions on busy servers.
 - Not relevant to the AI: console chat, the IZANAMI temple door, shamisen on controller, touch SWAP for Tachi: One Hand.
 
+## Cosmetics: how fighters and blades can look (shop screens, 7 Dec 2026)
+Full list with colours: `assets/cosmetics.json` (`python tools/akayuki_cosmetics.py` prints a summary).
+- **Body colours:** 20 swatches (6 skin tones, navy, black, greys, bone, umber, ochre, dark green, olive,
+  crimson, plum, rust), picked separately for head, torso, each arm and each leg. Exact values measured.
+- **Outfits (10):** Gi (no clothes: the body colours show), 3 dark robes (Kimono, Hakama, Shinobi) and 6
+  plated armours (Yoroi, Oni Yoroi, Aka Yoroi, Kuro Yoroi, Green Samurai, Kage Yoroi). Armour adds shoulder
+  guards and a plated skirt: a wider, blockier outline. Kuro Yoroi and Hakama are nearly black.
+- **Head items (25):** bare, scarf, wide straw hat (much wider than the head), ninja hood, glasses, helmets
+  (some with gold crests or horns), lower-face and half masks, full masks (red horned oni, red tengu, white noh,
+  white fox with ears), helmets with a face mask, a pumpkin head. Hats, crests and horns stick out past the head.
+- **Blade skins:** katana (also dual and iai) Forged (red, the starting skin), Blue Moon (very dark navy),
+  Akayuki (red), Shoots and Leaves (green), Discombobulate (purple), Communiblade (orange), Candy Cane
+  (red-white stripes); tachi (also one hand) Forged (silver), Izanami's Woe (bright red), Evergreen (a pine
+  branch). No tanto skins were shown.
+- **What follows for the AI:**
+  - A skin changes a blade's colour only. Blade type comes from length, shape and how it is held, never colour.
+  - Red blades are common on enemies too (Forged katana, Akayuki, Izanami's Woe). "Red" never means "yours"
+    on its own. The own-blade colour rules were measured on your red skin; another colour needs BladeNet's
+    own-blade head (the coach warns at start-up when your skin isn't covered).
+  - Red armour, red masks and crimson body colours are red too, besides blood and the threat arrows.
+  - Blue Moon blades and black armour on dark ground are the hardest to see: label them where you are sure.
+- **Your loadout (from the screenshots):** Kage Yoroi, Warlord, katana Akayuki, tachi Izanami's Woe; head colour 2,
+  torso and arms 11, legs 10 (1-based). Stored in `assets/recorder_profile.json` -> every `meta.json`.
+
 ## HUD
 Score banner (top) · event feed (right) · 20-segment health bar (bottom) · orange poise line above it · dash pills · ping (bottom right)
 

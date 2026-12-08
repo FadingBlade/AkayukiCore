@@ -22,6 +22,16 @@ local COUNT = 48
 -- (raw_20261204_181428: square torso, 1-stud limbs, default head; BodyTypeScale 0, ProportionScale 0,
 -- all scales 1). "varied" = the earlier mix (default body type, height / width / depth varied).
 local BODY = "classic"
+-- COLOURS (7 Dec 2026): "game" = each body part gets one of the game's 20 body colours
+-- (ReplicatedStorage.Cosmetics.PALETTE, from your shop screens; Gi fighters show exactly these).
+-- "random" = the earlier random skin tone + random cloth colour. Falls back to "random" (with a warning)
+-- if the Cosmetics module isn't installed.
+local COLOURS = "game"
+local Cosmetics
+if COLOURS == "game" then
+	local m = RS:WaitForChild("Cosmetics", 5)
+	if m then Cosmetics = require(m) else warn("OutfitBuilder: ReplicatedStorage.Cosmetics missing: random colours") end
+end
 
 local SHIRTS = { --[[ catalog shirt IDs ]] }
 local PANTS = { --[[ catalog pants IDs ]] }
@@ -39,12 +49,18 @@ folder.Name = "Outfits"
 local made, failed = 0, 0
 for i = 1, COUNT do
 	local d = Instance.new("HumanoidDescription")
-	local skin = Color3.fromHSV(rng:NextNumber(0.03, 0.1), rng:NextNumber(0.2, 0.6), rng:NextNumber(0.35, 1))
-	d.HeadColor, d.TorsoColor = skin, skin
-	d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = skin, skin, skin, skin
-	if rng:NextNumber() < 0.5 then      -- some fighters with dark / coloured clothes-like torso and legs
-		local cloth = Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0, 0.7), rng:NextNumber(0.1, 0.9))
-		d.TorsoColor, d.LeftLegColor, d.RightLegColor = cloth, cloth, cloth
+	if Cosmetics then
+		local c = Cosmetics.bodyColours(rng)
+		d.HeadColor, d.TorsoColor = c.head, c.torso
+		d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = c.left_arm, c.right_arm, c.left_leg, c.right_leg
+	else
+		local skin = Color3.fromHSV(rng:NextNumber(0.03, 0.1), rng:NextNumber(0.2, 0.6), rng:NextNumber(0.35, 1))
+		d.HeadColor, d.TorsoColor = skin, skin
+		d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = skin, skin, skin, skin
+		if rng:NextNumber() < 0.5 then      -- some fighters with dark / coloured clothes-like torso and legs
+			local cloth = Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0, 0.7), rng:NextNumber(0.1, 0.9))
+			d.TorsoColor, d.LeftLegColor, d.RightLegColor = cloth, cloth, cloth
+		end
 	end
 	if BODY == "classic" then
 		d.BodyTypeScale, d.ProportionScale = 0, 0
