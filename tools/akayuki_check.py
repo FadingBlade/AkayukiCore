@@ -42,6 +42,65 @@ def report(status, name, detail):
     print(f"{col}{status}\033[0m  {name:28s} {detail}", flush=True)
 
 
+@check("this PC")
+def c_pc():
+    """What this PC will run on, and the setup problems that hit people on other hardware first:
+    model files that are Git LFS stubs, a GPU this PyTorch can't use, no ONNX Runtime, little RAM,
+    a game area far from the 16:9 the HUD readers were measured on."""
+    import platform
+    import torch
+    out, st = [f"Python {platform.python_version()}"], "PASS"
+    stubs = [f.relative_to(P.ROOT).as_posix() for f in [*P.MODELS.glob("*.pt"), *P.LAPTOP_MODELS.glob("*.onnx"),
+                                                       *P.TEMPLATES.rglob("*.npz")] if P.is_lfs_pointer(f)]
+    if stubs:
+        return "FAIL", (f"{len(stubs)} model/template files are Git LFS stubs ({stubs[0]} ...): install Git LFS, "
+                        "then run  git lfs install  and  git lfs pull  in the project folder")
+    dev = P.torch_device()
+    if dev == "cuda":
+        free, total = torch.cuda.mem_get_info()
+        out.append(f"{torch.cuda.get_device_name(0)}, {total / 2 ** 30:.1f} GB VRAM, PyTorch {torch.__version__}")
+    else:
+        if torch.cuda.is_available():
+            cc = ".".join(map(str, torch.cuda.get_device_capability(0)))
+            out.append(f"{torch.cuda.get_device_name(0)} (compute {cc}) is too old for PyTorch {torch.__version__}")
+        else:
+            out.append(f"no CUDA GPU (PyTorch {torch.__version__})")
+        try:
+            import onnxruntime as ort
+            dml = "DmlExecutionProvider" in ort.get_available_providers()
+            out.append("coach plays in ONNX mode on " + ("DirectML (your GPU)" if dml else "the CPU"))
+        except Exception:
+            st = "WARN"
+            out.append("ONNX Runtime missing, so the coach runs PyTorch on the CPU: "
+                       "pip install onnxruntime-directml  in .venv-live")
+    if sys.platform == "win32":
+        import ctypes
+
+        class MEM(ctypes.Structure):
+            _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                (n, ctypes.c_ulonglong) for n in ("total", "avail", "tp", "ap", "tv", "av", "ext")]
+        m = MEM()
+        m.len = ctypes.sizeof(MEM)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+            out.append(f"{m.total / 2 ** 30:.0f} GB RAM")
+            if m.total < 7.5 * 2 ** 30:
+                st = "WARN"
+                out.append("under 8 GB: use --no-video and close other apps while playing")
+        P.dpi_aware()
+        import akayuki_vision as V
+        r = V.roblox_rect()
+        if r:
+            aspect = r["width"] / r["height"]
+            out.append(f"Roblox {r['width']}x{r['height']}")
+            if not 1.70 <= aspect <= 1.90:
+                st = "WARN"
+                out.append(f"aspect {aspect:.2f}: the HUD readers were measured at 16:9 (1.78-1.85), "
+                           "so blood bar / poise / dash readings may be off")
+        else:
+            out.append("Roblox not open (game area not checked)")
+    return st, "; ".join(out)
+
+
 @check("imports")
 def c_imports():
     import importlib
@@ -103,6 +162,9 @@ def c_bladenet():
     if det is None:
         return "WARN", "no blade_net.pt yet (label frames, then train)"
     items = B.dataset()
+    if not items:
+        return "WARN", ("BladeNet loads; its labelled frames aren't on this PC to score it (download them with "
+                        "git lfs pull --include=\"data/blade_frames/**\")")
     val, _ = B.split(items)
     m = B.evaluate(det.net, val, thr=det.thr)
     uses = ("enemy+own" if det.usable and det.own_usable else "own only" if det.own_usable
@@ -169,8 +231,11 @@ def c_sessions():
     import akayuki_vision as V
     import akayuki_coach as C
     files = sorted(C.DATA_DIR.glob("session_*.npz"))
+    stubs = [p for p in files if P.is_lfs_pointer(p)]
+    files = [p for p in files if p not in stubs]
     if not files:
-        return "WARN", "no sessions recorded yet"
+        return "WARN", ("no sessions recorded yet" if not stubs else f"{len(stubs)} sessions in git not downloaded "
+                        "(only needed to train on them: git lfs pull --include=\"data/sessions/**\")")
     usable = old = bad = vids = 0
     for p in files:
         try:

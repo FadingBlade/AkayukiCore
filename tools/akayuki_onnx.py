@@ -61,7 +61,7 @@ def export(post=print):
     import akayuki_duel as D
     import akayuki_vision as V
     MODELS.mkdir(parents=True, exist_ok=True)
-    dev ="cuda" if torch.cuda.is_available() else "cpu"
+    dev = P.torch_device()
     meta = {"exported": time.strftime("%Y-%m-%d %H:%M"), "fp16": True, "files": {}}
 
     # BladeNet: sigmoid included, one frame at a time (laptop mode reads no close-ups)

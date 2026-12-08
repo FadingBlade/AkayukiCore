@@ -13,22 +13,53 @@ report after every session.
 - **Coaching**: live HUD (best move, sword advice, threat radar, PARRY HERE ring) and a session
   report: mistakes with timestamps, which openings and parry answers win your exchanges, and
   whether last session's advice helped.
-- **Laptop mode**: play on a laptop without an NVIDIA GPU (DirectML); the desktop does the training.
+- **Any GPU**: NVIDIA RTX cards train and play on CUDA; AMD, Intel and older NVIDIA cards play in ONNX
+  mode on DirectML. Laptop mode: play on a laptop, the desktop does the training.
 
-## Setup (desktop, NVIDIA GPU)
+## Install
 
-1. Python 3.13 and 3.15 (`py -3.13`, `py -3.15`).
-2. Make the two environments (double-click it, or run it from anywhere):
+**You need:** Windows 10 or 11 (64-bit), [Python 3.13](https://www.python.org/downloads/windows/)
+(64-bit, keep "py launcher" ticked), [Git](https://git-scm.com/download/win) and
+[Git LFS](https://git-lfs.com) (the trained models are stored with it), and 8 GB of RAM or more.
+Python 3.15 is optional (pose model and depth teacher only).
+
+1. Get the code with git, not "Download ZIP" (the zip can leave the model files out):
    ```
-   setup\setup_envs.bat
+   git lfs install
+   git clone https://github.com/korpf002313-jpg/akayuki-ai
    ```
-   `.venv-live` (Python 3.13) runs the live coach and bot; `.venv-lab` (Python 3.15) trains.
-   It ends with the health check in both.
-3. Open the launcher:
-   ```
-   py akayuki.py
-   ```
-   (`pyw akayuki.py` opens it without a console window.)
+   A clone downloads only what playing needs (about 10 MB of models and templates), not the
+   recordings and training data. To train on those too: `git lfs pull --include="**" --exclude=""`.
+2. Double-click `setup\setup_envs.bat`. It looks at your PC and installs the right build:
+
+   | Your PC | What you get |
+   |---|---|
+   | NVIDIA RTX 20-series / GTX 16-series or newer, driver 580+ | PyTorch on CUDA: the full coach, and it trains on your GPU after every session |
+   | AMD or Intel graphics, GTX 10-series or older, or no GPU | PyTorch for the CPU + ONNX Runtime DirectML: the coach plays in **ONNX mode** with the shipped models on your GPU (any DirectX 12 GPU), reading 12 times a second. It doesn't train after sessions (too slow without CUDA) |
+
+   It ends with the health check. Its first line, **this PC**, says what it found and what to fix.
+   If a download fails, run it again: it carries on where it stopped.
+3. Open the launcher: `py akayuki.py` (`pyw akayuki.py` opens it without a console window).
+
+**In Roblox**, use the settings the vision was measured with: TEXT SIZE 100%, chat bubbles off,
+invert look / swing off, TANTO OUTLINE on, and a game window close to 16:9 (the HUD readers were
+measured at 2560x1440; other 16:9 sizes should work but only 1440p has been tested, and
+ultrawide or 16:10 not at all). Windows
+display scaling (125%, 150% ...) is taken into account. With two monitors the coach follows the one
+Roblox is on (`--monitor N` picks one). Calibrate your own aim dot once (Check → aim dot calibration).
+
+**If something goes wrong**
+
+| Problem | Fix |
+|---|---|
+| `invalid load key, 'v'` or "Git LFS stubs" | the models weren't downloaded: `git lfs install`, then `git lfs pull` |
+| Coach says "ONNX mode" on an RTX card | update the NVIDIA driver, delete the `.venv-live` folder, run the setup again |
+| Slow or stuttering game while coaching | Play card, GPU use "light" (the default); on a weak PC close other apps, tick "Don't save footage" |
+| Black or wrong-coloured capture | the coach's feed says which capture it uses ("screen capture: dxcam-..." or "mss"). It falls back to plain capture (mss) by itself when the fast one's colours are off (Windows HDR) |
+| Force the CPU or GPU | set `AKAYUKI_DEVICE=cpu` (or `cuda`) before starting |
+
+On the developer's PC both Pythons are used: `.venv-live` (3.13) runs the live coach and bot,
+`.venv-lab` (3.15) trains. Without `.venv-lab` the launcher trains in `.venv-live`.
 
 ## The launcher
 
@@ -145,10 +176,11 @@ enemy name tags (players with no sword out), a second sword on the same player (
 and your state from the text above the poise bar: **Staggered** (sword won't follow the mouse),
 **Weakened** (follows slowly), **Safe zone**. Those moments aren't counted as your mistakes.
 
-## Laptop mode
+## Laptop mode (ONNX mode)
 
-On a laptop without an NVIDIA GPU, the coach runs the desktop's trained models as FP16 ONNX on
-DirectML, never trains, and saves sessions for the desktop:
+On a PC or laptop without a usable NVIDIA GPU, the coach runs the trained models as FP16 ONNX on
+DirectML (or the CPU), never trains, and saves sessions in `outbox/` for a desktop to train on. It
+switches to this by itself when PyTorch has no GPU it can use and ONNX Runtime is installed:
 
 | Where | Command (or the launcher's Laptop cards) |
 |---|---|

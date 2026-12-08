@@ -284,7 +284,7 @@ def train(epochs=60, post=print, path=None, eval_every=5, log=None):
     random.seed(0)
     torch.manual_seed(0)
     tr, val = _split(samples)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    dev = P.torch_device()
     net = RangeNet().to(dev)
     opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-4)
     steps = math.ceil(len(tr) / 64)
@@ -331,7 +331,7 @@ class RangeEstimator:
         ck = torch.load(NET_PATH, map_location="cpu", weights_only=False)
         self.net = RangeNet()
         self.net.load_state_dict(ck["state"])
-        self.dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.dev = device or P.torch_device()
         self.net.to(self.dev).eval()
         self.held_out = ck.get("held_out") or {}
 

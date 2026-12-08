@@ -48,7 +48,7 @@ def load_model(device=None):
     from depth_anything_v2.dpt import DepthAnythingV2
     net = DepthAnythingV2(encoder="vits", features=64, out_channels=[48, 96, 192, 384])
     net.load_state_dict(torch.load(w, map_location="cpu", weights_only=True))
-    dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    dev = device or P.torch_device()
     _MODEL = net.to(dev).eval()
     return _MODEL
 

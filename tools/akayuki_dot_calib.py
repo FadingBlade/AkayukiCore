@@ -369,10 +369,7 @@ def _grab_live(seconds, hz=20):
     import ctypes
     import mss
     import akayuki_vision as V
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except Exception:
-        pass
+    P.dpi_aware()
     rect = V.roblox_rect()
     if rect is None:
         sys.exit("Roblox window not found: start the game (borderless) first")
