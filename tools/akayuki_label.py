@@ -28,6 +28,11 @@ Other keys: Z undo, right-click delete the nearest sword, C clear frame, A accep
 dashed suggestions, Left/Backspace previous frame, Right skip, T train, Esc save and quit.
 The zoom box on the right shows the area under the mouse 4x bigger, for small blades.
 Labels go to data/blade_frames/labels.json after every frame.
+
+Claude's pre-labels: a frame with a "claude" entry in labels.json shows Claude's guess as the
+dashed suggestions, with Claude's note in orange under "Accept suggestions". They are NOT
+confirmed and BladeNet never trains on them: check them, fix what's wrong, then Confirm
+(that makes the frame yours, like any other).
 """
 import argparse
 import pathlib
@@ -98,6 +103,7 @@ class Labeller:
         self.mouse = None
         self.training = False
         self.sugg_enemy, self.sugg_own = [], None
+        self.claude = None                               # Claude's pre-label for this frame
         self._build()
         self.load()
 
@@ -187,6 +193,7 @@ class Labeller:
         self._button(row, "Clear (C)", self.clear).pack(side="left", expand=True, fill="x", padx=(3, 0))
         self.btn_accept = self._button(side, "Accept suggestions (A)", self.accept)
         self.btn_accept.pack(fill="x", padx=14, pady=(6, 0))
+        self.claude_note = lbl("", 9, "#f0a85a", False, (4, 0))
         row2 = tk.Frame(side, bg=PANEL)
         row2.pack(fill="x", padx=14, pady=(6, 0))
         self._button(row2, "< Back", self.prev).pack(side="left", expand=True, fill="x", padx=(0, 3))
@@ -267,6 +274,14 @@ class Labeller:
                     self.sugg_own = [net_own["hilt"][0], net_own["hilt"][1], net_own["tip"][0], net_own["tip"][1]]
             else:
                 self.sugg_own = self._own_guess(im)
+        # Claude's pre-labels ("claude" in the entry) replace the suggestions it checked; they
+        # stay unconfirmed until you press Confirm, and BladeNet doesn't train on them before
+        self.claude = e.get("claude") if not self._mine(self.cur()) else None
+        if self.claude:
+            if self.claude.get("enemy_checked") and not e["blades"]:
+                self.sugg_enemy = [list(b) for b in self.claude.get("blades", [])]
+            if self.claude.get("own_checked") and e["own"] is None:
+                self.sugg_own = list(self.claude["own"]) if self.claude.get("own") else None
         self.draw()
 
     def _own_guess(self, im):
@@ -344,6 +359,19 @@ class Labeller:
         self.bar.create_rectangle(0, 0, int(w * min(1.0, n_done / TARGET)), 8, fill="#d8b66a", width=0)
         has_s = bool(self.sugg_enemy or self.sugg_own)
         self.btn_accept.config(state="normal" if has_s else "disabled")
+        c = self.claude
+        if c:
+            nb = len(c.get("blades", []))
+            ec = c.get("enemy_checked")
+            en = (f"{nb} enemy sword{'s' if nb != 1 else ''} from Claude"
+                  + (" (there may be more)" if ec == "some" else "") if ec
+                  else "enemy swords not checked by Claude (dashed = BladeNet)")
+            own = (("your sword from Claude" if c.get("own") else "Claude saw no sword of yours")
+                   if c.get("own_checked") else "your sword not checked by Claude")
+            txt = f"CLAUDE'S GUESS, not confirmed: {en}; {own}."
+            if c.get("note"):
+                txt += f"\nClaude's note: {c['note']}"
+        self.claude_note.config(text=txt if c else "")
         ne = len(e["blades"])
         self.confirm_note.config(text=(f"Saves {ne} enemy sword{'s' if ne != 1 else ''}"
                                        + (" + yours" if e["own"] else "")
