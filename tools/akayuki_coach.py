@@ -78,7 +78,16 @@ import akayuki_paths as P   # noqa: E402  (every file location; see akayuki_path
 HERE = P.ROOT
 DATA_DIR = P.SESSIONS        # one .npz per session
 MODEL_PATH = P.COACH_NET
+GATE_TOL = 0.01              # retrain(gate=True): the new model's held-out loss may be this share worse
 OUT_DIR = P.REPORTS
+
+
+def _atomic_save(obj, path):
+    """torch.save to a temporary file, then rename over `path`: a crash or reboot mid-save leaves the
+    old file, never half a new one"""
+    tmp = f"{path}.saving"
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
 OUTBOX = P.OUTBOX            # laptop mode: sessions waiting to go back to the desktop
 LAPTOP_VISION_HZ = 12        # laptop mode: readings per second (CPU + iGPU budget)
 
@@ -1298,7 +1307,12 @@ class Session:
                 torch.from_numpy(np.concatenate(acts)), torch.from_numpy(np.concatenate(ys)))
 
     # ---- training
-    def retrain(self, post):
+    def retrain(self, post, gate=False):
+        """gate=True (night school): keep the old coach / sword model unless the new one's held-out loss
+        (the end of every session, which no model ever trains on) is at most GATE_TOL worse.
+        Off by default: after a session the coach retrains exactly as before. self.gate_notes says
+        what the gate decided."""
+        self.gate_notes = []
         self._sess_bounds = []
         data = self.load_frames()
         if data is None or len(data[1]) < 200:
@@ -1364,6 +1378,10 @@ class Session:
              f"deaths) on {dev}, batch {bs}"
              + (", mixed precision" if cuda else "") + "...")
         net = (self.net or Net()).to(dev).to(memory_format=torch.channels_last)
+        old_v = old_state = None
+        if gate and self.net is not None:          # the model in use, scored before any training
+            old_v = val_loss()
+            old_state = {k: t.detach().clone() for k, t in net.state_dict().items()}
         lr = getattr(self, "lr", None) or (2e-3 if cuda else 1e-3)
         opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
         steps = self.epochs * ((n + bs - 1) // bs)
@@ -1426,17 +1444,30 @@ class Session:
         del frames_d
         if cuda:
             torch.cuda.empty_cache()
+        keep_old = False
+        if old_v is not None and best is not None:
+            new_l, old_l = best[3][0], old_v[0]
+            keep_old = new_l > old_l + GATE_TOL * abs(old_l)
+            self.gate_notes.append(f"coach: {'kept the old model' if keep_old else 'installed'} (held-out loss "
+                                   f"new {new_l:.4f} vs old {old_l:.4f}, {len(va_cur)} moments)")
+            if keep_old:
+                net.load_state_dict(old_state)
+                post(f"[training] {self.gate_notes[-1]}")
         net = net.to(memory_format=torch.contiguous_format)   # live advice uses normal layout
         self.net = net.eval()
         global MODEL_PATH
         MODEL_PATH = P.save_path(MODEL_PATH)        # a shipped model pack stays as shipped
-        torch.save(self.net.state_dict(), MODEL_PATH)
+        if not keep_old:
+            _atomic_save(self.net.state_dict(), MODEL_PATH)
         self.last_train = (f"{n} moments, {labels} rewarded events, {self.epochs} epochs; final loss "
                            f"habits {last[0]:.3f}, mechanics {last[1]:.4f}, outcome {last[2]:.3f}")
-        post("Model updated and saved. It will be used next session.")
+        post("Old model kept (the new one did worse on held-out play)." if keep_old
+             else "Model updated and saved. It will be used next session.")
         if DUEL:
             try:
-                net = DUEL.train(epochs=max(10, self.epochs), post=post)
+                net = DUEL.train(epochs=max(10, self.epochs), post=post, gate=gate)
+                if gate and getattr(DUEL, "LAST_GATE", None):
+                    self.gate_notes.append(DUEL.LAST_GATE)
                 if net is not None:
                     self.duel = net
                 self.duel_ok, self.duel_note = DUEL.ready()

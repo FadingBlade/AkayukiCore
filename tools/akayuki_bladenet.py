@@ -1178,14 +1178,19 @@ class BladeDetector:
         return en
 
 
-def evaluate_like_coach(path=None, runner=None):
+def evaluate_like_coach(path=None, runner=None, names=None):
     """Held-out score of a BladeNet file read the way the coach reads live: the vision's
-    working image + close-ups of far enemies (by their name tags). -> {f1, recall, precision}"""
+    working image + close-ups of far enemies (by their name tags). -> {f1, recall, precision}
+    names: score only the held-out frames with these file names (night school: the frames that
+    neither the old nor the new model trained on). None = all held-out frames, as before."""
     import akayuki_vision as V
     reader = V.FrameReader()                  # (loads the installed BladeNet: make it first)
     det = BladeDetector(path, runner=runner)  # ... so this one's input size is the one in force
     reader.blade_det = det
     val, _ = split(dataset())
+    if names is not None:
+        names = set(names)
+        val = [it for it in val if it[0].name in names]
     tp = n_pred = n_lab = 0
     for p, bl, own, _ in val:
         f = np.asarray(Image.open(p).convert("RGB"))
@@ -1196,7 +1201,8 @@ def evaluate_like_coach(path=None, runner=None):
         a, o, n, k = _match(en, bl)
         tp, n_pred, n_lab = tp + a, n_pred + k, n_lab + n
     pr, rc = tp / max(n_pred, 1), tp / max(n_lab, 1)
-    return {"f1": 2 * pr * rc / max(pr + rc, 1e-9), "recall": rc, "precision": pr, "n": n_lab}
+    return {"f1": 2 * pr * rc / max(pr + rc, 1e-9), "recall": rc, "precision": pr, "n": n_lab,
+            "frames": len(val)}
 
 
 def load_detector(require_good=True):

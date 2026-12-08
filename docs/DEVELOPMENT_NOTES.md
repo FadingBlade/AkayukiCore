@@ -711,3 +711,25 @@ pictures. `tools/akayuki_cosmetics.py` prints a summary. What uses it:
   checking the GPU power connector.
 - Test: `tests/verify/t31_cosmetics.py` (3.13 and 3.15: all pass). t22, t24, t27, t28, t30 and t11 still pass.
 
+
+## Night school: crash safety and fair checks (8 Dec 2026)
+`tools/akayuki_night.py` reviewed and updated (not run for real: GPU jobs wait for the power connector check).
+- Crash safety: the report is rewritten after every step, `reports/night/running.json` names the running step (the
+  next run reports where a crash stopped it), model installs are atomic, the coach and sword model are backed up first,
+  damaged model files are put aside and the newest backup restored, a GPU error stops the run, and steps are skipped
+  below `--min-free-gb` (10 GB). `--schedule` now uses `.venv-lab` and prints an optional `nvidia-smi -pl` power cap.
+- Fair checks: the BladeNet held-out split moves as labels are added. Measured: of today's 114 held-out frames, the
+  model committed before 8 Dec had trained on 71. Night school now compares old and new only on frames held out for
+  both (`<model>.heldout.json` next to each installed model; with no list yet, same frame counts = same split,
+  otherwise the report says the check is biased). It needs 30 such frames (a setting).
+  RangeNet: the same, in sword showings.
+- The coach and sword model keep the old version unless the new one's held-out loss (the end of every session) is
+  at most 1% worse: `retrain(gate=True)` / `duel.train(gate=True)`, off by default, so after a session the coach
+  trains exactly as before. `--no-coach-gate` gives the old behaviour. Their saves are atomic now.
+  The sword-model gate was run on CPU on a copy of duel.pt (new 0.3171 vs old 0.3202 on 2612 moments: installed).
+  The coach gate wasn't run (that needs a full coach training).
+- A step whose inputs haven't changed since its last good run is skipped (`--force` runs it anyway).
+  `--cooldown S` pauses between GPU steps.
+- The report starts with a status line and the coach's game versions (now 1.4.2 x7, 1.4.4 x1, one untagged:
+  session_20261204_194600). Versions are still pooled. Recorder v2 sessions aren't used by night school yet.
+- Test: `tests/verify/t32_night_safety.py` (3.13 and 3.15 pass). t28, t29, t30 and t11 still pass.

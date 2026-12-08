@@ -38,6 +38,8 @@ import akayuki_paths as P  # noqa: E402  (every file location; see akayuki_paths
 
 DATA_DIR = P.SESSIONS
 DUEL_PATH = P.DUEL_NET
+GATE_TOL = 0.01           # train(gate=True): the new held-out loss may be this share worse than the old
+LAST_GATE = None          # what the last gated train() decided (night school's report)
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
 SEQ = 8                 # ticks of history (2 s)
@@ -191,10 +193,12 @@ VAL_FRAC = 0.1          # end of every session held out to pick the best epoch (
 PATIENCE = 8            # stop after this many epochs without a better held-out loss (0 = never)
 
 
-def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False):
+def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False, gate=False):
     """log: a list that gets one dict per epoch (seconds, train and held-out losses) for the epoch
-    sweep (tools/akayuki_epochs.py). fresh: don't start from the saved model."""
-    global DUEL_PATH
+    sweep (tools/akayuki_epochs.py). fresh: don't start from the saved model. gate (night school): keep
+    the saved model unless the new one's held-out loss is at most GATE_TOL worse (off by default)."""
+    global DUEL_PATH, LAST_GATE
+    LAST_GATE = None
     val_frac = VAL_FRAC if val_frac is None else val_frac
     patience = PATIENCE if patience is None else patience
     data, vdata, used = load_sessions(val_frac)
@@ -210,11 +214,13 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
          f"(impacts {int(lab[:, 0].sum())}, parries {int(lab[:, 1].sum())}, "
          f"hits taken {int(lab[:, 2].sum())} in the windows)")
     net = DuelNet().to(DEV)
+    loaded = False
     if DUEL_PATH.exists() and not fresh:
         try:
             ck = torch.load(DUEL_PATH, map_location="cpu")
             if ck.get("vis_dim", 30) == V.VIS_DIM:
                 net.load_state_dict(ck["state"])
+                loaded = True
         except Exception:
             pass
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-3)
@@ -249,6 +255,10 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
         oq, oe, osty = (s[0] / nv).item(), (s[1] / m_sum.clamp(min=1)).item(), (s[2] / nv).item()
         return oq + 2 * oe + osty, oq, oe, osty
 
+    old_v = old_state = None
+    if gate and loaded and v_d is not None:            # the saved model, scored before any training
+        old_v = val_loss()
+        old_state = {k: t.detach().clone() for k, t in net.state_dict().items()}
     if v_d is not None:
         post(f"[duel] holding out {len(v_d[0])} moments (end of each session) to pick the best epoch")
     last = None
@@ -298,13 +308,24 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
         net.load_state_dict(best[2])
         post(f"[duel] kept epoch {best[1] + 1} (best on held-out play: outcomes {best[3][1]:.3f}, "
              f"enemy {best[3][2]:.4f}, style {best[3][3]:.4f})")
+    if old_v is not None and best is not None:
+        keep_old = best[3][0] > old_v[0] + GATE_TOL * abs(old_v[0])
+        LAST_GATE = (f"sword model: {'kept the old model' if keep_old else 'installed'} (held-out loss "
+                     f"new {best[3][0]:.4f} vs old {old_v[0]:.4f}, {len(v_d[0])} moments)")
+        post(f"[duel] {LAST_GATE}")
+        if keep_old:
+            net.load_state_dict(old_state)
+            net.eval()
+            return net
     net.eval()
     n_imp = int(sum(int(np.load(p)["events"][:, 0].sum()) for p in sorted(DATA_DIR.glob("session_*.npz"))
                     if "events" in np.load(p).files))
     n_tracked = int(en_m[:, EN_TRACKED].sum())       # moments with a tracked enemy tip to learn from
     DUEL_PATH = P.save_path(DUEL_PATH)                # a shipped model pack stays as shipped
+    tmp = DUEL_PATH.with_name(DUEL_PATH.name + ".saving")   # a reboot mid-save leaves the old file whole
     torch.save({"state": net.state_dict(), "n": n, "n_impact": n_imp, "vis_dim": V.VIS_DIM,
-                "n_tracked": n_tracked, "version": 3}, DUEL_PATH)
+                "n_tracked": n_tracked, "version": 3}, tmp)
+    tmp.replace(DUEL_PATH)
     global TIP_LEARNED
     TIP_LEARNED = n_tracked >= MIN_TRACKED
     post(f"[duel] enemy swing prediction: {n_tracked} tracked moments"

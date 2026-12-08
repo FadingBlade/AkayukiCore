@@ -83,6 +83,41 @@ with tempfile.TemporaryDirectory() as td:
     rep = N.run(min_free_gb=0, steps=[("A", ok, True)])
     assert 'stopped during "BladeNet retraining"' in rep.read_text(encoding="utf-8")
 
+    # 5b. a step whose inputs didn't change since its last good run is skipped; --force runs it
+    src = td / "input.txt"
+    src.write_text("a")
+    ins = {"A": lambda: N.fingerprint(src)}
+    ran.clear()
+    N.run(min_free_gb=0, steps=[("A", ok, True)], inputs=ins)          # first time: runs
+    rep = N.run(min_free_gb=0, steps=[("A", ok, True)], inputs=ins)    # nothing new: skipped
+    assert ran == ["ok"] and "[skipped] **A**" in rep.read_text(encoding="utf-8")
+    N.run(min_free_gb=0, steps=[("A", ok, True)], inputs=ins, force=True)
+    src.write_text("bb")
+    N.run(min_free_gb=0, steps=[("A", ok, True)], inputs=ins)          # new input: runs
+    assert ran == ["ok", "ok", "ok"], ran
+    ran.clear()
+    N.run(min_free_gb=0, steps=[("B", boom, True)], inputs={"B": lambda: N.fingerprint(src)})
+    rep = N.run(min_free_gb=0, steps=[("B", boom, True)], inputs={"B": lambda: N.fingerprint(src)})
+    assert "[FAILED] **B**" in rep.read_text(encoding="utf-8")             # a failed step is retried
+    assert "Status: 1 FAILED" in rep.read_text(encoding="utf-8")
+
+    # 5c. fair held-out frames: only names held out for BOTH models
+    m = models / "range_net.pt"
+    fake_model(m)
+    names, how = N.fair_names({"a", "b", "c"}, m)
+    assert names == {"a", "b", "c"} and "BIASED" in how                    # no list yet
+    names, how = N.fair_names({"a", "b", "c"}, m, guess=lambda: True)
+    assert "same split" in how
+    N.write_heldout(m, {"b", "c", "d"}, "test")
+    names, how = N.fair_names({"a", "b", "c"}, m)
+    assert names == {"b", "c"} and "both" in how, (names, how)
+
+    # 5d. report statuses
+    assert N._status("installed: F1 new 0.5") == "installed"
+    assert N._status("kept the old one: x") == "kept old"
+    assert N._status("coach: kept the old model (x)") == "kept old"
+    assert N._status("skipped: nothing new") == "skipped"
+
     # 6. --schedule points at .venv-lab when it exists
     lab = td / ".venv-lab" / "Scripts"
     lab.mkdir(parents=True)
