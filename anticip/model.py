@@ -5,6 +5,7 @@
     tti   [B, T]      seconds to contact, 0..1 (sigmoid)
     miss  [B, T]      logit: this swing will end with no contact (5.5 miss recall)
     emb   [B, T, 16]  style summary for the policy (tanh), no loss of its own here
+cond (optional, cond_dim > 0): your style + the opponent's sword (anticip/blades.py), FiLM on the GRU input
     h     GRU state, carried frame to frame live (reset after 30 frames with no enemy, 5.4)
 
 Encoders (the one-off comparison of 5.3 / 0c):
@@ -95,9 +96,11 @@ def make_encoder(name, pretrained=False):
 
 
 class Anticipator(nn.Module):
-    def __init__(self, encoder="cnn", aux_dim=AUX_DIM, hid=128, emb=16, pretrained=False, aux_hid=32):
+    def __init__(self, encoder="cnn", aux_dim=AUX_DIM, hid=128, emb=16, pretrained=False, aux_hid=32,
+                 cond_dim=0, cond_hid=16):
         super().__init__()
         self.encoder_name = encoder
+        self.cond_dim = cond_dim
         self.takes_embeddings = encoder == "dinov2"
         self.enc = make_encoder(encoder, pretrained)
         if getattr(self.enc, "imagenet", False):
@@ -114,6 +117,17 @@ class Anticipator(nn.Module):
         self.fuse = nn.Linear(self.enc.out_dim + aux_hid, hid)
         self.gru = nn.GRU(hid, hid, batch_first=True)
         head_in = hid + aux_hid
+        # sword / style conditioning (anticip/blades.py; train.py --cond). cond_dim=0 builds exactly the old
+        # model, so old model.pt files load and give the same outputs. With it: a small embedding of
+        # [your style one-hot, opponent sword probabilities] scales and shifts the GRU's input (FiLM, starts
+        # as the identity) and goes to the heads, so one net keeps a separate "reading" per sword instead
+        # of averaging them, while still sharing everything it learns about bodies, blades and range.
+        if cond_dim:
+            self.cond_proj = nn.Sequential(nn.Linear(cond_dim, cond_hid), nn.SiLU())
+            self.film = nn.Linear(cond_hid, 2 * hid)
+            nn.init.zeros_(self.film.weight)
+            nn.init.zeros_(self.film.bias)
+            head_in += cond_hid
         self.zone_head = nn.Linear(head_in, len(ZONES))
         self.path_head = nn.Linear(head_in, 2 * PATH_STEPS)
         self.tti_head = nn.Linear(head_in, 1)
@@ -137,17 +151,32 @@ class Anticipator(nn.Module):
             x = (x - self.mean) / self.std
         return self.enc(x.contiguous(memory_format=torch.channels_last))
 
-    def forward(self, x, aux, h=None):
-        """x: crops [B, T, 3, 96, 96] or embeddings [B, T, 384]; aux [B, T, aux_dim]"""
+    def forward(self, x, aux, h=None, cond=None):
+        """x: crops [B, T, 3, 96, 96] or embeddings [B, T, 384]; aux [B, T, aux_dim];
+        cond [B, T, cond_dim] (only for a cond model; None there = sword and style unknown)"""
         B, T = x.shape[:2]
         z = self.encode(x.flatten(0, 1)).view(B, T, -1)
         a = self.aux_proj((aux.float() - self.aux_mean) / self.aux_std)
         f = F.silu(self.fuse(torch.cat([z.float(), a], -1)))
+        if self.cond_dim:
+            if cond is None:
+                cond = unknown_cond(B, T, self.cond_dim, f.device)
+            c = self.cond_proj(cond.float())
+            g, b = self.film(c).chunk(2, -1)
+            f = f * (1 + g) + b
         out, h = self.gru(f, h)
-        out = torch.cat([out, a], -1)
+        out = torch.cat([out, a, c] if self.cond_dim else [out, a], -1)
         return {"zone": self.zone_head(out), "path": self.path_head(out),
                 "tti": torch.sigmoid(self.tti_head(out)).squeeze(-1), "miss": self.miss_head(out).squeeze(-1),
                 "emb": torch.tanh(self.emb_head(out)), "h": h}
+
+
+def unknown_cond(B, T, cond_dim, device):
+    """both one-hots on "unknown" (index 0 of each half; anticip/blades.py cond_vector)"""
+    c = torch.zeros(B, T, cond_dim, device=device)
+    c[..., 0] = 1
+    c[..., cond_dim // 2] = 1
+    return c
 
 
 @torch.inference_mode()
@@ -163,7 +192,9 @@ def dino_embed(frames_uint8, pretrained=False, batch=256, device="cuda", post=pr
         torch.manual_seed(0)
         enc = Dinov2Model(Dinov2Config(hidden_size=384, num_hidden_layers=12, num_attention_heads=6,
                                        intermediate_size=1536, patch_size=14, image_size=518))
-    enc = enc.to(device).eval().half()
+    half = torch.device(device).type == "cuda"
+    enc = enc.to(device).eval()
+    enc = enc.half() if half else enc
     mean = torch.tensor(IMNET_MEAN, device=device).view(1, 3, 1, 1)
     std = torch.tensor(IMNET_STD, device=device).view(1, 3, 1, 1)
     out = np.zeros((len(frames_uint8), DINO_DIM), np.float16)
@@ -171,6 +202,7 @@ def dino_embed(frames_uint8, pretrained=False, batch=256, device="cuda", post=pr
         x = torch.from_numpy(np.ascontiguousarray(frames_uint8[i:i + batch])).to(device)
         x = x.permute(0, 3, 1, 2).float() / 255
         x = F.interpolate(x, size=224, mode="bilinear", align_corners=False, antialias=True)   # 16x16 patches
-        x = ((x - mean) / std).half()
+        x = (x - mean) / std
+        x = x.half() if half else x
         out[i:i + len(x)] = enc(pixel_values=x).pooler_output.float().cpu().numpy()
     return out

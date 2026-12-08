@@ -1535,6 +1535,7 @@ class Session:
                     import akayuki_recorder as REC
                     meta = REC.session_meta(control_mode=self.rec_meta.get("control_mode"),
                                             game_version=self.rec_meta.get("game_version"),
+                                            own_blade=self.rec_meta.get("own_blade"),
                                             vision_hz=self.vision_hz)
                     meta["legacy"] = {"npz": f"session_{self.stamp}.npz",
                                       "video": vid.name if vid else None, "laptop": self.laptop}
@@ -2999,6 +3000,9 @@ def main():
     ap.add_argument("--control-mode", choices=("free", "lock-on"),
                     help="with --rec-v2: the control mode you play in (free = swing without lock-on)")
     ap.add_argument("--game-version", help="with --rec-v2: game version (default: assets/recorder_profile.json)")
+    ap.add_argument("--blade", choices=("katana", "dual", "iai", "tachi", "tachi_one_hand", "tanto"),
+                    help="with --rec-v2: the style you play this session, saved as own_blade in meta.json "
+                         "(default: own_blade in assets/recorder_profile.json). Per-style stats and models need it")
     ap.add_argument("--clip-crop", choices=("main", "steady", "hold"), default="main",
                     help="with --rec-v2: attack-clip crop. main (default): the main enemy blade, else a name "
                          "tag; steady: follow ONE opponent (docs/recorder_v2.md)")
@@ -3085,7 +3089,7 @@ def main():
                   "or --control-mode lock-on, or set control_mode in assets/recorder_profile.json.")
             return
         sess.rec_v2 = True
-        sess.rec_meta = {"control_mode": mode, "game_version": args.game_version,
+        sess.rec_meta = {"control_mode": mode, "game_version": args.game_version, "own_blade": args.blade,
                          "clip_crop": args.clip_crop, "clip_rate": args.clip_rate,
                          "clip_pack": args.clip_pack}
     sess.gpu_note = gpu_note

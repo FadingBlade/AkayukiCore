@@ -151,6 +151,8 @@ Report: metrics table and what to do about any failures, then stop.
 Context: design sections 1 (priority 1), 8.5 and 12 (idea 5). Needs Prompts 4 and 6. Extend my
 existing report (tools/akayuki_coach.py write_report, advice_log, exchanges) rather than replacing it;
 add how I died (killed outright vs bled out) and limbs cut per opponent (docs/game_notes.md).
+Split every number by my style and the opponent's sword: swings.json has own_blade / opp_blade on every
+swing and death, and summary.by_own_blade / by_opp_blade (docs/styles_and_swords.md).
 Task: Build report.py that turns a session folder into an HTML report: a poise timeline per round
 (red-zone time, which actions filled it, wipes near the opponent), stagger punish rate, reaction time from the
 opponent's readable tell to my defence, timing error per zone, zones I hit and get hit in,
@@ -166,7 +168,7 @@ Report: a sample report, then stop.
 Context: design section 1 (practice cues, tells library), section 0c (reaction time).
 Task: Add an audio cue that fires when the anticipation net is confident an attack is coming
 (dojo/private use only, off by default, no game input), and a tells library page per attack
-type: earliest confident frame and example clips.
+type: earliest confident frame and example clips, per opponent sword (docs/styles_and_swords.md).
 Use the PvE arena (design 0e): if the bots' next-cut indicator is visible, use it to score the cue.
 Done when: in the PvE arena, the cue sounds before contact on >= 90% of swings, with <= 1 false
 cue per minute.
