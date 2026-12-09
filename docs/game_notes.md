@@ -105,6 +105,8 @@ Score banner (top) · event feed (right) · 20-segment health bar (bottom) · or
 
 ## Still to check in-game
 - [x] Is Windows HDR on? **No** (user, 30 Nov): capture uses DXcam's DXGI path (no yellow border).
+  **On again from 9 Dec**: capture then uses the HDR path (`tools/akayuki_hdrcap.py`, backend `dxcam-hdr`,
+  colours converted back to what normal capture gives; no yellow border either).
 - [x] May the bot press Q (lock on/off)? **Yes** (user, 30 Nov): Q and right click are on the whitelist.
 - [ ] Is Roblox's own frame-rate cap at 180 or higher?
 - [ ] Does the camera turn while locked on, or does the mouse only steer the blade?

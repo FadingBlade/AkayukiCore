@@ -233,6 +233,13 @@ def roblox_rect():
         return None
 
 
+# With Windows HDR on, read the desktop in half floats and convert it back to normal colours
+# (tools/akayuki_hdrcap.py, 9 Dec 2026: 98.8% of still pixels identical to normal capture, mean
+# error 0.04 levels, ~10 ms a 1440p frame on the GPU). AKAYUKI_HDR_CAPTURE=0 turns it off (the
+# old order: DXGI, then WinRT).
+HDR_CAPTURE = __import__("os").environ.get("AKAYUKI_HDR_CAPTURE", "1").strip() not in ("0", "off", "no")
+
+
 def _dxcam_colours_ok(cam, sct, mon, tries=6):
     """Does this DXcam camera return the same colours as normal (GDI / mss) capture? Every
     colour threshold in this file was measured with normal capture. With HDR switched on in
@@ -304,10 +311,12 @@ class ScreenSource(threading.Thread):
     """Grabs the game area and shares the latest frame with every reader.
 
     backend:
-        "auto"   (default) DXcam's DXGI capture, then its WinRT capture, then mss: the first
-                 one whose colours match normal capture (checked at start-up). With Windows
-                 HDR off that is DXGI (no yellow border); with HDR on, WinRT.
-        "dxcam"  DXcam only (DXGI then WinRT), still colour-checked.
+        "auto"   (default) with Windows HDR on, the HDR capture first (akayuki_hdrcap: DXGI
+                 in half floats, converted back to normal colours, no yellow border); then
+                 DXcam's DXGI capture, then its WinRT capture, then mss: the first one whose
+                 colours match normal capture (checked at start-up). With Windows HDR off
+                 that is DXGI; with HDR on, the HDR capture (or WinRT if it can't start).
+        "dxcam"  DXcam only (HDR capture, DXGI, then WinRT), still colour-checked.
         "mss"    plain GDI capture (slower, ~55 grabs/s at 1440p, but always works).
     DXcam captures the whole monitor (~120/s); the Roblox game area is cut out of it.
     Falls back to the whole monitor when no Roblox window is found."""
@@ -339,6 +348,26 @@ class ScreenSource(threading.Thread):
             self.note = f"DXcam not installed ({e})"
             return None
         notes = []
+        if HDR_CAPTURE:
+            cam = None
+            try:
+                import akayuki_hdrcap as HC
+                cam = HC.HdrCamera(self.mon["left"], self.mon["top"])      # raises if HDR is off
+                ok, ratio = _dxcam_colours_ok(cam, sct, self.mon)
+                if ok:
+                    cam.start(target_fps=self.hz, video_mode=True)
+                    self.backend = "dxcam-hdr"
+                    self.note = f"HDR on: SDR white {cam.white:.0f} nits, converted on the {cam.conv.device}"
+                    return cam
+                notes.append(f"hdr: colours {ratio:.2f}x normal capture")
+            except Exception as e:
+                if "HDR is off" not in str(e):
+                    notes.append(f"hdr: {e}")
+            if cam is not None:
+                try:
+                    cam.release()
+                except Exception:
+                    pass
         # DXGI first: no yellow capture border and up to 120 grabs/s. Its colours are only
         # right with Windows HDR off; with HDR on the colour check fails and WinRT is used.
         for kind in ("dxgi", "winrt"):

@@ -1,0 +1,39 @@
+{
+ "curve": "srgb",
+ "gain": 1.0,
+ "white_nits_at_calibration": 240.0,
+ "mean_abs_error": 0.044,
+ "p99_abs_error": 0.0,
+ "exact_pixels": 0.9876,
+ "ratio": 1.0012,
+ "tried": {
+  "srgb": {
+   "device": "\\\\.\\DISPLAY18",
+   "white_nits": 240.0,
+   "gain": 1.0,
+   "curve": "srgb",
+   "converter": "cuda",
+   "pixels": 2303905,
+   "ratio": 1.0012,
+   "mean_abs": 0.0441,
+   "p99_abs": 0.0,
+   "exact": 0.9876,
+   "clipped_extra": 0.0
+  },
+  "gamma22": {
+   "device": "\\\\.\\DISPLAY18",
+   "white_nits": 240.0,
+   "gain": 1.0,
+   "curve": "gamma22",
+   "converter": "cuda",
+   "pixels": 2303631,
+   "ratio": 1.2238,
+   "mean_abs": 6.1563,
+   "p99_abs": 8.0,
+   "exact": 0.0054,
+   "clipped_extra": 0.0
+  }
+ },
+ "made": "2026-12-09 19:02",
+ "note": "akayuki_hdrcap --calibrate: HDR capture vs normal (GDI) capture on still pixels"
+}

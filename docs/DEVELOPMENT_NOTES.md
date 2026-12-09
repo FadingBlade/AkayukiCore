@@ -168,6 +168,27 @@ automatically. Measured on this PC (2560×1440, Windows HDR on):
 - The HUD stays out of the capture (checked with `--check-capture`, which now grabs through
   the same capture the coach uses).
 
+## HDR capture (9 Dec)
+With Windows HDR on, the shared grabber now uses `tools/akayuki_hdrcap.py` first (backend
+`dxcam-hdr`). It reads the desktop from DXGI in half floats (linear scRGB, 1.0 = 80 nits) and undoes
+what Windows does to an SDR app: divide by the SDR white level, clip, sRGB-encode. The method is
+the "windows" operator of HDR Screenshot Tool v1.0.0 (MagestiUA, MIT licence), adapted:
+- **Calibration from Windows itself**: the SDR white level ("SDR content brightness", 240 nits
+  here) is read from the display settings and re-read every 2 s, so moving the slider mid-session
+  is fine. `python tools/akayuki_hdrcap.py --calibrate` compares against normal capture and saves
+  `assets/hdr_capture.json`. Here: sRGB curve, gain 1.0. Gamma 2.2 was 1.22x too bright.
+- **Exact**: in the unit test, every 8-bit value comes back unchanged at SDR white levels of 80 to
+  480 nits. Live on this PC: 98.6 to 98.8% of still pixels identical to normal capture, mean error
+  0.04 to 0.21 levels, ratio 0.995 to 1.001, nothing extra clipped.
+- **Speed** (2560×1440): copy 2.4 ms (p95 2.6), conversion on the GPU 6.0 to 6.6 ms (p95 6.7 to
+  7.3). That's a 65536-entry lookup by the half-float bits, through PyTorch. On the CPU it takes
+  about 22 ms (p95 24). The camera is paced to the grabber's rate (60/s), like DXcam's video
+  mode. With Roblox open but not in focus, it published 44 frames/s, against WinRT's 60. The
+  difference is repeated frames: only about 33 new images a second came from Windows then.
+- No yellow border (it's DXGI). It's off with `AKAYUKI_HDR_CAPTURE=0`, which gives the old order:
+  DXGI, then WinRT. If it can't start, or its colours don't match, the old order is used.
+- Test: `tests/verify/t37_hdrcap.py`. Its live part runs only when HDR is on.
+
 ## Accuracy check: 25 Nov, 13:14–13:19 (night map, snow, 1v1)
 I recorded a screenshot every 0.5 s plus every key and mouse press, ran the coach's vision
 over it, and checked the results by eye. Last night's two sessions (31 and 12 min) were
