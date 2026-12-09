@@ -1862,6 +1862,24 @@ class Session:
         post(self._live_text(q_all, q_act, a[1:-1].numpy(), times[-n:][1:-1], labels))
 
     # ---- report
+    def _how_you_die_lines(self, recent=10):
+        """'How you die' + counter direction (tools/akayuki_deaths.py) over the newest labelled recorder-v2
+        sessions (swings.json), and the coach export next to the report. A session recorded just now is
+        not labelled yet (HUD reader + labeller run afterwards), so it joins from its next report on."""
+        try:
+            import akayuki_deaths as DEATHS
+            folders = DEATHS.labelled_sessions()[-recent:]
+            L = DEATHS.report_lines(folders)
+            if not folders and VIS is not None and self.vision_arr is not None and len(self.vision_arr):
+                fight = float((self.vision_arr[:, VIS.VI["en_seen"]] > 0.3).sum()) * TICK
+                L += [f"- {x}" for x in DEATHS.recording_guide(fight)]
+            if folders:
+                md, _ = DEATHS.export_for_coach(folders, OUT_DIR, stamp=f"{datetime.datetime.now():%Y%m%d_%H%M%S}")
+                L.append(f"- For a human coach: {md.name} (+ .csv with every death) in {OUT_DIR.name}/.")
+            return L
+        except Exception as e:  # noqa: BLE001  (the rest of the report must still be written)
+            return ["", "## How you die", f"- (not available: {e})"]
+
     def write_report(self):
         OUT_DIR.mkdir(exist_ok=True)
         path = OUT_DIR / f"report_{datetime.datetime.now():%Y%m%d_%H%M%S}.md"
@@ -1932,6 +1950,7 @@ class Session:
                         open_share[ex["opening"]] = open_share.get(ex["opening"], 0) + 1 / len(mine)
                 except Exception as e:
                     L.append(f"- (exchange analysis failed: {e})")
+            L += self._how_you_die_lines()
             L += ["", "## How reliable this session's readings were"]
             chk, _ = event_check(ev_k, self.vision_arr)
             L += [f"- {t}" for t in chk] or ["- Not enough events to cross-check."]
