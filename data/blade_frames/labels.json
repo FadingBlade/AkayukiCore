@@ -461,6 +461,21 @@
     0.4381
    ]
   },
+  "rec1124_w00393.jpg": {
+   "blades": [],
+   "done": false,
+   "source": "auto",
+   "own": null,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "rec1124_w00405.jpg": {
    "blades": [],
    "done": true,
@@ -1666,6 +1681,12 @@
    "source": "you",
    "own": null
   },
+  "rec1124_w01621.jpg": {
+   "blades": [],
+   "done": true,
+   "source": "you",
+   "own": null
+  },
   "rec1124_w01633.jpg": {
    "blades": [],
    "done": true,
@@ -1720,6 +1741,12 @@
     0.359,
     0.9987
    ]
+  },
+  "rec1124_w01726.jpg": {
+   "blades": [],
+   "done": true,
+   "source": "you",
+   "own": null
   },
   "rec1124_w01738.jpg": {
    "blades": [],
@@ -1920,6 +1947,21 @@
     0.3292,
     0.5825
    ]
+  },
+  "rec1124_w02058.jpg": {
+   "blades": [],
+   "done": false,
+   "source": "auto",
+   "own": null,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "rec1124_w02070.jpg": {
    "blades": [],
@@ -3007,6 +3049,25 @@
     0.509,
     0.6057
    ]
+  },
+  "rec1125_s00000.jpg": {
+   "blades": [
+    [
+     0.6146,
+     0.4948,
+     0.6021,
+     0.5992
+    ],
+    [
+     0.6451,
+     0.4781,
+     0.6542,
+     0.5335
+    ]
+   ],
+   "done": true,
+   "source": "you",
+   "own": null
   },
   "rec1125_s00010.jpg": {
    "blades": [],
@@ -5247,6 +5308,12 @@
     0.8235
    ]
   },
+  "rec1125_s02132.jpg": {
+   "blades": [],
+   "done": true,
+   "source": "you",
+   "own": null
+  },
   "rec1125_s02142.jpg": {
    "blades": [],
    "done": true,
@@ -6082,6 +6149,12 @@
     0.3003
    ]
   },
+  "live_20261125_201246_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
   "live_20261125_200318_6.jpg": {
    "blades": [
     [
@@ -6275,6 +6348,12 @@
      0.7954
     ]
    ],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
+  "live_20261125_202132_4.jpg": {
+   "blades": [],
    "own": null,
    "done": true,
    "source": "you"
@@ -6632,6 +6711,12 @@
    "done": true,
    "source": "you"
   },
+  "live_20261125_195825_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
   "live_20261125_200022_9.jpg": {
    "blades": [
     [
@@ -6683,6 +6768,12 @@
      0.5341
     ]
    ],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
+  "live_20261125_202205_6.jpg": {
+   "blades": [],
    "own": null,
    "done": true,
    "source": "you"
@@ -7090,6 +7181,12 @@
    "done": true,
    "source": "you"
   },
+  "live_20261125_195644_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
   "live_20261125_201356_1.jpg": {
    "blades": [
     [
@@ -7355,6 +7452,12 @@
    "done": true,
    "source": "you"
   },
+  "live_20261125_201311_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
   "live_20261125_200655_5.jpg": {
    "blades": [
     [
@@ -7504,6 +7607,18 @@
    "done": true,
    "source": "you"
   },
+  "live_20261125_201215_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
+  "live_20261125_201119_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "source": "you"
+  },
   "live_20261125_200513_9.jpg": {
    "blades": [
     [
@@ -7554,6 +7669,12 @@
     0.5312,
     0.2115
    ],
+   "done": true,
+   "source": "you"
+  },
+  "live_20261125_195934_6.jpg": {
+   "blades": [],
+   "own": null,
    "done": true,
    "source": "you"
   },
@@ -18602,6 +18723,13 @@
    ],
    "source": "you"
   },
+  "live_20261204_195705_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "dist": [],
+   "source": "you"
+  },
   "live_20261130_210531_8.jpg": {
    "blades": [],
    "own": null,
@@ -18852,6 +18980,20 @@
    ],
    "source": "you"
   },
+  "live_20261125_195656_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
   "live_20261125_195704_5.jpg": {
    "blades": [],
    "own": null,
@@ -18878,6 +19020,35 @@
     "blades": [],
     "enemy_checked": false,
     "note": ""
+   }
+  },
+  "live_20261125_195915_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   },
+   "dist": []
+  },
+  "live_20261125_195924_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
    }
   },
   "live_20261125_200116_2.jpg": {
@@ -19222,6 +19393,91 @@
     "note": ""
    }
   },
+  "live_20261125_200753_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
+  "live_20261125_200920_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
+  "live_20261125_200939_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen; the grey killer figure holds a sword (not labelled)"
+   },
+   "dist": []
+  },
+  "live_20261125_201006_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
+  "live_20261125_201015_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201029_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261125_201123_6.jpg": {
    "blades": [
     [
@@ -19256,6 +19512,20 @@
     "near"
    ],
    "source": "you"
+  },
+  "live_20261125_201147_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261125_201328_0.jpg": {
    "blades": [
@@ -19311,6 +19581,20 @@
     "note": ""
    }
   },
+  "live_20261125_201456_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261125_201505_0.jpg": {
    "blades": [],
    "own": null,
@@ -19325,6 +19609,131 @@
     ]
    ],
    "suggest_own": null
+  },
+  "live_20261125_201512_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201520_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201545_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201632_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201710_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
+  "live_20261125_201725_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201803_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261125_201818_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "death screen, no blades"
+   }
+  },
+  "live_20261125_201851_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.3125,
+    0.5027,
+    0.2292,
+    0.5032
+   ]
   },
   "live_20261125_201958_7.jpg": {
    "blades": [
@@ -19444,6 +19853,90 @@
     "note": "BladeNet's tip pointed the wrong way"
    }
   },
+  "live_20261126_011334_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011402_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011434_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011551_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011808_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011824_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261126_011840_9.jpg": {
    "blades": [
     [
@@ -19475,6 +19968,34 @@
     "near"
    ],
    "source": "you"
+  },
+  "live_20261126_011856_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011911_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261126_011919_5.jpg": {
    "blades": [
@@ -19515,6 +20036,34 @@
    ],
    "source": "you"
   },
+  "live_20261126_011924_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_011956_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261126_012017_2.jpg": {
    "blades": [
     [
@@ -19552,6 +20101,34 @@
    ],
    "source": "you"
   },
+  "live_20261126_012113_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261126_012149_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261126_012206_0.jpg": {
    "blades": [],
    "own": null,
@@ -19571,6 +20148,20 @@
     ],
     "enemy_checked": "some",
     "note": "enemy (Bokuden) blade added; own not visible"
+   }
+  },
+  "live_20261126_012221_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
    }
   },
   "live_20261130_205151_5.jpg": {
@@ -19694,6 +20285,20 @@
    ],
    "suggest_own": null
   },
+  "live_20261130_205246_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205250_5.jpg": {
    "blades": [],
    "own": null,
@@ -19768,6 +20373,34 @@
    "dist": [],
    "source": "you"
   },
+  "live_20261130_205315_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261130_205328_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205332_3.jpg": {
    "blades": [],
    "own": null,
@@ -19780,6 +20413,34 @@
     0.401,
     0.4327
    ]
+  },
+  "live_20261130_205338_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261130_205359_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261130_205403_2.jpg": {
    "blades": [],
@@ -19798,6 +20459,20 @@
     "blades": [],
     "enemy_checked": false,
     "note": ""
+   }
+  },
+  "live_20261130_205408_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
    }
   },
   "live_20261130_205412_3.jpg": {
@@ -19852,6 +20527,20 @@
     0.6538
    ]
   },
+  "live_20261130_205435_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205440_0.jpg": {
    "blades": [],
    "own": null,
@@ -19865,6 +20554,20 @@
     0.6442
    ]
   },
+  "live_20261130_205446_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205450_5.jpg": {
    "blades": [],
    "own": null,
@@ -19877,6 +20580,20 @@
     0.7812,
     0.6058
    ]
+  },
+  "live_20261130_205457_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261130_205501_6.jpg": {
    "blades": [
@@ -19926,6 +20643,34 @@
     0.6827
    ]
   },
+  "live_20261130_205516_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261130_205523_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205527_4.jpg": {
    "blades": [],
    "own": null,
@@ -19938,6 +20683,34 @@
     0.7552,
     0.5
    ]
+  },
+  "live_20261130_205532_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261130_205540_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261130_205544_6.jpg": {
    "blades": [],
@@ -19987,6 +20760,20 @@
    ],
    "source": "you"
   },
+  "live_20261130_205602_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_205611_0.jpg": {
    "blades": [],
    "own": null,
@@ -20025,6 +20812,34 @@
     0.1927,
     0.4135
    ]
+  },
+  "live_20261130_205634_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261130_210513_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "main menu, no blades"
+   }
   },
   "live_20261130_210544_1.jpg": {
    "blades": [
@@ -20284,6 +21099,20 @@
     0.9231
    ]
   },
+  "live_20261130_210823_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_210827_4.jpg": {
    "blades": [
     [
@@ -20352,6 +21181,20 @@
     0.5481
    ]
   },
+  "live_20261130_210849_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_210857_6.jpg": {
    "blades": [
     [
@@ -20399,6 +21242,21 @@
     0.4271,
     0.8077
    ]
+  },
+  "live_20261130_210916_8.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen; BladeNet enemy guess rejected"
+   },
+   "dist": []
   },
   "live_20261130_212114_4.jpg": {
    "blades": [],
@@ -20513,6 +21371,20 @@
     0.7115
    ]
   },
+  "live_20261130_212204_3.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261130_212212_4.jpg": {
    "blades": [],
    "own": null,
@@ -20574,6 +21446,20 @@
     "mid"
    ],
    "source": "you"
+  },
+  "live_20261130_212235_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261130_212239_5.jpg": {
    "blades": [],
@@ -21018,6 +21904,20 @@
     0.5865
    ]
   },
+  "live_20261204_194644_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_194656_6.jpg": {
    "blades": [],
    "own": null,
@@ -21162,6 +22062,20 @@
     0.5625,
     0.5481
    ]
+  },
+  "live_20261204_194805_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261204_194809_7.jpg": {
    "blades": [],
@@ -21402,6 +22316,37 @@
     0.7019
    ]
   },
+  "live_20261204_194921_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen; BladeNet guess was a nameplate"
+   },
+   "dist": []
+  },
+  "live_20261204_194929_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": true,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   },
+   "dist": [],
+   "source": "you"
+  },
   "live_20261204_194933_5.jpg": {
    "blades": [
     [
@@ -21464,6 +22409,104 @@
     0.8365
    ]
   },
+  "live_20261204_194948_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_194956_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195007_1.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195014_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195019_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "character screen, no blades"
+   }
+  },
+  "live_20261204_195131_9.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195141_6.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195153_6.jpg": {
    "blades": [],
    "own": null,
@@ -21476,6 +22519,50 @@
     0.849,
     0.75
    ]
+  },
+  "live_20261204_195204_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "main menu, no blades"
+   }
+  },
+  "live_20261204_195208_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "loadout screen, sword sheathed; BladeNet guess was on a pillar"
+   },
+   "dist": []
+  },
+  "live_20261204_195212_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "loadout screen, sword sheathed; BladeNet guess was on a pillar"
+   },
+   "dist": []
   },
   "live_20261204_195216_7.jpg": {
    "blades": [],
@@ -21561,6 +22648,20 @@
    "dist": [],
    "source": "you"
   },
+  "live_20261204_195256_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195300_5.jpg": {
    "blades": [],
    "own": null,
@@ -21600,6 +22701,34 @@
     0.4038
    ]
   },
+  "live_20261204_195325_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen; BladeNet guess was a nameplate"
+   }
+  },
+  "live_20261204_195334_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195338_1.jpg": {
    "blades": [],
    "own": null,
@@ -21612,6 +22741,34 @@
     0.3438,
     0.7212
    ]
+  },
+  "live_20261204_195350_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195358_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": "all",
+    "note": "character screen, sword sheathed; BladeNet guess was on a pillar"
+   }
   },
   "live_20261204_195415_0.jpg": {
    "blades": [],
@@ -21651,6 +22808,20 @@
     0.625,
     0.5385
    ]
+  },
+  "live_20261204_195443_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261204_195447_5.jpg": {
    "blades": [],
@@ -21811,6 +22982,20 @@
     0.1731
    ]
   },
+  "live_20261204_195545_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195549_4.jpg": {
    "blades": [],
    "own": null,
@@ -21954,6 +23139,20 @@
     0.8173
    ]
   },
+  "live_20261204_195657_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195714_6.jpg": {
    "blades": [
     [
@@ -22017,6 +23216,20 @@
     0.6538
    ]
   },
+  "live_20261204_195731_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195735_1.jpg": {
    "blades": [],
    "own": null,
@@ -22028,6 +23241,19 @@
     0.625,
     0.9844,
     0.5577
+   ]
+  },
+  "live_20261204_195741_0.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [],
+   "suggest_own": [
+    0.2917,
+    0.3558,
+    0.3073,
+    0.3558
    ]
   },
   "live_20261204_195745_1.jpg": {
@@ -22082,6 +23308,20 @@
     0.5673
    ]
   },
+  "live_20261204_195758_5.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
   "live_20261204_195803_2.jpg": {
    "blades": [],
    "own": null,
@@ -22094,6 +23334,20 @@
     0.6302,
     0.6346
    ]
+  },
+  "live_20261204_195811_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261204_195815_5.jpg": {
    "blades": [
@@ -22137,6 +23391,48 @@
     0.9635,
     0.5
    ]
+  },
+  "live_20261204_195852_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195859_7.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
+  },
+  "live_20261204_195908_2.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261204_195912_2.jpg": {
    "blades": [],
@@ -22185,6 +23481,20 @@
     "far"
    ],
    "source": "you"
+  },
+  "live_20261204_195926_4.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "claude": {
+    "by": "Claude (pre-label, NOT confirmed)",
+    "date": "2026-12-08",
+    "own": null,
+    "own_checked": true,
+    "blades": [],
+    "enemy_checked": false,
+    "note": "death screen"
+   }
   },
   "live_20261204_195103_4.jpg": {
    "blades": [],
@@ -23497,20 +24807,42 @@
    ],
    "suggest_own": null
   },
-  "self_ext_pro_yt3_360p_000072.jpg": {
+  "self_ext_pro_yt3_360p_000009.jpg": {
    "blades": [],
    "own": null,
    "done": false,
    "source": "pseudo",
    "suggest": [
     [
-     0.3385,
+     0.3177,
+     0.8846,
+     0.3333,
+     0.8558
+    ],
+    [
+     0.4115,
      0.8654,
-     0.3594,
-     0.8462
+     0.4271,
+     0.8558
     ]
    ],
    "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000045.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3958,
+     0.8654,
+     0.4115,
+     0.8462
+    ]
+   ],
+   "suggest_own": null,
+   "dist": []
   },
   "self_ext_pro_yt3_360p_000306.jpg": {
    "blades": [],

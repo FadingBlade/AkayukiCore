@@ -1346,6 +1346,21 @@
     ]
    ],
    "suggest_own": null
+  },
+  "self_ext_pro_yt3_360p_000072.jpg": {
+   "blades": [],
+   "own": null,
+   "done": false,
+   "source": "pseudo",
+   "suggest": [
+    [
+     0.3385,
+     0.8654,
+     0.3594,
+     0.8462
+    ]
+   ],
+   "suggest_own": null
   }
  }
 }
