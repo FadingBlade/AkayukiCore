@@ -68,6 +68,10 @@ def confidence(n):
     return "pattern" if n >= PATTERN_N else "early sign"
 
 
+def deaths_word(n):
+    return "1 death" if n == 1 else f"{n} deaths"
+
+
 def blade_name(b):
     return {"unknown": "sword unknown", "dual": "Dual blades", "tachi_one_hand": "Tachi One Hand",
             "iai": "Iai"}.get(b, str(b).capitalize())
@@ -273,7 +277,7 @@ def how_you_die(deaths):
     kinds = {}
     for d in deaths:
         kinds[d["kind"]] = kinds.get(d["kind"], 0) + 1
-    L.append(f"{n} deaths: " + ", ".join(f"{KIND_TEXT.get(k, k)} {v}" for k, v in
+    L.append(f"{deaths_word(n)}: " + ", ".join(f"{KIND_TEXT.get(k, k)} {v}" for k, v in
                                           sorted(kinds.items(), key=lambda kv: -kv[1])) + f" ({confidence(n)}).")
     causes = {}
     for d in deaths:
@@ -306,7 +310,7 @@ def how_you_die(deaths):
                 for x in d["lead"]:
                     top_lead[x] = top_lead.get(x, 0) + 1
             tl = max(top_lead.items(), key=lambda kv: kv[1])
-            L.append(f"{who} {blade_name(b)}: {len(ds)} deaths ("
+            L.append(f"{who} {blade_name(b)}: {deaths_word(len(ds))} ("
                      + ", ".join(f"{KIND_TEXT.get(k, k)} {v}" for k, v in sorted(k2.items(), key=lambda kv: -kv[1]))
                      + f"); most often you {LEAD_TEXT.get(tl[0], tl[0])} before it ({tl[1]} of {len(ds)}), "
                      f"{confidence(len(ds))}.")
@@ -347,9 +351,11 @@ def counter_drill(per):
     if not cand:
         return None
     share, b, p = min(cand)
-    return (f"Counter-direction drill vs {blade_name(b)} (you swing the opposite way {100 * share:.0f}% of the "
-            f"time, {p['n']} swings, {confidence(p['n'])}): in the dojo or a private server with a friend "
-            f"using {blade_name(b)}, watch only their blade. Each time it starts to move, swing yours the "
+    vs, friend = ((", opponent's sword not tagged", "") if b == "unknown"
+                  else (f" vs {blade_name(b)}", f" using {blade_name(b)}"))
+    return (f"Counter-direction drill{vs} (you swing the opposite way {100 * share:.0f}% of the "
+            f"time, {p['n']} swings, {confidence(p['n'])}): in the dojo or a private server with a friend"
+            f"{friend}, watch only their blade. Each time it starts to move, swing yours the "
             f"opposite way across it. Start slow, call the direction out loud, then speed up. Re-record and "
             f"compare this number.")
 

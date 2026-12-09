@@ -106,6 +106,11 @@ try:
     assert "2 deaths: " in txt and "killed outright 1" in txt and "bled out 1" in txt
     assert "killed outright, cut to the head" in txt and "bled out from a bleed start to the left arm" in txt
     assert "wiped your blade (R)" in txt and "Against Tachi" in txt and "Against Tanto" in txt
+    one = "\n".join(D.how_you_die(recs[:1]))
+    assert "1 death: " in one and "1 deaths" not in one, one
+    dr = D.counter_drill({"unknown": {"n": 5, "opposite": 1}})
+    assert "sword unknown" not in dr and "not tagged" in dr and "a friend, watch" in dr, dr
+    assert "vs Tachi" in D.counter_drill({"tachi": {"n": 5, "opposite": 1}})
     print("1. deaths: kinds, zones, swords and lead-up (bled out -> the bleed start's lead-up) OK")
     ok += 1
 
@@ -225,7 +230,7 @@ try:
                  for f in folders)
     assert len(dd) == want_d and len(ss) == want_s and fight > 0
     rl = D.report_lines(folders)
-    assert any("deaths:" in x for x in rl) or want_d == 0
+    assert any(("1 death:" in x) or (f"{want_d} deaths:" in x) for x in rl) or want_d == 0
     print(f"6. synthetic --blades x2 -> labeller -> report: {len(dd)} deaths, {len(ss)} swings, "
           f"{fight / 60:.1f} min fighting OK")
     ok += 1
