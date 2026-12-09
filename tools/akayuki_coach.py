@@ -1128,7 +1128,7 @@ class Session:
         if laptop:
             self._setup_laptop()
         self.auto_marks = auto_marks
-        self.device = "cuda" if (torch.cuda.is_available() and not laptop) else "cpu"
+        self.device = "cpu" if laptop else P.torch_device()
         self.net = None
         self.last_best = None
         self.last_train = ""
@@ -1342,10 +1342,14 @@ class Session:
         cuda = dev == "cuda"
         # everything goes onto the GPU once (uint8 frames: ~0.5 GB per 25k moments), so a
         # batch is just an index lookup instead of a CPU gather + copy every step
-        try:
-            frames_d = frames.to(dev)
-        except RuntimeError:                 # out of GPU memory: keep frames on the CPU
-            frames_d = frames
+        # Only when they fit with room to train (6 and 8 GB cards fill up otherwise): else they stay
+        # on the CPU and each batch is copied over (slower, same result)
+        frames_d = frames
+        if cuda and frames.numel() + (1.5 * 2 ** 30) < torch.cuda.mem_get_info()[0]:
+            try:
+                frames_d = frames.to(dev)
+            except RuntimeError:             # out of GPU memory after all
+                torch.cuda.empty_cache()
         cur_d, act_d, y_d = cur_tr.to(dev), act.to(dev), y.to(dev)
         va_cur, va_act, va_y = cur_i[va_i].to(dev), act_all[va_i].to(dev), y_all[va_i].to(dev)
 
@@ -1872,7 +1876,8 @@ class Session:
             if self.laptop:
                 L.append(f"Model: LAPTOP MODE, frozen FP16 ONNX models exported "
                          f"{self.laptop_meta['exported']} from the desktop (no training here). This "
-                         f"session is saved in outbox/: send it with  python tools/akayuki_laptop.py pack")
+                         f"session is saved in outbox/: to train on it, copy it to a PC with an NVIDIA "
+                         f"GPU (python tools/akayuki_laptop.py pack, then import there)")
             else:
                 L.append(f"Model: {self.last_train or 'not retrained this session'}")
             if self.mouse_note:
@@ -2982,6 +2987,24 @@ def run_demo(args):
 
 
 # ------------------------------------------------------------------- main
+def onnx_mode_better():
+    """True on a PC without a usable NVIDIA GPU (P.torch_device() is 'cpu') that has ONNX Runtime and
+    the shipped ONNX models (models/laptop/): DirectML runs them on any DirectX 12 GPU, and laptop mode
+    reads 12 times a second instead of 30, which a CPU keeps up with. Not when AKAYUKI_DEVICE is set
+    (you chose the device)."""
+    import os
+    if os.environ.get("AKAYUKI_DEVICE") or P.torch_device() != "cpu":
+        return False
+    onnx = P.LAPTOP_MODELS / "bladenet.onnx"
+    if not (P.LAPTOP_MODELS / "meta.json").exists() or not onnx.exists() or P.is_lfs_pointer(onnx):
+        return False
+    try:
+        import onnxruntime  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
 def apply_gpu_mode(mode, laptop=False):
     """light: keep the NVIDIA card to Roblox + BladeNet. The session video is encoded on the CPU
     (libx264, 2 threads; then the AMD/Intel media engines; never NVENC) and the depth helper (a
@@ -3006,7 +3029,8 @@ def main():
     ap = argparse.ArgumentParser(description="AKAYUKI coach: learns from your play")
     ap.add_argument("--minutes", type=float, default=0,
                     help="auto-stop after N minutes (default: until you stop it)")
-    ap.add_argument("--monitor", type=int, default=1, help="monitor number (1 = primary)")
+    ap.add_argument("--monitor", type=int, default=0,
+                    help="monitor number (1 = primary; default 0 = the one Roblox is on)")
     ap.add_argument("--epochs", type=int, default=8, help="training epochs after each session (epoch sweep 5 Dec: best held-out at 6)")
     ap.add_argument("--advice-every", type=float, default=10.0, help="seconds between live tips")
     ap.add_argument("--no-train", action="store_true", help="record only, skip training")
@@ -3084,12 +3108,10 @@ def main():
         test_image(args.test_image)
         return
 
-    if sys.platform == "win32":  # make screen/overlay coordinates match real pixels
-        try:
-            import ctypes
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:
-            pass
+    P.dpi_aware()  # screen/overlay coordinates = real pixels at any display scale
+    if args.monitor <= 0:
+        args.monitor = VIS.roblox_monitor() if VIS else 1
+
 
     if args.check_mouse:
         check_mouse(args.monitor)
@@ -3103,6 +3125,11 @@ def main():
         print("Laptop mode never trains: send your sessions to the desktop instead "
               "(python tools/akayuki_laptop.py pack).")
         return
+    if not args.laptop and not args.train_only and onnx_mode_better():
+        args.laptop = True
+        print("No NVIDIA GPU that this PyTorch can use (AMD, Intel, or a GTX 10-series or older): "
+              "playing in ONNX mode (the shipped models on DirectML / the CPU, no training on this PC). "
+              "AKAYUKI_DEVICE=cpu forces the PyTorch CPU path instead.")
     gpu_note = apply_gpu_mode(args.gpu, args.laptop)
     try:
         sess = Session(args.monitor, args.epochs, args.advice_every, not args.no_auto_marks,

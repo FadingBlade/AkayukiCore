@@ -1,5 +1,12 @@
-# A plain clone (including Claude Code cloud threads) skips the session videos, so it doesn't use up
-# GitHub's monthly Git LFS download quota. To get them on a PC:
-#   git lfs pull --include="data/video/**,data/heldout/*.mp4" --exclude=""
+# A plain clone downloads only what playing needs: the trained models and the HUD templates (~10 MB).
+# Recordings, labelled frames, training data, the pose weights, the depth model and the synthetic
+# anticipation nets stay on GitHub until asked for. That keeps every public clone from using up the
+# repo's monthly Git LFS download quota (and Claude Code cloud threads light too). To get them on a PC:
+#   git lfs pull --include="**" --exclude=""                         everything
+#   git lfs pull --include="data/sessions/**,data/blade_frames/**"     just some folders
+# Your own PC can keep downloading everything with (once, in the project folder):
+#   git config lfs.fetchinclude "**"
+#   git config lfs.fetchexclude "data/video/**,data/heldout/*.mp4"
 [lfs]
-	fetchexclude = data/video/**,data/heldout/*.mp4
+	fetchinclude = models/**,assets/**
+	fetchexclude = models/anticip_v0_synth*/**,models/depth_anything/**

@@ -68,11 +68,13 @@ def venv_dir(env):
 
 
 def env_python(env):
-    """akayuki.py's env_python, but a worktree also finds the main project folder's venvs"""
-    root = venv_dir(env)
-    if root is None:
-        return sys.executable, False
-    return str(root / ENVS[env][0] / ("Scripts/python.exe" if base.WIN else "bin/python")), True
+    """akayuki.py's env_python (no .venv-lab: .venv-live), but a worktree also finds the main project
+    folder's venvs"""
+    for e in (env, "live"):
+        root = venv_dir(e)
+        if root is not None:
+            return str(root / ENVS[e][0] / ("Scripts/python.exe" if base.WIN else "bin/python")), e == env
+    return sys.executable, False
 
 
 base.env_python = env_python             # Card.commands and Runner look it up in akayuki's namespace
@@ -1216,7 +1218,7 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                 lab = label(f"<span style='color:{GOOD if ok else BAD}'>●</span>&nbsp; {env.upper()} {ver}"
                             f"{'' if ok else f'&nbsp; <span style={chr(39)}color:{FAINT}{chr(39)}>missing</span>'}",
                             "ui", 8.5)
-                lab.setToolTip(f"{name}{where}: {what}" + ("" if ok else f". Missing: tools use {sys.executable}"))
+                lab.setToolTip(f"{name}{where}: {what}" + ("" if ok else f". Missing: tools use {env_python(env)[0]}"))
                 lab.setTextFormat(Qt.TextFormat.RichText)
                 sbar.addWidget(lab)
             self.model_lab = label("", "ui", 8.5)

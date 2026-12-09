@@ -40,7 +40,7 @@ DATA_DIR = P.SESSIONS
 DUEL_PATH = P.DUEL_NET
 GATE_TOL = 0.01           # train(gate=True): the new held-out loss may be this share worse than the old
 LAST_GATE = None          # what the last gated train() decided (night school's report)
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+DEV = P.torch_device()
 
 SEQ = 8                 # ticks of history (2 s)
 AHEAD = 6               # outcomes counted over the next 6 ticks (1.5 s)

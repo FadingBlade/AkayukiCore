@@ -151,3 +151,60 @@ def debug_file(name):
     """path for a check image a tool writes (debug/ is created on first use)"""
     DEBUG.mkdir(exist_ok=True)
     return DEBUG / name
+
+
+# ---------------------------------------------------------------- this PC (other people's hardware)
+def is_lfs_pointer(path):
+    """True if `path` is a Git LFS pointer (a ~130-byte text stub) instead of the real file: the
+    repo was cloned without Git LFS, or that folder was left out of the download"""
+    try:
+        with open(path, "rb") as f:
+            return f.read(24) == b"version https://git-lfs."
+    except OSError:
+        return False
+
+
+def torch_device():
+    """'cuda' when this PC has an NVIDIA GPU that the installed PyTorch can really run on, else 'cpu'.
+    PyTorch 2.15 has no kernels for GTX 9xx/10xx (Maxwell, Pascal) or Volta: there
+    torch.cuda.is_available() is still True but every kernel fails, so the GPU's compute capability is
+    checked against the PyTorch build. AKAYUKI_DEVICE=cpu (or cuda) overrides."""
+    import os
+    want = os.environ.get("AKAYUKI_DEVICE", "").strip().lower()
+    if want in ("cpu", "cuda"):
+        return want
+    import torch
+    if not torch.cuda.is_available():
+        return "cpu"
+    try:
+        major, minor = torch.cuda.get_device_capability(0)
+        cc = major * 10 + minor
+
+        def num(a):                     # 'sm_86' -> 86, 'sm_100a' -> 100, 'compute_120' -> 120
+            return int("".join(ch for ch in a.split("_")[-1] if ch.isdigit()) or 0)
+        archs = torch.cuda.get_arch_list()
+        # an sm_XY build runs on the same major version with an equal or newer minor; compute_XY (PTX)
+        # is compiled for any newer GPU when it loads
+        if archs and not any((a.startswith("sm_") and num(a) // 10 == major and num(a) <= cc)
+                             or (a.startswith("compute_") and num(a) <= cc) for a in archs):
+            return "cpu"
+    except Exception:
+        return "cpu"
+    return "cuda"
+
+
+def dpi_aware():
+    """Windows: per-monitor DPI awareness, so window rectangles, screen grabs and the overlay all use
+    real pixels at any display scale (125%, 150% ...) and on mixed-scale monitors. Call before any
+    window or screen capture is made; a second call (or a non-Windows PC) does nothing."""
+    import sys
+    if sys.platform != "win32":
+        return
+    import ctypes
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)        # Windows 8.1+: per monitor
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()          # older: system DPI
+        except Exception:
+            pass

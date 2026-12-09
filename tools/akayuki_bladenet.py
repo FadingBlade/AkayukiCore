@@ -62,7 +62,7 @@ import akayuki_paths as P  # noqa: E402  (every file location; see akayuki_paths
 FRAMES = P.FRAMES
 LABELS = FRAMES / "labels.json"
 NET_PATH = P.BLADE_NET
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+DEV = P.torch_device()
 IN_W, IN_H = 384, 208            # network input (game area is ~1.86:1); set_format() changes it
 OUT_W, OUT_H = IN_W // 2, IN_H // 2
 N_IN = 3                         # input channels: RGB, or RGB + motion (4)
@@ -414,7 +414,8 @@ def dataset():
     items = []
     for name, lab in sorted(labels.items()):
         p = FRAMES / name
-        if lab.get("done") and lab.get("source") not in ("auto", "pseudo") and p.exists():
+        if (lab.get("done") and lab.get("source") not in ("auto", "pseudo") and p.exists()
+                and not P.is_lfs_pointer(p)):          # a clone without the training frames
             items.append((p, lab.get("blades", []), lab.get("own"), "you"))
     return items
 

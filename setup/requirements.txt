@@ -1,10 +1,9 @@
-﻿torch          # install the CUDA build from pytorch.org for GPU training
+torch          # install the CUDA build from pytorch.org for GPU training
 numpy
 mss
 pillow
 pynput
 # fast screen capture (~120 grabs/s instead of ~55). Optional: without it mss is used.
-# Installed here from the downloaded source:  pip install "C:\Users\korpf\Downloads\PhantomHUD\DXcam-0.3.0"
 dxcam
 # DXcam's WinRT capture: the only DXcam mode with correct colours while Windows HDR is on
 winrt-runtime

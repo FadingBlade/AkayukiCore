@@ -1,5 +1,7 @@
 # .venv-lab (Python 3.15.2): training / lab. Pinned with pip freeze on 2026-11-30.
 # torch from the CUDA index:  pip install -r setup/requirements-lab.txt --extra-index-url https://download.pytorch.org/whl/cu134
+# (torch==2.15.0 resolves to +cu134 there; without the extra index it is the CPU build). Optional: without
+# Python 3.15 the launcher trains in .venv-live.
 # ONE OpenCV only: ultralytics pulls opencv-python; setup_envs.bat removes it and keeps opencv-python-headless
 # (pip check then reports 'ultralytics requires opencv-python': expected, cv2 is the same module).
 aiohappyeyeballs==2.7.1
@@ -24,7 +26,7 @@ cryptography==50.0.2
 cycler==0.12.1
 databricks-sdk==0.171.0
 docker==7.2.0
-dxcam @ file:///C:/Users/korpf/Downloads/PhantomHUD/DXcam-0.3.0
+dxcam==0.3.0
 fastapi==0.165.0
 filelock==4.2.4
 Flask==3.1.3
@@ -118,8 +120,8 @@ starlette==1.10.0
 sympy==1.14.0
 threadpoolctl==3.8.0
 tokenizers==0.23.3
-torch==2.15.0+cu134
-torchvision==0.29.2+cu134
+torch==2.15.0
+torchvision==0.29.2
 tqdm==4.70.1
 transformers==5.24.1
 triton-windows==3.9.0.post30   # torch.compile (tools/akayuki_compile.py also needs MSVC)

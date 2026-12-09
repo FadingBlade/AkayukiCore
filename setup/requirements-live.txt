@@ -1,8 +1,10 @@
 # .venv-live (Python 3.13.17): live coach and bot. Pinned with pip freeze on 2026-11-30; do not upgrade.
-# torch comes from the CUDA index:  pip install -r setup/requirements-live.txt --extra-index-url https://download.pytorch.org/whl/cu134
-# dxcam is installed from the local source folder (PhantomHUD\DXcam-0.3.0).
+# setup\setup_envs.bat installs it. NVIDIA GPU (RTX 20-series or newer): torch from the CUDA index,
+#   pip install -r setup/requirements-live.txt --extra-index-url https://download.pytorch.org/whl/cu134
+# (torch==2.15.0 then resolves to 2.15.0+cu134); any other PC: the same without the extra index (CPU torch)
+# plus onnxruntime-directml. TensorRT (NVIDIA only) is in requirements-tensorrt.txt.
 comtypes==1.5.0
-dxcam @ file:///C:/Users/korpf/Downloads/PhantomHUD/DXcam-0.3.0
+dxcam==0.3.0
 filelock==4.2.4
 fsspec==2026.9.0
 imageio-ffmpeg==0.8.2
@@ -21,10 +23,7 @@ setuptools==78.1.0
 shiboken6==6.12.1
 six==1.17.0
 sympy==1.14.0
-# TensorRT 11 for the fighter pose engine (Prompt 3, pose/export.py), added 2026-12-01; imports as tensorrt_bindings
-tensorrt_cu13_bindings==11.5.0.63
-tensorrt_cu13_libs==11.5.0.63
-torch==2.15.0+cu134
+torch==2.15.0
 typing_extensions==4.16.0
 winrt-runtime==4.2.1
 winrt-Windows.Foundation==4!10.0.28000.2957

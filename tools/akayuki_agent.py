@@ -275,7 +275,8 @@ def train(args, log=None):
         print("Not enough recorded data yet. Play a few coach sessions first "
               "(need roughly 300+ moments).")
         return
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    import akayuki_paths as P
+    dev = P.torch_device()
     n = len(ctr)
     rate = (ltr * wtr[:, None]).sum(0) / max(wtr.sum(), 1e-6)
     pw = torch.tensor(np.clip(np.sqrt((1 - rate) / np.maximum(rate, 1e-4)), 1, 4),
@@ -502,7 +503,8 @@ def play(args):
     if not AGENT_PATH.exists():
         print("No agent.pt yet. Run:  python tools/akayuki_agent.py train")
         return
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    import akayuki_paths as P
+    dev = P.torch_device()
     ck = torch.load(AGENT_PATH, map_location="cpu")
     if ck.get("version") != AGENT_VERSION or ck.get("nf") != NF:
         print("agent.pt is from an older version (before vision support). Retrain it:  "
@@ -713,12 +715,8 @@ def main():
     p.add_argument("--swipe-px", type=int, default=0,
                    help="optional mouse swipe when attacking (untested; 0 = plain click)")
     args = ap.parse_args()
-    if sys.platform == "win32":
-        try:
-            import ctypes
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:
-            pass
+    import akayuki_paths as P
+    P.dpi_aware()  # screen/overlay coordinates = real pixels at any display scale
     (train if args.cmd == "train" else play)(args)
 
 

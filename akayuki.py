@@ -42,10 +42,13 @@ ENVS = {"live": (".venv-live", "3.13", "live coach + bot"),
 
 
 def env_python(env):
-    """(python path, found?) for 'live' / 'lab'; falls back to this Python when the venv is missing"""
-    d = ROOT / ENVS[env][0]
-    py = d / ("Scripts/python.exe" if WIN else "bin/python")
-    return (str(py), True) if py.exists() else (sys.executable, False)
+    """(python path, found?) for 'live' / 'lab'. Without .venv-lab (no Python 3.15 on this PC) training
+    runs in .venv-live, which has everything the main training tools need; without either venv, this Python."""
+    for e in (env, "live"):
+        py = ROOT / ENVS[e][0] / ("Scripts/python.exe" if WIN else "bin/python")
+        if py.exists():
+            return str(py), e == env
+    return sys.executable, False
 
 
 # ------------------------------------------------------------------ options on a card
@@ -324,7 +327,7 @@ class Runner:
                      for a in argv[1:]]
             head = f"$ {env} {ENVS[env][1]} › {' '.join(shown)}\n"
             if not found:
-                head = f"({ENVS[env][0]} not found: using {sys.executable})\n" + head
+                head = f"({ENVS[env][0]} not found: using {py})\n" + head
             self.q.put((job, "text", ("\n" if i else "") + head, "cmd"))
             env_vars = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
                             AKAYUKI_STOP_FILE=str(job.stop_file),

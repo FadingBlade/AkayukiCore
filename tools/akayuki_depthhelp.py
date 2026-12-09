@@ -34,8 +34,8 @@ EXTRA = P.RANGE_DATA / "helper"
 def available():
     """depth model files present and an NVIDIA GPU"""
     try:
-        import torch
-        return torch.cuda.is_available() and (P.DEPTH_MODEL / "depth_anything_v2_vits.pth").exists()
+        f = P.DEPTH_MODEL / "depth_anything_v2_vits.pth"
+        return P.torch_device() == "cuda" and f.exists() and not P.is_lfs_pointer(f)
     except Exception:
         return False
 

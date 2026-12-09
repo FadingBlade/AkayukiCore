@@ -1,0 +1,4 @@
+# NVIDIA only, on top of requirements-live.txt (setup_envs.bat adds it when it finds an NVIDIA GPU).
+# TensorRT 11 for the fighter pose engine (Prompt 3, pose/export.py), added 2026-12-01; imports as tensorrt_bindings
+tensorrt_cu13_bindings==11.5.0.63
+tensorrt_cu13_libs==11.5.0.63

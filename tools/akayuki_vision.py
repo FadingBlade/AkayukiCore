@@ -50,7 +50,8 @@ except ImportError as e:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import akayuki_paths as P  # noqa: E402  (every file location; see akayuki_paths.py)
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+DEV = P.torch_device()          # "cpu" on PCs without a GPU this PyTorch can run on
+P.dpi_aware()                   # window rectangles and grabs in real pixels at any display scale
 MSS = mss.MSS
 try:                              # optional: much faster blob labelling (pip install opencv-python-headless)
     import cv2 as _cv2
@@ -262,6 +263,43 @@ def _dxcam_colours_ok(cam, sct, mon, tries=6):
     return abs(ratio - 1) <= 0.06 and clipped < 0.02, ratio
 
 
+def _monitor_of(rect, mons):
+    """the monitor (mss dict) that holds the centre of `rect`, or None"""
+    cx, cy = rect["left"] + rect["width"] // 2, rect["top"] + rect["height"] // 2
+    for m in mons:
+        if m["left"] <= cx < m["left"] + m["width"] and m["top"] <= cy < m["top"] + m["height"]:
+            return m
+    return None
+
+
+def roblox_monitor(default=1):
+    """mss number (1 = primary) of the monitor the Roblox window is on, else `default`. For
+    --monitor 0 (auto): with two screens the game is often not on the primary one."""
+    r = roblox_rect()
+    if r:
+        with MSS() as sct:
+            for i, m in enumerate(sct.monitors[1:], 1):
+                if _monitor_of(r, [m]):
+                    return i
+    return default
+
+
+def _dxcam_output(dxcam, mon, number):
+    """(DXGI adapter, output) showing the monitor `mon`, matched by its desktop position. Windows and
+    DXGI can number monitors differently, and on laptops and multi-GPU PCs a monitor can hang off the
+    second adapter. Falls back to the first adapter's output number-1 (the old behaviour)."""
+    try:
+        fac = getattr(dxcam, "__factory")
+        for d, outs in enumerate(fac.outputs):
+            for o, out in enumerate(outs):
+                r = out.desc.DesktopCoordinates
+                if (r.left, r.top) == (mon["left"], mon["top"]):
+                    return d, o
+    except Exception:
+        pass
+    return 0, max(0, number - 1)
+
+
 class ScreenSource(threading.Thread):
     """Grabs the game area and shares the latest frame with every reader.
 
@@ -306,7 +344,8 @@ class ScreenSource(threading.Thread):
         for kind in ("dxgi", "winrt"):
             cam = None
             try:
-                cam = dxcam.create(output_idx=max(0, self.monitor - 1), output_color="BGRA",
+                dev_i, out_i = _dxcam_output(dxcam, self.mon, self.monitor)
+                cam = dxcam.create(device_idx=dev_i, output_idx=out_i, output_color="BGRA",
                                    backend=kind)
                 time.sleep(0.2)
                 ok, ratio = _dxcam_colours_ok(cam, sct, self.mon)
@@ -2154,12 +2193,7 @@ def main():
     ap.add_argument("--live", action="store_true", help="10 s of live readings")
     ap.add_argument("--monitor", type=int, default=1)
     a = ap.parse_args()
-    if sys.platform == "win32":
-        try:
-            import ctypes
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:
-            pass
+    P.dpi_aware()  # screen/overlay coordinates = real pixels at any display scale
     if a.calib:
         sys.exit(1 if run_calib(a.calib) else 0)
     elif a.video:
