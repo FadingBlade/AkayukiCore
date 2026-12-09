@@ -58,6 +58,7 @@ except ImportError as e:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import akayuki_paths as P  # noqa: E402  (every file location; see akayuki_paths.py)
+import akayuki_videoread as VR  # noqa: E402  (session videos read up to a cut-off end, not into it)
 
 FRAMES = P.FRAMES
 LABELS = FRAMES / "labels.json"
@@ -1288,7 +1289,7 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
     def seg(b):
         return [round(float(v), 4) for v in (*b["hilt"], *b["tip"])]
     for vp in videos:
-        cap = cv2.VideoCapture(str(vp))
+        cap = VR.open_video(vp, post)       # stops before a cut-off end (no FFmpeg spam, no garbage frames)
         fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
         step = max(1, round(every * fps))
         win, i, last_saved, n_here, skipped = [], 0, -10 ** 9, 0, 0
@@ -1400,7 +1401,7 @@ def make_motion(post=print, redo=False):
             continue
         post(f"  {video.name}: {len(mine)} frames to place in the video ...")
         thumbs = []
-        cap = cv2.VideoCapture(str(video))
+        cap = VR.open_video(video, post)
         while True:
             ok, f = cap.read()
             if not ok:
@@ -1446,7 +1447,7 @@ def make_motion(post=print, redo=False):
             want.setdefault(k - 1, []).append(("before", p))
             want.setdefault(k, []).append(("now", p))
         got = {}
-        cap = cv2.VideoCapture(str(video))
+        cap = VR.open_video(video, None)
         i, last = 0, max(want) if want else -1
         while i <= last:
             ok, f = cap.read()
@@ -1507,7 +1508,7 @@ def make_clip(stamp=None, seconds=10.0, fps=6.0, post=print):
         if j >= 1 and (not want or j > want[-1]):
             want.append(j)
     clip_id = f"clip_{sstamp}_{int(t0 - tick_pc[0]):05d}"
-    cap = cv2.VideoCapture(str(video))
+    cap = VR.open_video(video, post)
     prev, i, saved, entries = None, 0, 0, []
     wanted = set(want)
     MOTION_DIR.mkdir(parents=True, exist_ok=True)
@@ -1582,7 +1583,7 @@ def trackcheck(post=print, tag_coasts=(0.0, 0.5)):
             variants["tracker" + (f" + tag coast {tc:g}s" if tc else "")] = tr
         seen = {k: {} for k in variants}
         first, last = max(0, fr[0][1] - 48), fr[-1][1]
-        cap = cv2.VideoCapture(str(video))
+        cap = VR.open_video(video, post)
         for _ in range(first):              # seeking in mp4v can land on the wrong frame: skip
             cap.grab()
         i = first

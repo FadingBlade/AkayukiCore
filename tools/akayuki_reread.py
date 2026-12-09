@@ -27,6 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import akayuki_vision as V  # noqa: E402
 import akayuki_paths as P  # noqa: E402
+import akayuki_videoread as VR  # noqa: E402
 
 DATA_DIR = P.SESSIONS
 VIDEO_DIR = P.VIDEO
@@ -45,12 +46,14 @@ def net_tag():
 
 def reread_rows(video, times, tick_pc, post=print):
     """Feed the video through FrameReader + Tracker in its original timing and take one row
-    per coach tick (everything the vision saw since the previous tick). -> [n, VIS_DIM]"""
-    import cv2
-    cap = cv2.VideoCapture(str(video))
+    per coach tick (everything the vision saw since the previous tick).
+    -> ([n, VIS_DIM], how many ticks the readable video covers). A video that was cut off is read
+    only up to the cut (VR.open_video); the ticks after it are not covered."""
+    cap = VR.open_video(video, post)
     reader, tr = V.FrameReader(), V.Tracker()
     rows = np.zeros((len(tick_pc), V.VIS_DIM), np.float32)
     k, i, t0 = 0, 0, time.perf_counter()
+    last_t = None
     while k < len(tick_pc):
         ok, f = cap.read()
         t = times[i] if (ok and i < len(times)) else None
@@ -60,10 +63,15 @@ def reread_rows(video, times, tick_pc, post=print):
         if t is None:
             break
         tr.feed(t, reader.read(np.ascontiguousarray(f[..., ::-1]), t=t))
+        last_t = t
         i += 1
         if i % 600 == 0:
             post(f"    {i}/{len(times)} frames ({i / (time.perf_counter() - t0):.0f}/s)")
-    return rows
+    # ticks after the last frame read (a cut-off video): only stale snapshots, not readings
+    covered = int(np.searchsorted(tick_pc, last_t, side="right")) if last_t is not None else 0
+    if i < len(times) and VR.safe_frames(video) is not None:
+        return rows, covered
+    return rows, len(tick_pc)
 
 
 def reread(npz, force=False, post=print):
@@ -79,13 +87,13 @@ def reread(npz, force=False, post=print):
     if not force and str(d.get("reread_tag", "")) == tag:
         return "already read with this BladeNet"
     post(f"  {npz.name}: reading {video.name} ...")
-    new = reread_rows(video, np.load(tfile), d["tick_pc"], post)
+    new, covered = reread_rows(video, np.load(tfile), d["tick_pc"], post)
     live = V.upgrade_rows(d.get("vision_live", d["vision"]))
     if live is None or len(live) != len(new):
         return "vision rows don't line up"
     out = live.copy()
-    for c in BLADE_COLS:
-        out[:, V.VI[c]] = new[:, V.VI[c]]
+    for c in BLADE_COLS:          # past a cut-off end of the video: the live readings stay
+        out[:covered, V.VI[c]] = new[:covered, V.VI[c]]
     d.setdefault("vision_live", d["vision"])
     d["vision"] = out
     d["reread_tag"] = np.array(tag)

@@ -64,6 +64,21 @@ def quiet_ultralytics():
             dict.__setitem__(SETTINGS, k, False)     # in memory only, no save
 
 
+def fp16_arg(on):
+    """The FP16 switch for an Ultralytics predict/val/export call, as keyword arguments.
+    Ultralytics 8.4.2xx replaced `half=True` with `quantize=16` (and warns on every call that
+    passes `half`); older versions only know `half` and reject `quantize`. Same precision either
+    way: on -> FP16, off -> FP32 (quantize=None)."""
+    try:
+        from ultralytics.cfg import DEFAULT_CFG_DICT
+        new = "quantize" in DEFAULT_CFG_DICT
+    except Exception:
+        new = False
+    if new:
+        return {"quantize": 16 if on else None}
+    return {"half": bool(on)}
+
+
 def weight(name):
     p = WEIGHTS / name
     if not p.exists():
