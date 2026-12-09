@@ -16,12 +16,15 @@ and then shows the best move and how to improve, in an overlay on your game.
 
 Overlays only show over Roblox in WINDOWED or BORDERLESS mode (F11 toggles it).
 On Windows the overlay is a game-style HUD (transparent, click-through, over the whole
-monitor): F10 stops and writes the report, F7 cycles full HUD -> focus (best move,
+monitor): F10 stops and writes the report, F6 shows / hides the debug view (what the sword,
+vision and pose models see, drawn over the game: tools/akayuki_debugview.py; with --overlay,
+HUD v2), F7 cycles full HUD -> focus (best move,
 swords, hits only) -> hidden.
 
     python tools/akayuki_coach.py                      play with the HUD on
     python tools/akayuki_coach.py --demo               see the HUD with fake data for 20 s
     python tools/akayuki_coach.py --preview shot.png   draw the HUD over a screenshot (no game needed)
+    add --debug-view to --overlay, --demo or --preview to start with the debug view (F6) on
     add --hud v1 to any of these for the previous HUD (v2, tools/akayuki_overlay.py, is the default)
     python tools/akayuki_coach.py --check-capture      check the HUD isn't recorded by the coach
     python tools/akayuki_coach.py --test-image death.png   check what the detector thinks of a screenshot
@@ -723,7 +726,7 @@ class InputTracker:
         self._kbmod = keyboard
         self.held = set()
         self.marks = []
-        self.flags = {"stop": False, "toggle": 0}   # F10 = stop & report, F7 = show/hide HUD
+        self.flags = {"stop": False, "toggle": 0, "debug": 0}   # F10 = stop & report, F7 = show/hide HUD, F6 = debug view
         self.lock = threading.Lock()
         self.kb = keyboard.Listener(on_press=self._press, on_release=self._release)
         self._btn = _button_reader()
@@ -747,6 +750,8 @@ class InputTracker:
                 self.flags["stop"] = True
             elif n == "f7":
                 self.flags["toggle"] += 1
+            elif n == "f6":
+                self.flags["debug"] += 1
             elif n in KEYS:
                 self.held.add(n)
 
@@ -774,6 +779,11 @@ class InputTracker:
     def take_toggle(self):
         with self.lock:
             n, self.flags["toggle"] = self.flags["toggle"], 0
+        return n
+
+    def take_debug(self):
+        with self.lock:
+            n, self.flags["debug"] = self.flags["debug"], 0
         return n
 
     def snapshot(self):
@@ -1136,6 +1146,11 @@ class Session:
         self.events = []  # (tick, mark, reason) for impacts and deaths this session
         self.on_state = None   # HUD callbacks, set by main()
         self.on_toggle = None
+        self.on_debug = None    # HUD v2's toggle_debug (F6), set by main(); None = no HUD to draw on
+        self.debug_on = False   # the debug view (F6 / --debug-view)
+        self.debug_start = False
+        self.debug_pose_model = None   # --debug-pose-model: another pose engine than the newest fighter one
+        self.pose_watch = None  # akayuki_debugview.PoseWatch, made the first time the view is shown
         self.ema = None        # smoothed predicted outcome of every candidate move
         self.q_act_ema = None
         self._slow = {}
@@ -1181,6 +1196,8 @@ class Session:
         c["duel"] = self.duel_adv if (self.duel_ok and not c.get("dead")) else None
         c["duel_note"] = self.duel_note
         c["fps"] = self.vision.fps
+        if self.debug_on and self.pose_watch is not None:
+            c["pose"] = self.pose_watch.latest()
         src = self.source
         if src is not None:
             c["capture"] = src.backend
@@ -1188,6 +1205,21 @@ class Session:
             c["rect"] = (src.rect["left"] - src.mon["left"], src.rect["top"] - src.mon["top"],
                          src.rect["width"], src.rect["height"])
         return c
+
+    def toggle_debug(self, post=print):
+        """F6: show / hide the debug view. The pose model runs only while it is shown."""
+        if self.on_debug is None:
+            post("[F6 debug view: needs the HUD (--overlay, HUD v2)]")
+            return
+        self.debug_on = not self.debug_on
+        self.on_debug(self.debug_on)
+        if self.debug_on and self.pose_watch is None and self.source is not None:
+            import akayuki_debugview as DV
+            self.pose_watch = DV.PoseWatch(self.source, self.debug_pose_model)
+            self.pose_watch.start()
+        if self.pose_watch is not None:
+            self.pose_watch.set_enabled(self.debug_on)
+        post(f"[debug view {'on' if self.debug_on else 'off'} (F6)]")
 
     def _setup_laptop(self):
         """Laptop mode (no NVIDIA GPU, 6 cores, 8 GB): the networks run as FP16 ONNX on the
@@ -1588,6 +1620,8 @@ class Session:
                                           collect_dir=self.frames_dir if self.collect else None,
                                           video_path=vid, recorder=self.rec)
             self.vision.start()
+        if self.debug_start:
+            self.toggle_debug(post)
         # cursor tracker and (impact frames last only ~0.1 s) a fast flash watcher ~40x/s, each
         # in its own process so they don't hold up the vision
         dot = start_dot_watcher(self.monitor, self.dot_hz, self.source, post)
@@ -1699,6 +1733,8 @@ class Session:
                     for _ in range(tracker.take_toggle()):
                         if self.on_toggle:
                             self.on_toggle()
+                    for _ in range(tracker.take_debug()):
+                        self.toggle_debug(post)
                     if self.on_state:
                         tick_n += 1
                         if tick_n % 4 == 1:  # heavier numbers about once a second
@@ -1739,6 +1775,8 @@ class Session:
         finally:
             tracker.stop()
             dot.stop()
+            if self.pose_watch is not None:
+                self.pose_watch.stop()
             if watch:
                 watch.stop()
             if self.vision is not None:
@@ -2947,10 +2985,24 @@ def make_hud_window(hud, stop, geom, opacity, tick=None):
     return OV.HudWindow(hud, stop, geom, opacity, tick=tick)
 
 
-def run_preview(path, version="v2"):
+def fill_debug_demo(hud):
+    """--debug-view with --demo / --preview: the debug view over fake readings (HUD v2)."""
+    if not hasattr(hud, "toggle_debug"):
+        print("The debug view needs HUD v2 (leave out --hud v1).")
+        return
+    import akayuki_debugview as DV
+    lv = dict(hud.live)
+    lv.update(DV.demo_live())
+    hud.update_live(lv)
+    hud.toggle_debug(True)
+
+
+def run_preview(path, version="v2", debug=False):
     img = Image.open(path).convert("RGBA")
     hud = make_hud(version)
     fill_demo(hud)
+    if debug:
+        fill_debug_demo(hud)
     out = P.debug_file("hud_preview.png")
     if version == "v1":
         dr = PilDraw(img.width, img.height)
@@ -2968,6 +3020,8 @@ def run_demo(args):
         return
     hud, stop, t0 = make_hud(args.hud), threading.Event(), time.time()
     fill_demo(hud)
+    if args.debug_view:
+        fill_debug_demo(hud)
     try:
         ov = make_hud_window(hud, stop, monitor_geometry(args.monitor), args.opacity,
                              tick=lambda: demo_tick(hud, t0))
@@ -3064,6 +3118,12 @@ def main():
                          "(PARRY HERE ring, threat radar, best move). Off by default: the full-screen "
                          "see-through window is suspected in the 30 Nov GPU freezes, and live help "
                          "against real opponents breaks the rules. Without it the feed prints here")
+    ap.add_argument("--debug-view", action="store_true",
+                    help="with --overlay: start with the debug view on (F6 shows / hides it): every sword the "
+                         "vision reads, enemy name tags, threat arrows and the pose model's fighters "
+                         "(skeleton, blade type, player number, position) drawn over the game")
+    ap.add_argument("--debug-pose-model", metavar="ENGINE",
+                    help="pose engine for the debug view (default: the newest models/fighter_v*/best_fp16.engine)")
     ap.add_argument("--no-overlay", action="store_true",
                     help="terminal output only (the default now; kept so old commands still work)")
     ap.add_argument("--no-collect", action="store_true",
@@ -3120,7 +3180,7 @@ def main():
     args = ap.parse_args()
 
     if args.preview:
-        run_preview(args.preview, args.hud)
+        run_preview(args.preview, args.hud, args.debug_view)
         return
 
     if args.test_image:
@@ -3170,6 +3230,7 @@ def main():
                          "clip_crop": args.clip_crop, "clip_rate": args.clip_rate,
                          "clip_pack": args.clip_pack}
     sess.gpu_note = gpu_note
+    sess.debug_start, sess.debug_pose_model = args.debug_view, args.debug_pose_model
     if args.gpu == "light" and not args.laptop and not args.train_only:
         sess.live_models_to_cpu()
     print(f"GPU: {gpu_note}")
@@ -3191,6 +3252,7 @@ def main():
                 ov = make_hud_window(hud, stop, monitor_geometry(args.monitor), args.opacity,
                                 tick=lambda: hud.update_live(sess.live()))
                 sess.on_state, sess.on_toggle = hud.update_state, hud.toggle
+                sess.on_debug = getattr(hud, "toggle_debug", None)     # HUD v2 only
             except Exception as e:
                 print(f"HUD unavailable ({e}); using the classic window overlay.")
                 ov = None

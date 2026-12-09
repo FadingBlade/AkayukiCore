@@ -383,7 +383,7 @@ class HudV2:
     """All HUD data and the layout. post / update_state / update_live / finish / toggle are
     thread-safe (same public surface as the v1 Hud, so the coach can use either)."""
     LAYERS_SLOW = ("call", "model", "feed", "pill")
-    LAYERS_FAST = ("sword",)
+    LAYERS_FAST = ("sword", "debug")   # debug: F6's view of what the models see (akayuki_debugview)
 
     def __init__(self, min_labels=150, key_roles=None):
         self.min_labels = min_labels
@@ -400,12 +400,19 @@ class HudV2:
         self.visible = True
         self.done, self.done_at = None, 0.0
         self.errors = {}         # layer -> count (each logged once)
+        self.debug = False       # F6: the debug view (swords, tags, threats, poses); off until asked
 
     # ---- feeding it (any thread)
     def toggle(self):
         with self.lock:
             self.mode = (self.mode + 1) % len(HUD_MODES)
             self.visible = self.mode != 2
+
+    def toggle_debug(self, on=None):
+        """F6: show / hide the debug view (on=True/False sets it). -> the new setting"""
+        with self.lock:
+            self.debug = (not self.debug) if on is None else bool(on)
+            return self.debug
 
     def update_state(self, d):
         self.state, self.state_t = dict(d or {}), time.perf_counter()
@@ -465,7 +472,7 @@ class HudV2:
             snap = {"slots": dict(self.slots), "events": list(self.events), "toast": self.toast,
                     "status": self.status[0] if now < self.status[1] else "",
                     "intro": list(self.intro) if now < self.intro_until else [],
-                    "done": self.done, "mode": self.mode, "visible": self.visible}
+                    "done": self.done, "mode": self.mode, "visible": self.visible, "debug": self.debug}
         mono = time.perf_counter()
         snap.update(st=self.state, st_age=(mono - self.state_t) if self.state_t else None,
                     lv=self.live, now=now, stopping=stopping, W=W, H=H)
@@ -479,7 +486,8 @@ class HudV2:
         show = {"pill": True,
                 "call": snap["visible"],
                 "sword": snap["visible"] and not (snap["done"] or stopping),
-                "model": full, "feed": full}
+                "model": full, "feed": full,
+                "debug": snap["debug"] and not (snap["done"] or stopping)}
         for name in (layers or self.LAYERS_SLOW + self.LAYERS_FAST):
             f = Frame(sink.metrics, S)
             if show.get(name):
@@ -800,6 +808,10 @@ class HudV2:
             f.text(x2, y + p(26), short(s["status"], 80), p(13), C_DIM, anchor="ne")
 
     # ---- layer: over the fight (fast)
+    def _l_debug(self, f, s, m):
+        import akayuki_debugview as DV
+        DV.draw(f, s)
+
     def _l_sword(self, f, s, m):
         p, lv, W, H = f.p, s["lv"], s["W"], s["H"]
         if not lv or lv.get("dead"):
