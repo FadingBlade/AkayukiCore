@@ -14,7 +14,7 @@ as before). Every `metrics.json` now splits the held-out scores per sword. See `
 | Part | File | Status |
 | --- | --- | --- |
 | Labeller: contacts, zones, time to contact, miss, dash masking, deaths | `anticip/labeller.py` | passes `tests/verify/t25_labeller.py` (t9c checks on the real labeller + 13 game cases) on 3.13 and 3.15 |
-| What 3c and 4 hand over (`pose.npz`, `hud.npz`) | `anticip/interfaces.py` | Prompt 4 adapter **works** (needs the Prompt 4 branch merged, see below); the 3c adapter raises `WaitingFor` |
+| What 3c and 4 hand over (`pose.npz`, `hud.npz`) | `anticip/interfaces.py`, `anticip/pose_pass.py` | Prompt 4 adapter **works**; the 3c pose pass **works** (test t31) and waits only for `models/fighter_v<k>/best.pt` |
 | Clips -> cached frame arrays (decoded once) | `anticip/dataset.py` | runs on recorder-v2 clip shards |
 | Anticipator (5.1) with 4 encoders | `anticip/model.py` | runs |
 | Training (5.3), encoder comparison, scoring vs 5.5 | `anticip/train.py` | runs end to end on synthetic sessions |
@@ -99,7 +99,7 @@ All thresholds are in `CFG` at the top of `anticip/labeller.py`. They are guesse
 
 | Waits for | Why | What to do when it lands |
 | --- | --- | --- |
-| **Prompt 3c** (fighter pose model) | zones, the swing detector, the tip path and the aux inputs all need both fighters' keypoints | fill in `pose_from_fighter_model()` in `anticip/interfaces.py` (the steps are in its docstring); it writes `<session>/pose.npz` |
+| **Prompt 3c** (fighter pose model) | zones, the swing detector, the tip path and the aux inputs all need both fighters' keypoints | nothing to write: `python -m anticip.pose_pass <session>` runs the newest `models/fighter_v<k>/best.pt` over the session video and writes `<session>/pose.npz` (see "The pose pass" below) |
 | **Merging Prompt 4** (`claude/prompt4-hud-63f669`, done, not merged) | contacts (bleed start, killed outright, bled out), opponent poise and stagger | nothing to write: `python -m anticip.interfaces hud <session>` runs `tools/hud.py` over the session video and writes `<session>/hud.npz` |
 | A recorder-v2 **held-out session** | 5.5 is scored on it | record one 1.4.4 session and move it to `data/heldout/<date>_<n>/` |
 | Your OK for downloads | pretrained ResNet-18 / MobileNetV3 (torchvision) and `facebook/dinov2-small` (~140 MB in all) | add `--pretrained` |
@@ -112,7 +112,12 @@ All thresholds are in `CFG` at the top of `anticip/labeller.py`. They are guesse
    ```powershell
    .venv-lab\Scripts\python -m anticip.interfaces hud data/sessions/<date>_<n> data/heldout/<date>_<n>
    ```
-   Then the pose files, once `pose_from_fighter_model()` is filled in (3c).
+   Then the pose files, once `models/fighter_v1` exists (3c). Its GPU speed isn't measured yet (the COCO
+   stand-in ran at ~13 frames/s on the cloud CPU); run one session per command while the PC's power
+   cable is suspect:
+   ```powershell
+   .venv-lab\Scripts\python -m anticip.pose_pass data/sessions/<date>_<n>
+   ```
 2. Label them, and check 10 contacts by hand (gap report 6a: 10/10 on the right reading, ±1):
    ```powershell
    .venv-lab\Scripts\python -m anticip.labeller --all
@@ -165,3 +170,38 @@ task of its own:
 - Swing labels for the Studio SwingLibrary (`data/labels/swings.jsonl`, Prompt 9's format) need real
   labels, so they wait for step 2 above.
 - The ±1 reading check on 10 real contacts (task 6a) needs real sessions with pose and HUD.
+
+## The pose pass (Prompt 3c -> 6, `anticip/pose_pass.py`, added 5 Dec 2026)
+
+Writes `<session>/pose.npz` from the session video. Rows and frames are lined up on the shared
+perf_counter clock (states `t0_pc + t_ms`, the video's `.times.npy`); a row with no frame within 50 ms
+stays NaN. The video is decoded once, and a frame shared by two rows is detected once.
+
+**Who is who.** You and the opponent are picked together, as the cheapest pair of two different fighters:
+- **you**: the fighter holding your blade (vision row `own_hilt` near a hand or inside the box), else
+  the one followed from the last 0.5 s, else the one at the spot the camera keeps you. Your box must be
+  at least 0.4 of the frame height: in your 12 labelled frames your box is 0.54-0.69 of the height
+  and everyone else's 0.05-0.54. This stops your blade, drawn over a far enemy, from making that enemy
+  "you" (seen on real frames).
+- **the opponent**: the fighter holding the vision row's main enemy blade (`en_hilt`), else the one
+  under the name tag, else the one followed so far. Bystanders are dropped.
+- Missing hilt/tip: taken from the vision row where it saw that blade (`src_me` / `src_opp` = 2, confidence 0.5).
+
+`pose_report.json` next to it gives the share of rows with each point and the detector p50/p95.
+
+**Checked** (`tests/verify/t31_pose_pass.py`, no GPU, no model): frames line up (a dropped stretch -> NaN),
+keypoints scale back to game-area pixels, a bystander next to the opponent is never picked, the
+opponent is followed while the vision row loses the blade, and the labeller gives the same zones on
+the written pose as on the true pose (100% of rows).
+
+**Real footage, stand-in model only** (cloud CPU, 5 Dec): `bench/replay_bench.py --record --clip-crop steady`
+over the first 1800 frames of `session_20261130_212108.mp4` (960x538, legacy) gave a recorder-v2
+folder; `--stand-in coco` (COCO `yolo26n-pose`, 960 px) found your chest on 3% of rows and the
+opponent's on 15% (p50 77 / p95 100 ms per frame on CPU). COCO misses most Akayuki avatars, and
+**your own avatar is drawn see-through when the camera is close**, which COCO almost never finds. So
+the stand-in can't label anything: the fighter model (with you labelled in every frame, as the guide
+says) is what makes this work. The HUD pass + labeller ran on the same folder end to end.
+
+Open: on this snowy legacy footage the HUD pass reported 12 `killed_outright` in 63 s, which looks
+wrong (the death-screen look may fire on the grey rain/snow map); check `tools/hud.py` on it before
+real labels are trusted.

@@ -4,7 +4,7 @@ Everything is aligned to the rows of a recorder-v2 session's states.npz (one row
 reading, ~30/s, `t_ms` since the first reading). Two files per session folder, written by the
 prompts that own them; until they exist the loaders raise WaitingFor with what is missing.
 
-pose.npz  (Prompt 3c: run models/fighter_v1 on the session video at each states row)
+pose.npz  (Prompt 3c: models/fighter_v<k> on the session video at each states row; anticip/pose_pass.py)
     t_ms   int32  [N]        the states.npz row times (copied, used as a check)
     wh     int32  [2]        game-area width, height in pixels (meta.json capture.game_area)
     me     float32 [N, 7, 3] YOUR fighter: x, y in game-area pixels, confidence 0..1; NaN = not found
@@ -93,8 +93,8 @@ def load_pose(session, n_rows=None):
     p = pathlib.Path(session) / "pose.npz"
     if not p.exists():
         raise WaitingFor("Prompt 3c", f"{p.name} in {pathlib.Path(session).name}",
-                         "Train models/fighter_v1 (pose/train.py), then run pose_from_fighter_model() "
-                         "over the session to write pose.npz.")
+                         "Train models/fighter_v1 (pose/train.py), then write it with "
+                         "python -m anticip.pose_pass <session>.")
     z = np.load(p, allow_pickle=False)
     me, opp = z["me"].astype(np.float32), z["opp"].astype(np.float32)
     if me.shape[1:] != (len(KPTS), 3) or opp.shape != me.shape:
@@ -104,20 +104,15 @@ def load_pose(session, n_rows=None):
     return {"t_ms": z["t_ms"].astype(np.int64), "wh": z["wh"].astype(np.int64), "me": me, "opp": opp}
 
 
-def pose_from_fighter_model(session, model_dir=None):
-    """ADAPTER STUB (Prompt 3c). Writes <session>/pose.npz in the layout above.
-
-    What it has to do once models/fighter_v1 exists:
-      1. read states.npz t_ms + t0_pc and the session video's .times.npy (same perf_counter clock);
-         for each states row pick the video frame nearest t0_pc + t_ms/1000
-      2. run the fighter model (pose/export.py engine in .venv-live, or the .pt in .venv-lab)
-      3. split the detections: YOUR fighter = the one the third-person camera centres on (lowest,
-         nearest the screen's horizontal middle, stable from frame to frame); the opponent = the
-         fighter nearest the vision row's main enemy blade (en_tip_x/en_tip_y) or its name tag
-      4. keypoints below confidence 0.3 -> NaN; save me, opp, wh, t_ms
-    """
-    raise WaitingFor("Prompt 3c", "the fighter pose model (models/fighter_v1)",
-                     "Finish the pose labels and run pose/train.py; then fill in this adapter.")
+def pose_from_fighter_model(session, model_dir=None, **kw):
+    """Prompt 3c's fighter model over the session video -> <session>/pose.npz (layout above).
+    model_dir: a models/fighter_v<k>/ folder (default: the newest). The work is in anticip/pose_pass.py."""
+    from anticip import pose_pass
+    det = None
+    if model_dir is not None:
+        d = pathlib.Path(model_dir)
+        det = pose_pass.FighterModel(d / "best.pt" if d.is_dir() else d)
+    return pose_pass.pose_session(session, det, **kw)
 
 
 # ----------------------------------------------------------------------------- HUD (Prompt 4)

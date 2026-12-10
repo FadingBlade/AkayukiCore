@@ -99,6 +99,10 @@ Report: the labelling instructions, then stop. (After I've labelled: a follow-up
 evaluates on data/heldout and compares with my current detector.)
 ```
 
+**3c hand-over ready (5 Dec 2026):** `anticip/pose_pass.py` turns a trained `models/fighter_v<k>/best.pt`
+into `pose.npz` for Prompt 6 (test t31; see docs/anticip.md "The pose pass"). 3c itself still waits for the
+labels: 12 of 600 frames were saved after pre-labelling when this was written.
+
 ### Prompt 4: HUD readers (effort: MEDIUM)
 ```
 Context: design sections 0b, 4.2 and 5.2, tests t14, t16 and t21; tests/verify/replay_bench.py.
