@@ -165,6 +165,61 @@
      "text": "open exchanges with dash"
     }
    ]
+  },
+  {
+   "stamp": "20261209_180429",
+   "stats": {
+    "minutes": 30.208447265625,
+    "reward_per_min": 11.150191984728506,
+    "deaths_per_min": 2.0855093757728285,
+    "landed_per_min": 24.397149364199596,
+    "key_rate": {
+     "w": 11.884093109562626,
+     "a": 7.547557740892141,
+     "s": 5.296531747994485,
+     "d": 16.15442183138318,
+     "space": 1.125512996448828,
+     "shift": 6.587561361568141,
+     "e": 0.26482658739972426,
+     "q": 0.09930997027489659,
+     "r": 3.7737788704460704,
+     "f": 0.0,
+     "mouse_left": 3.2110223722216564,
+     "mouse_right": 1.9861994054979317
+    },
+    "openings": {
+     "hold / wait": 0.1484375,
+     "attack": 0.82421875,
+     "back off": 0.01171875,
+     "dash": 0.015625
+    }
+   },
+   "tips": [
+    {
+     "id": "more:w",
+     "text": "use more W"
+    },
+    {
+     "id": "more:q",
+     "text": "use more Q (lock on)"
+    },
+    {
+     "id": "more:mouse_left",
+     "text": "use more Left click (attack)"
+    },
+    {
+     "id": "less:e",
+     "text": "rely less on E (sheathe)"
+    },
+    {
+     "id": "less:a",
+     "text": "rely less on A"
+    },
+    {
+     "id": "open:dash",
+     "text": "open exchanges with dash"
+    }
+   ]
   }
  ],
  "tips": {
@@ -178,6 +233,10 @@
     {
      "followed": true,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": true,
+     "delta": 5.115197234447452
     }
    ]
   },
@@ -191,6 +250,10 @@
     {
      "followed": false,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": false,
+     "delta": 5.115197234447452
     }
    ]
   },
@@ -204,6 +267,10 @@
     {
      "followed": false,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": false,
+     "delta": 5.115197234447452
     }
    ]
   },
@@ -217,6 +284,10 @@
     {
      "followed": false,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": false,
+     "delta": 5.115197234447452
     }
    ]
   },
@@ -230,6 +301,10 @@
     {
      "followed": false,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": false,
+     "delta": 5.115197234447452
     }
    ]
   },
@@ -243,6 +318,10 @@
     {
      "followed": false,
      "delta": 0.3168819461905965
+    },
+    {
+     "followed": false,
+     "delta": 5.115197234447452
     }
    ]
   }
