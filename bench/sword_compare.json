@@ -1,0 +1,144 @@
+{
+ "snapshot": {
+  "from": "C:\\Users\\korpf\\Downloads\\Akayuki AI\\data\\blade_frames\\labels.json",
+  "taken": "2026-12-09 14:35",
+  "frames": 814,
+  "val": 126,
+  "val_enemy_blades": 72,
+  "val_own": 99,
+  "pseudo_frames": 681
+ },
+ "yolo_data": {
+  "train": {
+   "frames": 688,
+   "my_sword": 595,
+   "enemy_sword": 431
+  },
+  "val": {
+   "frames": 126,
+   "my_sword": 99,
+   "enemy_sword": 72
+  }
+ },
+ "bladenet_hue0": {
+  "model": "BladeNet",
+  "hue": 0.0,
+  "pseudo": true,
+  "epochs": 120,
+  "thr": 0.8,
+  "train_s": 437,
+  "n_val": 126,
+  "n_train_frames": 688,
+  "precision": 0.63,
+  "recall": 0.304,
+  "f1": 0.41,
+  "orient": 0.882,
+  "own": 0.902,
+  "n_lab": 56,
+  "n_pred": 27,
+  "latency_eager_fp16": {
+   "p50_ms": 2.29,
+   "p95_ms": 2.84
+  },
+  "input": "384x208",
+  "like_coach_with_closeups": {
+   "f1": 0.504,
+   "recall": 0.59,
+   "precision": 0.44,
+   "n": 56
+  }
+ },
+ "bladenet_hue30": {
+  "model": "BladeNet",
+  "hue": 0.3,
+  "pseudo": true,
+  "epochs": 120,
+  "thr": 0.7,
+  "train_s": 437,
+  "n_val": 126,
+  "n_train_frames": 688,
+  "precision": 0.405,
+  "recall": 0.304,
+  "f1": 0.347,
+  "orient": 0.765,
+  "own": 0.88,
+  "n_lab": 56,
+  "n_pred": 42,
+  "latency_eager_fp16": {
+   "p50_ms": 2.94,
+   "p95_ms": 3.6
+  },
+  "input": "384x208"
+ },
+ "bladenet_hue0_nopseudo": {
+  "model": "BladeNet",
+  "hue": 0.0,
+  "pseudo": false,
+  "epochs": 120,
+  "thr": 0.5,
+  "train_s": 308,
+  "n_val": 126,
+  "n_train_frames": 688,
+  "precision": 0.31,
+  "recall": 0.464,
+  "f1": 0.371,
+  "orient": 0.808,
+  "own": 0.88,
+  "n_lab": 56,
+  "n_pred": 84,
+  "latency_eager_fp16": {
+   "p50_ms": 2.87,
+   "p95_ms": 3.6
+  },
+  "input": "384x208"
+ },
+ "yolo_train_yolo26n-pose_640": {
+  "epochs": 150,
+  "imgsz": 640,
+  "train_s": 785
+ },
+ "yolo_yolo26n-pose_640": {
+  "model": "YOLO yolo26n-pose_640",
+  "thr": 0.5,
+  "n_val": 126,
+  "precision": 0.629,
+  "recall": 0.696,
+  "f1": 0.661,
+  "orient": 0.974,
+  "own": 0.967,
+  "n_lab": 56,
+  "n_pred": 62,
+  "latency_ultralytics_fp16": {
+   "p50_ms": 8.36,
+   "p95_ms": 8.87
+  },
+  "stages_pytorch_fp16": {
+   "preprocess": {
+    "p50_ms": 0.46,
+    "p95_ms": 0.51
+   },
+   "inference": {
+    "p50_ms": 7.12,
+    "p95_ms": 7.36
+   },
+   "postprocess": {
+    "p50_ms": 0.79,
+    "p95_ms": 0.93
+   }
+  }
+ },
+ "production_blade_net_8dec": {
+  "note": "models/blade_net.pt, may have trained on some of these held-out frames (the split shifts as frames are added): optimistic",
+  "whole_frame_f1": 0.576,
+  "like_coach_f1": 0.543,
+  "like_coach_recall": 0.79,
+  "like_coach_precision": 0.42
+ },
+ "gpu": {
+  "log": "debug/gpu_log_20261209.csv",
+  "seconds": 2460,
+  "max_power_w": 204.2,
+  "max_temp_c": 79.5,
+  "crashes": 0
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "name": "sword_yolo_v1",
+ "made": "2026-12-09",
+ "what": "YOLO26n-pose, 2 classes (0 my_sword, 1 enemy_sword), 2 keypoints (hilt, tip). Live: TensorRT FP16 engine via tools/akayuki_swordyolo.py",
+ "classes": [
+  "my_sword",
+  "enemy_sword"
+ ],
+ "keypoints": [
+  "hilt",
+  "tip"
+ ],
+ "imgsz": 640,
+ "trained_on": {
+  "labels": "data/blade_frames/labels.json snapshot 2026-12-09 14:35 (data/sword_compare/labels_snapshot.json)",
+  "train": {
+   "frames": 688,
+   "my_sword": 595,
+   "enemy_sword": 431
+  },
+  "val": {
+   "frames": 126,
+   "my_sword": 99,
+   "enemy_sword": 72
+  }
+ },
+ "split": "akayuki_bladenet.split (held-out = BladeNet's held-out frames)",
+ "heldout": {
+  "f1": 0.661,
+  "recall": 0.696,
+  "precision": 0.629,
+  "orient": 0.974,
+  "own": 0.967,
+  "n_lab": 56,
+  "n_pred": 62,
+  "n_val": 126
+ },
+ "thr": 0.5,
+ "own_thr": 0.25,
+ "compared_with": {
+  "bladenet_same_split_f1": 0.41,
+  "bladenet_like_coach_f1": 0.504,
+  "bladenet_own": 0.902
+ },
+ "train": {
+  "epochs": 150,
+  "imgsz": 640,
+  "train_s": 785
+ },
+ "source": "bench/sword_model_compare.py, bench/sword_compare.json",
+ "read_like_coach": {
+  "about": "BladeNet's held-out frames through the vision's 640-wide working image (tools/akayuki_swordyolo.py check), thresholds tuned on these frames (as BladeNet does). BladeNet read the same way: F1 0.504.",
+  "torch": {
+   "thr": 0.5,
+   "f1": 0.685,
+   "recall": 0.66,
+   "precision": 0.71,
+   "own": 0.967,
+   "find_ms_p50": 8.5
+  },
+  "engine": {
+   "thr": 0.6,
+   "f1": 0.624,
+   "recall": 0.52,
+   "precision": 0.78,
+   "own": 0.935,
+   "find_ms_p50": 1.47,
+   "find_ms_p95": 1.55,
+   "note": "the TensorRT engine scores lower than PyTorch on the same input (FP32 engine too: 0.624 at 0.6), a difference in the exported graph, not FP16"
+  }
+ }
+}

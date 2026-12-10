@@ -3154,6 +3154,9 @@ def main():
                     help="light (default): the NVIDIA card only renders Roblox and runs BladeNet; the "
                          "session video is encoded on the CPU and the depth helper is off. full: the "
                          "old setup (NVENC video + depth helper on the GPU)")
+    ap.add_argument("--sword", choices=("yolo", "bladenet"), default=None,
+                    help="sword finder: yolo (default, models/sword_yolo_v1 as a TensorRT engine) or bladenet "
+                         "(the finder before 9 Dec). Default: akayuki_vision.SWORD_FINDER / AKAYUKI_SWORD_FINDER")
     ap.add_argument("--laptop", action="store_true",
                     help="laptop mode: frozen FP16 ONNX models on DirectML (models/laptop/), lighter "
                          "reading, NO training; sessions saved to outbox/ for the desktop "
@@ -3210,6 +3213,8 @@ def main():
               "playing in ONNX mode (the shipped models on DirectML / the CPU, no training on this PC). "
               "AKAYUKI_DEVICE=cpu forces the PyTorch CPU path instead.")
     gpu_note = apply_gpu_mode(args.gpu, args.laptop)
+    if args.sword and VIS is not None:
+        VIS.SWORD_FINDER = args.sword
     try:
         sess = Session(args.monitor, args.epochs, args.advice_every, not args.no_auto_marks,
                        laptop=args.laptop)

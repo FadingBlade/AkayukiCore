@@ -1,0 +1,237 @@
+{
+ "about": "p50/p95 ms per stage from bench/replay_bench.py; 960-wide session video (PyTorch resize path), not live 2560-wide frames",
+ "videos": {
+  "session_20261126_011156": {
+   "py3.13+split": {
+    "video": "session_20261126_011156.mp4",
+    "frames": 16845,
+    "frame_size": [
+     960,
+     518
+    ],
+    "video_seconds": 631.88,
+    "wall_seconds": 189.9,
+    "split": true,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "YOLO sword finder sword_yolo_v1 (TensorRT FP16; held-out F1 0.62, your blade 94%)",
+     "own_mode": "YOLO sword finder (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": false,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 16845,
+      "p50": 1.962,
+      "p95": 2.637,
+      "mean": 2.038,
+      "max": 15.749
+     },
+     "read": {
+      "n": 16845,
+      "p50": 9.038,
+      "p95": 12.238,
+      "mean": 9.007,
+      "max": 169.662
+     },
+     "track": {
+      "n": 16845,
+      "p50": 0.037,
+      "p95": 0.08,
+      "mean": 0.042,
+      "max": 0.158
+     },
+     "hud": {
+      "n": 16845,
+      "p50": 0.276,
+      "p95": 0.39,
+      "mean": 0.285,
+      "max": 5.454
+     },
+     "read.prep": {
+      "n": 16845,
+      "p50": 0.99,
+      "p95": 1.773,
+      "mean": 1.008,
+      "max": 8.341
+     },
+     "read.rules": {
+      "n": 16845,
+      "p50": 4.9,
+      "p95": 6.328,
+      "mean": 4.715,
+      "max": 100.437
+     },
+     "read.bladenet": {
+      "n": 16845,
+      "p50": 2.62,
+      "p95": 3.566,
+      "mean": 2.653,
+      "max": 52.245
+     },
+     "read.range": {
+      "n": 16845,
+      "p50": 0.0,
+      "p95": 1.091,
+      "mean": 0.232,
+      "max": 26.905
+     },
+     "read.other": {
+      "n": 16845,
+      "p50": 0.095,
+      "p95": 0.358,
+      "mean": 0.145,
+      "max": 5.905
+     },
+     "read+track": {
+      "n": 16845,
+      "p50": 9.082,
+      "p95": 12.302,
+      "mean": 9.049,
+      "max": 169.691
+     }
+    },
+    "outputs": {
+     "events": 226,
+     "event_counts": {
+      "death": 12,
+      "hit": 4,
+      "kill": 38,
+      "parry": 3,
+      "sever": 29,
+      "wound": 140
+     },
+     "events_sha1": "f87f5dca15d4",
+     "rows": 2528,
+     "rows_sha1_3dp": "7c400aeaa628"
+    },
+    "date": "2026-12-09 15:37"
+   }
+  },
+  "raw_20261204_181428__crf14": {
+   "py3.13+split+limit1500": {
+    "video": "raw_20261204_181428__crf14.mkv",
+    "frames": 1500,
+    "frame_size": [
+     2552,
+     1377
+    ],
+    "video_seconds": 49.97,
+    "wall_seconds": 51.1,
+    "split": true,
+    "pipeline": {
+     "device": "cuda",
+     "blade_mode": "YOLO sword finder sword_yolo_v1 (TensorRT FP16; held-out F1 0.62, your blade 94%)",
+     "own_mode": "YOLO sword finder (94% right on held-out frames)",
+     "bladenet": true,
+     "rangenet": true,
+     "close_ups": false,
+     "work_w": 640
+    },
+    "env": {
+     "python": "3.13.17",
+     "torch": "2.15.0+cu134",
+     "opencv": "5.1.0",
+     "numpy": "2.5.5",
+     "cuda": true,
+     "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+    },
+    "stages_ms": {
+     "decode (bench only)": {
+      "n": 1500,
+      "p50": 14.185,
+      "p95": 18.832,
+      "mean": 14.878,
+      "max": 87.763
+     },
+     "read": {
+      "n": 1500,
+      "p50": 17.587,
+      "p95": 27.218,
+      "mean": 18.053,
+      "max": 168.951
+     },
+     "track": {
+      "n": 1500,
+      "p50": 0.026,
+      "p95": 0.064,
+      "mean": 0.031,
+      "max": 0.135
+     },
+     "hud": {
+      "n": 1500,
+      "p50": 0.411,
+      "p95": 0.595,
+      "mean": 0.418,
+      "max": 6.418
+     },
+     "read.prep": {
+      "n": 1500,
+      "p50": 3.845,
+      "p95": 5.858,
+      "mean": 4.047,
+      "max": 15.794
+     },
+     "read.rules": {
+      "n": 1500,
+      "p50": 6.616,
+      "p95": 11.369,
+      "mean": 6.771,
+      "max": 97.496
+     },
+     "read.bladenet": {
+      "n": 1500,
+      "p50": 6.238,
+      "p95": 11.88,
+      "mean": 6.522,
+      "max": 45.411
+     },
+     "read.range": {
+      "n": 1500,
+      "p50": 0.0,
+      "p95": 1.044,
+      "mean": 0.173,
+      "max": 13.696
+     },
+     "read.other": {
+      "n": 1500,
+      "p50": 0.144,
+      "p95": 0.187,
+      "mean": 0.15,
+      "max": 3.839
+     },
+     "read+track": {
+      "n": 1500,
+      "p50": 17.617,
+      "p95": 27.246,
+      "mean": 18.084,
+      "max": 168.982
+     }
+    },
+    "outputs": {
+     "events": 5,
+     "event_counts": {
+      "death": 3,
+      "kill": 2
+     },
+     "events_sha1": "8b88975ca73b",
+     "rows": 200,
+     "rows_sha1_3dp": "8fe9a76db794"
+    },
+    "date": "2026-12-09 15:39"
+   }
+  }
+ }
+}

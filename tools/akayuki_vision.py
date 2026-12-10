@@ -30,6 +30,7 @@ it finds:
 import argparse
 import json
 import math
+import os
 import pathlib
 import sys
 import threading
@@ -125,6 +126,13 @@ STATUS_MARGIN = 0.15          # this much (normal play scores alike on all three
 STATUS_NAMES = {"staggered": "staggered", "weakened": "weakened", "safezone": "safe_zone"}
 MAX_CROPS = 3                 # close-ups of far enemies read per frame (BladeNet, one batch)
 DETECTOR_FACTORY = None       # laptop mode: a function returning the ONNX BladeNet stand-in
+# Which trained sword finder reads the blades (9 Dec 2026, bench/sword_model_compare.py, docs/DEVELOPMENT_NOTES):
+#   "yolo"     models/sword_yolo_v1 (tools/akayuki_swordyolo.py): YOLO26n-pose, my_sword / enemy_sword with
+#              hilt + tip. Held-out, read like the coach: enemy F1 0.62 (TensorRT engine) vs BladeNet 0.50,
+#              your blade 93% vs 90%, 1.5 ms vs BladeNet's 2+ ms. Falls back to BladeNet if it can't load.
+#   "bladenet" models/blade_net.pt (the finder before 9 Dec; also gives enemy distance through RangeNet).
+# AKAYUKI_SWORD_FINDER or the coach's --sword flag overrides it.
+SWORD_FINDER = os.environ.get("AKAYUKI_SWORD_FINDER", "").strip().lower() or "yolo"
 TRACK_GATE = 0.09             # a found enemy blade continues a track if its ends moved less than this
 TRACK_COAST = 0.15            # s: a track survives this long unseen (blur, one missed frame)
 MOTION_MAX_GAP = 0.25         # s: an older previous frame isn't compared (motion map left empty)
@@ -642,10 +650,22 @@ class FrameReader:
         self.net_enemy = self.net_own = self.use_crops = False
         self.steel_mode = "line finder (untrained)"
         self.own_mode = "colour rules"
+        self.sword_note = None
         try:
             import akayuki_bladenet
+            det = None
             # laptop mode plugs in the ONNX / DirectML detector here (DETECTOR_FACTORY)
-            det = DETECTOR_FACTORY() if DETECTOR_FACTORY else akayuki_bladenet.load_detector(require_good=False)
+            if DETECTOR_FACTORY:
+                det = DETECTOR_FACTORY()
+            elif SWORD_FINDER == "yolo" and str(self.dev).startswith("cuda"):   # TensorRT needs the GPU
+                try:
+                    import akayuki_swordyolo
+                    det = akayuki_swordyolo.YoloSwordDetector(device=self.dev)
+                except Exception as e:                 # no engine / TensorRT / model: the old finder
+                    self.sword_note = f"YOLO sword finder unavailable ({e}): BladeNet used"
+                    print(f"[vision] {self.sword_note}")
+            if det is None and not DETECTOR_FACTORY:
+                det = akayuki_bladenet.load_detector(require_good=False)
             if det is not None:
                 self.net_enemy = det.usable
                 self.net_own = det.own_usable
@@ -657,7 +677,8 @@ class FrameReader:
                     self.steel_mode = (f"line finder (BladeNet enemy F1 {det.f1:.2f} is below "
                                        f"{akayuki_bladenet.MIN_F1:.2f}: label more enemy blades)")
                 if self.net_own:
-                    self.own_mode = f"BladeNet ({det.own_score * 100:.0f}% right on held-out frames)"
+                    who = "YOLO sword finder" if type(det).__name__ == "YoloSwordDetector" else "BladeNet"
+                    self.own_mode = f"{who} ({det.own_score * 100:.0f}% right on held-out frames)"
                 self.use_crops = self.net_enemy and det.crops
                 if self.use_crops:
                     self.steel_mode += " + close-ups of far enemies"

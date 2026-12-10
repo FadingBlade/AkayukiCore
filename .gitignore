@@ -11,6 +11,7 @@ dist/
 debug/
 *.engine
 *.cache
+data/sword_compare/
 
 # Recordings, labels, models, weights and backups ARE in git, through Git LFS (see .gitattributes
 # and .lfsconfig). Left out:

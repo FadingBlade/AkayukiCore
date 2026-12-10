@@ -756,3 +756,74 @@ pictures. `tools/akayuki_cosmetics.py` prints a summary. What uses it:
 - The report starts with a status line and the coach's game versions (now 1.4.2 x7, 1.4.4 x1, one untagged:
   session_20261204_194600). Versions are still pooled. Recorder v2 sessions aren't used by night school yet.
 - Test: `tests/verify/t32_night_safety.py` (3.13 and 3.15 pass). t28, t29, t30 and t11 still pass.
+
+## Sword finder: YOLO pose vs BladeNet (9 Dec 2026)
+Question: would a YOLO pose model with 2 classes (`my_sword`, `enemy_sword`) and 2 keypoints (`hilt`, `tip`)
+find swords better than BladeNet? `bench/sword_model_compare.py` trains both on the same frozen copy of
+`data/blade_frames/labels.json` (814 frames). It scores them on BladeNet's own held-out frames with BladeNet's
+own rules: 126 frames, 56 enemy blades that count, 91 of your blade. Thresholds were tuned on those frames for
+both. RTX 4070 SUPER, one run each (seed 0). Results: `bench/sword_compare.json`.
+
+| Model | Enemy F1 | Found | Real | Hilt/tip right | Your blade | Latency p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| BladeNet 384x208, as trained now (with self-labelled frames) | 0.410 | 30% | 63% | 88% | 90% | 2.3 / 2.8 ms |
+| same, read like the coach (with close-ups of far enemies) | 0.504 | 59% | 44% | | | |
+| BladeNet, hue 0.3 | 0.347 | 30% | 40% | 76% | 88% | 2.9 / 3.6 ms |
+| BladeNet, your labels only (same data as YOLO) | 0.371 | 46% | 31% | 81% | 88% | 2.9 / 3.6 ms |
+| **YOLO26n-pose 640** (your labels only, whole frame, no close-ups) | **0.661** | **70%** | 63% | **97%** | **97%** | 8.4 / 8.9 ms |
+
+- YOLO finds far more enemy blades at the same precision, gets hilt and tip the right way round nearly always,
+  and reads your blade better. Its latency is PyTorch FP16 through Ultralytics (pre 0.46, inference 7.12,
+  post 0.79 ms p50), not TensorRT yet.
+- Caveats: one split and one seed, and only 56 enemy blades, so each F1 is good to about +-0.1. YOLO looks at
+  640 px and BladeNet at 384 px. The installed `models/blade_net.pt` (8 Dec) scores 0.576 whole-frame and
+  0.543 like the coach here, but it may have trained on some of these frames, so those numbers are optimistic.
+- Hue 0.3 made BladeNet worse, so `HUE_P` stays 0.
+- GPU: 41 min logged (`debug/gpu_log_20261209.csv`), at most 204 W and 79.5 C, no crash.
+
+### Wired in (9 Dec 2026)
+- Model: `models/sword_yolo_v1/` (best.pt, best.onnx, best_fp16.engine, metrics.json). Reader:
+  `tools/akayuki_swordyolo.py` (`YoloSwordDetector`, the same interface as BladeNet's detector, plus `check` / `show`).
+- Switch: `akayuki_vision.SWORD_FINDER` = `"yolo"` (default) or `"bladenet"`. You can also set it with the
+  `AKAYUKI_SWORD_FINDER` env var, `akayuki_coach.py --sword yolo|bladenet`, or the launcher's coach card ("Sword finder").
+  If YOLO can't load (no engine, no TensorRT, no GPU), the vision uses BladeNet and says why (`FrameReader.sword_note`).
+  Laptop mode keeps its ONNX BladeNet. The old models and code are untouched.
+- TensorRT scores lower than PyTorch on the same input. An FP32 engine is the same (score diff 0.49 vs PyTorch),
+  so it's the exported graph, not FP16; not solved. Held-out, read like the coach (BladeNet: 0.504):
+
+  | Backend | Threshold | Enemy F1 | Found | Real | Your blade | find_tensor p50 / p95 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | PyTorch (lab only, no Ultralytics in .venv-live) | 0.5 | 0.685 | 66% | 71% | 97% | 8.5 ms |
+  | **TensorRT FP16 (live)** | 0.6 | **0.624** | 52% | 78% | 93% | **1.47 / 1.55 ms** |
+
+  BladeNet's shortest-blade cut (`MIN_LEN`) is not used for YOLO: it dropped a third of YOLO's held-out hits
+  (short, far blades).
+- Replay bench (`bench/replay_bench.py --split`, .venv-live, RTX 4070 SUPER; files `bench/sword_replay_bladenet.json`
+  and `bench/sword_replay_yolo.json`):
+
+  | Video | Stage | BladeNet p50 / p95 ms | YOLO p50 / p95 ms |
+  | --- | --- | --- | --- |
+  | held-out session_20261126_011156 (960 wide, 16845 frames) | read | 9.93 / 13.95 | 9.04 / 12.24 |
+  | | sword finder (read.bladenet) | 3.74 / 6.49 | 2.62 / 3.57 |
+  | | read.prep | 0.57 / 0.69 | 0.99 / 1.77 |
+  | | read.range | 0 / 1.60 | 0 / 1.09 |
+  | raw_20261204_181428 (2552 wide, live size, 1500 frames) | read | 15.12 / 34.19 | 17.59 / 27.22 |
+  | | sword finder | 4.40 / 20.68 | 6.24 / 11.88 |
+
+  p95 is better on both videos. p50 is worse at live size (+2.5 ms), because YOLO reads the 640 px frame and
+  BladeNet reads 384 px.
+- Outputs change. Held-out session: deaths, hits, kills, severs and wounds are identical, but parries go 108 -> 3.
+  On the raw clip: parries 3 -> 0, the rest identical. On the first 6000 held-out frames, BladeNet put an enemy blade
+  within `CLASH_DIST` (0.025) of your blade on 113 frames, YOLO on 2. All 8 such frames checked by eye
+  (frames 64-1219) were wrong in BladeNet: the "enemy blade" was a second copy of the blade it had already called
+  yours. YOLO gives each blade one class, so these fake clashes go away. Parry counts from BladeNet sessions
+  were mostly these; don't compare them with YOLO sessions.
+- Seen in the same frames, both finders: with your sword sheathed, they sometimes call a far enemy's blade
+  yours. To fix this, label more frames with a sheathed sword.
+- YOLO also misses some real enemy blades that BladeNet found (frame 916). It finds an enemy blade on 1120 of
+  6000 held-out frames vs BladeNet's 2379; going by the held-out precision (78% vs 44%), most of that gap is
+  BladeNet false positives.
+- Kept under CLAUDE.md: p95 improves, and accuracy improves on the held-out frames (0.624 vs 0.504).
+- Test: `tests/verify/t36_swordyolo.py` (decode and letterbox, model folder, BladeNet fallback, GPU checks).
+- Export fix: `pose/export.py onnx --fp32` used to overwrite the FP16 `best.onnx`. It now moves it aside and
+  restores it.

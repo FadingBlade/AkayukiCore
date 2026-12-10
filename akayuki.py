@@ -170,6 +170,7 @@ GROUPS = [
              "F10 or Stop ends the session.",
              "tools/akayuki_coach.py", env="live", needs={"game"},
              opts=[Choice("GPU use", [("light", ["--gpu", "light"]), ("full", ["--gpu", "full"])]),
+                   Choice("Sword finder", [("YOLO (new)", ["--sword", "yolo"]), ("BladeNet (old)", ["--sword", "bladenet"])]),
                    Flag("Live HUD overlay (dojo / private servers only)", ["--overlay"], warn=True),
                    Flag("Don't save footage", ["--no-video"]),
                    Flag("Don't save frames for labelling", ["--no-collect"]),

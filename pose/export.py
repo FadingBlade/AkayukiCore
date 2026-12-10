@@ -65,8 +65,21 @@ def to_onnx(a):
         sys.exit("the FP16 ONNX export needs the GPU (CUDA)")
     # FP16 weights in the ONNX itself: TensorRT 11 builds strongly typed networks only (the
     # FP16 builder flag is gone), so the precision comes from the file
-    onnx_p = pathlib.Path(model.export(format="onnx", imgsz=IMGSZ, nms=False, dynamic=False,
-                                       simplify=False, half=True, device=0))
+    # --fp32: written next to the FP16 file, never over it (Ultralytics always writes <stem>.onnx, so an
+    # existing FP16 file is moved aside for the export and put back)
+    fp16_p = pt.with_suffix(".onnx")
+    aside = fp16_p.with_name(fp16_p.stem + "_fp16_aside.onnx") if a.fp32 and fp16_p.exists() else None
+    if aside:
+        fp16_p.replace(aside)
+    try:
+        onnx_p = pathlib.Path(model.export(format="onnx", imgsz=IMGSZ, nms=False, dynamic=False,
+                                           simplify=False, device=0,
+                                           **C.fp16_arg(not a.fp32)))
+        if a.fp32:
+            onnx_p = onnx_p.replace(onnx_p.with_name(onnx_p.stem + "_fp32.onnx"))
+    finally:
+        if aside:
+            aside.replace(fp16_p)
     frames = sorted(pathlib.Path(a.frames).glob("*.jpg"))[:N_CHECK]
     if not frames:
         sys.exit(f"no check frames in {a.frames}")
@@ -80,15 +93,15 @@ def to_onnx(a):
         n = len(b)
         ref[i, :n, :6], ref[i, :n, 6:] = b, k
         count[i] = n
-    check_p = onnx_p.parent / "export_check.npz"
+    check_p = onnx_p.parent / ("export_check_fp32.npz" if a.fp32 else "export_check.npz")
     np.savez_compressed(check_p, inputs=inputs, ref=ref, count=count,
                         frames=np.array([f.name for f in frames]))
-    print(f"ONNX (FP16): {onnx_p} ({onnx_p.stat().st_size / 1e6:.1f} MB)\ncheck data: {check_p} "
+    print(f"ONNX ({'FP32' if a.fp32 else 'FP16'}): {onnx_p} ({onnx_p.stat().st_size / 1e6:.1f} MB)\ncheck data: {check_p} "
           f"({len(frames)} frames)\nnext, in .venv-live:  python pose/export.py engine --model {onnx_p}")
 
 
 # ------------------------------------------------------------------ step 2: live
-def build_engine(trt, onnx_p, log):
+def build_engine(trt, onnx_p, log, fp32=False):
     builder = trt.Builder(log)
     strong = hasattr(trt.NetworkDefinitionCreationFlag, "STRONGLY_TYPED")
     network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED) if strong else 0)
@@ -99,9 +112,9 @@ def build_engine(trt, onnx_p, log):
     cfg = builder.create_builder_config()
     cfg.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 2 << 30)
     if strong:
-        if network.get_input(0).dtype != trt.DataType.HALF:
+        if network.get_input(0).dtype != trt.DataType.HALF and not fp32:
             sys.exit(f"{onnx_p.name} is FP32: re-export it with 'python pose/export.py onnx' (FP16)")
-    else:
+    elif not fp32:
         cfg.set_flag(trt.BuilderFlag.FP16)     # older TensorRT: FP16 by builder flag
     t0 = time.perf_counter()
     ser = builder.build_serialized_network(network, cfg)
@@ -199,21 +212,22 @@ def to_engine(a):
     onnx_p = pathlib.Path(a.model) if a.model else newest("fighter_v*/best.onnx")
     if onnx_p is None or not onnx_p.exists():
         sys.exit("no ONNX file: run 'python pose/export.py onnx' in .venv-lab first")
-    eng_p = onnx_p.with_name(onnx_p.stem + "_fp16.engine")
+    fp32 = onnx_p.stem.endswith("_fp32")
+    eng_p = onnx_p.with_name(onnx_p.stem + ("_engine.engine" if fp32 else "_fp16.engine"))
     if eng_p.exists() and not a.force:
         sys.exit(f"{eng_p} exists: never overwritten (use --force to rebuild it)")
     log = trt.Logger(trt.Logger.WARNING)
-    blob, build_s = build_engine(trt, onnx_p, log)
+    blob, build_s = build_engine(trt, onnx_p, log, fp32)
     eng_p.write_bytes(blob)
     print(f"engine: {eng_p} ({len(blob) / 1e6:.1f} MB, built in {build_s:.0f} s, TensorRT {trt.__version__})")
 
     eng = Engine(trt, blob, log)
-    info = {"onnx": str(onnx_p), "engine": str(eng_p), "precision": "FP16",
+    info = {"onnx": str(onnx_p), "engine": str(eng_p), "precision": "FP32" if fp32 else "FP16",
             "tensorrt": trt.__version__, "python": platform.python_version(), "torch": torch.__version__,
             "gpu": torch.cuda.get_device_name(0), "build_seconds": round(build_s, 1),
             "made": time.strftime("%Y-%m-%d %H:%M"),
             "io": {n: [list(t.shape), str(t.dtype)] for n, t in eng.bufs.items()}}
-    check_p = onnx_p.parent / "export_check.npz"
+    check_p = onnx_p.parent / ("export_check_fp32.npz" if fp32 else "export_check.npz")
     x = torch.rand(1, 3, IMGSZ, IMGSZ, device="cuda")
     if check_p.exists():
         d = np.load(check_p)
@@ -260,6 +274,9 @@ def main():
     ap.add_argument("--frames", default=str(C.DATA / "frames"), help="onnx: frames for the check")
     ap.add_argument("--runs", type=int, default=300, help="engine: latency runs")
     ap.add_argument("--force", action="store_true", help="engine: replace an existing engine")
+    ap.add_argument("--fp32", action="store_true",
+                    help="onnx: FP32 export (<name>_fp32.onnx; its engine is <name>_fp32_engine.engine). "
+                         "For models that lose accuracy in FP16 (the sword finder, 9 Dec)")
     a = ap.parse_args()
     (to_onnx if a.step == "onnx" else to_engine)(a)
 

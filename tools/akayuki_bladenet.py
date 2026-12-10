@@ -537,8 +537,9 @@ BLUR_LEN = (3, 11)       # its length in network pixels (384 wide)
 # Blade skins (assets/cosmetics.json, 7 Dec 2026): enemy blades can be red, green, purple, orange, dark
 # blue, striped, silver or a pine branch, but the labelled frames so far show few colours. HUE_P = share
 # of training frames turned round the colour wheel so enemy blades are learned by shape, not colour.
-# Off (0) until measured: train --hue 0.3 saves models/blade_net_hue.pt next to blade_net.pt; keep it
-# only if its held-out F1 is at least as good (CLAUDE.md), and better on frames with non-red skins.
+# Measured 9 Dec (bench/sword_model_compare.py, same 126 held-out frames, 120 epochs): hue 0.3 held-out
+# F1 0.347 vs 0.410 with it off, your blade 88% vs 90%. Worse, so off. The held-out frames have few
+# non-red enemy skins, so a gain there can't show yet: try again once such frames are labelled.
 HUE_P = 0.0
 # torch.compile (lab, design 8.6 / 14.5; tools/akayuki_compile.py sets up Triton + MSVC, falls back
 # to eager). TRAIN_COMPILE: "off" or a torch.compile mode for the training forward/backward.
