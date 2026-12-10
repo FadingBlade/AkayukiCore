@@ -827,3 +827,36 @@ both. RTX 4070 SUPER, one run each (seed 0). Results: `bench/sword_compare.json`
 - Test: `tests/verify/t36_swordyolo.py` (decode and letterbox, model folder, BladeNet fallback, GPU checks).
 - Export fix: `pose/export.py onnx --fp32` used to overwrite the FP16 `best.onnx`. It now moves it aside and
   restores it.
+
+
+## Sword model v2: the parry labels (10 Dec 2026)
+Problem: the sword model (`tools/akayuki_duel.py`, `models/duel.pt`) learns three outcomes: impact, parry and hit. The parry
+labels came from the coach's BladeNet-era clash readings. In the 5 sessions with video, only 7 of 151 parry ticks lie within
+1 s of a blade contact confirmed by eye (`reports/parry_speed_theory.md`, `bench/parry_theory/`).
+Those labels also counted as "went well" for style learning, and as +0.8 x p_parry in the advice score.
+
+Switch: `akayuki_duel.DUEL_VERSION` (env `AKAYUKI_DUEL`), default `v2` since 10 Dec (your choice). With a model pack
+in use the default stays `v1`, because the pack's own sword model was trained with the old labels.
+- `v1`: `models/duel.pt`, as before.
+- `v2`: `models/duel_v2/duel.pt` (+ metrics.json). The parry column is still trained, but only as a hidden helper. It is
+  not shown (coach line and HUD say "parry n/a"; the overlay drops the Clash row), it is not in the advice score, and style
+  learns from landed hits only. `advise()` returns `parry_learned`.
+
+Compared by `bench/duel_v2_compare.py` (.venv-lab, RTX 4070 SUPER). Each version is trained fresh for 12 epochs from the same
+5 seeds and scored on the held-out session (2514 windows: 795 with a landed hit, 96 with a hit taken). Parry isn't scored,
+because its labels are the problem. Results in `bench/duel_v2_compare.json`:
+
+| Version | Landed hit AUC | Hit taken AUC | Same best move as v1 | advise() p50 / p95 |
+| --- | --- | --- | --- | --- |
+| v1 (parry labels as before) | 0.718 | 0.675 | | 1.03 / 1.33 ms |
+| **v2** (parry column a hidden helper) | 0.718 | 0.680 | 81% (51-94% by seed) | 1.02 / 1.23 ms (same network) |
+| v2drop (parry column not trained) | 0.729 | 0.629 | 79% | same network |
+
+- Dropping the parry column outright ranked hits taken worse in 4 of 5 seeds. The noisy column still teaches "blades are
+  close", which helps predict being hit. That's why v2 keeps it as a hidden helper.
+- v2 matches v1's accuracy. Its advice differs in about 1 decision in 5, because it no longer chases misread parries. Whether
+  that advice is better can't be measured without real parry labels.
+- Accuracy matches but the advice changes, so CLAUDE.md's rule alone didn't decide it. You chose v2 as the default
+  (10 Dec). To go back, set `$env:AKAYUKI_DUEL="v1"` before starting the coach.
+- The installed `models/duel.pt` scores 0.739 / 0.679 on the same windows. It was trained longer, with night-school top-ups.
+  `models/duel_v2` is seed 0 (0.721 / 0.684). Night school trains whichever version is switched on.

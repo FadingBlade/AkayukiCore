@@ -1257,6 +1257,7 @@ class Session:
                     self.duel_ok, self.duel_note = m["duel"]["ready"], m["duel"]["note"]
                     if DUEL:
                         DUEL.TIP_LEARNED = m["duel"].get("tip_learned", False)
+                        DUEL.PARRY_LEARNED = m["duel"].get("parry_learned", True)   # old bundles: v1
                 except Exception as e:
                     self.duel_note = f"unavailable ({e})"
             return
@@ -1886,8 +1887,9 @@ class Session:
             parts.append(thr)
         d = self.duel_adv if self.duel_ok else None
         if d:
+            pp = f"{d['p_parry'] * 100:.0f}%" if d.get("parry_learned", True) else "n/a"
             parts.append(f"best sword move: {d['best']} (impact {d['p_impact'] * 100:.0f}%, "
-                         f"parry {d['p_parry'] * 100:.0f}%, get hit {d['p_hit'] * 100:.0f}%)")
+                         f"parry {pp}, get hit {d['p_hit'] * 100:.0f}%)")
         elif VIS and vrow[VIS.VI["en_seen"]] > 0.3 and vrow[VIS.VI["en_turn_peak"]] > 6:
             parts.append("enemy is swinging fast: meet their blade with yours to parry")
         return ("SWORD: " + "; ".join(parts)) if parts else ""
@@ -2786,8 +2788,8 @@ class Hud:
         if d:
             for j, ln in enumerate(self._wrap(d["best"], p(14), x2 - tx - p(16), 2)):
                 dr.text(tx, y1 + p(112) + j * p(18), ln, p(14), H_GOLD, bold=True)
-            dr.text(tx, y1 + p(152), f"hit {d['p_impact'] * 100:.0f}%  parry "
-                    f"{d['p_parry'] * 100:.0f}%", p(12), H_DIM)
+            pp = f"{d['p_parry'] * 100:.0f}%" if d.get("parry_learned", True) else "n/a"
+            dr.text(tx, y1 + p(152), f"hit {d['p_impact'] * 100:.0f}%  parry {pp}", p(12), H_DIM)
             dr.text(tx, y1 + p(170), f"get hit {d['p_hit'] * 100:.0f}%", p(12),
                     H_BAD if d["p_hit"] > 0.4 else H_DIM)
         else:

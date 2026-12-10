@@ -107,7 +107,8 @@ def export(post=print):
         dck = torch.load(D.DUEL_PATH, map_location="cpu")
         ok, note = D.ready()
         meta["duel"] = {"ready": ok, "note": note, "n_tracked": dck.get("n_tracked", 0),
-                        "tip_learned": D.TIP_LEARNED, "vis_dim": V.VIS_DIM,
+                        "tip_learned": D.TIP_LEARNED, "parry_learned": D.PARRY_LEARNED,
+                        "vis_dim": V.VIS_DIM,
                         "source_mtime": time.ctime(D.DUEL_PATH.stat().st_mtime)}
         post(f"  duel_*.onnx  ({note})")
     else:

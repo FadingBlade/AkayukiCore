@@ -1,0 +1,336 @@
+{
+ "heldout": "session_20261126_011156.npz",
+ "windows": 2514,
+ "epochs": 12,
+ "runs": [
+  {
+   "seed": 0,
+   "v1": {
+    "impact": {
+     "auc": 0.7198960196984499,
+     "logloss": 0.5818002820014954,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6851736972704715,
+     "logloss": 0.32488787174224854,
+     "positives": 96
+    },
+    "train_s": 6.2,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.508, enemy 0.0586, style 0.0683)",
+    "latency_ms": {
+     "p50": 1.091150006686803,
+     "p95": 1.3294550088176038
+    }
+   },
+   "v2": {
+    "impact": {
+     "auc": 0.7211385147866428,
+     "logloss": 0.5822763442993164,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6838985387372484,
+     "logloss": 0.32582083344459534,
+     "positives": 96
+    },
+    "train_s": 4.7,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.507, enemy 0.0585, style 0.0672)",
+    "latency_ms": {
+     "p50": 1.0100000072270632,
+     "p95": 1.2323649978497997
+    }
+   },
+   "installed_as": "models\\duel_v2\\duel.pt",
+   "v2drop": {
+    "impact": {
+     "auc": 0.7353983045576447,
+     "logloss": 0.5682072639465332,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.5945340501792115,
+     "logloss": 0.30293360352516174,
+     "positives": 96
+    },
+    "train_s": 5.2,
+    "kept": "[duel] kept epoch 4 (best on held-out play: outcomes 0.567, enemy 0.0574, style 0.0653)",
+    "latency_ms": {
+     "p50": 1.0070999996969476,
+     "p95": 1.1726799937605392
+    }
+   },
+   "advice_same_share": 0.9194444444444444,
+   "advice_same_share_drop": 0.9194444444444444
+  },
+  {
+   "seed": 1,
+   "v1": {
+    "impact": {
+     "auc": 0.7208981380867185,
+     "logloss": 0.561371386051178,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6613678660049628,
+     "logloss": 0.26251909136772156,
+     "positives": 96
+    },
+    "train_s": 4.8,
+    "kept": "[duel] kept epoch 3 (best on held-out play: outcomes 0.514, enemy 0.0585, style 0.0661)",
+    "latency_ms": {
+     "p50": 1.015549998555798,
+     "p95": 1.3088999978208449
+    }
+   },
+   "v2": {
+    "impact": {
+     "auc": 0.7167279499196915,
+     "logloss": 0.5691574215888977,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.678629893851668,
+     "logloss": 0.3206133544445038,
+     "positives": 96
+    },
+    "train_s": 4.4,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.508, enemy 0.0593, style 0.0684)",
+    "latency_ms": {
+     "p50": 1.0205500002484769,
+     "p95": 1.2263250071555376
+    }
+   },
+   "v2drop": {
+    "impact": {
+     "auc": 0.7155699708401476,
+     "logloss": 0.5802833437919617,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6439335194375517,
+     "logloss": 0.31586161255836487,
+     "positives": 96
+    },
+    "train_s": 4.4,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.567, enemy 0.0586, style 0.0683)",
+    "latency_ms": {
+     "p50": 1.0100000072270632,
+     "p95": 1.125419995514676
+    }
+   },
+   "advice_same_share": 0.7361111111111112,
+   "advice_same_share_drop": 0.7361111111111112
+  },
+  {
+   "seed": 2,
+   "v1": {
+    "impact": {
+     "auc": 0.7175222540529268,
+     "logloss": 0.5651400685310364,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6802023021781086,
+     "logloss": 0.33672013878822327,
+     "positives": 96
+    },
+    "train_s": 4.8,
+    "kept": "[duel] kept epoch 3 (best on held-out play: outcomes 0.509, enemy 0.0579, style 0.0674)",
+    "latency_ms": {
+     "p50": 1.0141999955521896,
+     "p95": 1.1302400002023207
+    }
+   },
+   "v2": {
+    "impact": {
+     "auc": 0.7186169375935255,
+     "logloss": 0.5669587254524231,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6855872622001654,
+     "logloss": 0.3326907753944397,
+     "positives": 96
+    },
+    "train_s": 5.2,
+    "kept": "[duel] kept epoch 3 (best on held-out play: outcomes 0.511, enemy 0.0578, style 0.0658)",
+    "latency_ms": {
+     "p50": 1.019200004520826,
+     "p95": 1.2656099897867534
+    }
+   },
+   "v2drop": {
+    "impact": {
+     "auc": 0.7228233469071166,
+     "logloss": 0.5600674152374268,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6975504893851668,
+     "logloss": 0.29715868830680847,
+     "positives": 96
+    },
+    "train_s": 4.5,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.562, enemy 0.0589, style 0.0698)",
+    "latency_ms": {
+     "p50": 1.0172999973292463,
+     "p95": 1.2028499906591605
+    }
+   },
+   "advice_same_share": 0.9361111111111111,
+   "advice_same_share_drop": 0.9333333333333333
+  },
+  {
+   "seed": 3,
+   "v1": {
+    "impact": {
+     "auc": 0.7141899085690452,
+     "logloss": 0.5866407752037048,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6893438103115522,
+     "logloss": 0.34257256984710693,
+     "positives": 96
+    },
+    "train_s": 4.5,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.509, enemy 0.0585, style 0.0703)",
+    "latency_ms": {
+     "p50": 1.026300000376068,
+     "p95": 1.2654900092456958
+    }
+   },
+   "v2": {
+    "impact": {
+     "auc": 0.7151269020675323,
+     "logloss": 0.5847508907318115,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6899813895781638,
+     "logloss": 0.34235984086990356,
+     "positives": 96
+    },
+    "train_s": 4.4,
+    "kept": "[duel] kept epoch 2 (best on held-out play: outcomes 0.509, enemy 0.0584, style 0.0690)",
+    "latency_ms": {
+     "p50": 1.0093499950016849,
+     "p95": 1.1410049955884463
+    }
+   },
+   "v2drop": {
+    "impact": {
+     "auc": 0.7433087834451066,
+     "logloss": 0.5604076385498047,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6007892197408327,
+     "logloss": 0.2738246023654938,
+     "positives": 96
+    },
+    "train_s": 5.2,
+    "kept": "[duel] kept epoch 4 (best on held-out play: outcomes 0.573, enemy 0.0574, style 0.0628)",
+    "latency_ms": {
+     "p50": 1.0143999970750883,
+     "p95": 1.2003300005744677
+    }
+   },
+   "advice_same_share": 0.925,
+   "advice_same_share_drop": 0.8888888888888888
+  },
+  {
+   "seed": 4,
+   "v1": {
+    "impact": {
+     "auc": 0.7167546584419053,
+     "logloss": 0.5774006247520447,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6596920664460987,
+     "logloss": 0.29406845569610596,
+     "positives": 96
+    },
+    "train_s": 4.9,
+    "kept": "[duel] kept epoch 3 (best on held-out play: outcomes 0.513, enemy 0.0582, style 0.0664)",
+    "latency_ms": {
+     "p50": 1.0259000046062283,
+     "p95": 1.5917399985482916
+    }
+   },
+   "v2": {
+    "impact": {
+     "auc": 0.716749536259563,
+     "logloss": 0.5777162313461304,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6616780397022333,
+     "logloss": 0.29866448044776917,
+     "positives": 96
+    },
+    "train_s": 4.8,
+    "kept": "[duel] kept epoch 3 (best on held-out play: outcomes 0.513, enemy 0.0581, style 0.0653)",
+    "latency_ms": {
+     "p50": 1.0163999977521598,
+     "p95": 1.289809997251723
+    }
+   },
+   "v2drop": {
+    "impact": {
+     "auc": 0.7275130707117272,
+     "logloss": 0.5570549368858337,
+     "positives": 795
+    },
+    "hit": {
+     "auc": 0.6065188172043011,
+     "logloss": 0.3154687285423279,
+     "positives": 96
+    },
+    "train_s": 5.3,
+    "kept": "[duel] kept epoch 4 (best on held-out play: outcomes 0.573, enemy 0.0571, style 0.0630)",
+    "latency_ms": {
+     "p50": 1.0203000056208111,
+     "p95": 1.3048699918726927
+    }
+   },
+   "advice_same_share": 0.5083333333333333,
+   "advice_same_share_drop": 0.46111111111111114
+  }
+ ],
+ "installed_v1": {
+  "file": "models\\duel.pt",
+  "impact": {
+   "auc": 0.738812239088837,
+   "logloss": 0.5505087971687317,
+   "positives": 795
+  },
+  "hit": {
+   "auc": 0.6789874551971327,
+   "logloss": 0.32399728894233704,
+   "positives": 96
+  }
+ },
+ "mean": {
+  "v1": {
+   "impact_auc": 0.7178521957698092,
+   "impact_logloss": 0.5744706273078919,
+   "hit_auc": 0.6751559484422387,
+   "hit_logloss": 0.31215362548828124
+  },
+  "v2": {
+   "impact_auc": 0.717671968125391,
+   "impact_logloss": 0.5761719226837159,
+   "hit_auc": 0.6799550248138958,
+   "hit_logloss": 0.32402985692024233
+  },
+  "v2drop": {
+   "impact_auc": 0.7289226952923485,
+   "impact_logloss": 0.565204119682312,
+   "hit_auc": 0.6286652191894128,
+   "hit_logloss": 0.3010494470596313
+  }
+ }
+}

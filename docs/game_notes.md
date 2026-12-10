@@ -103,6 +103,31 @@ Score banner (top) · event feed (right) · 20-segment health bar (bottom) · or
 - Monitor: 2560x1440 at 180 Hz. Play borderless at native resolution for recording.
 - Held-out legacy session: 20261126_011156. The first 1.4.4 recorder-v2 session becomes the main held-out set.
 
+## Community claims about Dual blades (not confirmed, 10 Dec 2026)
+One player's experience, passed on by the user. These are **not game facts**: the coach must not
+use them for advice until a measurement backs them. Each line says how to check it. All need sessions
+recorded with Dual blades (`--blade dual`); none exist yet. Recording faster than 30 fps helps with
+the half-second windows.
+- [ ] **Missed swing = about 0.5 s opening** for a standard katana or one-handed Tachi to reach you.
+      Check: after each of your swings that hits nothing, time until you are hit.
+      Would become a report line and a "dash out after a miss" drill.
+- [ ] **Draw-cut locks you for about 0.5 s**, with no time to dash back (high risk, high reward,
+      iai style). Check: length of the draw-cut in frames; deaths inside that window. Would become a
+      "punished during your draw-cut" death cause. Needs a draw-cut detector (not built yet).
+- [ ] **Avoid a standard katana whose owner is sheathed**: their draw-cut beats Dual. Check: hits
+      taken from a close enemy with no visible blade just before. Would become a practice-only
+      live warning. "Sheathed" can only be guessed from no blade being found.
+- [ ] **Quick side swings (dash + side M1, a "quick swipe") cause parries because they're fast.**
+      Check: outcome after contact by swing direction, the method of
+      `reports/parry_speed_theory.md`. This also tests the speed theory there. Needs a side vs.
+      overhead swing label (not built yet).
+- [ ] **Dual hitboxes cause accidental guards and clashes.** Check: clashes per minute by weapon tag.
+- [ ] **Dash + quick swipe when the enemy crosses your kill distance**, or they kill you first.
+      Check: your distance to the enemy when you swing vs. outcome. Would become a range drill.
+- [ ] **Kicks (F) set up angled swings, help clashes, and set the range after a parry.** Check: kick,
+      then swing, then outcome. Ties to the angle/knock-back theory in `reports/parry_speed_theory.md`.
+      Needs a kick detector (not built yet). F is on the bot's whitelist.
+
 ## Still to check in-game
 - [x] Is Windows HDR on? **No** (user, 30 Nov): capture uses DXcam's DXGI path (no yellow border).
   **On again from 9 Dec**: capture then uses the HDR path (`tools/akayuki_hdrcap.py`, backend `dxcam-hdr`,

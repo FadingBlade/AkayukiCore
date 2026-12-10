@@ -326,7 +326,12 @@ def c_laptop():
         return "PASS", "no laptop models exported (only needed for laptop mode)"
     meta = json.loads(meta_p.read_text())
     exported = meta_p.stat().st_mtime
-    newer = [p.name for p in (P.BLADE_NET, P.COACH_NET, P.DUEL_NET)
+    try:
+        import akayuki_duel as D          # the sword model in use (v1 duel.pt or v2 duel_v2/duel.pt)
+        duel_p = D.DUEL_PATH
+    except Exception:
+        duel_p = P.DUEL_NET
+    newer = [p.name for p in (P.BLADE_NET, P.COACH_NET, duel_p)
              if p.exists() and p.stat().st_mtime > exported + 60]
     if newer:
         return "WARN", (f"exported {meta['exported']}, but {', '.join(newer)} trained since: run  "

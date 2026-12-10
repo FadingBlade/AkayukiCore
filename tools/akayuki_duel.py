@@ -37,7 +37,25 @@ HERE = pathlib.Path(__file__).resolve().parent
 import akayuki_paths as P  # noqa: E402  (every file location; see akayuki_paths.py)
 
 DATA_DIR = P.SESSIONS
-DUEL_PATH = P.DUEL_NET
+# Which sword model (10 Dec 2026, reports/parry_speed_theory.md):
+#   "v1"  models/duel.pt, trained with the coach's parry labels. Those came from clash readings that
+#         were mostly misreads: of 151 parry ticks in the 5 sessions with video, 7 lie within 1 s of a
+#         blade contact confirmed by eye.
+#   "v2"  models/duel_v2/duel.pt, the same network. The parry column is still trained, but only as a
+#         hidden helper ("blades read as close"): it is never shown as a parry chance, never in the
+#         advice score, and style is learned from landed hits only (advise() gives parry_learned
+#         False). Dropping the column entirely ranked hits taken worse on the held-out session
+#         (AUC 0.629 vs 0.675, 5 seeds; bench/duel_v2_compare.py "v2drop").
+# Set with the AKAYUKI_DUEL env var (v1 / v2). Default v2 (user's choice, 10 Dec 2026), except with a
+# model pack in use: a pack's sword model was trained the v1 way, so it stays v1 unless the env var says v2.
+import os  # noqa: E402
+DUEL_VERSION = os.environ.get("AKAYUKI_DUEL", "v1" if P.PACK_DIR is not None else "v2").strip().lower()
+if DUEL_VERSION not in ("v1", "v2"):
+    DUEL_VERSION = "v2"
+DUEL_PATH = P.DUEL_NET if DUEL_VERSION == "v1" else P.MODELS / "duel_v2" / "duel.pt"
+PARRY_LABELS = DUEL_VERSION == "v1"     # the parry outcome is a real output (v1) or not (v2)
+PARRY_AUX = DUEL_VERSION == "v2"        # v2: train the column as a hidden helper, never shown or scored
+PARRY_LEARNED = PARRY_LABELS            # set from the loaded checkpoint
 GATE_TOL = 0.01           # train(gate=True): the new held-out loss may be this share worse than the old
 LAST_GATE = None          # what the last gated train() decided (night school's report)
 DEV = P.torch_device()
@@ -193,10 +211,12 @@ VAL_FRAC = 0.1          # end of every session held out to pick the best epoch (
 PATIENCE = 8            # stop after this many epochs without a better held-out loss (0 = never)
 
 
-def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False, gate=False):
+def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=False, gate=False, seed=None):
     """log: a list that gets one dict per epoch (seconds, train and held-out losses) for the epoch
     sweep (tools/akayuki_epochs.py). fresh: don't start from the saved model. gate (night school): keep
-    the saved model unless the new one's held-out loss is at most GATE_TOL worse (off by default)."""
+    the saved model unless the new one's held-out loss is at most GATE_TOL worse (off by default).
+    seed: fix the random start (model comparisons). PARRY_LABELS (DUEL_VERSION) decides whether the
+    parry outcome is trained."""
     global DUEL_PATH, LAST_GATE
     LAST_GATE = None
     val_frac = VAL_FRAC if val_frac is None else val_frac
@@ -206,13 +226,20 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
         post("[duel] not enough sessions with vision data yet (need about a minute of play "
              "recorded with the new coach)")
         return None
+    if seed is not None:
+        torch.manual_seed(seed)
+        np.random.seed(seed)
     seq, a, lab, en, sty, en_m = (torch.from_numpy(z) for z in data)
     n = len(seq)
+    # outcome columns that are trained: v2 keeps parry only as a hidden helper (PARRY_AUX)
+    colw = torch.tensor([1.0, 1.0 if PARRY_LABELS or PARRY_AUX else 0.0, 1.0], device=DEV)
+    sty_parry = 1.0 if PARRY_LABELS else 0.0        # parry counts as "went well" for style only in v1
     rate = lab.mean(0).clamp(min=1e-3)
     pw = ((1 - rate) / rate).sqrt().clamp(1, 20).to(DEV)
     post(f"[duel] training the sword model on {n} moments from {used} sessions on {DEV} "
          f"(impacts {int(lab[:, 0].sum())}, parries {int(lab[:, 1].sum())}, "
-         f"hits taken {int(lab[:, 2].sum())} in the windows)")
+         f"hits taken {int(lab[:, 2].sum())} in the windows)"
+         + ("" if PARRY_LABELS else "; parry labels left out (sword model v2)"))
     net = DuelNet().to(DEV)
     loaded = False
     if DUEL_PATH.exists() and not fresh:
@@ -226,13 +253,13 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-3)
     seq_d, a_d, lab_d, en_d, sty_d, enm_d = (z.to(DEV) for z in (seq, a, lab, en, sty, en_m))
     # style is learned from moments that ended well (impact or parry, no hit)
-    good = ((lab_d[:, 0] + lab_d[:, 1]) > 0) & (lab_d[:, 2] == 0)
+    good = ((lab_d[:, 0] + lab_d[:, 1] * sty_parry) > 0) & (lab_d[:, 2] == 0)
     w_sty = torch.where(good, 2.0, 0.3)
     amp = DEV == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=amp)     # FP16 training with loss scaling
     if vdata is not None and len(vdata[0]) >= 50:
         v_d = tuple(torch.from_numpy(z).to(DEV) for z in vdata)
-        v_good = ((v_d[2][:, 0] + v_d[2][:, 1]) > 0) & (v_d[2][:, 2] == 0)
+        v_good = ((v_d[2][:, 0] + v_d[2][:, 1] * sty_parry) > 0) & (v_d[2][:, 2] == 0)
         v_wsty = torch.where(v_good, 2.0, 0.3)
     else:
         v_d = None
@@ -246,8 +273,8 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
             sl = slice(b, b + 1024)
             q, e, st = (o.float() for o in net(v_d[0][sl], v_d[1][sl]))
             m = v_d[5][sl]
-            s += torch.stack([F.binary_cross_entropy_with_logits(q, v_d[2][sl], pos_weight=pw,
-                                                                 reduction="sum") / q.shape[1],
+            s += torch.stack([(F.binary_cross_entropy_with_logits(q, v_d[2][sl], pos_weight=pw,
+                                                                  reduction="none") * colw).sum() / colw.sum(),
                               (F.smooth_l1_loss(e, v_d[3][sl], reduction="none") * m).sum(),
                               (F.smooth_l1_loss(st, v_d[4][sl], reduction="none").mean(1)
                                * v_wsty[sl]).sum()])
@@ -276,7 +303,8 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
             with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                 q, e, s = net(seq_d[i], a_d[i])
             q, e, s = q.float(), e.float(), s.float()
-            l_q = F.binary_cross_entropy_with_logits(q, lab_d[i], pos_weight=pw)
+            l_q = (F.binary_cross_entropy_with_logits(q, lab_d[i], pos_weight=pw, reduction="none")
+                   * colw).sum() / (len(i) * colw.sum())
             m = enm_d[i]                                  # only targets that were really seen
             l_e = (F.smooth_l1_loss(e, en_d[i], reduction="none") * m).sum() / m.sum().clamp(min=1)
             l_s = (F.smooth_l1_loss(s, sty_d[i], reduction="none").mean(1) * w_sty[i]).mean()
@@ -322,12 +350,15 @@ def train(epochs=20, post=print, val_frac=None, patience=None, log=None, fresh=F
                     if "events" in np.load(p).files))
     n_tracked = int(en_m[:, EN_TRACKED].sum())       # moments with a tracked enemy tip to learn from
     DUEL_PATH = P.save_path(DUEL_PATH)                # a shipped model pack stays as shipped
+    DUEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = DUEL_PATH.with_name(DUEL_PATH.name + ".saving")   # a reboot mid-save leaves the old file whole
     torch.save({"state": net.state_dict(), "n": n, "n_impact": n_imp, "vis_dim": V.VIS_DIM,
-                "n_tracked": n_tracked, "version": 3}, tmp)
+                "n_tracked": n_tracked, "version": 3, "duel_version": DUEL_VERSION,
+                "parry_learned": bool(PARRY_LABELS)}, tmp)
     tmp.replace(DUEL_PATH)
-    global TIP_LEARNED
+    global TIP_LEARNED, PARRY_LEARNED
     TIP_LEARNED = n_tracked >= MIN_TRACKED
+    PARRY_LEARNED = bool(PARRY_LABELS)
     post(f"[duel] enemy swing prediction: {n_tracked} tracked moments"
          + ("" if TIP_LEARNED else f" (used from {MIN_TRACKED}; until then the tracker's own guess is used)"))
     post(f"[duel] sword model saved ({DUEL_PATH.name})")
@@ -361,7 +392,7 @@ TIP_LEARNED = False
 
 
 def load():
-    global TIP_LEARNED
+    global TIP_LEARNED, PARRY_LEARNED
     if not DUEL_PATH.exists():
         return None
     try:
@@ -369,6 +400,7 @@ def load():
         if ck.get("vis_dim", 30) != V.VIS_DIM:
             return None
         TIP_LEARNED = ck.get("n_tracked", 0) >= MIN_TRACKED
+        PARRY_LEARNED = bool(ck.get("parry_learned", True))
         net = DuelNet()
         net.load_state_dict(ck["state"])
         return net.to(DEV).eval()
@@ -402,12 +434,14 @@ def advise(net, hist_x, keys_now):
     with torch.autocast("cuda", dtype=torch.float16, enabled=str(dev).startswith("cuda")):
         h = net.state(seq)
         p = torch.sigmoid(net.q(torch.cat([h.expand(len(cands), -1), A.to(h.dtype)], 1))).float().cpu().numpy()
-    score = p[:, 0] + 0.8 * p[:, 1] - 1.5 * p[:, 2]
+    # v2 has no trained parry outcome: its parry output is left out of the score
+    score = p[:, 0] + (0.8 * p[:, 1] if PARRY_LEARNED else 0.0) - 1.5 * p[:, 2]
     bi = int(score.argmax())
     with torch.autocast("cuda", dtype=torch.float16, enabled=str(dev).startswith("cuda")):
         en = net.enemy(h)[0].float().cpu().numpy()
         sty = net.style(h)[0].float().cpu().numpy()
-    return {"best": cands[bi][0], "p_impact": float(p[bi, 0]), "p_parry": float(p[bi, 1]),
+    return {"best": cands[bi][0], "p_impact": float(p[bi, 0]),
+            "p_parry": float(p[bi, 1]) if PARRY_LEARNED else 0.0, "parry_learned": PARRY_LEARNED,
             "p_hit": float(p[bi, 2]), "score": float(score[bi]),
             "still_hit": float(p[0, 2]),
             # the tip is only passed on once it has been learned from tracked sessions

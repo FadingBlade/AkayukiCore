@@ -1,0 +1,34 @@
+{
+ "name": "duel_v2",
+ "made": "2026-12-10",
+ "what": "Sword model (akayuki_duel.DuelNet). The coach's parry labels (mostly misread clashes, reports/parry_speed_theory.md) are kept only as a hidden helper: no parry chance is shown or used in the advice score, and style learns from landed hits only. Switch: AKAYUKI_DUEL=v2.",
+ "seed": 0,
+ "epochs": 12,
+ "heldout": "session_20261126_011156.npz",
+ "heldout_scores": {
+  "impact": {
+   "auc": 0.7211385147866428,
+   "logloss": 0.5822763442993164,
+   "positives": 795
+  },
+  "hit": {
+   "auc": 0.6838985387372484,
+   "logloss": 0.32582083344459534,
+   "positives": 96
+  }
+ },
+ "v1_same_seed": {
+  "impact": {
+   "auc": 0.7198960196984499,
+   "logloss": 0.5818002820014954,
+   "positives": 795
+  },
+  "hit": {
+   "auc": 0.6851736972704715,
+   "logloss": 0.32488787174224854,
+   "positives": 96
+  }
+ },
+ "advice_same_share": 0.9194444444444444,
+ "compare": "bench/duel_v2_compare.json"
+}

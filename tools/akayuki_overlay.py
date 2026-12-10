@@ -661,9 +661,10 @@ class HudV2:
         if d:
             f.text(x1, y, short(d.get("best", ""), 36), p(19), C_DIM if d_stale else C_GOLD, "semibold")
             y += p(32)
-            for name, key, col in (("Land a cut", "p_impact", C_GREEN),
-                                   ("Clash", "p_parry", C_BLUE),
-                                   ("Get cut", "p_hit", C_RED)):
+            rows = [("Land a cut", "p_impact", C_GREEN), ("Clash", "p_parry", C_BLUE), ("Get cut", "p_hit", C_RED)]
+            if not d.get("parry_learned", True):          # sword model v2: no parry outcome
+                rows = [r for r in rows if r[1] != "p_parry"]
+            for name, key, col in rows:
                 v = clamp(float(d.get(key, 0.0)))
                 col = C_FAINT if d_stale else col
                 f.text(x1, y, name, p(15), C_TEXT)
