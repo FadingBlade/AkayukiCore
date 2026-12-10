@@ -5,20 +5,34 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
-     1208.8,
-     708.0
+     1209.8,
+     698.7
     ],
     [
-     1618.8,
-     994.4
+     1459.3,
+     1002.2
     ]
    ],
    "group_id": 1,
    "shape_type": "rectangle",
-   "description": "pose model 0.62",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1328.9,
+     731.7
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   },
@@ -26,13 +40,13 @@
    "label": "chest",
    "points": [
     [
-     1307.0,
-     885.2
+     1305.7,
+     821.6
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "pose model 0.62",
+   "description": "",
    "difficult": false,
    "flags": {}
   },
@@ -40,13 +54,101 @@
    "label": "hips",
    "points": [
     [
-     1314.1,
-     794.7
+     1301.2,
+     887.6
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "pose model 0.62",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1384.1,
+     803.2
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1397.9,
+     796.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     1089.0,
+     675.2
+    ],
+    [
+     1256.6,
+     868.1
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1158.3,
+     752.9
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1161.1,
+     796.0
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1118.0,
+     717.3
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   },
@@ -54,97 +156,13 @@
    "label": "right_hand",
    "points": [
     [
-     1545.8,
-     732.9
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.62",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     866.7,
-     761.5
+     1234.2,
+     745.4
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.72",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     479.4,
-     796.1
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.72",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     973.6,
-     747.5
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "point",
-   "description": "BladeNet 0.80",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     952.8,
-     754.4
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "point",
-   "description": "BladeNet 0.80",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     1360.0,
-     803.1
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1586.7,
-     706.2
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "",
    "difficult": false,
    "flags": {}
   }
@@ -152,5 +170,6 @@
  "imagePath": "ext_pro_yt3_360p_001188.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

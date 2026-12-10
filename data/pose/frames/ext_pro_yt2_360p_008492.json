@@ -5,34 +5,6 @@
  },
  "shapes": [
   {
-   "label": "hilt",
-   "points": [
-    [
-     333.5,
-     722.3
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.65",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     440.6,
-     715.3
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.65",
-   "difficult": false,
-   "flags": {}
-  },
-  {
    "label": "fighter_unknown",
    "points": [
     [
@@ -54,8 +26,8 @@
    "label": "head",
    "points": [
     [
-     1279.0,
-     758.0
+     1278.8,
+     763.3
     ]
    ],
    "group_id": 99,
@@ -63,10 +35,67 @@
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1275.3,
+     892.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1290.5,
+     963.5
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1216.8,
+     868.7
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1351.4,
+     868.7
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt2_360p_008492.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

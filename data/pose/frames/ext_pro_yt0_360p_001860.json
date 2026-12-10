@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1105,
@@ -26,8 +26,8 @@
    "label": "head",
    "points": [
     [
-     1280.0,
-     752.0
+     1287.0,
+     752.8
     ]
    ],
    "group_id": 99,
@@ -37,7 +37,7 @@
    "flags": {}
   },
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1335,
@@ -67,10 +67,137 @@
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1260.1,
+     895.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1264.8,
+     984.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1158.2,
+     823.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1395.9,
+     936.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1503.6,
+     970.5
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1369.0,
+     546.7
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1364.3,
+     577.2
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1339.7,
+     529.2
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1395.9,
+     566.6
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt0_360p_001860.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

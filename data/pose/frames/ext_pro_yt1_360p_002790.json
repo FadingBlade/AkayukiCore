@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1047,
@@ -26,8 +26,8 @@
    "label": "head",
    "points": [
     [
-     1236.0,
-     757.0
+     1239.0,
+     762.1
     ]
    ],
    "group_id": 99,
@@ -58,8 +58,8 @@
    "label": "head",
    "points": [
     [
-     1625.0,
-     335.0
+     1630.0,
+     332.5
     ]
    ],
    "group_id": 2,
@@ -67,10 +67,123 @@
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1246.0,
+     892.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1249.6,
+     977.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1113.8,
+     828.9
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1357.3,
+     803.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1618.3,
+     382.8
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1604.3,
+     419.1
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1612.5,
+     399.2
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1658.1,
+     375.8
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt1_360p_002790.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

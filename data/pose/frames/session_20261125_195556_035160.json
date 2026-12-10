@@ -8,8 +8,8 @@
    "label": "hilt",
    "points": [
     [
-     580.0,
-     298.8
+     580.2,
+     296.5
     ]
    ],
    "group_id": 99,
@@ -22,8 +22,8 @@
    "label": "tip",
    "points": [
     [
-     630.0,
-     269.0
+     633.9,
+     270.6
     ]
    ],
    "group_id": 99,
@@ -54,8 +54,8 @@
    "label": "head",
    "points": [
     [
-     460.0,
-     248.0
+     470.0,
+     243.3
     ]
    ],
    "group_id": 1,
@@ -68,8 +68,8 @@
    "label": "chest",
    "points": [
     [
-     455.0,
-     292.0
+     468.1,
+     277.8
     ]
    ],
    "group_id": 1,
@@ -82,8 +82,8 @@
    "label": "hips",
    "points": [
     [
-     455.0,
-     326.0
+     466.0,
+     316.3
     ]
    ],
    "group_id": 1,
@@ -156,8 +156,8 @@
    "label": "chest",
    "points": [
     [
-     360.0,
-     275.0
+     362.1,
+     270.4
     ]
    ],
    "group_id": 2,
@@ -170,8 +170,8 @@
    "label": "hips",
    "points": [
     [
-     360.0,
-     296.0
+     362.8,
+     290.4
     ]
    ],
    "group_id": 2,
@@ -202,7 +202,7 @@
    "label": "head",
    "points": [
     [
-     390.0,
+     389.7,
      249.0
     ]
    ],
@@ -216,8 +216,8 @@
    "label": "chest",
    "points": [
     [
-     390.0,
-     277.0
+     389.7,
+     269.2
     ]
    ],
    "group_id": 3,
@@ -230,8 +230,8 @@
    "label": "hips",
    "points": [
     [
-     391.0,
-     297.0
+     391.6,
+     287.6
     ]
    ],
    "group_id": 3,
@@ -239,10 +239,99 @@
    "description": "claude",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_tachi_onehand",
+   "points": [
+    [
+     466.1,
+     182.6
+    ],
+    [
+     690.9,
+     518.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     536.2,
+     235.3
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     532.5,
+     334.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     527.7,
+     410.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     544.1,
+     289.5
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     635.7,
+     379.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "session_20261125_195556_035160.jpg",
  "imageData": null,
  "imageHeight": 518,
- "imageWidth": 960
+ "imageWidth": 960,
+ "checked": true
 }

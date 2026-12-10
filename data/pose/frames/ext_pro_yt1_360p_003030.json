@@ -26,8 +26,8 @@
    "label": "head",
    "points": [
     [
-     1244.7,
-     178.7
+     1235.5,
+     188.5
     ]
    ],
    "group_id": 1,
@@ -40,8 +40,8 @@
    "label": "chest",
    "points": [
     [
-     1236.4,
-     200.3
+     1242.5,
+     233.0
     ]
    ],
    "group_id": 1,
@@ -54,8 +54,8 @@
    "label": "hips",
    "points": [
     [
-     1238.1,
-     270.1
+     1244.9,
+     270.4
     ]
    ],
    "group_id": 1,
@@ -93,43 +93,15 @@
    "flags": {}
   },
   {
-   "label": "hilt",
-   "points": [
-    [
-     1384.8,
-     916.1
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1515.1,
-     1030.6
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
    "label": "fighter_unknown",
    "points": [
     [
-     1095,
-     702
+     1095.0,
+     702.0
     ],
     [
-     1431,
-     1008
+     1431.0,
+     1015.0
     ]
    ],
    "group_id": 99,
@@ -151,10 +123,67 @@
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1289.4,
+     892.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1290.5,
+     960.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1160.6,
+     785.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1385.4,
+     784.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt1_360p_003030.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

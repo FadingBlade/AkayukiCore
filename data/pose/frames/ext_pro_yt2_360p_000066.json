@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1187.7,
@@ -16,7 +16,7 @@
      1029.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
    "description": "pose model 0.55",
    "difficult": false,
@@ -26,11 +26,11 @@
    "label": "head",
    "points": [
     [
-     1252.7,
-     743.0
+     1282.3,
+     742.2
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.55",
    "difficult": false,
@@ -40,11 +40,11 @@
    "label": "chest",
    "points": [
     [
-     1279.3,
-     797.6
+     1274.1,
+     842.9
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.55",
    "difficult": false,
@@ -54,11 +54,11 @@
    "label": "hips",
    "points": [
     [
-     1277.2,
-     946.5
+     1271.8,
+     899.1
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.55",
    "difficult": false,
@@ -68,79 +68,34 @@
    "label": "right_hand",
    "points": [
     [
-     1383.6,
-     938.1
+     1369.0,
+     817.2
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
    "description": "pose model 0.55",
-   "difficult": false,
+   "difficult": true,
    "flags": {}
   },
   {
-   "label": "fighter_unknown",
+   "label": "left_hand",
    "points": [
     [
-     273.3,
-     510.5
-    ],
-    [
-     450.3,
-     775.4
+     1210.9,
+     800.8
     ]
    ],
-   "group_id": 2,
-   "shape_type": "rectangle",
-   "description": "pose model 0.37",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     362.3,
-     552.1
-    ]
-   ],
-   "group_id": 2,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.37",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     374.6,
-     645.5
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "pose model 0.37",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "right_hand",
-   "points": [
-    [
-     332.7,
-     622.8
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "pose model 0.37",
-   "difficult": false,
+   "description": "",
+   "difficult": true,
    "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt2_360p_000066.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

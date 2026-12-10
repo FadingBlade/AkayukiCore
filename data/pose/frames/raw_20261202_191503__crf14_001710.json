@@ -12,8 +12,8 @@
      507.7
     ],
     [
-     1830.1,
-     1141.1
+     1830.2,
+     1210.2
     ]
    ],
    "group_id": 1,
@@ -26,8 +26,8 @@
    "label": "head",
    "points": [
     [
-     1602.2,
-     624.5
+     1585.0,
+     630.3
     ]
    ],
    "group_id": 1,
@@ -40,8 +40,8 @@
    "label": "chest",
    "points": [
     [
-     1637.7,
-     728.8
+     1621.9,
+     871.0
     ]
    ],
    "group_id": 1,
@@ -54,8 +54,8 @@
    "label": "hips",
    "points": [
     [
-     1651.6,
-     1064.1
+     1621.9,
+     1016.5
     ]
    ],
    "group_id": 1,
@@ -65,58 +65,90 @@
    "flags": {}
   },
   {
-   "label": "hilt",
+   "label": "fighter_tachi_onehand",
    "points": [
     [
-     1129.8,
-     1019.5
+     1029.7,
+     482.5
+    ],
+    [
+     1588.3,
+     1377.0
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1298.4,
+     709.8
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.67",
+   "description": "",
    "difficult": false,
    "flags": {}
   },
   {
-   "label": "tip",
+   "label": "chest",
    "points": [
     [
-     1116.5,
-     1059.2
+     1297.3,
+     1014.3
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.67",
+   "description": "",
    "difficult": false,
    "flags": {}
   },
   {
-   "label": "hilt",
+   "label": "hips",
    "points": [
     [
-     970.6,
-     1113.0
+     1277.1,
+     1131.8
     ]
    ],
-   "group_id": 99,
+   "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
+   "description": "",
+   "difficult": true,
    "flags": {}
   },
   {
-   "label": "tip",
+   "label": "left_hand",
    "points": [
     [
-     556.9,
-     1253.9
+     1467.4,
+     818.4
     ]
    ],
-   "group_id": 99,
+   "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1490.9,
+     950.5
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   }
@@ -124,5 +156,6 @@
  "imagePath": "raw_20261202_191503__crf14_001710.jpg",
  "imageData": null,
  "imageHeight": 1377,
- "imageWidth": 2552
+ "imageWidth": 2552,
+ "checked": true
 }
