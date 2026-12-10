@@ -3,7 +3,40 @@
  "flags": {
   "checked": false
  },
- "shapes": [],
+ "shapes": [
+  {
+   "label": "fighter_tachi_onehand",
+   "points": [
+    [
+     398.0,
+     200.0
+    ],
+    [
+     632.0,
+     518.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     475.0,
+     285.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
  "imagePath": "session_20261125_195556_036450.jpg",
  "imageData": null,
  "imageHeight": 518,

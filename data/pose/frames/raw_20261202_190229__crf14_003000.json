@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     2512.1,
-     648.8
+     1458.0,
+     598.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 3,
    "shape_type": "point",
-   "description": "BladeNet 0.70",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -22,69 +22,13 @@
    "label": "tip",
    "points": [
     [
-     2472.2,
-     648.8
+     1632.0,
+     372.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 3,
    "shape_type": "point",
-   "description": "BladeNet 0.70",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     2349.5,
-     875.3
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.86",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     2366.8,
-     878.8
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.86",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     1475.4,
-     609.1
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1634.9,
-     331.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -110,13 +54,55 @@
    "label": "head",
    "points": [
     [
-     1190.0,
+     1172.0,
      620.0
     ]
    ],
    "group_id": 3,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1195.0,
+     765.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1195.0,
+     935.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1440.0,
+     605.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

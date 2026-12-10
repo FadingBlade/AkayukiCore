@@ -8,34 +8,6 @@
    "label": "hilt",
    "points": [
     [
-     1581.7,
-     701.7
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.66",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1608.3,
-     741.5
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.66",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
      305.7,
      754.7
     ]
@@ -75,6 +47,48 @@
    "group_id": 2,
    "shape_type": "rectangle",
    "description": "claude 90%",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1440.0,
+     668.0
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1420.0,
+     840.0
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1420.0,
+     935.0
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

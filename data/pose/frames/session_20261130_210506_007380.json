@@ -31,6 +31,94 @@
    "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     440.0,
+     195.0
+    ],
+    [
+     560.0,
+     395.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     490.0,
+     226.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     495.0,
+     282.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     500.0,
+     326.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     462.0,
+     310.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     455.0,
+     312.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "session_20261130_210506_007380.jpg",

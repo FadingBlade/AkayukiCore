@@ -16,79 +16,9 @@
      1062.9
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
-   "description": "pose model 0.30",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     1394.5,
-     847.8
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.30",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     1319.4,
-     843.5
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.30",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     1250.5,
-     973.8
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.30",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     1465.3,
-     988.6
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.30",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "right_hand",
-   "points": [
-    [
-     1458.5,
-     990.6
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.30",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_tachi_onehand",
    "points": [
     [
      416.0,
@@ -16,9 +16,9 @@
      510.7
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
-   "description": "pose model 0.56",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      252.3
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.56",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -44,9 +44,9 @@
      290.2
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.56",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -58,9 +58,9 @@
      403.9
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.56",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

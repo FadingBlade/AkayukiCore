@@ -5,38 +5,6 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     0.0,
-     198.8
-    ],
-    [
-     29.9,
-     333.4
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "pose model 0.38",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     13.2,
-     284.3
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.38",
-   "difficult": false,
-   "flags": {}
-  },
-  {
    "label": "hilt",
    "points": [
     [

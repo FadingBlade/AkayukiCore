@@ -59,6 +59,66 @@
    "description": "BladeNet 0.72",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     1060.0,
+     735.0
+    ],
+    [
+     1330.0,
+     1035.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1185.0,
+     760.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1185.0,
+     850.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1185.0,
+     920.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt3_360p_004356.jpg",

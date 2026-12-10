@@ -3,7 +3,68 @@
  "flags": {
   "checked": false
  },
- "shapes": [],
+ "shapes": [
+  {
+   "label": "fighter_tachi_onehand",
+   "points": [
+    [
+     405.0,
+     195.0
+    ],
+    [
+     610.0,
+     498.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     480.0,
+     245.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     480.0,
+     305.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     480.0,
+     392.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
  "imagePath": "session_20261125_195556_027480.jpg",
  "imageData": null,
  "imageHeight": 518,

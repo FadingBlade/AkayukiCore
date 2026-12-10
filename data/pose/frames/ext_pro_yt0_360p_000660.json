@@ -5,20 +5,20 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_katana_dual",
    "points": [
     [
-     603.7,
-     547.3
+     562.3,
+     548.0
     ],
     [
-     797.3,
-     912.6
+     797.0,
+     915.0
     ]
    ],
    "group_id": 1,
    "shape_type": "rectangle",
-   "description": "pose model 0.43",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -26,8 +26,8 @@
    "label": "chest",
    "points": [
     [
-     703.1,
-     671.4
+     694.6,
+     718.8
     ]
    ],
    "group_id": 1,
@@ -40,8 +40,8 @@
    "label": "hips",
    "points": [
     [
-     716.1,
-     826.2
+     700.5,
+     789.1
     ]
    ],
    "group_id": 1,
@@ -51,33 +51,47 @@
    "flags": {}
   },
   {
-   "label": "left_hand",
+   "label": "fighter_katana",
    "points": [
     [
-     632.8,
-     733.9
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.43",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     1100,
-     670
+     1100.0,
+     670.0
     ],
     [
-     1496,
-     1127
+     1496.0,
+     1129.8
     ]
    ],
    "group_id": 99,
    "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1288.2,
+     762.1
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1261.3,
+     909.7
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
@@ -86,27 +100,83 @@
    "label": "head",
    "points": [
     [
-     1286.0,
-     747.0
+     674.7,
+     633.4
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
   {
-   "label": "chest",
+   "label": "hips",
    "points": [
     [
-     1283.0,
-     893.0
+     1258.9,
+     1003.3
     ]
    ],
    "group_id": 99,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     667.7,
+     745.8
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     601.0,
+     698.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1167.6,
+     819.5
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
+   "difficult": true,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1390.0,
+     929.6
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   }
@@ -114,5 +184,6 @@
  "imagePath": "ext_pro_yt0_360p_000660.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

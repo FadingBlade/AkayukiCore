@@ -8,17 +8,17 @@
    "label": "fighter_unknown",
    "points": [
     [
-     1133.7,
-     753.9
+     1110.0,
+     690.0
     ],
     [
-     1465.5,
-     1009.8
+     1470.0,
+     1012.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
-   "description": "pose model 0.41",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -26,55 +26,13 @@
    "label": "head",
    "points": [
     [
-     1201.5,
-     816.5
+     1150.0,
+     735.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.41",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     1259.9,
-     843.3
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.41",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     1301.9,
-     953.8
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.41",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "right_hand",
-   "points": [
-    [
-     1423.8,
-     929.9
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.41",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

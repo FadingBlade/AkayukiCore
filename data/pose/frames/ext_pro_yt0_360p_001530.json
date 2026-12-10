@@ -36,13 +36,13 @@
    "label": "hilt",
    "points": [
     [
-     1426.7,
-     1010.8
+     1405.0,
+     995.0
     ]
    ],
-   "group_id": 2,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "BladeNet 0.75",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -54,9 +54,69 @@
      1052.3
     ]
    ],
-   "group_id": 2,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "BladeNet 0.75",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_katana",
+   "points": [
+    [
+     1160.0,
+     610.0
+    ],
+    [
+     1485.0,
+     1065.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "rectangle",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     1250.0,
+     705.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1250.0,
+     825.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1250.0,
+     950.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

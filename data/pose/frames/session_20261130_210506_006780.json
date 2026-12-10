@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "fighter_tachi_onehand",
    "points": [
     [
      402.3,
@@ -16,9 +16,9 @@
      511.7
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
-   "description": "pose model 0.59",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      263.8
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.59",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -44,9 +44,9 @@
      305.4
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.59",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -58,37 +58,9 @@
      445.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.59",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     95.0,
-     44.9
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.55",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     115.3,
-     48.0
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.55",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },

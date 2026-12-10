@@ -3,40 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     0.3,
-     262.2
-    ],
-    [
-     213.7,
-     676.9
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "pose model 0.46",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     145.3,
-     432.7
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.46",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "ext_pro_yt1_360p_003780.jpg",
  "imageData": null,
  "imageHeight": 1440,

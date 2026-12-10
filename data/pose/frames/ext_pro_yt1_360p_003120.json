@@ -5,35 +5,7 @@
  },
  "shapes": [
   {
-   "label": "hilt",
-   "points": [
-    [
-     1411.9,
-     1010.1
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1542.0,
-     1124.8
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1074,
@@ -46,7 +18,7 @@
    ],
    "group_id": 99,
    "shape_type": "rectangle",
-   "description": "claude 90%",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -86,8 +58,8 @@
    "label": "head",
    "points": [
     [
-     1238.0,
-     532.0
+     1240.2,
+     538.5
     ]
    ],
    "group_id": 2,
@@ -95,10 +67,67 @@
    "description": "claude 90%",
    "difficult": false,
    "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1267.1,
+     903.8
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1265.0,
+     995.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1246.0,
+     574.8
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1246.0,
+     604.1
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
   }
  ],
  "imagePath": "ext_pro_yt1_360p_003120.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

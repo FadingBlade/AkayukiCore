@@ -12,9 +12,9 @@
      338.7
     ]
    ],
-   "group_id": 99,
+   "group_id": 3,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -26,9 +26,9 @@
      353.6
     ]
    ],
-   "group_id": 99,
+   "group_id": 3,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },

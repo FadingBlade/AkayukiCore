@@ -8,62 +8,6 @@
    "label": "hilt",
    "points": [
     [
-     405.1,
-     285.4
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.62",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     374.9,
-     287.3
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.62",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     351.7,
-     300.3
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.86",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     355.6,
-     300.3
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.86",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
      475.0,
      348.7
     ]
@@ -110,13 +54,41 @@
    "label": "head",
    "points": [
     [
-     308.0,
-     260.0
+     318.0,
+     257.0
     ]
    ],
    "group_id": 3,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     318.0,
+     283.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     318.0,
+     303.0
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }

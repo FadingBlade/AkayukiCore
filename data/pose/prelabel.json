@@ -235,8 +235,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_live_20261125_200744_0.jpg": {
-   "hash": "8b17f99e391ebe0868a156ebd0fcb88cc0f29719",
-   "mtime_ns": 1796423280032743100,
+   "hash": "3fe92809eb1950c8a38fc2b3efec5a4735bd4a92",
+   "mtime_ns": 1796831019186864200,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": true,
@@ -280,8 +280,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_live_20261125_200955_7.jpg": {
-   "hash": "4b5d8fff1e6cc6ebe0b97d0294b7462eef3c6499",
-   "mtime_ns": 1796240463337204200,
+   "hash": "a384fd60ae58bad257d5b7a3b3e3d24d4e3219b8",
+   "mtime_ns": 1796843604139340400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -307,8 +307,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_live_20261125_201131_6.jpg": {
-   "hash": "41a49c02ad97d93f66be342d690ac69f67bbd650",
-   "mtime_ns": 1796240463517831300,
+   "hash": "264ba904f5b5538bddb59a09a8817797b47b41fa",
+   "mtime_ns": 1796843603794644100,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -316,8 +316,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_live_20261125_201418_0.jpg": {
-   "hash": "a9b910b9a2394bf8f57c3995dc519ee364ca8f25",
-   "mtime_ns": 1796240463575029600,
+   "hash": "1f6b2ad617255ce3541766eff3354d399b1ec2bb",
+   "mtime_ns": 1796843603468550100,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -343,8 +343,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_live_20261125_202010_7.jpg": {
-   "hash": "757da414305ea964954135d82fbad9c1f140526a",
-   "mtime_ns": 1796240463743615700,
+   "hash": "e3d9896540a39720af920d33ed18b91d2d5c75fe",
+   "mtime_ns": 1796843603103091100,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -442,8 +442,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1124_w00213.jpg": {
-   "hash": "6f5774ab5292468d87316d3d68bdf5395fdd5510",
-   "mtime_ns": 1796240464377314800,
+   "hash": "e84883b3dba471ae7533cc7fa701e9cbf3c1e644",
+   "mtime_ns": 1796843574982285500,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -469,8 +469,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1124_w00342.jpg": {
-   "hash": "383472cb5d57a2e5e72580454cf6a1ab2882c873",
-   "mtime_ns": 1796240464553706200,
+   "hash": "c889d8073d50f392dd8d67d597add569fddffac3",
+   "mtime_ns": 1796843574614060700,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -586,8 +586,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1124_w00690.jpg": {
-   "hash": "2ecb4c33cb2ac1155208ea83d341e64c40d45f1e",
-   "mtime_ns": 1796240465335630100,
+   "hash": "7721a06ddf1710887c9a5f4397ff1a6d31bda28e",
+   "mtime_ns": 1796843574254817400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -613,8 +613,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1124_w00762.jpg": {
-   "hash": "8856c38dbb29234e9ee2c221bfbf553dead356c2",
-   "mtime_ns": 1796423391970853000,
+   "hash": "42a87f7c3ac210937d75064be39940f27ed6d62c",
+   "mtime_ns": 1796830675475363400,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -784,8 +784,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1124_w02687.jpg": {
-   "hash": "5a63c20ef386fc30ceeabbeb0f9eda801238e5fb",
-   "mtime_ns": 1796240466592132300,
+   "hash": "c04e68ecd13c92c74d2332ff9b1469e1847f417f",
+   "mtime_ns": 1796842599901720700,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -838,8 +838,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1125_s01061.jpg": {
-   "hash": "ee9d62e01601337dc0331e90894ba257e186749a",
-   "mtime_ns": 1796240466955391600,
+   "hash": "3c43b69f73fa224ff03b9904eee156503b91e184",
+   "mtime_ns": 1796842599530019400,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -883,8 +883,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1125_s01611.jpg": {
-   "hash": "92b7cb6c24464fe207c9b35cc198cb32f2006e77",
-   "mtime_ns": 1796240467252422300,
+   "hash": "36c7b0ba077024f74c0c3ba445f8b603416b8300",
+   "mtime_ns": 1796842575314926300,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1108,8 +1108,8 @@
    "when": "2026-12-02 19:41"
   },
   "bf_rec1125_s02963.jpg": {
-   "hash": "bd3a717190c759469eeeb28cf9724c3eb04e57f1",
-   "mtime_ns": 1796423491325224400,
+   "hash": "ebc7a5e5e683fc268c904e3cd677a687612939a3",
+   "mtime_ns": 1796830854247306900,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1162,8 +1162,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_medal_20261130_720p60_000360.jpg": {
-   "hash": "e0c26b2016ba1cd324f50911bdc8446f9238a040",
-   "mtime_ns": 1796240469133068900,
+   "hash": "391946c9ad604bddbaf181e1f38c7dc0ebedde60",
+   "mtime_ns": 1796843557226127100,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -1225,8 +1225,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt0_360p_000660.jpg": {
-   "hash": "e5d8497199615cf646fa04f9772729a22d0a107b",
-   "mtime_ns": 1796423562370241600,
+   "hash": "0bb2f742b8cbbb06910366219427507c82080483",
+   "mtime_ns": 1796830871587500700,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1243,8 +1243,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt0_360p_000990.jpg": {
-   "hash": "d4d75a14ee7d43dc6e8fb5c45d77b33e1365a45d",
-   "mtime_ns": 1796240470055261400,
+   "hash": "5437286df8b851c62aea6ab27163cab5da25b430",
+   "mtime_ns": 1796843835220495100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1252,8 +1252,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt0_360p_001140.jpg": {
-   "hash": "00b9ef63ec24644bd9a0e64e5a7410e284cc8df4",
-   "mtime_ns": 1796240470158474400,
+   "hash": "e10c965d770b74f2f1c7c9ba9f333ae7f8a03f54",
+   "mtime_ns": 1796831083743885300,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -1261,8 +1261,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt0_360p_001260.jpg": {
-   "hash": "13ff6560abb008f9fb22c5aee1753dc89357f6eb",
-   "mtime_ns": 1796240470259825100,
+   "hash": "8a6f5e068ea23a4234f84adea2da96ae6c25df23",
+   "mtime_ns": 1796843900159695400,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1279,8 +1279,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt0_360p_001530.jpg": {
-   "hash": "94c7cd36f81931d7d177b1701008c0551e6e3626",
-   "mtime_ns": 1796240470454500500,
+   "hash": "d431a58c8aa4727080d535125407b72f47b54f5f",
+   "mtime_ns": 1796843556883130100,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -1369,8 +1369,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_000300.jpg": {
-   "hash": "9f9da4a219623ba3ec169d29dbe12b7f4e2c8a0f",
-   "mtime_ns": 1796240471473022100,
+   "hash": "eaa9a29d8eada63c7cb05dff686ca1e5d05f0b40",
+   "mtime_ns": 1796843834881317600,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1378,8 +1378,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_000390.jpg": {
-   "hash": "cca6c5369951e157f8a3e902f840e675a7735303",
-   "mtime_ns": 1796423648815316600,
+   "hash": "592553bb007271fdb84a83e9e74608db3d458fb4",
+   "mtime_ns": 1796926237560151300,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": false,
@@ -1396,8 +1396,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_000720.jpg": {
-   "hash": "6a3f7392a60ec7024063b3a263c8871387a4fa0c",
-   "mtime_ns": 1796240471795265200,
+   "hash": "f5b3f1e53ee5f0cb1862e14508612fb22251e1e0",
+   "mtime_ns": 1796843899811490100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1432,8 +1432,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_001590.jpg": {
-   "hash": "e099a0a1445ab37b6302a3281be8f7ad135297ac",
-   "mtime_ns": 1796240472197660400,
+   "hash": "9f972deed4903171b424f85482dc1fc7ef41c9cb",
+   "mtime_ns": 1796843900515932600,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1441,8 +1441,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_001830.jpg": {
-   "hash": "dd75f1643341518d20c9ea441f0d6a6a3531d586",
-   "mtime_ns": 1796423750650864900,
+   "hash": "2c284d010e2dc1f17f7b2cbf59884651e33c6148",
+   "mtime_ns": 1796830695478787500,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1459,8 +1459,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002010.jpg": {
-   "hash": "2d0a78b3ef5b7eb53bb3571fa5c5b80ccc53b365",
-   "mtime_ns": 1796240472481049200,
+   "hash": "2cda2c658ac681540149b58d720afa8ecdf14789",
+   "mtime_ns": 1796842562565391000,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": false,
@@ -1468,8 +1468,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002160.jpg": {
-   "hash": "d6cc4c19d5308a84195bc614e864c508a83dbe46",
-   "mtime_ns": 1796240472578386200,
+   "hash": "08d282600ca2bd1b11706f39f651be764a49828d",
+   "mtime_ns": 1796843899455276400,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1477,8 +1477,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002250.jpg": {
-   "hash": "9ba591786c15517f44a8ed967717dce889713244",
-   "mtime_ns": 1796240472677730900,
+   "hash": "9e06c44b55924a011dd735f91d1b945016f07479",
+   "mtime_ns": 1796843834530113300,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1513,8 +1513,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002580.jpg": {
-   "hash": "c626654a44a8f57f8b92fde227b78c233d27a61c",
-   "mtime_ns": 1796240473044001900,
+   "hash": "0917702073afc53a231eb1e262d5022dc128a4b4",
+   "mtime_ns": 1796843834186144000,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1531,8 +1531,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002730.jpg": {
-   "hash": "db20b41c669e03416266514de1eaad7a97747d55",
-   "mtime_ns": 1796423750658083100,
+   "hash": "5e9fbeb39b499b4a0d971d856f2451d3401fc43c",
+   "mtime_ns": 1796830720921702400,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1549,8 +1549,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_002970.jpg": {
-   "hash": "19c532918cb8ed4beb32f1a8cbbf4aee648b401c",
-   "mtime_ns": 1796423750661673900,
+   "hash": "b7bd2675b986baec4e004f27eede7b5152637a8c",
+   "mtime_ns": 1796830748148456300,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1567,8 +1567,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_003120.jpg": {
-   "hash": "e81fa718f20f0c36cccbd4a037431c17e7daa13b",
-   "mtime_ns": 1796423750664763300,
+   "hash": "0341f2b79545390a8b4db2a013d5077e0a766310",
+   "mtime_ns": 1796830757990569500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1576,8 +1576,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_003270.jpg": {
-   "hash": "8b407331031946524c0ba587774c60a8a85c827d",
-   "mtime_ns": 1796240473691382300,
+   "hash": "7d25436c1dbc55ded2e05911fd8009d11aa41930",
+   "mtime_ns": 1796843556540439900,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -1594,8 +1594,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_003540.jpg": {
-   "hash": "cb446af287b7ff634227a640aeb02effe5b89ec9",
-   "mtime_ns": 1796240473885592300,
+   "hash": "d528835a0109c8ca3a2701ef06670ca3a795adef",
+   "mtime_ns": 1796843833831915100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1612,8 +1612,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt1_360p_003780.jpg": {
-   "hash": "716804ed993466bbbd9a0cca926f93a5060e94d7",
-   "mtime_ns": 1796240474074549600,
+   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
+   "mtime_ns": 1796843957006317700,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1810,8 +1810,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_003520.jpg": {
-   "hash": "38d78cd5167321ae6c11756df98b290cd4e2a690",
-   "mtime_ns": 1796240476105649600,
+   "hash": "5b8b75a656e013ec5e541440ae0f9cb3bc693863",
+   "mtime_ns": 1796843753938955400,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -1819,8 +1819,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_003696.jpg": {
-   "hash": "d8935244f40002986443f04cc061b6ddbc8e4e7b",
-   "mtime_ns": 1796240476197970100,
+   "hash": "87625b7017f3d581f7ce64596209a5634ea09d32",
+   "mtime_ns": 1796843947761931900,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -1837,8 +1837,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_004158.jpg": {
-   "hash": "4d07d608f0a52b5fde1bf9af0bc68f2c9d5b2d0d",
-   "mtime_ns": 1796240476379600200,
+   "hash": "da2c128362ecf3f749bc2c97be3766b468adf28b",
+   "mtime_ns": 1796843804913519100,
    "people_from_pose_model": 0,
    "enemy_blades": 3,
    "own_blade": false,
@@ -1873,8 +1873,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_004906.jpg": {
-   "hash": "e6fa3fee90bc343e62fbbe8f8aa4467ad76347f6",
-   "mtime_ns": 1796423869161791500,
+   "hash": "1e87240e2ab3a594a849e7c9c83cb310ed1907d5",
+   "mtime_ns": 1796830884746493200,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -1927,8 +1927,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_005478.jpg": {
-   "hash": "1459c983cd6d3a5f1cff505715d32d78a649bd6f",
-   "mtime_ns": 1796240477316517600,
+   "hash": "d242f98e048450c368f7a77837ac8fef209d851a",
+   "mtime_ns": 1796843753579960400,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -1981,8 +1981,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_006886.jpg": {
-   "hash": "6925d62f3a98816145b1bc8468de0c1d73c50989",
-   "mtime_ns": 1796240477875573700,
+   "hash": "9c1984d030806919ae5c0cf2e2352ec80e4d1216",
+   "mtime_ns": 1796843753220213100,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": false,
@@ -1999,8 +1999,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_007348.jpg": {
-   "hash": "bdb18bcf9a7108b8ca775cd3528a03dd19130b40",
-   "mtime_ns": 1796240478078041200,
+   "hash": "c1c56e9252a8a257f33b97df1d311f06580b3813",
+   "mtime_ns": 1796830779654616900,
    "people_from_pose_model": 2,
    "enemy_blades": 1,
    "own_blade": false,
@@ -2026,8 +2026,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_007722.jpg": {
-   "hash": "d0060ca8e7861072b19b479a28bbe0c6a3184e9b",
-   "mtime_ns": 1796240478375581100,
+   "hash": "74568f730eaad045709d357e4893419c18d711a4",
+   "mtime_ns": 1796843948098098400,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -2044,8 +2044,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt2_360p_007898.jpg": {
-   "hash": "745cf727d27a749327dee93302247f959ec62946",
-   "mtime_ns": 1796423869163798200,
+   "hash": "71def745c2eba9080cb42c276f16bc84d5ec7c75",
+   "mtime_ns": 1796831031396763300,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2179,8 +2179,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_000308.jpg": {
-   "hash": "a9ffc1f9bc91a0c509644057be1cb7247d5eae44",
-   "mtime_ns": 1796240480006885200,
+   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
+   "mtime_ns": 1796843752873007100,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2188,8 +2188,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_000374.jpg": {
-   "hash": "5a4719100a897380c311f0b49b1633cb910a8712",
-   "mtime_ns": 1796240480103159900,
+   "hash": "abeee42e7ac6638c91ab71db980f8519e335b2d3",
+   "mtime_ns": 1796926237216305800,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2197,8 +2197,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_000462.jpg": {
-   "hash": "9351a2dcb1506a3504c4a62a12eb5bf72fa8a07b",
-   "mtime_ns": 1796240480201500900,
+   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
+   "mtime_ns": 1796843752494891000,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2242,8 +2242,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_000924.jpg": {
-   "hash": "0326f3e12acc223036d8c840add410eb88cead95",
-   "mtime_ns": 1796240480676146100,
+   "hash": "c3784ddacccf8d046e4b371fff827671889ac75d",
+   "mtime_ns": 1796842539646601300,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": false,
@@ -2287,8 +2287,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_001562.jpg": {
-   "hash": "38fc494255927b32414f94b758cb1108f0272ed6",
-   "mtime_ns": 1796240481156812600,
+   "hash": "bd05c5804086b222671dd8ec87a1550aefbc9d69",
+   "mtime_ns": 1796843648836133300,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2323,8 +2323,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_001958.jpg": {
-   "hash": "154ab1d7964cf70aa42802c26aa509f364e85e01",
-   "mtime_ns": 1796240481524086100,
+   "hash": "7060eb503675a6d9ad1492a3487a3f7c1261fe94",
+   "mtime_ns": 1796843804554272400,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -2341,8 +2341,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_002112.jpg": {
-   "hash": "36d7476d0f8c2f97996c54391fe0b64e05eb14e8",
-   "mtime_ns": 1796240481709729400,
+   "hash": "d4aec8bd0e9eb3a00fde7ce0fc38f6a6b3b1ddd6",
+   "mtime_ns": 1796843804217957000,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -2368,8 +2368,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_002486.jpg": {
-   "hash": "cacfbf7b78bb779c6b26545b259f4fb62da1f823",
-   "mtime_ns": 1796240482010772900,
+   "hash": "771173f8822a4ebc062262fb5daa676692d34dec",
+   "mtime_ns": 1796843720424161700,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2377,8 +2377,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_002552.jpg": {
-   "hash": "bb0128b7918b77d92f43016b0c8bde76258bd9e4",
-   "mtime_ns": 1796240482107107000,
+   "hash": "16011b666a91a056868a2c1fbf0d11818267aaa3",
+   "mtime_ns": 1796843876904925500,
    "people_from_pose_model": 0,
    "enemy_blades": 3,
    "own_blade": false,
@@ -2395,8 +2395,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_002860.jpg": {
-   "hash": "c556e719c60479f5f245bc8e4f8db0e9eea78d2b",
-   "mtime_ns": 1796240482304292100,
+   "hash": "f95f8cdd347e33f1af3ff9b7cdd712cb78bcc94c",
+   "mtime_ns": 1796843656646750100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2404,8 +2404,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_002926.jpg": {
-   "hash": "4f3da5e018526824699040ab53befe0a364dd070",
-   "mtime_ns": 1796240482398619600,
+   "hash": "a57426aa4d58aae8b0eb4a995d9341745f3007e8",
+   "mtime_ns": 1796843656285083100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2521,8 +2521,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_004356.jpg": {
-   "hash": "7a46b25fed9fa924579ecad49227df66e12dcf90",
-   "mtime_ns": 1796240483579040700,
+   "hash": "0a28a505c24f4ddf36487c108b8775d4769f990d",
+   "mtime_ns": 1796843643709085100,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2530,8 +2530,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_004488.jpg": {
-   "hash": "213e88128649db3bc4e5a52f6919fb6938974d51",
-   "mtime_ns": 1796423998774734900,
+   "hash": "c6989804b6546c61c2c46f951bb4e32eb5c6224b",
+   "mtime_ns": 1796831046119353100,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -2548,8 +2548,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_004950.jpg": {
-   "hash": "39df02f66841b674e13ecc9cd7b227ca3c6cefc4",
-   "mtime_ns": 1796424023192216800,
+   "hash": "59459c556ef9290f288f363b54a1aac95da1a50c",
+   "mtime_ns": 1796926236888170100,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": false,
@@ -2584,8 +2584,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_005742.jpg": {
-   "hash": "6ddfc9ca8db996442a20a9da2544a2aef0fe5281",
-   "mtime_ns": 1796240484212233600,
+   "hash": "73ffbddefc2af7ec1995eb32aace5f4a22d1321f",
+   "mtime_ns": 1796830793159333800,
    "people_from_pose_model": 2,
    "enemy_blades": 1,
    "own_blade": false,
@@ -2656,8 +2656,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_007568.jpg": {
-   "hash": "2386c337d654e1f73f39b73aa4f07ac59367bd4e",
-   "mtime_ns": 1796240484944475800,
+   "hash": "0361d4268920bc64705a4d19affdbc660bbe70ac",
+   "mtime_ns": 1796843720087495000,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2665,8 +2665,8 @@
    "when": "2026-12-02 19:41"
   },
   "ext_pro_yt3_360p_008294.jpg": {
-   "hash": "63fdca78719ffcbd1923529c509ae02c3f188006",
-   "mtime_ns": 1796240485036796000,
+   "hash": "bcc770108c852882554d2fcbaf55f96e03ef22a3",
+   "mtime_ns": 1796843719738485600,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2764,8 +2764,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261201_193435_000570.jpg": {
-   "hash": "4b28c085a2f238b4fb641046850d47c125d34619",
-   "mtime_ns": 1796240486242329200,
+   "hash": "97a680001386cfe21b73dca8ae279049e2c11255",
+   "mtime_ns": 1796830908907825000,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": true,
@@ -2917,8 +2917,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261201_193435_001950.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240488159914700,
+   "hash": "54fe1bcbc88a2b7c97270fb736cbb15192e77a1a",
+   "mtime_ns": 1796831470111034300,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2935,8 +2935,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261201_193435_002040.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240488399445500,
+   "hash": "2b7f1fb2b2809e2ad085571b6b888ba045214c6d",
+   "mtime_ns": 1796831469769356200,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -2998,8 +2998,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261201_193435_002730.jpg": {
-   "hash": "e94628fac283381c855bcabcfa7734522f06ad81",
-   "mtime_ns": 1796240489171069700,
+   "hash": "3595bffb47bb80243950d066c37c859538b675ee",
+   "mtime_ns": 1796842512717445800,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3007,8 +3007,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261201_193435_002850.jpg": {
-   "hash": "ba60f1b936aaa46bed2917113e5e4cee55721f3e",
-   "mtime_ns": 1796240489277438600,
+   "hash": "ead440bb8eb7edb911812e2835b9c9406a6c76e2",
+   "mtime_ns": 1796842512263649100,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3106,8 +3106,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_190229__crf14_000360.jpg": {
-   "hash": "dde37338af2eb75517e784691428dda07c83b73f",
-   "mtime_ns": 1796240490457738100,
+   "hash": "0e623a7bb3b18e9092d447509639a2d7bbbb7225",
+   "mtime_ns": 1796843875857366000,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": true,
@@ -3178,8 +3178,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_190229__crf14_001020.jpg": {
-   "hash": "f6820c3dcd579bcefbae1c05c3e39b853dfa1f48",
-   "mtime_ns": 1796240491326107000,
+   "hash": "d9affd54c2a8a54b5d666ad3812d64a2d23fa69e",
+   "mtime_ns": 1796842707469589900,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3304,8 +3304,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_190229__crf14_002400.jpg": {
-   "hash": "fe7775f960f95ef50cedc54466f0d3b6e9b8b835",
-   "mtime_ns": 1796424244332846600,
+   "hash": "c09ef8aa9d9021b41dafaf4e9320b3706ad58028",
+   "mtime_ns": 1796831063546729900,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3322,8 +3322,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_190229__crf14_003000.jpg": {
-   "hash": "b5d670b3af8450dd0e4b02e71c9d4d38497880f7",
-   "mtime_ns": 1796424271734165200,
+   "hash": "5212627ad5169d64ee63bcfcf4e2c0c369fa41f7",
+   "mtime_ns": 1796830947687182500,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -3367,8 +3367,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_190229__crf14_003450.jpg": {
-   "hash": "7d5317b6c4f5a273156492cc7a2ea531019a2bac",
-   "mtime_ns": 1796240493520018800,
+   "hash": "d6aca31da746b1635ca31230704b41299355a0cc",
+   "mtime_ns": 1796843719388270000,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3394,8 +3394,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_000120.jpg": {
-   "hash": "cc1d3e9b3fe2cdfb495eb3f985515d0bfe786935",
-   "mtime_ns": 1796424339485400700,
+   "hash": "f98704fe4d6551b6e6391f2cc55b2661dde172f0",
+   "mtime_ns": 1796830968542065000,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3403,8 +3403,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_000270.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240493953521100,
+   "hash": "27a2a3591470ff727033a0bce7cdac4f513281dd",
+   "mtime_ns": 1796831469435697200,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -3439,8 +3439,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_000630.jpg": {
-   "hash": "d21a91b2d79e8916798a744d86eab45f9e98759d",
-   "mtime_ns": 1796240494376990200,
+   "hash": "7ff1f5690f2994fd2fb5079f6b3959c6ef96a920",
+   "mtime_ns": 1796926222862358900,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3475,8 +3475,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_000990.jpg": {
-   "hash": "d78e329f7d7a524deaac4c4b6f6054ff4e7c3f5c",
-   "mtime_ns": 1796240494806022200,
+   "hash": "f55e2dce53af8687c824b11a78e208b6b33b9051",
+   "mtime_ns": 1796842477236383500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3511,8 +3511,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_001380.jpg": {
-   "hash": "54d40f55a7b563705acc7b89857aa7061bd087e7",
-   "mtime_ns": 1796240495209364600,
+   "hash": "a25f7aba8c26d62fd58be74834acc67dd27b2044",
+   "mtime_ns": 1796842469985477400,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3556,8 +3556,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_001890.jpg": {
-   "hash": "3ef0319634f6dad484e7343e7edf6f8b4754290e",
-   "mtime_ns": 1796240495731525700,
+   "hash": "69854b3c84f2df8b1c340f2be56fdf590b57afd1",
+   "mtime_ns": 1796843803853195800,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -3628,8 +3628,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_002640.jpg": {
-   "hash": "101a0f09799bf04c5ef253cb07417ee1cccb67fb",
-   "mtime_ns": 1796240496558343100,
+   "hash": "9fcc3df426b0c28a8106fa2a0496230e00515f4f",
+   "mtime_ns": 1796842707044112600,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -3655,8 +3655,8 @@
    "when": "2026-12-02 19:41"
   },
   "raw_20261202_191503__crf14_003060.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240496880459700,
+   "hash": "7744c5a8467043f200cf64c6d92e301ecc96976d",
+   "mtime_ns": 1796831446424365600,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -3799,8 +3799,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_002130.jpg": {
-   "hash": "130fa8798bedfd31903cc9fbde5271132f125fea",
-   "mtime_ns": 1796240497929597500,
+   "hash": "1f4e0f35c4c975bd4e612699342a985efae9cdf4",
+   "mtime_ns": 1796926186847860900,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3862,8 +3862,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_002970.jpg": {
-   "hash": "f41fe910c070d812d7d9db3aaf38371f32f1ac8d",
-   "mtime_ns": 1796240498294480500,
+   "hash": "f8a1c89b0a7d6fe232c1ce0ffdc62bc9115aea58",
+   "mtime_ns": 1796926222492538700,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -3952,8 +3952,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_004380.jpg": {
-   "hash": "bd1dccc4410a10ad61a0a776157fd61e74712f05",
-   "mtime_ns": 1796240498821058100,
+   "hash": "0a8cebe98ea5a671c75a4839e2dd44c5c1209386",
+   "mtime_ns": 1796843803498966400,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -3970,8 +3970,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_004530.jpg": {
-   "hash": "ddaabd2225768ae6401de9fb8561ee4131470a8a",
-   "mtime_ns": 1796240498924927600,
+   "hash": "8780463dbe9d49763c036eee992818b0f36c33f1",
+   "mtime_ns": 1796842447819604800,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4015,8 +4015,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_005220.jpg": {
-   "hash": "8987fec45e126fef16ed2957704e3f1f6757e523",
-   "mtime_ns": 1796240499185494400,
+   "hash": "c0979a6ce37bd07342c31ecb3a5d8a8ae4a02742",
+   "mtime_ns": 1796842447471190200,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4051,8 +4051,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_005610.jpg": {
-   "hash": "6680f9f610be1d60d8dd7ae424e96a9ae256b037",
-   "mtime_ns": 1796424496075171000,
+   "hash": "12abbdb96e6dce3196761c63e4496e0a296cb547",
+   "mtime_ns": 1796830812551829600,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": true,
@@ -4060,8 +4060,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_005670.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240499450412600,
+   "hash": "d916e35e3ddd8ae7b25e84aa72f6019765822e9f",
+   "mtime_ns": 1796831434162537700,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -4069,8 +4069,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_005730.jpg": {
-   "hash": "8ded1ed645a44c928c436ac288721e61bb65c79c",
-   "mtime_ns": 1796240499504600600,
+   "hash": "c2a9ecd093559aa43c03ff24ff36f42bfff1b9b3",
+   "mtime_ns": 1796842707853930500,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -4087,8 +4087,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_005880.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240499615510900,
+   "hash": "d73ef9ba5cea2789601d0b407294d862463fced3",
+   "mtime_ns": 1796831433820699700,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -4141,8 +4141,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_006270.jpg": {
-   "hash": "c84b51cb8d0c561c0012da264c3d76cd7848a3d7",
-   "mtime_ns": 1796240499943595500,
+   "hash": "d5bdf4167314b0edcdf5176daa956df1ceec0f38",
+   "mtime_ns": 1796843643344821800,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -4159,8 +4159,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_006390.jpg": {
-   "hash": "4fdf25337aadcb4d3b5a199db126a320c6c5385b",
-   "mtime_ns": 1796240500054981400,
+   "hash": "a16f4740d1225f40f7225aa449d4ca61c1eb2b11",
+   "mtime_ns": 1796842424645984500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4339,8 +4339,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_012330.jpg": {
-   "hash": "6925a17a080db5a460160b0dab5eeaa606e4d33f",
-   "mtime_ns": 1796240501104641700,
+   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
+   "mtime_ns": 1796843876567755000,
    "people_from_pose_model": 0,
    "enemy_blades": 3,
    "own_blade": false,
@@ -4384,8 +4384,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_013110.jpg": {
-   "hash": "846b96bceb0b6de59a56fc6d8fb531dc50e67aee",
-   "mtime_ns": 1796240501376585100,
+   "hash": "a492fbbb970cbf8424925a9d7d9763fcab9d89ba",
+   "mtime_ns": 1796843876223564100,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -4393,8 +4393,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_013170.jpg": {
-   "hash": "4aef4662bf94eb3cc38acf090db3216d6aa5f62c",
-   "mtime_ns": 1796240501428765900,
+   "hash": "07338c79abbaf0ee8f661fcddb79118c2e64a63b",
+   "mtime_ns": 1796843782149572500,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -4429,8 +4429,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_014580.jpg": {
-   "hash": "556331bc6b9336db2dae17597a3498552b07d9a4",
-   "mtime_ns": 1796240501625447600,
+   "hash": "c7ce24ffbba64907be23d979243da3d8ad247ca9",
+   "mtime_ns": 1796842412555211000,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4456,8 +4456,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_015600.jpg": {
-   "hash": "fbe35c4e01cd7840f64307db0573ffab82d0d43e",
-   "mtime_ns": 1796240501778979800,
+   "hash": "7b4b767a23ad4a6ae6f24876a4ef783b0a60286f",
+   "mtime_ns": 1796842399260202500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4537,8 +4537,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_017340.jpg": {
-   "hash": "ce98f31fd0242a86cd46933295752687ac249941",
-   "mtime_ns": 1796240502218610700,
+   "hash": "5aee211aee974fae95d777344f9899e596cafe19",
+   "mtime_ns": 1796926186503350600,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4582,8 +4582,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_017880.jpg": {
-   "hash": "257fe1ec552ab4ac29301bf9baacd3d362ee08a1",
-   "mtime_ns": 1796240502463459700,
+   "hash": "2360745c97840c668bd40c8262cfc876edf283c2",
+   "mtime_ns": 1796843642985575900,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -4627,8 +4627,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_018510.jpg": {
-   "hash": "63a13cb0aad7bc5a8a4dc2aa02e47d51766285b3",
-   "mtime_ns": 1796240502725430000,
+   "hash": "c0f503e6f4047aa24c37829c4f20d6d29e832ea8",
+   "mtime_ns": 1796842683516466400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -4681,8 +4681,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_020070.jpg": {
-   "hash": "fad68cc2c93aa7bc1341fba7718b97e7935de7a7",
-   "mtime_ns": 1796240503046543300,
+   "hash": "63184da57cbedda8319d9948943c08507f6d188f",
+   "mtime_ns": 1796842384628834600,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -4906,8 +4906,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_023100.jpg": {
-   "hash": "5ce2104ecdbd4c47448925d5132a968cd66c897e",
-   "mtime_ns": 1796240504325478200,
+   "hash": "4e1fb58b14cd2d715080323a347db952f1cf8b2d",
+   "mtime_ns": 1796926174161246300,
    "people_from_pose_model": 1,
    "enemy_blades": 2,
    "own_blade": true,
@@ -4951,8 +4951,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_023670.jpg": {
-   "hash": "ab3b4f9a8b54b6a1f4854b72eb71191eef043cfe",
-   "mtime_ns": 1796240504574341200,
+   "hash": "9df3bf2665adbb6a37922dfa481c081b163d7923",
+   "mtime_ns": 1796842683139158900,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -4960,8 +4960,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_023790.jpg": {
-   "hash": "62f4196a8f184b6c141b75530bce506dfb9c0e83",
-   "mtime_ns": 1796240504624667100,
+   "hash": "29a2d7b039db5e6857e9453a5315d066686b9977",
+   "mtime_ns": 1796843618681155400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -5122,8 +5122,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_027480.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240505509640700,
+   "hash": "6d3b85cbbabab251d75c7a6c1d2ecb4b3dff6b36",
+   "mtime_ns": 1796831205999330800,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -5257,8 +5257,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_031920.jpg": {
-   "hash": "0a436eb59686576c94623858a75f0e988181b37f",
-   "mtime_ns": 1796240506246746700,
+   "hash": "c9ab3277c6e6df1321500bc78afd063582d32218",
+   "mtime_ns": 1796842682773889200,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -5365,8 +5365,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_034500.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240506828994600,
+   "hash": "7eb4680a818b41e4faf12ca82b40456e3c6c7178",
+   "mtime_ns": 1796831205668523500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -5419,8 +5419,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_035040.jpg": {
-   "hash": "024d5c159fc77613324902b288ff02525b99bc09",
-   "mtime_ns": 1796424607685820900,
+   "hash": "7fcadb51c06a1699faaada133d9e93cc3f01a9af",
+   "mtime_ns": 1796830993434384600,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -5428,8 +5428,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_035160.jpg": {
-   "hash": "4a8d257ce0e43d755140e47305dfb1c2e9930df9",
-   "mtime_ns": 1796240507167905100,
+   "hash": "80a43a05f90f2a7f7eac43c6230718d0eb824762",
+   "mtime_ns": 1796842371280968500,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5437,8 +5437,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_035220.jpg": {
-   "hash": "91a55e5c8a968a4b3c6e4dfd34b6c1a9e824dabd",
-   "mtime_ns": 1796240507222092900,
+   "hash": "c363c316d36256662fd5a815bbf6e0a1a997ca0f",
+   "mtime_ns": 1796843918144237200,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5500,8 +5500,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_035730.jpg": {
-   "hash": "e17574657a5b9f7063c05a7188ef8266233b5ebf",
-   "mtime_ns": 1796424623577332900,
+   "hash": "37337d7d6808c2c742a7da7a6d707e1820e1e788",
+   "mtime_ns": 1796926198147960300,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5518,8 +5518,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_035880.jpg": {
-   "hash": "456438e07055a8eddf1cfce8ba3d17630fa30283",
-   "mtime_ns": 1796240507672886600,
+   "hash": "02ca7d7a3d4b3b88b61a82e5ce9e6dca1e34b3ad",
+   "mtime_ns": 1796843781798857500,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -5581,8 +5581,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_036450.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240508014069000,
+   "hash": "0e34612f4391a1e2c641253a0694350cec39157a",
+   "mtime_ns": 1796831183298013200,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,
@@ -5608,8 +5608,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_036630.jpg": {
-   "hash": "9245259540fbdb453a315c8986365e0adbea54d2",
-   "mtime_ns": 1796240508163587200,
+   "hash": "4c83e269b0d67915614745f1b06abdb861b6c8e4",
+   "mtime_ns": 1796843604820568400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -5644,8 +5644,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_037020.jpg": {
-   "hash": "7a2dedcb783ece5fe16d81cc47629fad5fa4911e",
-   "mtime_ns": 1796240508378332300,
+   "hash": "ff11bf0f21d04a7df4b0dfdc68068a3592500133",
+   "mtime_ns": 1796842355455783200,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5698,8 +5698,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261125_195556_038130.jpg": {
-   "hash": "c7c583d543ba46271dea20b0baece5e391068c74",
-   "mtime_ns": 1796240508689410800,
+   "hash": "7e8e60b5ccc0cee2c202b82fa4c0b0750d9da517",
+   "mtime_ns": 1796842341721421900,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5842,8 +5842,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_205123_001110.jpg": {
-   "hash": "073462dcbf8abeed83a630bd10a5f60f18ff0f1e",
-   "mtime_ns": 1796424661911446300,
+   "hash": "de5a32db3718b3839775f63feda038426dbefc19",
+   "mtime_ns": 1796831012417908900,
    "people_from_pose_model": 0,
    "enemy_blades": 2,
    "own_blade": false,
@@ -5860,8 +5860,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_205123_001170.jpg": {
-   "hash": "aa5e088fcacabdb89fa9cc4c72cd0235f6c17799",
-   "mtime_ns": 1796240509625998700,
+   "hash": "a754c52d06b0ec05445d50e081cbb8379bd5ad8f",
+   "mtime_ns": 1796843917798035300,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": false,
@@ -5923,8 +5923,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_205123_001650.jpg": {
-   "hash": "8e927cad2ef34867ba9885e09d26f3aa9861576f",
-   "mtime_ns": 1796240509995248600,
+   "hash": "a77306883cb3bc8d837cb139201b451c5c9bfadb",
+   "mtime_ns": 1796842330227118900,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -5932,8 +5932,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_205123_001710.jpg": {
-   "hash": "b43bbe1215025de2a2ef03ab7e14d6c6787bc117",
-   "mtime_ns": 1796240510047429600,
+   "hash": "54bbb1e6bd01f525dce24f82f593067de3576096",
+   "mtime_ns": 1796842682421167000,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -6086,7 +6086,7 @@
   },
   "session_20261130_205123_003300.jpg": {
    "hash": "2b1d9c49e93ecb4c8d1d73fc0381cfca8d408053",
-   "mtime_ns": 1796240510929487600,
+   "mtime_ns": 1796842317363780700,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -6625,8 +6625,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_000600.jpg": {
-   "hash": "23c344c5b0fec5cf91ced759d51e2a4287bbb975",
-   "mtime_ns": 1796240513939595700,
+   "hash": "e1f2cfb5cedab35707d83b6140ac5959b7797c92",
+   "mtime_ns": 1796843852977368800,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -6724,8 +6724,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_001470.jpg": {
-   "hash": "b8f47a009a91fdf89821cc7db35066e65d970c4f",
-   "mtime_ns": 1796240514522743900,
+   "hash": "2d64833de75fcaf9426e0eca43061c416ab7a49c",
+   "mtime_ns": 1796831642657766900,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -6859,8 +6859,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_002790.jpg": {
-   "hash": "0855c0afa9be225814a255be39f685655c3ab159",
-   "mtime_ns": 1796240515303087300,
+   "hash": "8d65e10229dcbabc9e5bbcceef1b287c0cd7778b",
+   "mtime_ns": 1796842651113090700,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -6877,8 +6877,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_002880.jpg": {
-   "hash": "e0e5c669b5f15b1fa5d4db922ba02f46d3d1d847",
-   "mtime_ns": 1796424818563763400,
+   "hash": "405fa4441f95a95c98b38c81ccf36b8dd1d60804",
+   "mtime_ns": 1796830831806316600,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": false,
@@ -6922,8 +6922,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_003120.jpg": {
-   "hash": "5df9dc9d8baa324b82cc219deb29912b2607fff5",
-   "mtime_ns": 1796240515655308000,
+   "hash": "87a934bd6e13576f41acb948eb46bd44668b5782",
+   "mtime_ns": 1796831619570070000,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -6949,8 +6949,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_003330.jpg": {
-   "hash": "933889a32be5298228e20b85ac7b5146ab6ea4b2",
-   "mtime_ns": 1796240515807836700,
+   "hash": "c36459a9d78679e60c35d9695c609fef6a6165cb",
+   "mtime_ns": 1796843917440798200,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -6967,8 +6967,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_003510.jpg": {
-   "hash": "929e22fce2a6c457a7d770b43a45b976317dd2ba",
-   "mtime_ns": 1796240515909188600,
+   "hash": "718829c1b7b37cad2217fc3741adda38c28800f0",
+   "mtime_ns": 1796843604491426100,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -7111,8 +7111,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_005130.jpg": {
-   "hash": "745a3bf54335690b570a8ab2b91662cefa0b0365",
-   "mtime_ns": 1796240516699929700,
+   "hash": "a755b9b9206c23bb264efa649ac8b390a472a786",
+   "mtime_ns": 1796831619197978800,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7156,8 +7156,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_005460.jpg": {
-   "hash": "e8f045bada0e113825a624d37810620a7be87c13",
-   "mtime_ns": 1796240516950799500,
+   "hash": "de54842f1ea9620a4070591822dffd9deb1fa97a",
+   "mtime_ns": 1796842651480367400,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -7192,8 +7192,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_005820.jpg": {
-   "hash": "db61398d13716b7c7cdf319d5f07f5a4dc4883be",
-   "mtime_ns": 1796240517167550800,
+   "hash": "649d58dd92ad8399be003ca152e4d859c61a6388",
+   "mtime_ns": 1796926173817557200,
    "people_from_pose_model": 1,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7264,8 +7264,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_006240.jpg": {
-   "hash": "cad958ea327cdd6b299d488ae6ffac0d96a36cfb",
-   "mtime_ns": 1796240517575967700,
+   "hash": "facabaf09ac5adcf930b9e03f36cb0ef5d87dce5",
+   "mtime_ns": 1796831595102765100,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7327,8 +7327,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_006780.jpg": {
-   "hash": "554bf792c9638c934827cffaf60ca930c9b9df86",
-   "mtime_ns": 1796240517924646700,
+   "hash": "96cfb70ddf097ec601285a92cce34cd760a347f6",
+   "mtime_ns": 1796926246712401300,
    "people_from_pose_model": 1,
    "enemy_blades": 1,
    "own_blade": true,
@@ -7399,8 +7399,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_210506_007380.jpg": {
-   "hash": "3d558d73680f3ee059dacbd25fcb82225b71e11f",
-   "mtime_ns": 1796240518340268400,
+   "hash": "4bb3d2d27c5468c88bdd69ccf89337ff11a45382",
+   "mtime_ns": 1796831579869033000,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7435,8 +7435,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_212108_000120.jpg": {
-   "hash": "a50d2ab08b11e9ecde33d19ced2a70ffdf08a495",
-   "mtime_ns": 1796240518542004600,
+   "hash": "e487601ce4a0358c9565c611f5c05c51f62cff8c",
+   "mtime_ns": 1796831579543040700,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7534,8 +7534,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_212108_000900.jpg": {
-   "hash": "da514bf0222ca547dc624ea24cb2738002e79160",
-   "mtime_ns": 1796240519120486200,
+   "hash": "3aa2fcb8bc0f9e85b3e59b452915d7b11982b9a0",
+   "mtime_ns": 1796842651821554300,
    "people_from_pose_model": 0,
    "enemy_blades": 1,
    "own_blade": true,
@@ -7561,8 +7561,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_212108_001200.jpg": {
-   "hash": "143271c3bc318e2b5871132f60355c60442ec323",
-   "mtime_ns": 1796240519281043200,
+   "hash": "ce14882d420fceb5135328bae865a9b1e8c87650",
+   "mtime_ns": 1796831556498937000,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7633,8 +7633,8 @@
    "when": "2026-12-02 19:41"
   },
   "session_20261130_212108_002010.jpg": {
-   "hash": "0a18d6020d74c9e2f2c66aea2ade092f522ff84a",
-   "mtime_ns": 1796240519726586800,
+   "hash": "4ae4372e3217593ea876e03fca647efe3099f06f",
+   "mtime_ns": 1796831546648822300,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": true,
@@ -7714,8 +7714,8 @@
    "when": "2026-12-02 19:42"
   },
   "session_20261130_212108_002880.jpg": {
-   "hash": "97d170e1550eee4afc0af065b78cda302a97674c",
-   "mtime_ns": 1796240520222306000,
+   "hash": "6606b8bb6f0d3755c32c8cb8be6c663345d08037",
+   "mtime_ns": 1796831167961851600,
    "people_from_pose_model": 0,
    "enemy_blades": 0,
    "own_blade": false,

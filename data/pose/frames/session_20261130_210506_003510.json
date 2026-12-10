@@ -40,13 +40,13 @@
    "label": "chest",
    "points": [
     [
-     420.5,
-     258.1
+     420.0,
+     272.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "pose model 0.30",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -55,12 +55,12 @@
    "points": [
     [
      421.0,
-     278.2
+     290.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "pose model 0.30",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },

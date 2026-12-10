@@ -5,35 +5,7 @@
  },
  "shapes": [
   {
-   "label": "hilt",
-   "points": [
-    [
-     1470.7,
-     936.3
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1603.2,
-     1048.2
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
+   "label": "fighter_katana",
    "points": [
     [
      1164,
@@ -46,7 +18,7 @@
    ],
    "group_id": 99,
    "shape_type": "rectangle",
-   "description": "claude 90%",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -65,20 +37,48 @@
    "flags": {}
   },
   {
-   "label": "fighter_unknown",
+   "label": "chest",
    "points": [
     [
-     703,
-     252
-    ],
-    [
-     771,
-     414
+     1352.6,
+     858.1
     ]
    ],
-   "group_id": 2,
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1340.9,
+     941.3
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_katana",
+   "points": [
+    [
+     1840.0,
+     370.0
+    ],
+    [
+     2005.0,
+     552.0
+    ]
+   ],
+   "group_id": 3,
    "shape_type": "rectangle",
-   "description": "claude 90%",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -86,13 +86,157 @@
    "label": "head",
    "points": [
     [
-     729.0,
-     272.0
+     1938.0,
+     405.1
     ]
    ],
-   "group_id": 2,
+   "group_id": 3,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     1933.3,
+     453.1
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     1927.4,
+     481.2
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "claude",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     698.1,
+     311.4
+    ],
+    [
+     778.9,
+     416.8
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "rectangle",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "head",
+   "points": [
+    [
+     732.1,
+     325.5
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "chest",
+   "points": [
+    [
+     730.9,
+     355.9
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hips",
+   "points": [
+    [
+     740.3,
+     375.8
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     711.0,
+     359.4
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     749.7,
+     357.1
+    ]
+   ],
+   "group_id": 4,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     1907.5,
+     455.4
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "right_hand",
+   "points": [
+    [
+     1955.5,
+     462.4
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "",
    "difficult": false,
    "flags": {}
   }
@@ -100,5 +244,6 @@
  "imagePath": "ext_pro_yt1_360p_002730.jpg",
  "imageData": null,
  "imageHeight": 1440,
- "imageWidth": 2560
+ "imageWidth": 2560,
+ "checked": true
 }

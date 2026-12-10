@@ -65,7 +65,7 @@
    "flags": {}
   },
   {
-   "label": "left_hand",
+   "label": "right_hand",
    "points": [
     [
      1240.2,
@@ -74,7 +74,7 @@
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "pose model 0.26",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },

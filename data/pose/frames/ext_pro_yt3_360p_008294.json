@@ -16,9 +16,9 @@
      1007.7
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "rectangle",
-   "description": "pose model 0.81",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      796.4
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.81",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
@@ -44,37 +44,23 @@
      946.8
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.81",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   },
   {
-   "label": "left_hand",
+   "label": "head",
    "points": [
     [
-     1198.4,
-     735.8
+     1240.0,
+     722.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.81",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "right_hand",
-   "points": [
-    [
-     1355.0,
-     739.9
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.81",
+   "description": "claude",
    "difficult": false,
    "flags": {}
   }
