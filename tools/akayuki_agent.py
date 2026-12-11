@@ -86,6 +86,11 @@ DRAW_KEY = "x"
 NOUT = K + 5                # keys, look dx dy, next dot x y, next dot speed
 MOUSE_SCALE = 10.0          # turning 10% of the screen width in one tick = 1.0 to the network
 DEFAULT_MASK = ["e", "q"]   # e would sheathe the sword, q toggles lock-on: you do those yourself
+# Never pressed, whatever --mask says (CLAUDE.md hard rule): R = weapon wipe (an unstoppable animation that
+# stuns you), Z = unequip, M = menu. R is one of the learned keys, so the network can ask for it; Hands
+# refuses it at the last step, where the key would really be sent.
+NEVER_PRESS = frozenset({"r", "z", "m"})
+BLOCKED_VEC = np.array([k in NEVER_PRESS for k in KEYS])
 
 # a few simple moves tried at random when --explore is on, to give the coach varied data
 MACROS = [["w", "shift"], ["a", "shift"], ["d", "shift"], ["s", "shift"], ["f"],
@@ -389,8 +394,12 @@ class Hands:
         self.kb = None if dry else keyboard.Controller()
         self.ms = None if dry else mouse.Controller()
         self.down = np.zeros(K, bool)
+        self.refused = 0                          # presses of a NEVER_PRESS key that were blocked
 
     def _do(self, key, press):
+        if press and str(key).lower() in NEVER_PRESS:
+            self.refused += 1                    # never sent, not even in a dry run's bookkeeping
+            return
         if self.dry:
             return
         if key == "mouse_left" or key == "mouse_right":
@@ -419,6 +428,7 @@ class Hands:
             time.sleep(0.03)
 
     def set(self, want):
+        want = np.array(want, bool) & ~BLOCKED_VEC
         for i, k in enumerate(KEYS):
             if bool(want[i]) != bool(self.down[i]):
                 self._do(k, bool(want[i]))
@@ -426,6 +436,9 @@ class Hands:
 
     def tap(self, key, hold=0.05):
         """Press and release one extra keybind (e.g. 'x' = draw) that isn't a learned key."""
+        if str(key).lower() in NEVER_PRESS:
+            self.refused += 1
+            return
         if self.dry:
             return
         self.kb.press(key)
@@ -518,7 +531,7 @@ def play(args):
     net = Policy()
     net.load_state_dict(ck["state"])
     net.to(dev).eval()
-    mask = np.array([k not in set(args.mask) for k in KEYS])
+    mask = np.array([k not in set(args.mask) and k not in NEVER_PRESS for k in KEYS])
     hands = Hands(args.dry_run, args.swipe_px)
     stop, paused = threading.Event(), [False]
 
@@ -683,13 +696,13 @@ def main():
     t.add_argument("--epochs", type=int, default=12, help="most epochs (epoch sweep 5 Dec: best held-out at 12)")
     t.add_argument("--patience", type=int, default=PATIENCE,
                    help="stop after this many epochs without a better held-out loss (0 = never)")
-    t.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press")
+    t.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press (R, Z and M are always blocked, whatever this says)")
     p = sub.add_parser("play", help="play and record new sessions")
     p.add_argument("--dry-run", action="store_true", help="show what it would press, send nothing")
     p.add_argument("--minutes", type=float, default=10, help="stop after this long")
     p.add_argument("--monitor", type=int, default=1)
     p.add_argument("--delay", type=int, default=5, help="seconds to switch to Roblox first")
-    p.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press")
+    p.add_argument("--mask", nargs="*", default=DEFAULT_MASK, help="keys it must never press (R, Z and M are always blocked, whatever this says)")
     p.add_argument("--on-th", type=float, default=0.5, help="press a key above this probability")
     p.add_argument("--off-th", type=float, default=0.35, help="release it below this")
     p.add_argument("--smooth", type=float, default=0.5, help="0 = react to every frame, 0.9 = very steady")
