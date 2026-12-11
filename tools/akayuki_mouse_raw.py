@@ -121,7 +121,8 @@ class RawMouse(threading.Thread):
                                 self.dy += m.lLastY
                                 self.tx += m.lLastX
                                 self.ty += m.lLastY
-                    return 0
+                    # handled, and still passed on: Microsoft's WM_INPUT page says DefWindowProc must see it so the system
+                    # can clean up the raw input data (audit 11 Dec, V7)
                 return u32.DefWindowProcW(hwnd, msg, wp, lp)
 
             self._proc = WNDPROC(proc)                    # keep a reference (else it's freed)

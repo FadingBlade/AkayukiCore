@@ -221,10 +221,22 @@ def _split(samples):
     val_walls = [w for w in (B._frame_wall(n) for n in val_names) if w is not None]
     VS = json.loads(VIDEO_SAMPLES.read_text(encoding="utf-8")) if VIDEO_SAMPLES.exists() else {}
 
+    def helper_wall(name):
+        """helper/YYYYmmdd_HHMMSS_seq (the depth helper's saved frames) -> wall time (s), or None"""
+        import datetime as dt
+        try:
+            day, hms = name[7:].split("_")[:2]
+            return dt.datetime.strptime(day + hms, "%Y%m%d%H%M%S").timestamp()
+        except ValueError:
+            return None
+
     def too_close(name):
-        if not name.startswith("video/"):
+        if name.startswith("video/"):
+            w = VS.get(name[6:], {}).get("wall")
+        elif name.startswith("helper/"):      # live helper frames too (audit 11 Dec, T-M2: 126 of 1142 were near)
+            w = helper_wall(name)
+        else:
             return False
-        w = VS.get(name[6:], {}).get("wall")
         return w is not None and any(abs(w - v) < 3.0 for v in val_walls)
     tr = [s for s in samples if s[3] not in val_names and not too_close(s[3])]
     return tr, val
@@ -317,7 +329,7 @@ def train(epochs=60, post=print, path=None, eval_every=5, log=None):
             log.append({"epoch": ep + 1, "seconds": t_train,
                         "score": None if m is None else m["rank_corr"],
                         "mae": None if m is None else m["mae"]})
-    torch.save({"state": best_state, "held_out": last, "n_train": len(tr), "crop": CROP, "size": SIZE}, path)
+    P.save_model({"state": best_state, "held_out": last, "n_train": len(tr), "crop": CROP, "size": SIZE}, path)
     post(f"Saved {path.name}: held-out rank corr {last['rank_corr']:+.2f}, same near/mid/far "
          f"{last['same_class'] * 100:.0f}% (vs the depth teacher, {last['n']} swords).")
     return last

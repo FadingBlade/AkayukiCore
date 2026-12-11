@@ -452,6 +452,14 @@ def rank_key(m):
     return (-(m["zone_acc"] or 0), m["tti_median_err_ms"] if m["tti_median_err_ms"] is not None else 1e9)
 
 
+def drop_heldout(train, heldout):
+    """training sessions minus the held-out ones, compared as resolved paths: --heldout data/sessions/x is
+    relative, the default training list absolute, and a raw Path compare kept the held-out session in
+    training (audit 11 Dec, X-M1)"""
+    held = {pathlib.Path(s).resolve() for s in heldout}
+    return [s for s in train if pathlib.Path(s).resolve() not in held]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--synth", action="store_true", help="make + label synthetic sessions and train on them")
@@ -500,7 +508,7 @@ def main(argv=None):
         tr_s = [pathlib.Path(p) for p in a.train]
     if a.heldout:
         ho_s = [pathlib.Path(a.heldout)]
-    tr_s = [s for s in tr_s if s not in ho_s]
+    tr_s = drop_heldout(tr_s, ho_s)
     if not tr_s or not ho_s:
         sys.exit(f"need training and held-out sessions (train {len(tr_s)}, held-out {len(ho_s)})")
     post(f"train: {[s.name for s in tr_s]}  held-out: {[s.name for s in ho_s]}")

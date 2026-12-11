@@ -405,15 +405,30 @@ class HdrCamera:
 
     def _next(self, timeout_ms):
         with self.lock:
+            if self.dup is None:
+                if getattr(self, "_closed", False):
+                    return None
+                # access lost (display mode change, UAC, lock screen): open it again. On the secure desktop
+                # that is refused for as long as it is up, so keep trying every 0.5 s and hand out the last
+                # image meanwhile; the refusal used to leave here and end the capture (audit 11 Dec, V4)
+                if time.perf_counter() < getattr(self, "_retry_t", 0.0):
+                    return self.last
+                try:
+                    self.dup = Fp16Duplication(self.left, self.top)
+                except Exception:  # noqa: BLE001
+                    self._retry_t = time.perf_counter() + 0.5
+                    return self.last
+                if (self.dup.height, self.dup.width) != tuple(self.shape[:2]):    # new display mode (V6)
+                    self.buf = self.conv.buffer(self.dup.height, self.dup.width)
+                    self.shape = (self.dup.height, self.dup.width, 4)
             self._check_white()
             try:
                 new = self.dup.acquire(self.buf, timeout_ms)
             except HdrError:
-                # access lost (display mode change, UAC, lock screen): open it again
                 self.dup.release()
-                time.sleep(0.2)
-                self.dup = Fp16Duplication(self.left, self.top)
-                new = False
+                self.dup = None
+                self._retry_t = time.perf_counter() + 0.2
+                return self.last
             if new:
                 self.last = self.conv()
             return self.last
@@ -437,6 +452,7 @@ class HdrCamera:
 
     def release(self):
         with self.lock:
+            self._closed = True
             if self.dup is not None:
                 self.dup.release()
                 self.dup = None

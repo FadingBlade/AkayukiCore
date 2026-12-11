@@ -133,9 +133,9 @@ def run(sheet=False, train=False):
     tiles = []
     for p in files:
         cur = labels.get(p.name)
-        if cur and cur.get("done") and cur.get("source") != "auto":
+        if cur and (cur.get("done") or cur.get("source") != "auto"):
             kept += 1
-            continue                                   # yours: never overwrite
+            continue    # never overwrite: yours, self-training ("pseudo") guesses, Claude's pre-labels, ...
         rgb = np.asarray(Image.open(p).convert("RGB"))
         res = reader.read(rgb)
         if res["death"] >= V.DEATH_NCC:
@@ -143,7 +143,7 @@ def run(sheet=False, train=False):
         blades, own, dot = label_frame(rgb, reader, res)
         # NOT done: these are suggestions for akayuki_label.py, not training data. Checked on
         # real footage (25 Nov) they were too unreliable to train on directly.
-        labels[p.name] = {"blades": blades, "done": False, "source": "auto"}
+        labels[p.name] = {**(cur or {}), "blades": blades, "done": False, "source": "auto"}   # other keys kept
         n_new += 1
         n_bl += len(blades)
         if sheet and (blades or own) and len(tiles) < 24:
@@ -162,7 +162,7 @@ def run(sheet=False, train=False):
     B.save_labels(labels)
     print(f"Auto-labelled {n_new} frames: {n_bl} enemy blades "
           f"({sum(1 for v in labels.values() if v.get('source') == 'auto' and v['blades'])} frames "
-          f"with at least one). Kept {kept} frames you labelled yourself.")
+          f"with at least one). Kept {kept} frames labelled another way (by you, self-training or Claude).")
     if tiles:
         cols = 3
         s = Image.new("RGB", (cols * 640, ((len(tiles) + cols - 1) // cols) * 344))

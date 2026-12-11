@@ -30,6 +30,8 @@ import akayuki_recorder as REC  # noqa: E402  (unpack_keys: one bit order for st
 
 META_KEYS = ("recorder", "game_version", "control_mode", "settings", "sensitivity", "px_per_count",
              "aim_dot_profile", "models", "capture", "keys", "readings", "duration_s", "date")
+# the fixed settings CLAUDE.md wants recorded (assets/recorder_profile.json "settings")
+REQUIRED_SETTINGS = ("text_size", "aim_dot", "tanto_outline", "chat_bubbles", "invert_look", "invert_swing")
 T6_ROWS = 30 * 60 * 60            # test 6: 30 min at 60/s
 T6_BYTES_ROW = 14 * 2 + 1         # 14 float16 + 1 byte of action bits
 T6_MB = 2.7
@@ -53,6 +55,11 @@ def check(folder, verbose=True):
     for k in ("game_version", "control_mode"):
         if meta and not meta.get(k):
             fail(f"meta.json: {k} not set (CLAUDE.md: tag every session)")
+    if meta:
+        miss = [k for k in REQUIRED_SETTINGS if k not in (meta.get("settings") or {})]
+        if miss:
+            fail(f"meta.json: settings without {', '.join(miss)} (CLAUDE.md fixed settings; add them to "
+                 "assets/recorder_profile.json)")
     prof = meta.get("aim_dot_profile")
     if meta and (meta.get("aim_dot_calibrated") is False or not isinstance(prof, dict) or not prof.get("colors")):
         warn("aim dot not calibrated for this session (the dot finder used its built-in colours): "
@@ -158,8 +165,13 @@ def check(folder, verbose=True):
         if img is None or not side.exists():
             fail(f"{jp.name}: doesn't decode or has no .json")
             continue
-        info = json.loads(side.read_text())
-        if [img.shape[1], img.shape[0]] != info["size"]:
+        try:
+            info = json.loads(side.read_text())
+            size = info["size"]
+        except (ValueError, KeyError, TypeError) as e:
+            fail(f"{side.name}: unreadable ({type(e).__name__})")
+            continue
+        if [img.shape[1], img.shape[0]] != size:
             fail(f"{jp.name}: size {img.shape[1]}x{img.shape[0]} != {info['size']}")
         hn += 1
     out["hard_frames"] = {"n": hn, "bytes": hbytes}

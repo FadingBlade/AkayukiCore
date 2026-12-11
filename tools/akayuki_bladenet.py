@@ -561,14 +561,15 @@ def _with_nearness(items):
         T = akayuki_depth.load_teacher()
     except Exception:
         T = {}
-    out, n = [], 0
+    out, seen = [], set()
     for p, bl, own, kind in items:
         t = T.get(p.name)
         if t and t.get("blades") == bl and bl:
             bl = [list(s) + [float(v)] for s, v in zip(bl, t["near"])]
-            n += len(bl)
+            seen.add((p.name, len(bl)))
         out.append((p, bl, own, kind))
-    return out, n
+    # distinct swords: train() shows enemy-blade frames twice, which doubled this count (and halved its gate)
+    return out, sum(k for _, k in seen)
 
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
@@ -691,7 +692,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
                         "f1": None if mtr is None else mtr["f1"], "own": None if mtr is None else mtr["own"]})
     net.load_state_dict(best_state)
     thr, m = tune_threshold(net, val, imgs, mots)
-    torch.save({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
+    P.save_model({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
                 "n_val": len(val), "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
                 "precision": m["precision"], "recall": m["recall"], "thr": thr,
                 "in_size": (IN_W, IN_H), "crops": True, "n_motion": len(mots), "hue_p": hue}, path)

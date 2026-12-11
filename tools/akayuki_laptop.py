@@ -42,7 +42,10 @@ CODE = [f"tools/{f}" for f in (
             "akayuki_range.py", "akayuki_timing.py",
             "akayuki_depth.py", "akayuki_depthhelp.py", "akayuki_night.py",   # (desktop jobs; imported by the check)
             "akayuki_bladenet.py", "akayuki_onnx.py", "akayuki_laptop.py", "akayuki_check.py",
-            "akayuki_reread.py", "akayuki_agent.py", "akayuki_label.py", "akayuki_autolabel.py")] + [
+            "akayuki_reread.py", "akayuki_agent.py", "akayuki_label.py", "akayuki_autolabel.py",
+            # imported at module level by bladenet / reread and by the agent (audit 11 Dec: without them
+            # BladeNet never loaded on the laptop, silently). A missing file is skipped by the zip loop.
+            "akayuki_videoread.py", "akayuki_still_guard.py")] + [
         "models/range_net.pt",                               # enemy distance (tiny: runs on the CPU)
         "akayuki.py", "assets/game_knowledge.json", "setup/requirements_laptop.txt", "README.md"]
 # bundle folders (laptop needs no .pt files, data or backups)

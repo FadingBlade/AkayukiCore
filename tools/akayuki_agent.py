@@ -91,6 +91,10 @@ DEFAULT_MASK = ["e", "q"]   # e would sheathe the sword, q toggles lock-on: you 
 # refuses it at the last step, where the key would really be sent.
 NEVER_PRESS = frozenset({"r", "z", "m"})
 BLOCKED_VEC = np.array([k in NEVER_PRESS for k in KEYS])
+# The only inputs the bot may send (design section 9 / CLAUDE.md): Hands refuses every other key at the
+# last step, so a new learned key or a tap() of something else can't reach the game (audit 11 Dec, B3).
+ALLOWED_KEYS = frozenset({"w", "a", "s", "d", "shift", "f", "e", "x", "space", "q", "mouse_left",
+                          "mouse_right"})
 
 # a few simple moves tried at random when --explore is on, to give the coach varied data
 MACROS = [["w", "shift"], ["a", "shift"], ["d", "shift"], ["s", "shift"], ["f"],
@@ -359,9 +363,9 @@ def train(args, log=None):
         print(f"  kept epoch {best[1] + 1} (best held-out loss {best[0]:.4f})")
     global AGENT_PATH
     AGENT_PATH = C.P.save_path(AGENT_PATH)            # a shipped model pack stays as shipped
-    torch.save({"state": net.state_dict(), "keys": KEYS, "version": AGENT_VERSION, "nf": NF,
-                "has_mouse": n_dot > 0, "has_vision": bool((ftr[:, -1] > 0).any())},
-               AGENT_PATH)
+    C.P.save_model({"state": net.state_dict(), "keys": KEYS, "version": AGENT_VERSION, "nf": NF,
+                    "has_mouse": n_dot > 0, "has_vision": bool((ftr[:, -1] > 0).any())},
+                   AGENT_PATH)
     print(f"Saved {AGENT_PATH}")
     if pva is not None and len(cva) >= 50:
         pk, pl, pp, ps = predict_all(net, pva, cva, fva, dev)
@@ -371,6 +375,12 @@ def train(args, log=None):
 
 
 # ----------------------------------------------------------------------- hands
+def is_game_title(title):
+    """The game window's title is exactly "Roblox" (the same rule akayuki_vision.roblox_rect uses).
+    A substring test also matched Roblox Studio, a roblox.com browser tab or a file named roblox*."""
+    return title == "Roblox"
+
+
 def roblox_in_front():
     if sys.platform != "win32":
         return True
@@ -381,9 +391,9 @@ def roblox_in_front():
         n = u.GetWindowTextLengthW(h)
         buf = ctypes.create_unicode_buffer(n + 1)
         u.GetWindowTextW(h, buf, n + 1)
-        return "roblox" in buf.value.lower()
+        return is_game_title(buf.value)
     except Exception:
-        return True
+        return False                     # can't tell which window is in front: send nothing
 
 
 class Hands:
@@ -395,10 +405,31 @@ class Hands:
         self.ms = None if dry else mouse.Controller()
         self.down = np.zeros(K, bool)
         self.refused = 0                          # presses of a NEVER_PRESS key that were blocked
+        self.halted = False                       # F10 was pressed: release everything, press nothing more
+        self.lock = threading.RLock()             # the F10 listener thread and the play loop both use the keys
+        self._f10 = None
+        if not dry:
+            # F10 = stop + release all (CLAUDE.md), straight from the listener thread, so it works even when
+            # the play loop is stuck in a grab or a GPU call (audit 11 Dec, B2). The play loop's own F10
+            # handler still ends the loop. pynput listeners are daemon threads.
+            self._f10 = keyboard.Listener(on_press=self._on_key)
+            self._f10.start()
+
+    def _on_key(self, key):
+        if key == keyboard.Key.f10:
+            self.halt()
+
+    def halt(self):
+        """Release every key and button now and refuse all later presses (F10)."""
+        with self.lock:
+            self.halted = True
+            self.release_all()
 
     def _do(self, key, press):
-        if press and str(key).lower() in NEVER_PRESS:
-            self.refused += 1                    # never sent, not even in a dry run's bookkeeping
+        name = str(key).lower()
+        if press and (name in NEVER_PRESS or name not in ALLOWED_KEYS or self.halted):
+            if name in NEVER_PRESS or name not in ALLOWED_KEYS:
+                self.refused += 1                # never sent, not even in a dry run's bookkeeping
             return
         if self.dry:
             return
@@ -407,7 +438,7 @@ class Hands:
             (self.ms.press if press else self.ms.release)(b)
             if press and key == "mouse_left" and self.swipe:
                 for _ in range(3):
-                    self.ms.move(self.swipe // 3, 0)
+                    self._move(self.swipe // 3, 0)
                     time.sleep(0.02)
             return
         k = {"space": keyboard.Key.space, "shift": keyboard.Key.shift}.get(key, key)
@@ -415,43 +446,60 @@ class Hands:
 
     def look(self, dx, dy, steps=4):
         """Turn the camera by (dx, dy) pixels as a few small relative mouse moves."""
-        if self.dry or (not dx and not dy):
+        if self.dry or self.halted or (not dx and not dy):
             return
         for i in range(steps):
             sx = int(round(dx * (i + 1) / steps)) - int(round(dx * i / steps))
             sy = int(round(dy * (i + 1) / steps)) - int(round(dy * i / steps))
-            if sys.platform == "win32":
-                import ctypes
-                ctypes.windll.user32.mouse_event(0x0001, sx, sy, 0, 0)   # relative move
-            else:
-                self.ms.move(sx, sy)
+            if self.halted:
+                return
+            self._move(sx, sy)
             time.sleep(0.03)
 
+    def _move(self, sx, sy):
+        """One relative mouse move. pynput's move() is SetCursorPos on Windows (an absolute jump the game
+        ignores once it locks the cursor), so Windows gets a relative mouse_event, as look() always did."""
+        if sys.platform == "win32":
+            import ctypes
+            ctypes.windll.user32.mouse_event(0x0001, sx, sy, 0, 0)   # MOUSEEVENTF_MOVE: relative
+        else:
+            self.ms.move(sx, sy)
+
     def set(self, want):
-        want = np.array(want, bool) & ~BLOCKED_VEC
-        for i, k in enumerate(KEYS):
-            if bool(want[i]) != bool(self.down[i]):
-                self._do(k, bool(want[i]))
-        self.down = np.array(want, bool)
+        with self.lock:
+            want = np.array(want, bool) & ~BLOCKED_VEC
+            if self.halted:
+                want[:] = False
+            for i, k in enumerate(KEYS):
+                if bool(want[i]) != bool(self.down[i]):
+                    self._do(k, bool(want[i]))
+            self.down = np.array(want, bool)
 
     def tap(self, key, hold=0.05):
-        """Press and release one extra keybind (e.g. 'x' = draw) that isn't a learned key."""
-        if str(key).lower() in NEVER_PRESS:
+        """Press and release one extra keybind (e.g. 'x' = draw) that isn't a learned key. The release is in
+        a finally, so Ctrl+C or an error during the hold can't leave the key down."""
+        name = str(key).lower()
+        if name in NEVER_PRESS or name not in ALLOWED_KEYS:
             self.refused += 1
             return
-        if self.dry:
+        if self.dry or self.halted:
             return
-        self.kb.press(key)
-        time.sleep(hold)
-        self.kb.release(key)
+        with self.lock:
+            self._do(key, True)
+        try:
+            time.sleep(hold)
+        finally:
+            self._do(key, False)
 
     def release_all(self):
-        for i, k in enumerate(KEYS):       # release everything, even if we think it's up
-            try:
-                self._do(k, False)
-            except Exception:
-                pass
-        self.down[:] = False
+        with self.lock:
+            # release everything, even if we think it's up; X too (tap()'s calm draw, not a learned key)
+            for k in list(KEYS) + [DRAW_KEY]:
+                try:
+                    self._do(k, False)
+                except Exception:
+                    pass
+            self.down[:] = False
 
 
 def mark_event(marks, i, mk):
@@ -480,6 +528,11 @@ def save_session(frames, acts, marks, mouse=None, vision=None):
         ev[:, 2] = np.asarray(marks) < 0
         extra["events"] = ev
     np.savez_compressed(path, frames=np.stack(frames), actions=np.stack(acts), y=y, **extra)
+    try:      # CLAUDE.md: every recorded session is tagged (game version, control mode, settings)
+        import akayuki_recorder as REC
+        REC.tag_legacy_session(path.stem, source="sparring bot (akayuki_agent.py)")
+    except Exception as e:  # noqa: BLE001  (the session itself is saved; say what's missing)
+        print(f"[session not tagged in legacy_meta.json: {e}]")
     return path
 
 
@@ -489,7 +542,7 @@ def decide(p, pe, down, mask, args):
     pe = args.smooth * pe + (1 - args.smooth) * p
     want = np.where(down, pe > args.off_th, pe > args.on_th) & mask
     if args.explore and random.random() < args.explore:
-        want = vec(random.choice(MACROS))
+        want = vec(random.choice(MACROS)) & mask      # --mask holds while exploring too (audit B1)
     return want, pe
 
 

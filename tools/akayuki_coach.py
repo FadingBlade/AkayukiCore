@@ -85,11 +85,24 @@ GATE_TOL = 0.01              # retrain(gate=True): the new model's held-out loss
 OUT_DIR = P.REPORTS
 
 
+def _backup_model(path):
+    """copy the model about to be replaced to backups/models/ (night school's rotation: newest 5 kept)"""
+    try:
+        import akayuki_night as NIGHT
+        return NIGHT._backup(path)
+    except Exception as e:  # noqa: BLE001  (a failed backup is reported, the save goes on as before)
+        print(f"[backup of {os.path.basename(str(path))} failed: {e}]")
+        return None
+
+
 def _atomic_save(obj, path):
     """torch.save to a temporary file, then rename over `path`: a crash or reboot mid-save leaves the
     old file, never half a new one"""
     tmp = f"{path}.saving"
-    torch.save(obj, tmp)
+    with open(tmp, "wb") as f:
+        torch.save(obj, f)
+        f.flush()
+        os.fsync(f.fileno())          # on disk before the rename: a hard reboot right after can't leave an empty file
     os.replace(tmp, path)
 OUTBOX = P.OUTBOX            # laptop mode: sessions waiting to go back to the desktop
 LAPTOP_VISION_HZ = 12        # laptop mode: readings per second (CPU + iGPU budget)
@@ -548,8 +561,10 @@ def rule_findings(acts, events, controls=None, vision=None):
         return acts[:, KEYS.index(k)] if k in KEYS else None
 
     impacts = [e[0] for e in events if e[1] > 0 and e[2] != "parry"]
+    # deaths: the death screen; sessions without one (no vision, old recordings) use your F9 BAD marks.
+    # Hits taken are not deaths (audit 11 Dec, C3: "3 of 3 deaths" in a session with no death)
     deaths = [e[0] for e in events if e[1] < 0 and e[2] == "death screen"] or \
-        [e[0] for e in events if e[1] < 0]
+        [e[0] for e in events if e[1] < 0 and e[2] == "manual"]
     swings = swing_list(acts, vision, controls)
     how = "sword swings (fast blade turns)" if (vision is not None and VIS is not None) else "swings"
     if len(swings) >= 5:
@@ -1007,13 +1022,36 @@ def all_session_events():
     return out
 
 
+def marked_events(events):
+    """[(tick, kind)] (EVENT_KINDS names) -> [(tick, mark, why)] as event_rewards wants them: manual F8 / F9
+    marks become why "manual" with mark +1 / -1 (+-0.5 reward), the rest keep their kind and sign"""
+    ev = [(i, (1 if REWARD.get(k, 0.5 if k == "manual good" else -0.5) > 0 else -1), k) for i, k in events]
+    return [(i, mk, k if k in REWARD else "manual") for i, mk, k in ev]
+
+
 def session_rewards(d):
     """reward per tick for a saved session (new ones store it; old ones are rebuilt)"""
     if "reward" in d.files and len(d["reward"]) == len(d["actions"]):
         return d["reward"].astype(np.float32)
-    ev = [(i, (1 if REWARD.get(k, 0.5 if k == "manual good" else -0.5) > 0 else -1), k)
-          for i, k in session_events(d)]
-    return event_rewards(len(d["actions"]), [(i, mk, k if k in REWARD else "manual") for i, mk, k in ev])
+    return event_rewards(len(d["actions"]), marked_events(session_events(d)))
+
+
+def holdout_masks(bounds, frac=0.9):
+    """(train mask, held-out mask) over sessions of these lengths (ticks): the last 10% of every session of
+    120+ ticks is held out to pick the epoch / gate. The gap before it covers everything a training row
+    reaches forward: the outcome target sums RET_TICKS rewards ahead, the labels cover HTICKS ticks, and the
+    next frame is an input (audit 11 Dec, C4: the old 12-tick gap let 3 rows per session see held-out rewards)."""
+    gap = max(HTICKS, RET_TICKS, 1)
+    tr = np.ones(sum(bounds), bool)
+    va = np.zeros(sum(bounds), bool)
+    o = 0
+    for L in bounds:
+        cut = int(L * frac)
+        if L >= 120:
+            tr[o + cut - gap:o + L] = False
+            va[o + cut:o + L] = True
+        o += L
+    return tr, va
 
 
 def q_weight(target):
@@ -1074,10 +1112,28 @@ ADVICE_LOG = P.ADVICE_LOG
 
 
 def _load_advice():
+    """The tip history. A file that can't be read is moved aside (advice_log.bad_<time>.json) and said so,
+    instead of being silently replaced by an empty log at the next report (audit 11 Dec, C8)."""
+    if not ADVICE_LOG.exists():
+        return {"sessions": [], "tips": {}}
     try:
         return json.loads(ADVICE_LOG.read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as e:
+        bad = ADVICE_LOG.with_name(f"{ADVICE_LOG.stem}.bad_{datetime.datetime.now():%Y%m%d_%H%M%S}.json")
+        try:
+            os.replace(ADVICE_LOG, bad)
+            print(f"[advice log unreadable ({e}): moved to {bad.name}, starting a new one]")
+        except OSError:
+            print(f"[advice log unreadable ({e}); starting a new one]")
         return {"sessions": [], "tips": {}}
+
+
+def _save_advice(log):
+    """write the tip history through a temporary file and a rename (a crash never leaves half a file)"""
+    tmp = ADVICE_LOG.with_name(ADVICE_LOG.name + ".tmp")
+    # default=float: numpy numbers (session length etc.) would otherwise stop the save
+    tmp.write_text(json.dumps(log, indent=1, default=float), encoding="utf-8")
+    os.replace(tmp, ADVICE_LOG)
 
 
 def session_stats(acts, events, minutes, opening_share=None):
@@ -1087,7 +1143,7 @@ def session_stats(acts, events, minutes, opening_share=None):
     presses = (on[1:] & ~on[:-1]).sum(0) + on[0] if len(on) else np.zeros(K)
     minutes = float(minutes)
     m = max(minutes, 1e-6)
-    rew = float(event_rewards(len(acts), [(i, 1 if REWARD.get(k, 0) > 0 else -1, k) for i, k in events]).sum())
+    rew = float(event_rewards(len(acts), marked_events(events)).sum())   # F8 GOOD = +0.5 (was -0.5, audit C2)
     return {"minutes": minutes, "reward_per_min": rew / m,
             "deaths_per_min": sum(1 for _, k in events if k == "death screen") / m,
             "landed_per_min": sum(1 for _, k in events if k.startswith("landed")) / m,
@@ -1174,6 +1230,9 @@ class Session:
         # frames, meta.json in data/sessions/<date>_<n>/, NEXT TO the .npz + video above
         self.rec_v2 = False
         self.rec_meta = {}        # control_mode / game_version from the command line
+        # live help (best-move advice, rule tips, threat radar / sword line) is practice-only (CLAUDE.md): off
+        # unless the practice switch (--overlay) turns it on. The report after the session is always written.
+        self.live_help = False
         self.rec = None
         self.rec_note = ""
         self.gpu_note = ""      # --gpu light / full (apply_gpu_mode), shown in the feed and report
@@ -1266,13 +1325,19 @@ class Session:
                 except Exception as e:
                     self.duel_note = f"unavailable ({e})"
             return
+        self.model_unreadable = None
         if MODEL_PATH.exists():
             try:
                 net = Net()
                 net.load_state_dict(torch.load(MODEL_PATH, map_location="cpu"))
                 self.net = net.to(self.device).eval()
-            except Exception:
+            except Exception as e:
+                # say so, and never train over it (audit 11 Dec, C5): a Git LFS stub or a model from another
+                # version would otherwise be replaced by one trained from scratch without a word
                 self.net = None
+                why = "a Git LFS pointer, not the model (git lfs pull)" if P.is_lfs_pointer(MODEL_PATH) else str(e)
+                self.model_unreadable = f"{MODEL_PATH.name} could not be loaded: {why}"
+                print(f"[coach model: {self.model_unreadable}. Advice is off and training won't overwrite it.]")
         try:
             allowed_candidates()
         except Exception:
@@ -1352,6 +1417,10 @@ class Session:
         what the gate decided."""
         self.gate_notes = []
         self._sess_bounds = []
+        if getattr(self, "model_unreadable", None):
+            post(f"[training] Did not retrain: {self.model_unreadable}. Fix or move that file first; "
+                 "it is left as it is.")
+            return
         data = self.load_frames()
         if data is None or len(data[1]) < 200:
             have = 0 if data is None else len(data[1])
@@ -1360,17 +1429,9 @@ class Session:
             return
         frames, cur_i, act, y = data
         labels = self._n_events           # rewarded events (kill feed, parries, hits, deaths)
-        # hold back the last 10% of every session (after a 12-tick gap, so labels that
-        # cover 3 s don't leak across) to pick the epoch that predicts best on unseen play
-        tr_mask = np.ones(len(cur_i), bool)
-        va_mask = np.zeros(len(cur_i), bool)
-        o = 0
-        for L in self._sess_bounds:
-            cut = int(L * 0.9)
-            if L >= 120:
-                tr_mask[o + cut - 12:o + L] = False
-                va_mask[o + cut:o + L] = True
-            o += L
+        # hold back the last 10% of every session (after a gap, so no label or outcome target leaks
+        # across) to pick the epoch that predicts best on unseen play
+        tr_mask, va_mask = holdout_masks(self._sess_bounds)
         va_i = torch.from_numpy(np.nonzero(va_mask)[0])
         tr_sel = torch.from_numpy(np.nonzero(tr_mask)[0])
         cur_i, act_all, y_all = cur_i, act, y
@@ -1500,6 +1561,8 @@ class Session:
         global MODEL_PATH
         MODEL_PATH = P.save_path(MODEL_PATH)        # a shipped model pack stays as shipped
         if not keep_old:
+            if not gate:
+                _backup_model(MODEL_PATH)       # night school (gate=True) backs up itself
             _atomic_save(self.net.state_dict(), MODEL_PATH)
         self.last_train = (f"{n} moments, {labels} rewarded events, {self.epochs} epochs; final loss "
                            f"habits {last[0]:.3f}, mechanics {last[1]:.4f}, outcome {last[2]:.3f}")
@@ -1516,6 +1579,9 @@ class Session:
                 post(f"[sword model: {self.duel_note}]")
             except Exception as e:
                 post(f"[duel training failed: {e}]")
+                import akayuki_night as NIGHT
+                if NIGHT.is_gpu_error(e):
+                    raise     # a broken GPU context: night school must stop, not export with it (audit T-M5)
         try:
             allowed_candidates()
         except Exception:
@@ -1757,21 +1823,7 @@ class Session:
                             **self._slow})
                     if time.time() - last_adv >= self.advice_every and len(frames) > 44:
                         last_adv = time.time()
-                        if self.net is not None:
-                            try:
-                                self._advise(frames, acts, times, post, labels)
-                            except Exception as e:
-                                post(f"[advice failed: {e}]")
-                        else:
-                            post(f"[collecting data: {len(frames)} moments, "
-                                 f"{self.counts['good']} good / {self.counts['bad']} bad so far]")
-                        rules = rule_findings(acts, self.events, vision=vision or None)
-                        if rules:
-                            post(rules[0])
-                        if vision:
-                            sl = self.sword_line(vision[-1])
-                            if sl:
-                                post(sl)
+                        self.live_advice(frames, acts, times, post, labels, vision)
                     nxt += TICK
                     delay = nxt - time.time()
                     if delay > 0:
@@ -1902,6 +1954,27 @@ class Session:
             # docs/game_notes.md "Combat" (11 Dec): a still guard across the cut stopped it (one clip)
             parts.append(STILL_GUARD_TIP)
         return ("SWORD: " + "; ".join(parts)) if parts else ""
+
+    def live_advice(self, frames, acts, times, post, labels, vision):
+        """Every advice_every seconds while you play. Best move, rule tips and the sword line (threat radar)
+        are live help: only with the practice switch on (self.live_help). The status line is not advice."""
+        if self.net is None:
+            post(f"[collecting data: {len(frames)} moments, "
+                 f"{self.counts['good']} good / {self.counts['bad']} bad so far]")
+        if not self.live_help:
+            return
+        if self.net is not None:
+            try:
+                self._advise(frames, acts, times, post, labels)
+            except Exception as e:
+                post(f"[advice failed: {e}]")
+        rules = rule_findings(acts, self.events, vision=vision or None)
+        if rules:
+            post(rules[0])
+        if vision:
+            sl = self.sword_line(vision[-1])
+            if sl:
+                post(sl)
 
     def _advise(self, frames, acts, times, post, labels):
         n = 44
@@ -2115,8 +2188,7 @@ class Session:
             advice_log["sessions"] = (advice_log["sessions"] + [{"stamp": self.stamp, "stats": now_stats,
                                                                  "tips": tips_given}])[-50:]
             try:
-                # default=float: numpy numbers (session length etc.) would otherwise stop the save
-                ADVICE_LOG.write_text(json.dumps(advice_log, indent=1, default=float), encoding="utf-8")
+                _save_advice(advice_log)
             except Exception as e:
                 L.append(f"\n_(could not save the advice log: {e})_")
         path.write_text("\n".join(L), encoding="utf-8")
@@ -3109,6 +3181,25 @@ def apply_gpu_mode(mode, laptop=False):
     return "full (NVENC video + depth helper on the GPU)"
 
 
+def tag_saved_session(sess, control_mode=None, game_version=None):
+    """CLAUDE.md: tag every recorded session with the game version and control mode. Recorder-v2 folders carry
+    their own meta.json; the session_<stamp>.npz the coach always saves is tagged in legacy_meta.json (night
+    school reads its game versions from there). Laptop sessions are tagged on the desktop when imported."""
+    path = DATA_DIR / f"session_{sess.stamp}.npz" if sess.stamp else None
+    if sess.laptop or path is None or not path.exists():
+        return
+    try:
+        import akayuki_recorder as REC
+        extra = {"recorder_v2": sess.rec.dir.name} if getattr(sess, "rec", None) is not None else None
+        e = REC.tag_legacy_session(path.stem, control_mode=sess.rec_meta.get("control_mode") or control_mode,
+                                   game_version=sess.rec_meta.get("game_version") or game_version,
+                                   source="coach", extra=extra)
+        if not e.get("control_mode"):
+            print("[session tagged without a control mode: pick it on the launcher card (--control-mode)]")
+    except Exception as e:  # noqa: BLE001  (the session is saved; only the tag is missing)
+        print(f"[session not tagged in legacy_meta.json: {e}]")
+
+
 def main():
     ap = argparse.ArgumentParser(description="AKAYUKI coach: learns from your play")
     ap.add_argument("--minutes", type=float, default=0,
@@ -3261,6 +3352,7 @@ def main():
     stop = threading.Event()
     ov = None
     want_overlay = args.overlay and not args.no_overlay
+    sess.live_help = bool(want_overlay)       # live help only with the practice switch (CLAUDE.md)
     if want_overlay and tk is not None:
         if sys.platform == "win32" and not args.classic:
             try:
@@ -3288,6 +3380,7 @@ def main():
     def worker():
         try:
             sess.run(stop, post, args.minutes)
+            tag_saved_session(sess, args.control_mode, args.game_version)
             if not args.no_train:
                 sess.retrain(post)
             msg = f"Report saved to {sess.write_report()}"

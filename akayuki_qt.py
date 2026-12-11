@@ -37,7 +37,7 @@ import akayuki as base
 sys.path.insert(0, str(base.TOOLS))
 import akayuki_models as M  # noqa: E402  (model packs: the model picker)
 from akayuki import (ALL_CARDS, ANSI, ANSI_RE, ENVS, GROUPS, ROOT, WORD_RE, WORDS, Choice,
-                     File, Flag, Job, Number, Runner, open_path)
+                     File, Flag, Job, Number, Runner, finish_jobs, open_path)
 
 
 def main_checkout():
@@ -1762,6 +1762,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                 c = next(c for c in ALL_CARDS if c.key == key)
                 if c.action:
                     self.open_card(c)
+                elif self.running_job(c) is not None:
+                    self.open_sheet(c)            # already running: show it; Stop is a deliberate click (audit L4)
                 else:
                     self.run_card(c)
 
@@ -2193,18 +2195,15 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             live = [j for j in self.jobs if j.status in ("starting", "running", "stopping")]
             if live:
                 r = QMessageBox.question(self, "AKAYUKI", f"{len(live)} tool(s) still running. Stop them "
-                                                          "(like Ctrl+C) and close?")
+                                                          "(like Ctrl+C), let them finish saving / training / "
+                                                          "the report, and close?")
                 if r != QMessageBox.StandardButton.Yes:
                     e.ignore()
                     return
-                for j in live:
-                    Runner.stop(j)
-                deadline = time.time() + 20
-                while any(j.proc and j.proc.poll() is None for j in live) and time.time() < deadline:
-                    QApplication.processEvents()
-                    time.sleep(0.1)
-                for j in live:
-                    Runner.stop(j, force=True)
+                self.setEnabled(False)            # no new jobs while the old ones finish
+                finish_jobs(live, QApplication.processEvents, lambda: QMessageBox.question(
+                    self, "AKAYUKI", "Still finishing (saving, training or writing the report). Keep waiting?\n"
+                                     "No = force stop now (that work is lost).") == QMessageBox.StandardButton.Yes)
             self.poll_timer.stop()
             self.motion_timer.stop()
             self.bg.timer.stop()

@@ -7,6 +7,7 @@
   "text_size": "100%",
   "aim_dot": "custom (own); colour profile in assets/dot_profile.json (python tools/akayuki_dot_calib.py)",
   "tanto_outline": true,
+  "chat_bubbles": false,
   "invert_look": false,
   "invert_swing": false,
   "display": "borderless 2560x1440",

@@ -47,6 +47,30 @@ def status(frame_bgr):
     return order[0][0] if order[0][1] >= V.STATUS_THR and order[0][1] - second >= V.STATUS_MARGIN else None
 
 
+def frame_times(video, fps):
+    """real time (s) of every frame: <video>.times.npy from the recorder. The container says 30 fps, but a busy
+    PC drops frames (session 25 Nov: 24/s on average, 30 frames = up to 1.65 s), so frame counts / fps under-
+    measured onset and length (audit X-M5). Without times.npy: frame / fps."""
+    tp = video.with_suffix(".times.npy")
+    if tp.exists():
+        t = np.load(tp).astype(np.float64)
+        return t - t[0]
+    n = int(cv2.VideoCapture(str(video)).get(cv2.CAP_PROP_FRAME_COUNT)) or 1
+    return np.arange(n) / (fps or 30.0)
+
+
+def window(tt, frame, before_s, after_s):
+    """frames from before_s before `frame` to after_s after it, by real time -> (first, end)"""
+    t0 = tt[frame]
+    return int(np.searchsorted(tt, t0 - before_s, "left")), int(np.searchsorted(tt, t0 + after_s, "right"))
+
+
+def frame_len(tt, i):
+    """how long frame i was on screen (s): to the next frame; a long gap counts as at most 0.1 s"""
+    d = float(tt[i + 1] - tt[i]) if i + 1 < len(tt) else float(np.median(np.diff(tt))) if len(tt) > 1 else 1 / 30
+    return min(d, 0.1)
+
+
 def video_for(session):
     for p in (ROOT / "data" / "video" / f"{session}.mp4", ROOT / "data" / "video" / f"{session}.mkv",
               ROOT / "data" / "heldout" / f"{session}.mp4"):
@@ -67,18 +91,21 @@ def main():
             continue
         cap = cv2.VideoCapture(str(v))
         fps = cap.get(cv2.CAP_PROP_FPS)
-        f0 = max(0, c["frame"] - int(BEFORE_S * fps))
+        tt = frame_times(v, fps)
+        f0, f1 = window(tt, c["frame"], BEFORE_S, AFTER_S)
         cap.set(cv2.CAP_PROP_POS_FRAMES, f0)
-        offs = []
-        for i in range(f0, c["frame"] + int(AFTER_S * fps)):
+        offs, length = [], 0.0
+        for i in range(f0, f1):
             ok, fr = cap.read()
             if not ok:
                 break
             if status(fr) == "staggered":
-                offs.append((i - c["frame"]) / fps)
+                dt = float(tt[i] - tt[c["frame"]])
+                offs.append(dt)
+                if dt >= -0.05:
+                    length += frame_len(tt, i)
         after = [t for t in offs if t >= -0.05]
         start = min(after) if after else None
-        length = len(after) / fps
         own, en = c.get("own") or {}, c.get("enemy") or {}
         rows.append({"key": key, "eye": eye.get(key, "?"), "outcome": c["outcome"],
                      "own_turn": own.get("ang"), "enemy_turn": en.get("ang"),

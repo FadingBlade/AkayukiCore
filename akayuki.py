@@ -171,6 +171,9 @@ GROUPS = [
              "tools/akayuki_coach.py", env="live", needs={"game"},
              opts=[Choice("GPU use", [("light", ["--gpu", "light"]), ("full", ["--gpu", "full"])]),
                    Choice("Sword finder", [("YOLO (new)", ["--sword", "yolo"]), ("BladeNet (old)", ["--sword", "bladenet"])]),
+                   # CLAUDE.md: every session is tagged with its control mode (legacy_meta.json / meta.json)
+                   Choice("Control mode", [("not set", []), ("free (no lock-on)", ["--control-mode", "free"]),
+                                           ("lock-on", ["--control-mode", "lock-on"])]),
                    Flag("Live HUD overlay (dojo / private servers only)", ["--overlay"], warn=True),
                    Flag("Don't save footage", ["--no-video"]),
                    Flag("Don't save frames for labelling", ["--no-collect"]),
@@ -287,6 +290,30 @@ NEEDS_TEXT = {"game": "NEEDS GAME", "gpu": "GPU", "laptop": "LAPTOP"}
 
 
 # ------------------------------------------------------------------ jobs (running tools)
+CLOSE_WAIT_S = 60        # closing the launcher: ask again after this long whether to keep waiting
+
+
+def finish_jobs(live, pump, ask_more):
+    """Closing the launcher with tools running: stop them like Ctrl+C, then WAIT while they finish what they do
+    after Ctrl+C (the coach saves the session, retrains and writes the report: often minutes). Every
+    CLOSE_WAIT_S seconds ask_more() is asked; only "no" force-stops (taskkill /T /F). pump() keeps the window
+    drawn. The old code force-killed after a fixed 20 s, which cut off the training and the report."""
+    for j in live:
+        Runner.stop(j)
+
+    def alive():
+        return [j for j in live if j.proc is not None and j.proc.poll() is None]
+    while alive():
+        deadline = time.time() + CLOSE_WAIT_S
+        while alive() and time.time() < deadline:
+            pump()
+            time.sleep(0.1)
+        if alive() and not ask_more():
+            break
+    for j in alive():
+        Runner.stop(j, force=True)
+
+
 class Job:
     _n = 0
 
@@ -319,12 +346,24 @@ class Runner:
         threading.Thread(target=self._run, args=(job,), daemon=True).start()
 
     def _run(self, job):
+        rc = -1
+        try:
+            rc = self._run_cmds(job)
+        except Exception as e:  # noqa: BLE001  (the job must always end: never stuck in "starting")
+            self.q.put((job, "text", f"Launcher error: {type(e).__name__}: {e}\n", "bad"))
+        finally:
+            job.stop_file.unlink(missing_ok=True)
+            self.q.put((job, "done", rc, None))
+
+    def _run_cmds(self, job):
         rc = 0
         for i, (env, argv) in enumerate(job.cmds):
             if job.stopping:
                 break
             py, found = env_python(env)
-            shown = [pathlib.Path(a).relative_to(ROOT).as_posix() if a.startswith(str(ROOT)) else a
+            # a file picked outside the project (e.g. "...\\Akayuki AI old\\x.mp4") starts with ROOT's text but
+            # isn't inside it: relative_to raised and the job hung in "starting" (audit 11 Dec, L3)
+            shown = [pathlib.Path(a).relative_to(ROOT).as_posix() if pathlib.Path(a).is_relative_to(ROOT) else a
                      for a in argv[1:]]
             head = f"$ {env} {ENVS[env][1]} › {' '.join(shown)}\n"
             if not found:
@@ -342,6 +381,8 @@ class Runner:
                 self.q.put((job, "text", f"Could not start: {e}\n", "bad"))
                 rc = -1
                 break
+            if job.stopping:                       # Stop pressed while it was starting (audit L6)
+                job.stop_file.write_text("stop")
             self.q.put((job, "status", "running", None))
             dec = codecs.getincrementaldecoder("utf-8")("replace")
             fd = job.proc.stdout.fileno()
@@ -356,8 +397,7 @@ class Runner:
             rc = job.proc.wait()
             if rc != 0:
                 break
-        job.stop_file.unlink(missing_ok=True)
-        self.q.put((job, "done", rc, None))
+        return rc
 
     @staticmethod
     def stop(job, force=False):
@@ -1013,17 +1053,13 @@ def run_ui(shot=None):
         live = [j for j in jobs if j.status in ("starting", "running", "stopping")]
         if live:
             from tkinter import messagebox
-            if not messagebox.askyesno("AKAYUKI", f"{len(live)} tool(s) still running. Stop them (like Ctrl+C) "
-                                                  "and close?", parent=root):
+            if not messagebox.askyesno("AKAYUKI", f"{len(live)} tool(s) still running. Stop them (like Ctrl+C), "
+                                                  "let them finish saving / training / the report, and close?",
+                                       parent=root):
                 return
-            for j in live:
-                Runner.stop(j)
-            deadline = time.time() + 20
-            while any(j.proc and j.proc.poll() is None for j in live) and time.time() < deadline:
-                root.update()
-                time.sleep(0.1)
-            for j in live:
-                Runner.stop(j, force=True)
+            finish_jobs(live, root.update, lambda: messagebox.askyesno(
+                "AKAYUKI", "Still finishing (saving, training or writing the report). Keep waiting?\n"
+                           "No = force stop now (that work is lost).", parent=root))
         root.destroy()
 
     root.protocol("WM_DELETE_WINDOW", on_close)

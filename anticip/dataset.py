@@ -107,7 +107,9 @@ def build_session(session, rebuild=False, post=print):
     out_dir = CACHE / f"{session.name}_{_key(session)}"
     if (out_dir / "done").exists() and not rebuild:
         d = {f: np.load(out_dir / _fname(f)) for f in FIELDS}
-        d["frames"] = np.load(out_dir / "frames.npy", mmap_mode="r")
+        # frames.npy is sized for every clip frame; a JPEG missing from a clip leaves unused rows at the end.
+        # Only the first len(row) belong to the labels (audit X-M2: they didn't line up in concat)
+        d["frames"] = np.load(out_dir / "frames.npy", mmap_mode="r")[:len(d["row"])]
         d["session"] = session.name
         return d
     if cv2 is None:
@@ -194,6 +196,14 @@ def concat(parts):
     out["clip"] = np.concatenate(clips)
     for f in FIELDS[1:]:
         out[f] = np.concatenate([p[f] for p in parts])
+    # swing ids restart at 0 in every session: offset them, or swing 3 of two sessions is judged as one swing
+    # (miss_recall / false_miss_rate, audit X-M3). -1 (no swing) stays -1.
+    ids, off = [], 0
+    for p in parts:
+        s = np.asarray(p["swing_id"])
+        ids.append(np.where(s >= 0, s + off, -1).astype(s.dtype))
+        off += int(s.max()) + 1 if len(s) and s.max() >= 0 else 0
+    out["swing_id"] = np.concatenate(ids) if ids else out["swing_id"]
     out["frames"] = np.concatenate([np.asarray(p["frames"]) for p in parts])
     out["session"] = [p["session"] for p in parts]
     return out

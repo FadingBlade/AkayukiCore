@@ -426,6 +426,15 @@ class ScreenSource(threading.Thread):
                 n_t0 = (0, time.perf_counter())
                 period, nxt, last_find = 1.0 / self.hz, time.perf_counter(), -9.0
                 rect = self.mon
+                cam_ok = time.perf_counter()
+
+                def on_cam(r):
+                    """is (at least 90 % of) the game window on DXcam's monitor? Elsewhere (another monitor)
+                    the crop came out empty (audit V5): grab that window with mss instead."""
+                    m = self.mon
+                    w = min(r["left"] + r["width"], m["left"] + m["width"]) - max(r["left"], m["left"])
+                    h = min(r["top"] + r["height"], m["top"] + m["height"]) - max(r["top"], m["top"])
+                    return w > 0 and h > 0 and w * h >= 0.9 * r["width"] * r["height"]
                 while not self.halt.is_set():
                     now = time.perf_counter()
                     if now - last_find > 1.0:
@@ -434,7 +443,21 @@ class ScreenSource(threading.Thread):
                     if cam is not None:
                         full = cam.get_latest_frame()          # waits for the next frame
                         if full is None:
+                            # no frame: wait a little instead of spinning a core, and after 2 s without
+                            # frames give up on DXcam for mss (audit 11 Dec, V3)
+                            if time.perf_counter() - cam_ok > 2.0:
+                                self.note = "DXcam gave no frames for 2 s: switched to mss"
+                                for fn in ("stop", "release"):
+                                    try:
+                                        getattr(cam, fn)()
+                                    except Exception:
+                                        pass
+                                cam, self.backend, nxt = None, "mss", time.perf_counter()
+                            else:
+                                self.halt.wait(0.005)
                             continue
+                        cam_ok = time.perf_counter()
+                    if cam is not None and on_cam(rect):
                         x0 = max(0, rect["left"] - self.mon["left"])
                         y0 = max(0, rect["top"] - self.mon["top"])
                         x1 = min(full.shape[1], x0 + rect["width"])
@@ -471,15 +494,16 @@ class ScreenSource(threading.Thread):
                         pass
 
     def wait_new(self, seq, timeout=0.5):
-        """-> (seq, time, BGRA frame, rect) newer than `seq`, or the latest after timeout."""
+        """-> (seq, time, BGRA frame, rect) newer than `seq`, or the latest after timeout. No frame (None) once
+        the grabber has failed: callers grab the screen themselves instead of reading a frozen picture."""
         with self.cond:
-            if self.seq <= seq and not self.halt.is_set():
+            if self.seq <= seq and not self.halt.is_set() and self.error is None:
                 self.cond.wait(timeout)
-            return self.seq, self.t, self.frame, self.rect
+            return self.seq, self.t, (None if self.error is not None else self.frame), self.rect
 
     def latest(self):
         with self.cond:
-            return self.seq, self.t, self.frame, self.rect
+            return self.seq, self.t, (None if self.error is not None else self.frame), self.rect
 
     def stop(self):
         self.halt.set()
@@ -1352,6 +1376,12 @@ def enemy_dict(track, own):
             "near": track.get("near")}
 
 
+OWN_HILT_JUMP = 0.15     # screen widths: a bigger hilt move in one reading is a different object (Tracker)
+# where your own hilt can be on screen (x0, x1, y0): 808 of 815 hand-checked own blades are inside; static red
+# look-alikes in the dojo (hilt at 0.99,0.25 / 0.26,0.28) are outside (live minute 11 Dec)
+OWN_HILT_ZONE = (0.10, 0.92, 0.30)
+
+
 class Tracker:
     """Feeds readings in time order: smooths them, confirms arrows over 2 readings, turns
     flashes / death buttons / kill-feed lines into events, and packs one VIS_DIM row per
@@ -1360,6 +1390,7 @@ class Tracker:
     def __init__(self):
         self.lock = threading.Lock()
         self.prev_own = self.prev_en = None
+        self.prev_own_t = None            # when prev_own was seen (speeds divide by the time since then)
         self.prev_t = None
         self.latest = {}
         self.events = deque(maxlen=80)    # (time, kind, text)
@@ -1448,18 +1479,28 @@ class Tracker:
         return min(same, key=lambda e: math.dist(e["hilt"], en["hilt"]))
 
     def _own_filter(self, t, own):
-        """Ignore a single-reading jump to a different red thing; accept it if seen twice."""
+        """Ignore a single-reading jump to a different red thing; accept it if seen twice. A "blade" whose hilt
+        is where your hands can't be (OWN_HILT_ZONE) is not yours."""
+        if own is not None:
+            x0, x1, y0 = OWN_HILT_ZONE
+            if not (x0 <= own["hilt"][0] <= x1 and own["hilt"][1] >= y0):
+                own = None
         p = self.prev_own
         if own is None or p is None or t - self.prev_t > 0.25:
             self.own_cand = None
             return own
-        jump = abs(ang_diff(own["angle"], p["angle"], half=True)) > 1.0 and \
-            math.hypot(own["tip"][0] - p["tip"][0], own["tip"][1] - p["tip"][1]) > 0.15
+        # your hilt is in your hands: between readings it moves < 0.05 of the screen (live minute 11 Dec: p90
+        # 0.045), while a detection on another red thing jumps ~0.4. A hilt jump alone is a jump too: before, the
+        # angle also had to change by 1 rad, so a same-angle look-alike flickered in and out every reading
+        hilt_jump = math.dist(own["hilt"], p["hilt"]) > OWN_HILT_JUMP
+        jump = hilt_jump or (abs(ang_diff(own["angle"], p["angle"], half=True)) > 1.0 and
+                             math.hypot(own["tip"][0] - p["tip"][0], own["tip"][1] - p["tip"][1]) > 0.15)
         if not jump:
             self.own_cand = None
             return own
         c = self.own_cand
-        if c is not None and abs(ang_diff(own["angle"], c["angle"], half=True)) < 0.5:
+        if c is not None and abs(ang_diff(own["angle"], c["angle"], half=True)) < 0.5 and \
+                math.dist(own["hilt"], c["hilt"]) <= OWN_HILT_JUMP:
             self.own_cand = None
             return own
         self.own_cand = own
@@ -1496,10 +1537,13 @@ class Tracker:
                 bare = 1.0
                 break
         own_turn = tip_v = en_turn = en_v = 0.0
-        if own and self.prev_own and ok_dt:
-            own_turn = abs(ang_diff(own["angle"], self.prev_own["angle"], half=True)) / dt
+        # divide by the time since your blade was last SEEN: after a missed reading `dt` is one interval
+        # while the blade moved over two, which doubled both speeds (audit 11 Dec, V1)
+        own_dt = (t - self.prev_own_t) if self.prev_own_t is not None else None
+        if own and self.prev_own and ok_dt and own_dt is not None and 0 < own_dt < 0.3:
+            own_turn = abs(ang_diff(own["angle"], self.prev_own["angle"], half=True)) / own_dt
             tip_v = math.hypot(own["tip"][0] - self.prev_own["tip"][0],
-                               own["tip"][1] - self.prev_own["tip"][1]) / dt
+                               own["tip"][1] - self.prev_own["tip"][1]) / own_dt
             if own_turn > 40 or tip_v > 8:
                 own_turn = tip_v = 0.0
         if en and self.prev_en and ok_dt and en.get("id") == self.prev_en.get("id"):
@@ -1627,6 +1671,7 @@ class Tracker:
             self.frame_row = self._frame_row(own, en, en2, focus, seen_now, names, bare, status, own_turn,
                                              tip_v, en_turn, en_v, r["hit"], clash, conf, death_now, landed_now)
         self.prev_own = own or (self.prev_own if ok_dt else None)
+        self.prev_own_t = t if own else (self.prev_own_t if self.prev_own is not None else None)
         self.prev_en = en
         self.prev_t = t
 
@@ -2006,11 +2051,14 @@ class VisionTrack(threading.Thread):
             nxt = time.perf_counter()
             while not self.halt.is_set():
                 nxt += period
-                seq, t, arr, rect = self.source.wait_new(seq)
-                if arr is None:
+                s2, t, arr, rect = self.source.wait_new(seq)
+                if arr is None or s2 == seq:      # no new frame: never read the same one again (audit V2)
                     if self.source.error:
                         raise self.source.error
+                    if not self.source.is_alive():
+                        raise RuntimeError("the screen grabber stopped")
                     continue
+                seq = s2
                 self.rect = rect
                 tm = self.timer
                 if tm is not None:

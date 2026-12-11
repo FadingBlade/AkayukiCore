@@ -36,6 +36,7 @@ import math
 import hashlib
 import io
 import json
+import os
 import pathlib
 import platform
 import queue
@@ -184,8 +185,9 @@ class _Writer(threading.Thread):
         dropping that lost every clip's index when the disk was behind)"""
         if not must and self.q.qsize() > 64:   # disk can't keep up: drop rather than grow RAM or block vision
             self.dropped += 1
-            return
+            return False
         self.q.put((fn, args))
+        return True
 
     def run(self):
         while True:
@@ -531,9 +533,10 @@ class ClipMaker:
             self.cap_between += len(cap) - ex
             if not cap:
                 return
+        if not self.writer.put(self._write, c):
+            return                    # dropped (disk behind): not counted, so meta.json matches the shards
         self.n_clips += 1
         self.n_frames += len(c["cap"]) if self.rate == "capture" else len(c["frames"])
-        self.writer.put(self._write, c)
 
     def flush(self):
         if self.cur is not None:
@@ -661,10 +664,10 @@ class HardFrames:
         if not any(lo <= e.get("conf", 1.0) < hi for e in ens):
             return
         self.last_t = t
-        self.n += 1
         dets = [{"hilt": list(map(float, e["hilt"])), "tip": list(map(float, e["tip"])),
                  "conf": float(e.get("conf", 0))} for e in ens]
-        self.writer.put(self._write, i, t, arr, dets)     # the grabber hands out a new array per frame
+        if self.writer.put(self._write, i, t, arr, dets):  # the grabber hands out a new array per frame
+            self.n += 1                                    # dropped ones don't count (nor use up max_n)
 
     def _write(self, i, t, arr, dets):
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -862,7 +865,7 @@ class Recorder:
         t0 = float(L.t[0]) if n else 0.0
         t_ms = np.round((L.t[:n] - t0) * 1000).astype(np.int32)
         ev = sorted(self.events)
-        np.savez_compressed(
+        _atomic_npz(
             self.dir / "states.npz",
             t_ms=t_ms, t0_pc=np.float64(t0), vis=L.vis[:n],
             keys=np.packbits(L.keys[:n], axis=1), key_names=np.array(KEY_NAMES),
@@ -904,8 +907,14 @@ class Recorder:
         })
         m.setdefault("models", model_versions())
         if extra:
+            extra = dict(extra)
+            cap = extra.pop("capture", None)
+            if isinstance(cap, dict):
+                # the coach's capture info (backend, grab fps) is ADDED; the rate measured above and the
+                # game-area size stay (the coach passes a copy made before close, which lacks them)
+                m["capture"] = {**cap, **m["capture"]}
             m.update(extra)
-        (self.dir / "meta.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
+        _atomic_text(self.dir / "meta.json", json.dumps(m, indent=1))
         size = lambda p: sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.exists() else 0
         self.summary = {"folder": str(self.dir), "readings": n, "seconds": round(dur, 1),
                         "states_bytes": (self.dir / "states.npz").stat().st_size,
@@ -915,6 +924,62 @@ class Recorder:
                         "clips": m["clips"]["n"], "hard_frames": m["hard_frames"]["n"],
                         "error": self.error or self.writer.error}
         return self.summary
+
+
+def _atomic_npz(path, **arrays):
+    """np.savez_compressed through a temporary file, flushed to disk, then renamed over `path`: a crash or
+    a full disk mid-write leaves no half states.npz (and never replaces a good one)"""
+    path = pathlib.Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        with open(tmp, "wb") as f:
+            np.savez_compressed(f, **arrays)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def _atomic_text(path, text):
+    path = pathlib.Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def tag_legacy_session(name, control_mode=None, game_version=None, path=None, source="coach", extra=None):
+    """Tag a session saved as data/sessions/<name>.npz (no recorder-v2 folder) in legacy_meta.json with the
+    game version, control mode and fixed settings (CLAUDE.md: every recorded session is tagged). Values not
+    given come from assets/recorder_profile.json; an unknown control mode is written as None with a note,
+    never guessed. Atomic write; other sessions' tags are kept."""
+    path = pathlib.Path(path or P.LEGACY_META)
+    pr = load_profile()
+    mode = control_mode or pr.get("control_mode")
+    entry = {"game_version": game_version or pr.get("game_version"),
+             "control_mode": mode,
+             "settings": pr.get("settings", {}),
+             "aim_dot_calibrated": load_dot_profile() is not None,
+             "source": f"{source}, tagged when saved ({datetime.datetime.now():%Y-%m-%d %H:%M})"}
+    if not mode:
+        entry["control_mode_note"] = ("not given: pick it on the launcher's coach card (--control-mode) or set "
+                                      "control_mode in assets/recorder_profile.json, then fix this entry")
+    if extra:
+        entry.update(extra)
+    try:
+        d = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except ValueError:
+        d = None
+    if not isinstance(d, dict):
+        raise ValueError(f"{path.name} is unreadable: not tagging {name} (the file is left as it is)")
+    d.setdefault("sessions", {})[name] = entry
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_text(path, json.dumps(d, indent=1))
+    return entry
 
 
 def session_meta(profile=None, control_mode=None, game_version=None, source=None, vision_hz=30, own_blade=None):

@@ -158,6 +158,11 @@ def load_pack(mf):
         pk.problems.append(f"unknown role(s) {', '.join(unknown)} (use {', '.join(P.ROLE_FILES)})")
     if not pk.files:
         pk.problems.append("model.json lists no files")
+    home = mf.parent.resolve()
+    for f in pk.files.values():
+        if not (mf.parent / f).resolve().is_relative_to(home):
+            pk.problems.append(f"{f}: a file outside the pack's folder (refused)")
+            break
     for r, p in pk.paths().items():
         st = file_state(p)
         if st:

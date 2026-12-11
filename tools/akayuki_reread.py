@@ -68,10 +68,10 @@ def reread_rows(video, times, tick_pc, post=print):
         if i % 600 == 0:
             post(f"    {i}/{len(times)} frames ({i / (time.perf_counter() - t0):.0f}/s)")
     # ticks after the last frame read (a cut-off video): only stale snapshots, not readings
+    # (also when the index calls the video complete: it can hold fewer frames than its times file, and ticks
+    # after the last frame keep their live readings either way)
     covered = int(np.searchsorted(tick_pc, last_t, side="right")) if last_t is not None else 0
-    if i < len(times) and VR.safe_frames(video) is not None:
-        return rows, covered
-    return rows, len(tick_pc)
+    return rows, covered
 
 
 def reread(npz, force=False, post=print):
@@ -97,7 +97,7 @@ def reread(npz, force=False, post=print):
     d.setdefault("vision_live", d["vision"])
     d["vision"] = out
     d["reread_tag"] = np.array(tag)
-    tmp = npz.with_suffix(".tmp.npz")
+    tmp = npz.with_name(f".reread_tmp_{npz.name}")   # not session_*.npz: a leftover is never read as a session
     np.savez_compressed(tmp, **d)
     tmp.replace(npz)
     own = (out[:, V.VI["own_seen"]] > 0.3).mean() * 100

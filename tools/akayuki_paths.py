@@ -87,6 +87,8 @@ def _net(role):
     name = (PACK.get("files") or {}).get(role) if PACK_DIR is not None else None
     if not name:
         return MODELS / ROLE_FILES[role]
+    if not (PACK_DIR / name).resolve().is_relative_to(PACK_DIR.resolve()):
+        return MODELS / ROLE_FILES[role]          # a manifest pointing outside its pack is never used
     mine = PACK_DIR / "mine" / pathlib.Path(name).name
     return mine if mine.exists() else PACK_DIR / name
 
@@ -145,6 +147,29 @@ OUTBOX = ROOT / "outbox"
 OUTBOX_SESSIONS = OUTBOX / "sessions"
 OUTBOX_VIDEO = OUTBOX / "video"
 OUTBOX_FRAMES = OUTBOX / "blade_frames"
+
+
+def save_model(obj, path):
+    """torch.save through a temporary file, flushed to disk, then renamed over `path` (a crash or reboot mid-save
+    leaves the old file, never half a new one). A file in models/ that gets replaced is first copied to
+    backups/models/ (night school's rotation, newest 5 kept): new versions never silently overwrite the old."""
+    import os
+    import torch
+    path = pathlib.Path(path)
+    if path.exists() and path.resolve().is_relative_to(MODELS.resolve()):
+        try:
+            import akayuki_night as NIGHT
+            NIGHT._backup(path)
+        except Exception as e:  # noqa: BLE001  (say so; the save itself still goes through the temp file)
+            print(f"[backup of {path.name} failed: {e}]")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".saving")
+    with open(tmp, "wb") as f:
+        torch.save(obj, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    return path
 
 
 def debug_file(name):
