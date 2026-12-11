@@ -102,6 +102,11 @@ FW, FH = 112, 64          # frame size the network sees
 TICK = 0.25               # one sample every 0.25 s (4 per second)
 HORIZON = 3.0             # a mark labels the 3 seconds before the event
 HTICKS = int(HORIZON / TICK)
+# Sword hint when an enemy faces you with no sword seen (maybe sheathed: an iai draw-cut can come).
+# From docs/game_notes.md "Combat" (11 Dec 2026): in one clip a still guard across the cut's path stopped
+# it with no damage, though the guard was staggered about 0.45 s. One example, so it's worded as a try.
+STILL_GUARD_TIP = ("enemy in front with no sword out (maybe sheathed, ready to draw-cut): try holding your "
+                   "blade still across the path the cut will take, instead of swinging into it")
 MIN_LABELS = 150          # below this, advice is flagged as rough
 NEXT_DIM = 16 * 28
 
@@ -1892,6 +1897,10 @@ class Session:
                          f"parry {pp}, get hit {d['p_hit'] * 100:.0f}%)")
         elif VIS and vrow[VIS.VI["en_seen"]] > 0.3 and vrow[VIS.VI["en_turn_peak"]] > 6:
             parts.append("enemy is swinging fast: meet their blade with yours to parry")
+        elif VIS and vrow[VIS.VI["tags_known"]] > 0.5 and vrow[VIS.VI["tag_bare"]] > 0.5:
+            # enemy in front with no sword seen: maybe sheathed, so an iai draw-cut can come.
+            # docs/game_notes.md "Combat" (11 Dec): a still guard across the cut stopped it (one clip)
+            parts.append(STILL_GUARD_TIP)
         return ("SWORD: " + "; ".join(parts)) if parts else ""
 
     def _advise(self, frames, acts, times, post, labels):

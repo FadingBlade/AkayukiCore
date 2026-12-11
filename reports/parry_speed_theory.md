@@ -119,8 +119,8 @@ parry key (keybinds, design 0d), so the "defensive input" here means holding you
 path.
 
 **Labels from what the recordings show:**
-- **Stagger:** no help. The HUD shows no stagger (yours or theirs) within 1.5 s of any of the 12 real
-  contacts. In Akayuki, stagger means a full poise bar, not a parry stun.
+- **Stagger:** *corrected 11 Dec, see "Update: blade contacts stagger" below.* The HUD pass read
+  stagger from a full poise bar only. Your "Staggered" text does appear after most real contacts.
 - **Opponent's poise:** readable in only 4 of 12 contacts, because the poise line under the name tag only
   shows while you're locked on.
 - **Blade speeds:** these can label the 6 contacts where both blades' speeds were measured. "Swinging"
@@ -140,6 +140,30 @@ path.
 - In the controlled test (below), mark a parry (F8) only when the attacker's follow-through stops or
   they're left open, and a clash (F9) when both blades bounce. That makes the labels match these
   definitions.
+
+## Update: blade contacts stagger (11 Dec)
+
+The section above said the game shows nothing that marks a contact. That was wrong. `hud_read.py` read
+stagger only from a full poise bar. Reading your status text ("Staggered", above the poise bar) on every
+frame from 0.5 s before to 1 s after each candidate (`bench/parry_theory/stagger_check.py`, the vision's
+own templates and thresholds) gives:
+
+| Candidates (eye check) | "Staggered" starts within 0.17 s and lasts 0.3 s or more | How long |
+| --- | --- | --- |
+| Real: clash or contact (12) | **8** | 0.30 to 0.73 s |
+| Fake (32) | **0** | |
+| Unclear (16) | 2 | 0.37, 0.40 s |
+
+- So a blade contact usually staggers someone for about half a second, without a full poise bar.
+  That is the on-screen signal this study was missing, and it can label clashes in future sessions
+  far better than blade distance (which gave the mostly fake parry labels).
+- Who gets staggered varies. In contact 6312 you swung into a held blade and were staggered (then hit).
+  In contact 3253 they swung into your held blade and you weren't. In the user's 11 Dec clip a player
+  holding a still guard against an iai draw-cut was staggered for 0.45 s but took no damage and struck
+  first. 12 contacts can't say what decides it (speed, angle, or blade type).
+- The 4 real contacts without a stagger: 2583, 15712 (already staggered before), 3253, and 49265 (only
+  0.07 s).
+- Results per contact: `bench/parry_theory/stagger.json`.
 
 ## Side findings
 

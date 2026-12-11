@@ -21,6 +21,17 @@ L front view · G bow (starts a 1v1) · Tab leaderboard · M menu · P skip to a
 - Clashing: blades touching; can lead to a parry; costs poise.
 - Poise (exhaustion): filled by jumping, dashing, draw-cuts, swinging, kicking (maybe parrying). Lowered by wiping, waiting, poise passives.
 - Stagger at full poise: much slower walk, shorter dash, no jump, limited visibility, weapon briefly stuck.
+- **A blade contact also staggers, even without full poise** (measured 11 Dec 2026,
+  `bench/parry_theory/stagger_check.py`): your "Staggered" text appeared within 0.17 s of 8 of the 12
+  contacts confirmed by eye, for 0.3 to 0.7 s, and after none of the 32 false ones. It can land on either
+  player: the one who swung into a held blade (contact 6312), or the one holding it (the clip below).
+  So "Staggered" with poise not full is the coach's on-screen sign of a clash.
+- **Still guard vs. an iai draw-cut** (user, 11 Dec 2026, with a Medal clip of someone else's fight, 16 s,
+  1280x720, kept outside the repo): the player held their blade still, pointing across where a sheathed
+  enemy's draw-cut would come. The cut ran into it with no damage. The guard was staggered for about
+  0.45 s (blade knocked upward), then struck first and won ("You ended Nobunaga" about 1.6 s later).
+  The user says a still guard at the angle of the coming swing parries or clashes. One clip so far:
+  it doesn't show whether it works against normal swings, or how exact the angle must be.
 - Wipe (R): lowers poise, unstoppable animation that stuns you. Unsafe near an opponent.
 - Dashes stored: 1-3 depending on blade and upgrades.
 - Hitboxes follow the body since 1.4.2; fast swings miss less.
