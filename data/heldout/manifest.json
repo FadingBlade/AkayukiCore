@@ -1,0 +1,55 @@
+{
+ "about": "Held-out set manifest (always-on design 4.1): evaluation refuses to run if any of these files changes. sha256 = Git LFS object id.",
+ "suite_version": 1,
+ "created": "2026-12-12 06:58",
+ "sessions": [
+  {
+   "stem": "session_20261126_011156",
+   "window": [
+    1795655516.0,
+    1795656147.7487562
+   ],
+   "game_version": "1.4.2",
+   "control_mode": "default (1.4.2 had no control-mode setting)"
+  }
+ ],
+ "files": [
+  {
+   "path": "data/heldout/frames_blade.json",
+   "sha256": "1f82505e8b39b4d4dd8ae257c4fc0f449f738257c9bf382f1e1930ab9fcf3178",
+   "size": 17608
+  },
+  {
+   "path": "data/heldout/session_20261126_011156.hud.npz",
+   "sha256": "063a65c269856167ddb3a8fe65c85a9c0317654424d03c4d47d64fbcd84b0280",
+   "size": 139505
+  },
+  {
+   "path": "data/heldout/session_20261126_011156.hud_events.json",
+   "sha256": "8075165d2812772126ca243db657cadfeb05f21d163eec549e9fce8be47b8dba",
+   "size": 25781
+  },
+  {
+   "path": "data/heldout/session_20261126_011156.mp4",
+   "sha256": "633306013b2a0a959e5d53a6d98cd6aba593ac6592559b0f9751354eaffe8954",
+   "size": 256457811
+  },
+  {
+   "path": "data/heldout/session_20261126_011156.npz",
+   "sha256": "d2a51cd17b08b9afa4f52f91f9d624dc43940cc0724b535009e75193468b0bac",
+   "size": 30998086
+  },
+  {
+   "path": "data/heldout/session_20261126_011156.times.npy",
+   "sha256": "25d9aea3c0842107f62b21bd426b36498f660590a14abc5d0834706e66afa741",
+   "size": 134888
+  }
+ ],
+ "history": [
+  {
+   "time": "2026-12-12 06:58",
+   "what": "frozen",
+   "frames": 151
+  }
+ ]
+}

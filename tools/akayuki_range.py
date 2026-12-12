@@ -215,6 +215,8 @@ def _all_samples():
 def _split(samples):
     """held-out = swords in BladeNet's held-out frames (same frames, so nothing leaks)"""
     import akayuki_bladenet as B
+    if B.SPLIT_MODE == "frozen":                   # the frozen held-out list (akayuki_heldout.py)
+        return _split_frozen(samples)
     val_names = {p.name for p, *_ in B.split(B.dataset())[0]}
     val = [s for s in samples if s[3] in val_names]
     # video frames from within 3 s of a held-out frame would be near copies of it: left out
@@ -227,6 +229,32 @@ def _split(samples):
         w = VS.get(name[6:], {}).get("wall")
         return w is not None and any(abs(w - v) < 3.0 for v in val_walls)
     tr = [s for s in samples if s[3] not in val_names and not too_close(s[3])]
+    return tr, val
+
+
+def _split_frozen(samples):
+    """_split for SPLIT_MODE "frozen": held-out = swords in the frozen frames; training = swords in
+    training-side frames (akayuki_heldout.side) that aren't near copies of a held-out frame, plus
+    video frames not within 3 s of one (as above). Helper samples (no frame name) train."""
+    import akayuki_heldout as H
+    F = H.Frozen()
+    VS = json.loads(VIDEO_SAMPLES.read_text(encoding="utf-8")) if VIDEO_SAMPLES.exists() else {}
+    val, tr = [], []
+    for s in samples:
+        name = s[3]
+        if name.startswith("video/"):
+            w = VS.get(name[6:], {}).get("wall")
+            w = None if w is None else H.from_local_epoch(w)
+            in_heldout = w is not None and any(win and win[0] - 1 <= w <= win[1] + 1
+                                               for win in F.windows.values())
+            if not in_heldout and (w is None or not any(abs(w - v) < H.NEAR_S for v in F.walls)):
+                tr.append(s)
+        elif name.startswith("helper/"):
+            tr.append(s)
+        elif F.side(name) == "heldout":
+            val.append(s)
+        elif F.train_ok(name):
+            tr.append(s)
     return tr, val
 
 

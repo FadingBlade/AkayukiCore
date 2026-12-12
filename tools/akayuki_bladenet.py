@@ -432,12 +432,26 @@ def pseudo_dataset(limit=PSEUDO_MAX):
             bl, own = lab.get("suggest", []), lab.get("suggest_own")
             if bl or own:
                 items.append((p, bl, own, "pseudo"))
+    if SPLIT_MODE == "frozen":    # never from a held-out session, a pending session or near a held-out frame
+        import akayuki_heldout as H
+        F = H.Frozen()
+        items = [it for it in items if F.train_ok(it[0].name)]
     return items[:limit]
+
+
+# "moving": held-out frames recomputed from the current labels (as before; they move as labels grow).
+# "frozen": the frozen list in data/heldout/frames_blade.json (akayuki_heldout.py, always-on design
+# 4.1): new labels never move a held-out frame, new frames go to a side by their session, and
+# evaluation refuses to run if a held-out file changed. Milestone M4 switches the default.
+SPLIT_MODE = "moving"
 
 
 def split(items, block=6, every=6):
     """Held-out frames in whole runs of neighbours (frames 1 s apart look almost the same,
     so a random split would just test on copies of training frames)."""
+    if SPLIT_MODE == "frozen":
+        import akayuki_heldout as H
+        return H.split_frozen(items)
     items = sorted(items, key=lambda it: it[0].name)
     # clip frames are 1/6 s apart (near copies of each other): all of them train, none tests
     clip = [it for it in items if it[0].name.startswith("clip_")]
@@ -1186,6 +1200,9 @@ def evaluate_like_coach(path=None, runner=None, names=None):
     working image + close-ups of far enemies (by their name tags). -> {f1, recall, precision}
     names: score only the held-out frames with these file names (night school: the frames that
     neither the old nor the new model trained on). None = all held-out frames, as before."""
+    if SPLIT_MODE == "frozen":
+        import akayuki_heldout as H
+        H.require_intact()                    # a changed held-out set: scores wouldn't compare
     import akayuki_vision as V
     reader = V.FrameReader()                  # (loads the installed BladeNet: make it first)
     det = BladeDetector(path, runner=runner)  # ... so this one's input size is the one in force

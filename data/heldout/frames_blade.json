@@ -1,0 +1,934 @@
+{
+ "about": "Frozen BladeNet / RangeNet held-out frames (always-on design 4.1). Never recomputed. own = from your own footage (False = other people's videos, ext_*). train_keys = sessions that were training when frozen: their new frames go on training.",
+ "suite_version": 1,
+ "frozen": "2026-12-12 06:58",
+ "from": "akayuki_bladenet.split(dataset()) val frames on that day (SPLIT_MODE moving)",
+ "n_labelled_then": 979,
+ "frames": [
+  {
+   "name": "live_20261125_200010_8.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636810.8,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200014_8.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636814.8,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200022_9.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636822.9,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200026_9.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636826.9,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200035_9.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636835.9,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200040_2.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795636840.2,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200513_9.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637113.9,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200526_1.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637126.1,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200530_1.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637130.1,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200534_1.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637134.1,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200538_1.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637138.1,
+   "own": true
+  },
+  {
+   "name": "live_20261125_200542_2.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637142.2,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201046_0.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637446.0,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201050_0.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637450.0,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201054_0.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637454.0,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201102_3.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637462.3,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201106_4.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637466.4,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201114_6.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637474.6,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201616_6.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637776.6,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201640_5.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637800.5,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201644_7.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637804.7,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201648_8.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637808.8,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201733_7.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637853.7,
+   "own": true
+  },
+  {
+   "name": "live_20261125_201750_2.jpg",
+   "key": "live_20261125_20",
+   "wall": 1795637870.2,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011230_7.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655550.7,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011251_4.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655571.4,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011327_7.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655607.7,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011338_4.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655618.4,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011354_6.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655634.6,
+   "own": true
+  },
+  {
+   "name": "live_20261126_011406_5.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655646.5,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012004_9.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656004.9,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012009_0.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656009.0,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012017_2.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656017.2,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012025_3.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656025.3,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012038_4.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656038.4,
+   "own": true
+  },
+  {
+   "name": "live_20261126_012054_5.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656054.5,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210616_5.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072776.5,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210620_5.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072780.5,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210629_3.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072789.3,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210633_4.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072793.4,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210649_7.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072809.7,
+   "own": true
+  },
+  {
+   "name": "live_20261130_210653_7.jpg",
+   "key": "live_20261130_21",
+   "wall": 1796072813.7,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194652_6.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413612.6,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194656_6.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413616.6,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194700_7.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413620.7,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194708_7.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413628.7,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194716_8.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413636.8,
+   "own": true
+  },
+  {
+   "name": "live_20261204_194730_0.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796413650.0,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195638_9.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414198.9,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195642_9.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414202.9,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195714_6.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414234.6,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195745_1.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414265.1,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195815_5.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414295.5,
+   "own": true
+  },
+  {
+   "name": "live_20261204_195840_5.jpg",
+   "key": "live_20261204_19",
+   "wall": 1796414320.5,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00405.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00417.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00429.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00440.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00452.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00464.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00857.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00869.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00880.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00892.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00904.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w00917.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01456.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01468.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01479.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01491.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01503.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w01514.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02128.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02140.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02152.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02163.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02175.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02186.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02559.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02571.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02583.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02594.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02606.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02618.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02977.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w02988.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1124_w03000.jpg",
+   "key": "rec1124",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00010.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00020.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00030.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00390.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00400.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00410.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00420.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00430.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00440.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00830.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00840.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00850.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00860.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00870.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s00880.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01221.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01231.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01241.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01251.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01261.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01271.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01621.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01631.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01641.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01661.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01671.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s01681.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02022.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02032.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02042.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02052.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02062.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02072.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02602.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02612.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02622.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02632.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02642.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "rec1125_s02652.jpg",
+   "key": "rec1125",
+   "wall": null,
+   "own": true
+  },
+  {
+   "name": "self_ext_pro_render_1080p60_000792.jpg",
+   "key": "ext_pro_render_1080p60",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_render_1080p60_000864.jpg",
+   "key": "ext_pro_render_1080p60",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_render_1080p60_000936.jpg",
+   "key": "ext_pro_render_1080p60",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_render_1080p60_001248.jpg",
+   "key": "ext_pro_render_1080p60",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt0_360p_000636.jpg",
+   "key": "ext_pro_yt0_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt0_360p_001908.jpg",
+   "key": "ext_pro_yt0_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_005481.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_005616.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_005733.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_005787.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_006705.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt2_360p_007407.jpg",
+   "key": "ext_pro_yt2_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_003762.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_003789.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_003852.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_004032.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_004437.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_ext_pro_yt3_360p_005067.jpg",
+   "key": "ext_pro_yt3_360p",
+   "wall": null,
+   "own": false
+  },
+  {
+   "name": "self_session_20261126_011156_010836.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795655922.9086902,
+   "own": true
+  },
+  {
+   "name": "self_session_20261126_011156_013044.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656007.1771746,
+   "own": true
+  },
+  {
+   "name": "self_session_20261126_011156_013500.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656023.578002,
+   "own": true
+  },
+  {
+   "name": "self_session_20261126_011156_013968.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656040.4092863,
+   "own": true
+  },
+  {
+   "name": "self_session_20261126_011156_015036.jpg",
+   "key": "heldout:session_20261126_011156",
+   "wall": 1795656081.3280406,
+   "own": true
+  },
+  {
+   "name": "self_session_20261130_205123_002004.jpg",
+   "key": "session_20261130_205123",
+   "wall": 1796071953.332715,
+   "own": true
+  },
+  {
+   "name": "self_session_20261204_194600_017316.jpg",
+   "key": "session_20261204_194600",
+   "wall": 1796414154.5227597,
+   "own": true
+  }
+ ],
+ "train_keys": [
+  "clip_20261125_195556",
+  "ext_pro_medal_20261130_720p60",
+  "ext_pro_yt0_360p",
+  "ext_pro_yt1_360p",
+  "ext_pro_yt2_360p",
+  "ext_pro_yt3_360p",
+  "live_20261125_19",
+  "live_20261125_20",
+  "live_20261130_20",
+  "live_20261130_21",
+  "live_20261204_19",
+  "rec1124",
+  "rec1125",
+  "session_20261125_195556",
+  "session_20261130_210506",
+  "session_20261130_212108",
+  "session_20261204_194600"
+ ]
+}
