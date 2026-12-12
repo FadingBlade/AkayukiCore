@@ -206,6 +206,23 @@ with tempfile.TemporaryDirectory() as td:
     h = L.read_hand(fr)
     check("live_20300106_120000_0.jpg" in h and "live_20300106_130000_0.jpg" in h,
           "a save from an older copy keeps frames another program added")
+    # the auto-labeller holds an old copy for minutes; you confirm a frame meanwhile; its save
+    # must not undo your label (PR 12 review)
+    Y = "live_20300106_140000_0.jpg"
+    B.save_labels({**B.load_labels(), Y: {"blades": [[0.2, 0.2, 0.3, 0.3]], "done": False, "source": "auto"}})
+    auto_copy = B.load_labels()                                         # 1. auto-labeller reads
+    lab = B.load_labels()
+    lab[Y] = {"blades": [[0.4, 0.4, 0.5, 0.5]], "done": True, "source": "you"}
+    B.save_labels(lab)                                                  # 2. you confirm Y
+    auto_copy[Y] = {"blades": [[0.25, 0.2, 0.3, 0.3]], "done": False, "source": "auto"}
+    B.save_labels(auto_copy)                                            # 3. its old copy is saved
+    y = L.read_hand(fr)[Y]
+    check(y.get("done") and y.get("source") == "you" and y["blades"] == [[0.4, 0.4, 0.5, 0.5]],
+          "an older copy saved later can't undo a label you confirmed meanwhile")
+    lab = B.load_labels()
+    lab[Y] = {**lab[Y], "blades": [[0.41, 0.4, 0.5, 0.5]]}
+    B.save_labels(lab)
+    check(L.read_hand(fr)[Y]["blades"] == [[0.41, 0.4, 0.5, 0.5]], "...while your own edits to it still save")
     lk = L.lock_path(fr)
     lk.write_text("{}")
     t0 = time.monotonic()

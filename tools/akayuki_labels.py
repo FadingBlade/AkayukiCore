@@ -244,14 +244,16 @@ HAND_ABOUT = "enemy blades: [hilt_x, hilt_y, tip_x, tip_y] as fractions of the i
 
 
 def save_hand(frames, path=None):
-    """labels.json (or `path`), under the lock; entries another program added since you read it are
-    kept. -> the frames as saved"""
+    """labels.json (or `path`), under the lock. Entries another program added since you read it are
+    kept, and an entry that is yours on disk (confirmed or hand-labelled) is never replaced by one
+    that isn't: a program holding an older copy (the auto-labeller runs for minutes) can't undo a
+    label you confirmed meanwhile. -> the frames as saved"""
     path = pathlib.Path(path) if path is not None else hand_path()
     with lock(path.parent):
         on_disk = _read(path, {}).get("frames", {})
         merged = dict(frames)
         for k, v in on_disk.items():
-            if k not in merged:
+            if k not in merged or (is_hand(v) and not is_hand(merged[k])):
                 merged[k] = v
         _write(path, {"about": HAND_ABOUT, "frames": _plain(merged)})
         return merged
