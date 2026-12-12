@@ -60,6 +60,10 @@ ZOOM, ZOOM_SRC = 4, 40                     # loupe: 4x of a 40x40 px area (displ
 class Labeller:
     def __init__(self, oldest=False, review=False, hard=True, clip=False, distance=False):
         self.labels = B.load_labels()
+        # self-labelling's guesses live in labels_pseudo.json (label store): shown as suggestions,
+        # never copied into labels.json unless you confirm the frame
+        import akayuki_labels as L
+        self.pseudo = L.read_pseudo(B.LABELS.parent)["frames"]
         files = list(B.FRAMES.glob("clip_*.jpg" if clip else "*.jpg"))
         if distance:
             # add near / mid / far to swords you already labelled (frames with enemy swords
@@ -264,11 +268,12 @@ class Labeller:
                     self.sugg_enemy = [[b["hilt"][0], b["hilt"][1], b["tip"][0], b["tip"][1]] for b in en]
             except Exception:
                 pass
-        if e.get("suggest") and not e["blades"]:
-            self.sugg_enemy = [list(b) for b in e["suggest"]]
+        ps = self.pseudo.get(self.cur(), {}) if not e.get("suggest") and not e.get("suggest_own") else {}
+        if (e.get("suggest") or ps.get("suggest")) and not e["blades"]:
+            self.sugg_enemy = [list(b) for b in (e.get("suggest") or ps["suggest"])]
         if e["own"] is None:
-            if e.get("suggest_own"):                     # self-training's steady find
-                self.sugg_own = list(e["suggest_own"])
+            if e.get("suggest_own") or ps.get("suggest_own"):   # self-training's steady find
+                self.sugg_own = list(e.get("suggest_own") or ps["suggest_own"])
             elif self.det is not None and self.det.own_usable:
                 if net_own:
                     self.sugg_own = [net_own["hilt"][0], net_own["hilt"][1], net_own["tip"][0], net_own["tip"][1]]

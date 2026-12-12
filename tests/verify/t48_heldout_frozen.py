@@ -180,17 +180,18 @@ with tempfile.TemporaryDirectory() as td:
     near, far = stamp(fw - 2.0), stamp(fw - 4.2)      # fz opens a run of held-out frames: go back
     for n in (near, far):
         add(n)
-    add(stamp(fw - 1.0), pseudo=True)
-    add(stamp(fw + 30.0), pseudo=True)
+    add(stamp(fw - 1.5), pseudo=True)
+    add(stamp(fw + 30.5), pseudo=True)
     save()
     trn = set(names(B.split(B.dataset())[1]))
     check(near not in trn and (far in trn or H.side(far) != "train"),
           "a frame 2 s from a held-out frame doesn't train; one 4.2 s away does")
     ps = set(names(B.pseudo_dataset()))
-    check(stamp(fw - 1.0) not in ps and (stamp(fw + 30.0) in ps or H.side(stamp(fw + 30.0)) != "train"),
+    check(stamp(fw - 1.5) not in ps and (stamp(fw + 30.5) in ps or H.side(stamp(fw + 30.5)) != "train"),
           "pseudo labels: none within 3 s of a held-out frame (frozen mode)")
     B.SPLIT_MODE = "moving"
-    check(stamp(fw - 1.0) in set(names(B.pseudo_dataset())), "moving mode: pseudo labels as before")
+    check(stamp(fw - 1.5) not in set(names(B.pseudo_dataset())),
+          "moving mode too: the label store (M1) leaves out pseudo labels near a frozen held-out frame")
     B.SPLIT_MODE = "frozen"
 
     import akayuki_range as R

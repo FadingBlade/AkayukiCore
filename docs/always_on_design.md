@@ -943,7 +943,8 @@ The five open questions were answered on 11 Dec 2026 (table at the top). Where e
 | Milestone | Status | Branch / PR | Notes |
 | --- | --- | --- | --- |
 | M0 | done (12 Dec 2026) | `claude/project-thread-rli839` | notes below |
-| M1 | next | | label store, source tags, footage allowlist |
+| M1 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 11) | notes below |
+| M2 | next | | supervisor skeleton, queue, crash-resume |
 
 **Checked on your Windows PC (12 Dec):** t48 passes on `.venv-live` 3.13.17 and `.venv-lab` 3.15.2.
 GPU `evaluate_like_coach`: F1 0.314 (precision 0.282) in both modes; the cloud CPU run gave 0.312 (one
@@ -985,3 +986,24 @@ baseline is a BladeNet trained in frozen mode.
   labels 642 instead of 776, RangeNet 2933 samples instead of 3134; the held-out side is unchanged.
 - **Tests:** t48 passes on 3.13.18 and 3.15.0b4 (the cloud has only the 3.15 beta); t28, t30, t32,
   t33, t36, t9 unchanged.
+
+### M1 notes (12 Dec 2026)
+
+- **What it adds:** `tools/akayuki_labels.py`, the one write path: `write_pseudo` (refuses your frames,
+  Claude's pre-labels, other people's videos, frames not on the allowlist, held-out files / sessions /
+  frozen frames / 3 s near copies), `save_hand` (labels.json under a lock, keeps entries another program
+  added meanwhile), `mark_stale`, `usable_pseudo`, and the `status` / `mark-stale` CLI. Lock file:
+  `data/blade_frames/labels.lock` (O_EXCL; one older than 120 s is a crash and is taken over).
+- **Self-labelling** writes only `data/blade_frames/labels_pseudo.json` (with `made_by` = model file +
+  sha1, `made_at`, `video`, `frame`, `t`) and skips videos not on the allowlist (`ext_*`). The labeller
+  shows its guesses as suggestions and still writes only `labels.json`. `B.save_labels` (labeller,
+  auto-labeller) now goes through the store. The auto-labeller leaves frames self-labelling made alone.
+- **Stale marks (in `labels_pseudo.json`, nothing deleted, `labels.json` unchanged):** 241 old pseudo
+  labels: 107 from pro videos, 63 taken during the held-out session, 53 from the held-out session's
+  video, 18 within 3 s of a frozen held-out frame. The design expected 107 + 14 (audit T-L2); the
+  held-out-session ones are new, found in M0. `gen` is not recorded yet (M8).
+- **Measured on today's labels:** `dataset()` identical (979 items). Pseudo labels that may train:
+  776 -> 537, and the 239 removed are exactly the stale ones that had a suggestion.
+- **Tests:** t49 passes on 3.13.18 and 3.15.0b4; t9, t9b, t9c, t28, t33, t36, t43, t44, t48 pass on both.
+  t48's "moving mode: pseudo as before" check now expects the near copy left out (M1 rule).
+  Not run here: the labeller window itself (tkinter; `label_tool_check.py` on your PC).
