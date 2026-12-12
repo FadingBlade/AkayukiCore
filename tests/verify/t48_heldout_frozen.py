@@ -190,7 +190,8 @@ with tempfile.TemporaryDirectory() as td:
     check(stamp(fw - 1.0) not in ps and (stamp(fw + 30.0) in ps or H.side(stamp(fw + 30.0)) != "train"),
           "pseudo labels: none within 3 s of a held-out frame (frozen mode)")
     B.SPLIT_MODE = "moving"
-    check(stamp(fw - 1.0) in set(names(B.pseudo_dataset())), "moving mode: pseudo labels as before")
+    check(stamp(fw - 1.0) not in set(names(B.pseudo_dataset())),
+          "moving mode too: the label store (M1) leaves out pseudo labels near a frozen held-out frame")
     B.SPLIT_MODE = "frozen"
 
     import akayuki_range as R

@@ -127,13 +127,15 @@ def label_frame(rgb, reader, res=None):
 
 def run(sheet=False, train=False):
     labels = B.load_labels()
+    import akayuki_labels as L
+    pseudo = L.read_pseudo(B.LABELS.parent)["frames"]     # self-labelling's frames (label store)
     reader = V.FrameReader()
     files = sorted(B.FRAMES.glob("*.jpg"))
     n_new = n_bl = kept = 0
     tiles = []
     for p in files:
         cur = labels.get(p.name)
-        if cur and (cur.get("done") or cur.get("source") != "auto"):
+        if (cur and (cur.get("done") or cur.get("source") != "auto")) or p.name in pseudo:
             kept += 1
             continue    # never overwrite: yours, self-training ("pseudo") guesses, Claude's pre-labels, ...
         rgb = np.asarray(Image.open(p).convert("RGB"))

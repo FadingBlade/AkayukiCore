@@ -174,24 +174,11 @@ def load_labels():
     return {}
 
 
-def _plain(v):
-    """numpy numbers (float32 from the vision / network) -> plain Python ones for JSON"""
-    if isinstance(v, dict):
-        return {k: _plain(x) for k, x in v.items()}
-    if isinstance(v, (list, tuple)):
-        return [_plain(x) for x in v]
-    if isinstance(v, np.generic):
-        return v.item()
-    return v
-
-
 def save_labels(frames):
-    FRAMES.mkdir(parents=True, exist_ok=True)
-    tmp = LABELS.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"about": "enemy blades: [hilt_x, hilt_y, tip_x, tip_y] as "
-                                        "fractions of the image; done = checked by you",
-                               "frames": _plain(frames)}, indent=1), encoding="utf-8")
-    tmp.replace(LABELS)
+    """labels.json through the label store (akayuki_labels.py): under its lock, atomic, and entries
+    another program added since `frames` was read are kept"""
+    import akayuki_labels as L
+    L.save_hand(frames, LABELS)
 
 
 # ------------------------------------------------------------------------- model
@@ -423,12 +410,15 @@ def dataset():
 
 def pseudo_dataset(limit=PSEUDO_MAX):
     """Frames labelled by self-training (not checked by you): only what the network was sure
-    of AND what stayed put across neighbouring frames. Up to `limit`, newest first."""
-    labels = load_labels()
+    of AND what stayed put across neighbouring frames. Up to `limit`, newest first.
+    From labels.json (old ones) and labels_pseudo.json, through the label store: stale labels,
+    other people's videos and held-out frames / near copies are left out (akayuki_labels.py)."""
+    import akayuki_labels as L
+    labels = L.usable_pseudo(LABELS.parent)
     items = []
     for name, lab in sorted(labels.items(), reverse=True):
         p = FRAMES / name
-        if lab.get("source") == "pseudo" and not lab.get("done") and p.exists():
+        if p.exists():
             bl, own = lab.get("suggest", []), lab.get("suggest_own")
             if bl or own:
                 items.append((p, bl, own, "pseudo"))
@@ -1241,6 +1231,15 @@ def load_detector(require_good=True):
 
 # --------------------------------------------------------------------- self-training
 SESSION_VIDEO = P.VIDEO
+
+
+def _sha1(path):
+    import hashlib
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 HUD_BAR_MIN = 0.65      # measured 25/11: AKAYUKI frames 0.71-0.96, menus / desktop / other games 0.46-0.58
 
 
@@ -1274,7 +1273,10 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
     """Label frames automatically with the current BladeNet, keeping only blades it is sure
     of that also stay put in the frames just before and after (a blink-and-gone find is
     usually wrong). They are saved as 'pseudo' labels: used for training at half weight and
-    shown as suggestions in the labeller, never mixed up with what you clicked."""
+    shown as suggestions in the labeller, never mixed up with what you clicked.
+    They go to labels_pseudo.json through the label store (akayuki_labels.py), which refuses your
+    own frames, other people's videos (ext_*) and anything held out; labels.json isn't written."""
+    import akayuki_labels as L
     det = load_detector(require_good=False)
     if det is None:
         post("Train BladeNet first (python tools/akayuki_bladenet.py train).")
@@ -1288,7 +1290,16 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
     # clips you pass must be gameplay only (menus, other games and the desktop get "found"
     # blades too: tested 25/11, 13 of 14 frames from non-game clips were junk).
     videos = [pathlib.Path(v) for v in videos] or sorted(SESSION_VIDEO.glob("*.mp4"))
-    labels = load_labels()
+    not_mine = [v for v in videos if L.footage_refusal(v)]
+    if not_mine:
+        post(f"  {len(not_mine)} video(s) skipped: not your own recordings ({', '.join(v.name for v in not_mine[:3])}"
+             + (" ..." if len(not_mine) > 3 else "") + ")")
+    videos = [v for v in videos if not L.footage_refusal(v)]
+    labels = L.read_all(LABELS.parent)
+    hand = L.read_hand(LABELS.parent)
+    held = L._Held()
+    made_by = f"{NET_PATH.name}:{_sha1(NET_PATH)[:12]}" if NET_PATH.exists() else None
+    new = {}
     added = 0
     import akayuki_vision as V
     reader = V.FrameReader()
@@ -1333,13 +1344,12 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
                                     and _blade_err(o1, o2) <= 0.05) else None
                     name = f"self_{vp.stem.replace(' ', '_')}_{im_i:06d}.jpg"
                     if (good or own_ok) and im_i - last_saved >= fps and \
-                            not labels.get(name, {}).get("done"):
+                            not L.refusal(name, hand, held):
                         im1.save(FRAMES / name, quality=90)
-                        labels[name] = {"blades": [], "own": None, "done": False, "source": "pseudo",
-                                        "suggest": [seg(b) for b in good],
-                                        "suggest_own": seg(own_ok) if own_ok else None}
+                        new[name] = {"suggest": [seg(b) for b in good],
+                                     "suggest_own": seg(own_ok) if own_ok else None,
+                                     "video": vp.stem, "frame": im_i, "t": round(im_i / fps, 2)}
                         last_saved = im_i
-                        added += 1
                         n_here += 1
                     win.pop(0)
             i += 1
@@ -1349,7 +1359,7 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
     # against, so only very sure finds count
     for p in sorted(FRAMES.glob("live_*.jpg")):
         lab = labels.get(p.name, {})
-        if lab.get("done") or lab.get("source") == "pseudo":
+        if lab.get("done") or lab.get("source") == "pseudo" or L.refusal(p.name, hand, held):
             continue
         im = Image.open(p).convert("RGB")
         if not in_game(im):
@@ -1358,10 +1368,8 @@ def selftrain(videos=(), every=0.4, conf=0.6, post=print):
         en = [b for b in en if b["conf"] >= 0.85]
         own = own if own and own["conf"] >= 0.85 else None
         if en or own:
-            labels[p.name] = {"blades": [], "own": None, "done": False, "source": "pseudo",
-                              "suggest": [seg(b) for b in en], "suggest_own": seg(own) if own else None}
-            added += 1
-    save_labels(labels)
+            new[p.name] = {"suggest": [seg(b) for b in en], "suggest_own": seg(own) if own else None}
+    added, _ = L.write_pseudo(new, made_by=made_by, post=post, folder=LABELS.parent)
     post(f"Self-training labelled {added} frames (pseudo labels; check any of them in the "
          "labeller to turn them into real ones). Retrain to use them:  python tools/akayuki_bladenet.py train")
     return added
