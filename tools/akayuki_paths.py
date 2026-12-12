@@ -129,6 +129,9 @@ REPORTS = ROOT / "reports"                         # session reports
 ADVICE_LOG = REPORTS / "advice_log.json"
 REPORTS_NIGHT = REPORTS / "night"                  # akayuki_night.py
 REPORTS_PROFILES = REPORTS / "profiles"            # akayuki_check.py --profile flame graphs
+ALWAYS = REPORTS / "always"                        # akayuki_always.py (always-on learning loop)
+ALWAYS_JOBS = ALWAYS / "jobs"                      # one JSON per job, written only by the supervisor
+ALWAYS_LOGS = ALWAYS / "logs"                      # one log per job
 
 ASSETS = ROOT / "assets"
 CALIB = ASSETS / "calib"
@@ -141,6 +144,7 @@ BACKUPS = ROOT / "backups"
 DIST = ROOT / "dist"
 LAPTOP_BUNDLE = DIST / "akayuki_laptop_bundle.zip"
 DEBUG = ROOT / "debug"
+ALWAYS_STAGE = DEBUG / "always"                    # always-on jobs' staging folders (result.json, outputs)
 
 # laptop mode keeps the same layout inside outbox/ (sessions, video, blade_frames)
 OUTBOX = ROOT / "outbox"

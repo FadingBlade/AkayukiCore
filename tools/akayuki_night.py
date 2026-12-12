@@ -522,6 +522,61 @@ def run(quick=False, keep_videos=None, min_free_gb=MIN_FREE_GB, steps=None, forc
     return out
 
 
+EXIT_DONE, EXIT_FAILED, EXIT_SKIPPED, EXIT_GPU = 0, 1, 2, 4     # --step exit codes (always-on loop)
+
+
+def run_step(title, force=False, min_free_gb=MIN_FREE_GB, result=None, quick=False, steps=None, inputs=None):
+    """Run ONE step of plan() for the always-on loop (akayuki_always.py): same fingerprint skip and
+    state.json record as a night, no report and no crash marker (the loop keeps its own job state).
+    -> exit code: 0 done, 2 skipped (nothing new / low disk), 1 failed, 4 GPU error.
+    result: write {title, status, msg, minutes} there (atomically) as the last act."""
+    t0 = time.time()
+    steps = plan(quick=quick) if steps is None else steps
+    match = [s for s in steps if s[0] == title]
+    if not match:
+        raise SystemExit(f"no night step called {title!r}; steps: {', '.join(s[0] for s in steps)}")
+    _, fn, needs_space = match[0]
+    inputs = step_inputs() if inputs is None else inputs
+    P.REPORTS_NIGHT.mkdir(parents=True, exist_ok=True)
+    state_f = P.REPORTS_NIGHT / "state.json"
+    try:
+        state = json.loads(state_f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    try:
+        fp = inputs[title]() if title in inputs else None
+    except Exception:
+        fp = None
+    if needs_space and free_gb() < min_free_gb:
+        code, msg = EXIT_SKIPPED, f"skipped: only {free_gb():.1f} GB free on the disk (needs {min_free_gb:.0f} GB)"
+    elif fp is not None and not force and state.get(title) == fp:
+        code, msg = EXIT_SKIPPED, "skipped: nothing new since its last good run"
+    else:
+        try:
+            msg, code = fn(), EXIT_DONE
+        except Exception as e:
+            traceback.print_exc()
+            msg, code = f"failed: {e!r}", (EXIT_GPU if is_gpu_error(e) else EXIT_FAILED)
+        if code == EXIT_DONE and fp is not None:
+            try:                                  # state.json may have changed while the step ran
+                state = json.loads(state_f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                state = {}
+            state[title] = inputs[title]() if title in inputs else fp
+            tmp = state_f.with_name(state_f.name + ".tmp")
+            tmp.write_text(json.dumps(state, indent=1), encoding="utf-8")
+            os.replace(tmp, state_f)
+    print(f"   -> {msg}", flush=True)
+    if result is not None:
+        result = pathlib.Path(result)
+        result.parent.mkdir(parents=True, exist_ok=True)
+        tmp = result.with_name(result.name + ".tmp")
+        tmp.write_text(json.dumps({"title": title, "status": _status(msg), "msg": msg, "code": code,
+                                   "minutes": round((time.time() - t0) / 60, 2)}), encoding="utf-8")
+        os.replace(tmp, result)
+    return code
+
+
 def lab_python():
     """training runs on .venv-lab (CLAUDE.md); its python if it exists, else the one running this"""
     p = P.ROOT / ".venv-lab" / "Scripts" / "python.exe"
@@ -550,9 +605,15 @@ def main():
                     help="pause this many seconds between GPU steps (default 0: no pause)")
     ap.add_argument("--no-coach-gate", action="store_true",
                     help="replace the coach and sword model every night without the held-out check (old behaviour)")
+    ap.add_argument("--step", metavar="TITLE", default=None,
+                    help='run only this step (e.g. "BladeNet retraining") and exit: 0 done, 2 skipped, 1 failed, '
+                         '4 GPU error (used by the always-on loop, akayuki_always.py)')
+    ap.add_argument("--result", metavar="FILE", default=None, help="with --step: write the step's result here")
     a = ap.parse_args()
     global COACH_GATE
     COACH_GATE = not a.no_coach_gate
+    if a.step:
+        sys.exit(run_step(a.step, force=a.force, min_free_gb=a.min_free_gb, result=a.result, quick=a.quick))
     if a.schedule:
         py = lab_python()
         print("Run this once in a terminal to have Windows start night school every day at 03:30 "
