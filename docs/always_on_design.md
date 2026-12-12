@@ -944,7 +944,8 @@ The five open questions were answered on 11 Dec 2026 (table at the top). Where e
 | --- | --- | --- | --- |
 | M0 | done (12 Dec 2026) | `claude/project-thread-rli839` | notes below |
 | M1 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 11) | notes below |
-| M2 | next | | supervisor skeleton, queue, crash-resume |
+| M2 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 12) | notes below |
+| M3 | next | | GPU lease, game detection, preemption, GPU-error hold |
 
 **Checked on your Windows PC (12 Dec):** t48 passes on `.venv-live` 3.13.17 and `.venv-lab` 3.15.2.
 GPU `evaluate_like_coach`: F1 0.314 (precision 0.282) in both modes; the cloud CPU run gave 0.312 (one
@@ -1007,3 +1008,30 @@ baseline is a BladeNet trained in frozen mode.
 - **Tests:** t49 passes on 3.13.18 and 3.15.0b4; t9, t9b, t9c, t28, t33, t36, t43, t44, t48 pass on both.
   t48's "moving mode: pseudo as before" check now expects the near copy left out (M1 rule).
   Not run here: the labeller window itself (tkinter; `label_tool_check.py` on your PC).
+
+### M2 notes (12 Dec 2026)
+
+- **What it adds:** `tools/akayuki_always.py` (`--once`, `--watch`, `--status`; `--gpu` lets GPU jobs
+  run, off by default because M3's game detection isn't there yet). `akayuki_night.py --step "<title>"
+  [--result FILE]`: one step, same fingerprint skip and `state.json` record, exit 0 done / 2 skipped /
+  1 failed / 4 GPU error; without `--step` night is unchanged (t32 passes). Paths `P.ALWAYS`,
+  `ALWAYS_JOBS`, `ALWAYS_LOGS`, `ALWAYS_STAGE`. Machine-local job state is gitignored.
+- **Pipeline per closed session:** tag check (CPU), HUD read if there is a video (CPU), then night's 7
+  steps as a chain (each waits for the one before), coalesced while still queued. Changed labels
+  (30 min quiet) queue BladeNet retraining then RangeNet. The first sweep after start also queues
+  night's chain (catch-up; unchanged steps exit 2 and count as done).
+- **Not in M2 yet:** clash relabel (`akayuki_clash.py` isn't on main), the "at least 1 session or 50
+  labels" retrain minimum (1.3), parallel CPU pool (M6), GPU lease and game detection (M3).
+- **Import guard (t50):** the supervisor imports only the standard library and `akayuki_paths`; at
+  runtime no torch / numpy / pynput. The jobs' entry points import nothing that sends input. They do
+  reach `pynput` through the coach, which only *listens* for F7-F10: the design's "no pynput in any job"
+  would need the coach step to import pynput lazily. Left as is; noted in the test output.
+- **Measured (cloud):** first `--once` on this clone queued 14 sessions; tag check + HUD read jobs run
+  in about 1 s except a real HUD read: `session_20261130_205123.mp4` (9215 frames) took 95 s at
+  ~97 frames/s. Videos that are only LFS pointers now fail their HUD read instead of writing an empty
+  output. Closed-to-queued latency: a session counts as closed 10 min after its last write and is
+  queued at the next sweep (60 s), checked with a stubbed clock in t50.
+- **Found:** 4 sessions are untagged in this clone: `session_20261204_194600`, `session_20261209_180429`
+  (not in `legacy_meta.json`) and `session_20261130_210506` / `_212108` (video only). They'd be held out
+  of training until tagged.
+- **Tests:** t50 passes on 3.13.18 and 3.15.0b4; t32 passes on both.

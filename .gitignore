@@ -36,3 +36,10 @@ Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+
+# Always-on loop: machine-local job state (reports/always/*.md reports stay in git)
+reports/always/jobs/
+reports/always/logs/
+reports/always/sessions.json
+reports/always/*.lock
+reports/always/STOP
