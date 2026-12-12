@@ -117,6 +117,39 @@ def pid_alive(pid):
         return True
 
 
+def proc_start(pid):
+    """when process `pid` started (s since epoch), or None if it can't be read. With the pid this
+    names one process: Windows reuses pids quickly, so a pid alone may be another program now."""
+    if not pid:
+        return None
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, int(pid))
+        if not h:
+            return None
+        c, e, kt, ut = (wintypes.FILETIME() for _ in range(4))
+        ok = k.GetProcessTimes(h, ctypes.byref(c), ctypes.byref(e), ctypes.byref(kt), ctypes.byref(ut))
+        k.CloseHandle(h)
+        if not ok:
+            return None
+        ticks = (c.dwHighDateTime << 32) | c.dwLowDateTime          # 100 ns since 1601
+        return ticks / 1e7 - 11644473600.0
+    try:
+        st = pathlib.Path(f"/proc/{int(pid)}/stat").read_text()
+        ticks = int(st.rsplit(")", 1)[1].split()[19])
+        return boot_time() + ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def same_process(pid, started):
+    """pid is still the process that started at `started` (within 2 s)"""
+    t = proc_start(pid)
+    return pid_alive(pid) and t is not None and started is not None and abs(t - started) <= 2.0
+
+
 def process_cmdlines():
     """command lines of running processes (best effort; [] if they can't be read)"""
     if sys.platform == "win32":
@@ -307,19 +340,22 @@ def scan(catchup=False, now=None, coach=None):
 
 
 # -------------------------------------------------------------------------- recovery
-def kill_pid(pid):
-    """end a process and its children (best effort)"""
-    if not pid_alive(pid):
-        return
+def kill_tree(pid):
+    """end a job's process and its children (DataLoader workers ...). Jobs start in their own process
+    group (POSIX) / are ended with taskkill /T (Windows). Only call it for a process you know is the
+    job's (same_process), never for a bare pid that may have been reused."""
     if sys.platform == "win32":
         subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     else:
         import signal
         try:
-            os.kill(int(pid), signal.SIGKILL)
+            os.killpg(int(pid), signal.SIGKILL)         # the job's own group (start_new_session)
         except OSError:
-            pass
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+            except OSError:
+                pass
     for _ in range(50):
         if not pid_alive(pid):
             break
@@ -337,8 +373,8 @@ def recover(boot=None):
         if j["state"] != "running":
             continue
         rebooted = j.get("boot") is not None and abs(j["boot"] - boot) > 30
-        if not rebooted:
-            kill_pid(j.get("pid"))
+        if not rebooted and same_process(j.get("pid"), j.get("pid_start")):
+            kill_tree(j["pid"])               # still the job's own process (not a reused pid): end it
         j["interruptions"] = j.get("interruptions", 0) + 1
         what = "reboot during " + ("GPU job" if j["kind"] == "gpu" else "job") if rebooted else "supervisor or job crashed"
         j["history"].append({"time": _stamp(), "event": "interrupted", "why": what})
@@ -402,20 +438,23 @@ def run_job(j, boot=None):
         lf.write(f"== {_stamp()} {' '.join(j['cmd'])}\n")
         lf.flush()
         proc = subprocess.Popen(j["cmd"], stdout=lf, stderr=subprocess.STDOUT, cwd=str(P.ROOT), env=env,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        j.update(state="running", pid=proc.pid, started=_stamp(t0), boot=boot, attempt=j.get("attempt", 0) + 1)
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                                start_new_session=(sys.platform != "win32"))
+        j.update(state="running", pid=proc.pid, pid_start=proc_start(proc.pid), started=_stamp(t0), boot=boot,
+                 attempt=j.get("attempt", 0) + 1)
         save_job(j)
         try:
             code = proc.wait(timeout=JOB_LIMIT_S[j["kind"]])
             timed_out = False
         except subprocess.TimeoutExpired:
-            proc.kill()
+            kill_tree(proc.pid)                   # the job and its children
             code = proc.wait()
             timed_out = True
     res = _read(stage / "result.json") or {}
     minutes = round((_now() - t0) / 60, 2)
     if timed_out:
-        state, msg = "failed", f"killed: over its {JOB_LIMIT_S[j['kind']] / 60:.0f} min limit"
+        lim = JOB_LIMIT_S[j["kind"]]
+        state, msg = "failed", "killed: over its " + (f"{lim / 60:.0f} min" if lim >= 60 else f"{lim:g} s") + " limit"
     elif code == EXIT_DONE:
         state, msg = "done", res.get("msg", "done")
     elif code == EXIT_SKIPPED:
@@ -460,7 +499,8 @@ def task_tag_check(sid):
         meta = ((_read(P.LEGACY_META, {}) or {}).get("sessions", {}) or {}).get(sid, {}) or {}
     missing = [k for k in ("game_version", "control_mode") if not meta.get(k)]
     msg = ("tagged: game " + str(meta.get("game_version")) + ", " + str(meta.get("control_mode"))
-           if not missing else "UNTAGGED (missing " + ", ".join(missing) + "): held out of training until tagged")
+           if not missing else "UNTAGGED (missing " + ", ".join(missing) + "): tag it; from M7 untagged "
+           "sessions are held out of training (not enforced yet)")
     job = os.environ.get("AKAYUKI_JOB")
     if job:
         _write(P.ALWAYS_STAGE / job / "result.json", {"title": "Tag check", "msg": msg, "untagged": bool(missing)})
@@ -514,7 +554,7 @@ def status(post=print):
             if r.get("untagged"):
                 unt.append(j["session"])
     if unt:
-        post("Untagged sessions (held out of training until tagged): " + ", ".join(unt))
+        post("Untagged sessions (please tag; holding them out of training comes in M7): " + ", ".join(unt))
 
 
 def main(argv=None):
@@ -525,7 +565,8 @@ def main(argv=None):
     g.add_argument("--watch", action="store_true", help="sweep every 60 s until Ctrl+C or reports/always/STOP")
     g.add_argument("--status", action="store_true")
     g.add_argument("--task", nargs="+", metavar="ARG", help=argparse.SUPPRESS)
-    ap.add_argument("--gpu", action="store_true", help="also run GPU jobs (no game detection before M3)")
+    ap.add_argument("--gpu", action="store_true", help="also run GPU jobs. Before M3: no game detection and no "
+                    "GPU-error hold (after a CUDA error other GPU jobs still start), so don't use it while you play")
     ap.add_argument("--force", action="store_true", help="night steps run even if their inputs haven't changed")
     a = ap.parse_args(argv)
     FORCE = a.force

@@ -190,6 +190,19 @@ with tempfile.TemporaryDirectory() as td:
         check(r["untagged"] == want, f"tag check: {sid} -> {'untagged' if want else 'tagged'} ({r['msg']})")
     os.environ.pop("AKAYUKI_JOB", None)
 
+    # the time limit ends the job AND its children (DataLoader workers ...)
+    kid = td / "kid.pid"
+    lim = dict(A.JOB_LIMIT_S)
+    A.JOB_LIMIT_S["cpu"] = 2
+    tj = A.run_job(job("import subprocess, sys, time, pathlib; "
+                       "c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+                       f"pathlib.Path({str(kid)!r}).write_text(str(c.pid)); time.sleep(60)"))
+    A.JOB_LIMIT_S.update(lim)
+    time.sleep(0.5)
+    kpid = int(kid.read_text())
+    check(tj["state"] == "failed" and "2 s limit" in tj["result"] and not A.pid_alive(kpid),
+          f"a job over its time limit is killed with its child processes ({tj['result']})")
+
     # night --step: fingerprint skip, result.json, exit codes
     calls = []
     steps = [("Fake step", lambda: calls.append(1) or "installed: fake", True),
@@ -237,6 +250,19 @@ with tempfile.TemporaryDirectory() as td:
     js = json.loads((P.ALWAYS_JOBS / f"{slow['id']}.json").read_text())
     check(js["state"] == "queued" and js["interruptions"] == 1 and not A.pid_alive(child),
           "restart: the job is interrupted, its orphan ended, and it is queued once more")
+    # a job whose pid now belongs to another program (Windows reuses pids): never killed
+    foreign = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
+    time.sleep(0.3)
+    fj = A.enqueue("reused pid", "cpu", [PY, "-c", "pass"], key="reused")
+    fj.update(state="running", pid=foreign.pid, pid_start=time.time() - 3600, boot=A.boot_time())
+    A.save_job(fj)
+    A.recover()
+    fj = json.loads((P.ALWAYS_JOBS / f"{fj['id']}.json").read_text())
+    check(foreign.poll() is None and fj["state"] == "queued",
+          "a job whose pid now belongs to another program: that program is left alone, the job re-queued")
+    foreign.kill()
+    foreign.wait()
+    (P.ALWAYS_JOBS / f"{fj['id']}.json").unlink()
     js.update(state="running", pid=999999999, boot=A.boot_time())
     A.save_job(js)
     A.recover()

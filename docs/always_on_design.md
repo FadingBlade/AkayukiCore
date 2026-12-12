@@ -1031,7 +1031,10 @@ baseline is a BladeNet trained in frozen mode.
   ~97 frames/s. Videos that are only LFS pointers now fail their HUD read instead of writing an empty
   output. Closed-to-queued latency: a session counts as closed 10 min after its last write and is
   queued at the next sweep (60 s), checked with a stubbed clock in t50.
-- **Found:** 4 sessions are untagged in this clone: `session_20261204_194600`, `session_20261209_180429`
-  (not in `legacy_meta.json`) and `session_20261130_210506` / `_212108` (video only). They'd be held out
-  of training until tagged.
+- **Found:** 4 sessions are untagged in this clone and on your PC: `session_20261204_194600`,
+  `session_20261209_180429` (not in `legacy_meta.json`) and `session_20261130_210506` / `_212108` (video
+  only). M2 only reports untagged sessions; holding them out of training comes with M7.
+- **Your PC review (PR 13):** a job's pid is checked against its process start time before recovery
+  ends it (Windows reuses pids: a bare pid could be Roblox now); time limits end the job's children too
+  (own process group / `taskkill /T`). Both are in t50. Until M3, `--gpu` has no GPU-error hold.
 - **Tests:** t50 passes on 3.13.18 and 3.15.0b4; t32 passes on both.
