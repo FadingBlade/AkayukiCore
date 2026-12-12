@@ -945,7 +945,8 @@ The five open questions were answered on 11 Dec 2026 (table at the top). Where e
 | M0 | done (12 Dec 2026) | `claude/project-thread-rli839` | notes below |
 | M1 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 11) | notes below |
 | M2 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 12) | notes below |
-| M3 | next | | GPU lease, game detection, preemption, GPU-error hold |
+| M3 | code done (12 Dec 2026); real GPU run to do on your PC | `claude/project-thread-rli839` (PR after 13) | notes below |
+| M4 | next | | champion / challenger, versioned models (waits for `akayuki_duel.py` sibling edits) |
 
 **Checked on your Windows PC (12 Dec):** t48 passes on `.venv-live` 3.13.17 and `.venv-lab` 3.15.2.
 GPU `evaluate_like_coach`: F1 0.314 (precision 0.282) in both modes; the cloud CPU run gave 0.312 (one
@@ -1038,3 +1039,24 @@ baseline is a BladeNet trained in frozen mode.
   ends it (Windows reuses pids: a bare pid could be Roblox now); time limits end the job's children too
   (own process group / `taskkill /T`). Both are in t50. Until M3, `--gpu` has no GPU-error hold.
 - **Tests:** t50 passes on 3.13.18 and 3.15.0b4; t32 passes on both.
+
+### M3 notes (12 Dec 2026)
+
+- **What it adds (all in `akayuki_always.py`):** `reports/always/gpu.lease` (O_EXCL; pid + process
+  start time + boot; a dead holder or an earlier boot's lease is taken over). Play detection every 5 s
+  while a GPU job runs: a window titled exactly "Roblox" (minimised too), `RobloxPlayerBeta.exe`, and
+  every 15 s this project's `akayuki_coach` / `akayuki_agent` / `akayuki_duel` command lines. While
+  playing, GPU jobs don't start; a running one is killed with its children and queued again
+  (`yielded`). The first GPU error (exit 4, or a crashed GPU job whose *last* log line has a CUDA word)
+  writes `gpu_error.json` and holds GPU jobs for the rest of the run; CPU jobs carry on; the next start
+  clears it (kept in `gpu_error_history.jsonl`). One `nvidia-smi` reading (temperature, power) per GPU
+  job, 60 s in. GPU jobs now run by default; `--no-gpu` keeps them queued. Night's `--step` already
+  exits 4 on a GPU error (M2).
+- **Time limit:** GPU jobs default to 3 h, not the design's 30 min: a 30 min limit needs training that
+  saves resumable chunks, which no milestone's file list covers yet. A setting (`JOB_LIMIT_S`).
+- **Not detected:** "the launcher shows a running tool" has no state file to read; the tools it starts
+  (coach, bot, duel) are caught by their command lines.
+- **Tests:** t51 passes on 3.13.18 and 3.15.0b4 (fake GPU jobs, `CUDA_VISIBLE_DEVICES=-1`); t50 still
+  passes on both.
+- **Measured by (needs your GPU; not run here):** one supervised run of night's steps. See the PR for
+  the exact commands.
