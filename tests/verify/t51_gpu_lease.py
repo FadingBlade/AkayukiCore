@@ -15,8 +15,10 @@ Checks:
      a traceback that only passes through torch/cuda files is not a GPU error;
   4. a lease from a dead process or an earlier boot is taken over; a live one is respected;
   5. a GPU job over its time limit is killed;
-  6. play detection: the window and process rules (stubbed), and this project's coach / bot / duel
-     command lines; the supervisor's own command line doesn't count.
+  6. play detection: windows titled Roblox / AKAYUKI Coach / AKAYUKI HUD (stubbed), RobloxPlayerBeta.exe,
+     the coach / bot / duel command lines and a whole night-school run; the supervisor's own command line
+     and its --step jobs don't count;
+  7. a whole night-school run takes the same GPU lease, and skips (exit 2) while the loop holds it.
 """
 import json
 import os
@@ -194,14 +196,18 @@ with tempfile.TemporaryDirectory() as td:
 
     # 6. play detection rules
     A.playing = SAVED_PLAYING
-    saved = (A.roblox_window, A.process_names, A.process_cmdlines)
-    A.roblox_window, A.process_names = (lambda: False), (lambda: {"explorer.exe"})
-    A.process_cmdlines = lambda: ["python tools/akayuki_always.py --watch", "C:/x/python.exe tools/akayuki_night.py"]
+    saved = (A.window_titles, A.process_names, A.process_cmdlines)
+    A.window_titles, A.process_names = (lambda: {"Program Manager", "Roblox Studio"}), (lambda: {"explorer.exe"})
+    A.process_cmdlines = lambda: ["python tools/akayuki_always.py --watch",
+                                  "C:/x/python.exe tools/akayuki_night.py --step \"BladeNet retraining\"",
+                                  "C:/x/python.exe tools/akayuki_night.py --schedule"]
     A._CMDLINE_CACHE["t"] = -1e9
-    check(A.playing() is None, "nothing open: the GPU is free (the supervisor's / night's own command lines don't count)")
-    A.roblox_window = lambda: True
-    check(A.playing() == "Roblox is open", "a window titled Roblox: playing")
-    A.roblox_window = lambda: False
+    check(A.playing() is None, "nothing open: the GPU is free (the supervisor's and its own night steps don't count)")
+    for title, why in (("Roblox", "Roblox is open"), ("AKAYUKI Coach", "the coach is open"),
+                       ("AKAYUKI HUD", "the coach is open")):
+        A.window_titles = lambda t=title: {"Program Manager", t}
+        check(A.playing() == why, f"a window titled {title}: {why} (no 15 s command-line wait)")
+    A.window_titles = lambda: set()
     A.process_names = lambda: {"robloxplayerbeta.exe"}
     check(A.playing() == "Roblox is running", "RobloxPlayerBeta.exe running: playing")
     A.process_names = lambda: set()
@@ -209,7 +215,40 @@ with tempfile.TemporaryDirectory() as td:
         A.process_cmdlines = lambda s=script: [f"C:/p/.venv-live/Scripts/python.exe tools/{s}.py"]
         A._CMDLINE_CACHE["t"] = -1e9
         check(A.playing() is not None, f"{script}.py running: playing ({A.playing()})")
-    A.roblox_window, A.process_names, A.process_cmdlines = saved
+    A.process_cmdlines = lambda: ["C:/p/.venv-lab/Scripts/python.exe tools/akayuki_night.py --quick"]
+    A._CMDLINE_CACHE["t"] = -1e9
+    check(A.playing() == "night school is running", "a whole night-school run (started by hand or its task): GPU busy")
+    A.window_titles, A.process_names, A.process_cmdlines = saved
+
+    # 7. a whole night-school run takes the same lease (and skips while the loop holds it)
+    import akayuki_night as N
+    saved_run, saved_argv = N.run, sys.argv
+    seen = []
+    N.run = lambda *a, **k: seen.append(A.lease_path().exists() and json.loads(A.lease_path().read_text())["job"])
+    sys.argv = ["akayuki_night.py"]
+    os.environ.pop("AKAYUKI_JOB", None)
+    N.main()
+    check(seen == ["night school"] and not A.lease_path().exists(),
+          "night school holds the GPU lease while it runs and releases it after")
+    holder = subprocess.Popen([PY, "-c", "import time; time.sleep(30)"])
+    time.sleep(0.3)
+    A.lease_path().write_text(json.dumps({"pid": holder.pid, "pid_start": A.proc_start(holder.pid),
+                                          "boot": A.boot_time(), "job": "loop job"}))
+    seen.clear()
+    try:
+        N.main()
+        code = None
+    except SystemExit as e:
+        code = e.code
+    check(code == N.EXIT_SKIPPED and not seen, "night school skips (exit 2) while the loop holds the lease")
+    os.environ["AKAYUKI_JOB"] = "j1"
+    N.main()
+    check(seen == ["loop job"], "a night run inside a loop job (AKAYUKI_JOB set) runs under the job's lease")
+    os.environ.pop("AKAYUKI_JOB")
+    holder.kill()
+    holder.wait()
+    A.lease_path().unlink()
+    N.run, sys.argv = saved_run, saved_argv
 
 for k, v in SAVED.items():
     setattr(P, k, v)

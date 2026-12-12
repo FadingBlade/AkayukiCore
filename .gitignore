@@ -43,3 +43,6 @@ reports/always/logs/
 reports/always/sessions.json
 reports/always/*.lock
 reports/always/STOP
+reports/always/gpu.lease
+reports/always/gpu_error*.json
+reports/always/gpu_error_history.jsonl

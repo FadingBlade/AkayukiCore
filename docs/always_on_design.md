@@ -1045,7 +1045,8 @@ baseline is a BladeNet trained in frozen mode.
 - **What it adds (all in `akayuki_always.py`):** `reports/always/gpu.lease` (O_EXCL; pid + process
   start time + boot; a dead holder or an earlier boot's lease is taken over). Play detection every 5 s
   while a GPU job runs: a window titled exactly "Roblox" (minimised too), `RobloxPlayerBeta.exe`, and
-  every 15 s this project's `akayuki_coach` / `akayuki_agent` / `akayuki_duel` command lines. While
+  windows titled "AKAYUKI Coach" / "AKAYUKI HUD", and every 15 s this project's `akayuki_coach` /
+  `akayuki_agent` / `akayuki_duel` command lines and whole night-school runs. While
   playing, GPU jobs don't start; a running one is killed with its children and queued again
   (`yielded`). The first GPU error (exit 4, or a crashed GPU job whose *last* log line has a CUDA word)
   writes `gpu_error.json` and holds GPU jobs for the rest of the run; CPU jobs carry on; the next start
@@ -1056,7 +1057,14 @@ baseline is a BladeNet trained in frozen mode.
   saves resumable chunks, which no milestone's file list covers yet. A setting (`JOB_LIMIT_S`).
 - **Not detected:** "the launcher shows a running tool" has no state file to read; the tools it starts
   (coach, bot, duel) are caught by their command lines.
-- **Tests:** t51 passes on 3.13.18 and 3.15.0b4 (fake GPU jobs, `CUDA_VISIBLE_DEVICES=-1`); t50 still
-  passes on both.
+- **After your PR 14 review:** windows titled "AKAYUKI Coach" / "AKAYUKI HUD" count as playing, so the
+  coach is caught within 5 s (window check), not 15 s. The bot, duel, `--train-only` and a whole
+  night-school run are still caught by command line within 15 s. A whole night run (by hand or its
+  03:30 task) now takes the same `gpu.lease` and skips (exit 2) while the loop holds it; inside a loop
+  job (`AKAYUKI_JOB` set) it runs under the job's lease. The launcher's GPU cards are covered by the
+  command-line check, not the lease. RangeNet's `samples.json` / `video_samples.json` and the depth
+  teacher's file are now written atomically (temp file + `os.replace`).
+- **Tests:** t51 passes on 3.13.18 and 3.15.0b4 (fake GPU jobs, `CUDA_VISIBLE_DEVICES=-1`); t50, t32
+  and t44 still pass on both.
 - **Measured by (needs your GPU; not run here):** one supervised run of night's steps. See the PR for
   the exact commands.

@@ -14,8 +14,9 @@ steps with --step.
     python tools/akayuki_always.py --status        the queue, what ran, untagged sessions
 
 GPU jobs (M3): one at a time under reports/always/gpu.lease. None starts, and a running one is killed
-and queued again, while Roblox is open or running or a coach / bot / duel process of this project
-runs. The first CUDA error (exit 4, or CUDA words in a crashed GPU job's log) writes
+and queued again, while Roblox is open or running, the coach's window is open (checked every 5 s), or
+a coach / bot / duel process or a whole night-school run of this project runs (command lines, every
+15 s). A whole night run takes the same lease itself. The first CUDA error (exit 4, or CUDA words in a crashed GPU job's log) writes
 reports/always/gpu_error.json and holds all GPU jobs for the rest of this run; CPU jobs carry on; the
 next start of the supervisor clears it. No launcher button yet (M5).
 
@@ -53,6 +54,10 @@ EXIT_DONE, EXIT_FAILED, EXIT_SKIPPED, EXIT_GPU = 0, 1, 2, 4
 GPU_ERROR_WORDS = ("cuda", "cudnn", "cublas", "out of memory", "device-side", "nvml", "acceleratorerror")  # = night's
 PLAY_PROCESSES = ("robloxplayerbeta.exe",)
 PLAY_SCRIPTS = ("akayuki_coach", "akayuki_agent", "akayuki_duel")
+PLAY_WINDOWS = {"Roblox": "Roblox is open", "AKAYUKI Coach": "the coach is open", "AKAYUKI HUD": "the coach is open"}
+# Seen within PLAY_CHECK_S: Roblox, RobloxPlayerBeta.exe and the coach's windows. Seen within
+# CMDLINE_CHECK_S: the bot, the duel tool, a windowless coach (--train-only from the launcher) and a
+# night school run started by hand or by its 03:30 task (it takes the GPU lease itself too).
 
 # night school's steps, in its order (akayuki_night.plan); kind = which slot runs it
 NIGHT_CHAIN = [("Re-read sessions", "gpu"), ("BladeNet self-labelling", "gpu"), ("RangeNet (enemy distance)", "gpu"),
@@ -186,28 +191,33 @@ def coach_running():
     return any("akayuki_coach" in c for c in process_cmdlines())
 
 
-def roblox_window():
-    """a window titled exactly "Roblox" exists (akayuki_vision.roblox_rect's rule, minimised included)"""
+def window_titles():
+    """titles of visible top-level windows (Windows; empty elsewhere)"""
     if sys.platform != "win32":
-        return False
+        return set()
     try:
         import ctypes
         from ctypes import wintypes
         u = ctypes.windll.user32
-        found = []
+        found = set()
 
         @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
         def cb(h, _):
             if u.IsWindowVisible(h):
                 b = ctypes.create_unicode_buffer(64)
                 u.GetWindowTextW(h, b, 64)
-                if b.value == "Roblox":
-                    found.append(h)
+                if b.value:
+                    found.add(b.value)
             return True
         u.EnumWindows(cb, 0)
-        return bool(found)
+        return found
     except Exception:
-        return False
+        return set()
+
+
+def roblox_window():
+    """a window titled exactly "Roblox" exists (akayuki_vision.roblox_rect's rule, minimised included)"""
+    return "Roblox" in window_titles()
 
 
 def process_names():
@@ -233,8 +243,10 @@ _CMDLINE_CACHE = {"t": -1e9, "hit": None}
 
 def playing(cmdlines=True):
     """-> why the GPU must be left alone right now (Roblox, the coach, the bot ...), or None (design 1.5)"""
-    if roblox_window():
-        return "Roblox is open"
+    titles = window_titles()
+    for t, why in PLAY_WINDOWS.items():
+        if t in titles:
+            return why
     if PLAY_PROCESSES[0] in process_names():
         return "Roblox is running"
     if cmdlines:
@@ -242,12 +254,17 @@ def playing(cmdlines=True):
         if now - _CMDLINE_CACHE["t"] >= CMDLINE_CHECK_S:
             hit = None
             for c in process_cmdlines():
+                if "akayuki_always" in c:
+                    continue
                 for s in PLAY_SCRIPTS:
-                    if s in c and "akayuki_always" not in c:
+                    if s in c:
                         hit = s
+                if "akayuki_night" in c and "--step" not in c and "--schedule" not in c:
+                    hit = "night school"         # a whole night run (its own lease), not one of our steps
             _CMDLINE_CACHE.update(t=now, hit=hit)
         if _CMDLINE_CACHE["hit"]:
-            return f"{_CMDLINE_CACHE['hit'].replace('akayuki_', 'the ')} is running"
+            h = _CMDLINE_CACHE["hit"]
+            return "night school is running" if h == "night school" else f"{h.replace('akayuki_', 'the ')} is running"
     return None
 
 

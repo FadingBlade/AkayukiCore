@@ -19,6 +19,7 @@ relative within one picture).
 """
 import argparse
 import json
+import os
 import pathlib
 import sys
 
@@ -117,9 +118,11 @@ def label(redo=False, post=print):
         out[n] = {"blades": bl, "near": [round(nearness(d, s, rng), 4) for s in bl]}
         if (k + 1) % 50 == 0:
             post(f"  {k + 1}/{len(todo)}")
-    P.DEPTH_TEACHER.write_text(json.dumps({"about": "nearness 0 (far) .. 1 (near) of each labelled "
-                                                    "enemy sword, from Depth Anything V2 Small",
-                                           "frames": out}, indent=0), encoding="utf-8")
+    tmp = P.DEPTH_TEACHER.with_name(P.DEPTH_TEACHER.name + ".tmp")     # atomic: a kill mid-write keeps the old file
+    tmp.write_text(json.dumps({"about": "nearness 0 (far) .. 1 (near) of each labelled "
+                                        "enemy sword, from Depth Anything V2 Small",
+                               "frames": out}, indent=0), encoding="utf-8")
+    os.replace(tmp, P.DEPTH_TEACHER)
     n_sw = sum(len(v["near"]) for v in out.values())
     post(f"Saved nearness for {n_sw} enemy swords in {len(out)} frames to "
          f"{P.DEPTH_TEACHER.relative_to(P.ROOT).as_posix()}.")

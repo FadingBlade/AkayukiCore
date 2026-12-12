@@ -627,7 +627,19 @@ def main():
               "that range (watts; it resets at reboot):\n    nvidia-smi -pl <watts>\nand add --cooldown 120 "
               "to the task's command to pause between GPU steps.")
         return
-    run(a.quick, a.keep_videos, a.min_free_gb, force=a.force, cooldown=a.cooldown)
+    lease = None
+    if not os.environ.get("AKAYUKI_JOB"):        # a job of the always-on loop already runs under its lease
+        import akayuki_always as ALWAYS          # stdlib-only; shares the loop's GPU lease (M3)
+        if not ALWAYS.take_lease("night school"):
+            print("Night school skipped: the always-on loop holds the GPU lease "
+                  f"({ALWAYS.lease_path()}). Switch the loop off, or let it run the night steps itself.")
+            sys.exit(EXIT_SKIPPED)
+        lease = ALWAYS
+    try:
+        run(a.quick, a.keep_videos, a.min_free_gb, force=a.force, cooldown=a.cooldown)
+    finally:
+        if lease:
+            lease.release_lease()
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ The depth helper (akayuki_depthhelp.py) adds frames from confusing live moments 
 import argparse
 import json
 import math
+import os
 import pathlib
 import random
 import sys
@@ -133,7 +134,7 @@ def build_data(post=print):
         if (k + 1) % 100 == 0:
             post(f"  {k + 1}/{len(frames)}")
     DATA.mkdir(parents=True, exist_ok=True)
-    SAMPLES.write_text(json.dumps(out), encoding="utf-8")
+    _write_atomic(SAMPLES, json.dumps(out))     # a kill mid-write (always-on preemption) can't truncate it
     n = sum(len(v["segs"]) for v in out.values())
     post(f"Saved {n} swords in {len(out)} frames ({sum(len(v['segs']) for v in out.values() if v['src'] == 'label')} "
          f"from your labels) to {SAMPLES.relative_to(P.ROOT).as_posix()}")
@@ -188,7 +189,7 @@ def build_video_data(every=1.0, post=print):
                          "wall": wall0 + (t - pc0)}
             n_new += len(segs)
         cap.release()
-    VIDEO_SAMPLES.write_text(json.dumps(old), encoding="utf-8")
+    _write_atomic(VIDEO_SAMPLES, json.dumps(old))     # a kill mid-write (always-on preemption) can't truncate it
     post(f"Video data: {sum(len(v['segs']) for v in old.values())} swords in {len(old)} frames ({n_new} new).")
     return n_new
 
@@ -210,6 +211,12 @@ def _all_samples():
             if img.exists():
                 out += [(img, s, v, "helper/" + j.stem) for s, v in zip(e["segs"], e["near"])]
     return out
+
+
+def _write_atomic(path, text):
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def _split(samples):
