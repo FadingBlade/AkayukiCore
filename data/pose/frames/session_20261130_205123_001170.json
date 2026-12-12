@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_tachi_onehand",
+   "label": "fighter_unknown",
    "points": [
     [
      409.3,
@@ -16,9 +16,9 @@
      480.9
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "rectangle",
-   "description": "claude",
+   "description": "pose model 0.56",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      234.8
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.56",
    "difficult": false,
    "flags": {}
   },
@@ -44,9 +44,9 @@
      270.1
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.56",
    "difficult": false,
    "flags": {}
   },
@@ -58,9 +58,9 @@
      392.1
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.56",
    "difficult": false,
    "flags": {}
   },
@@ -68,13 +68,13 @@
    "label": "hilt",
    "points": [
     [
-     375.0,
-     229.1
+     425.6,
+     182.4
     ]
    ],
-   "group_id": 2,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.70",
+   "description": "BladeNet 0.75",
    "difficult": false,
    "flags": {}
   },
@@ -82,13 +82,41 @@
    "label": "tip",
    "points": [
     [
-     355.0,
-     229.1
+     420.0,
+     158.0
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.75",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     382.5,
+     226.3
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.70",
+   "description": "BladeNet 0.71",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     222.4,
+     201.9
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.71",
    "difficult": false,
    "flags": {}
   }

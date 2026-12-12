@@ -8,8 +8,8 @@
    "label": "hilt",
    "points": [
     [
-     245.0,
-     244.1
+     242.4,
+     229.3
     ]
    ],
    "group_id": 99,
@@ -22,87 +22,13 @@
    "label": "tip",
    "points": [
     [
-     100.0,
-     5.0
+     105.0,
+     1.9
     ]
    ],
    "group_id": 99,
    "shape_type": "point",
    "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_tachi_onehand",
-   "points": [
-    [
-     232.0,
-     180.0
-    ],
-    [
-     615.0,
-     518.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     425.0,
-     248.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     440.0,
-     320.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     440.0,
-     420.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     243.0,
-     250.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
    "difficult": false,
    "flags": {}
   }

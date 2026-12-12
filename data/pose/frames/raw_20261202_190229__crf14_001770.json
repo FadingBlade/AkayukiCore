@@ -3,7 +3,36 @@
  "flags": {
   "checked": false
  },
- "shapes": [],
+ "shapes": [
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1280.0,
+     799.3
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1288.0,
+     744.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  }
+ ],
  "imagePath": "raw_20261202_190229__crf14_001770.jpg",
  "imageData": null,
  "imageHeight": 1377,

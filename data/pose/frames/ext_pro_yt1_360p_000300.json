@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_katana",
+   "label": "fighter_unknown",
    "points": [
     [
      1188.3,
@@ -16,9 +16,9 @@
      1324.5
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "rectangle",
-   "description": "claude",
+   "description": "pose model 0.28",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      945.7
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.28",
    "difficult": false,
    "flags": {}
   },
@@ -44,9 +44,9 @@
      1209.5
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.28",
    "difficult": false,
    "flags": {}
   },
@@ -58,23 +58,9 @@
      910.0
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     1360.0,
-     845.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.28",
    "difficult": false,
    "flags": {}
   }

@@ -5,7 +5,7 @@
  },
  "shapes": [
   {
-   "label": "fighter_katana",
+   "label": "fighter_unknown",
    "points": [
     [
      1119.6,
@@ -16,9 +16,9 @@
      1266.6
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "rectangle",
-   "description": "claude",
+   "description": "pose model 0.80",
    "difficult": false,
    "flags": {}
   },
@@ -30,9 +30,9 @@
      854.9
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.80",
    "difficult": false,
    "flags": {}
   },
@@ -44,9 +44,9 @@
      932.4
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.80",
    "difficult": false,
    "flags": {}
   },
@@ -58,9 +58,9 @@
      1178.1
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.80",
    "difficult": false,
    "flags": {}
   },
@@ -72,37 +72,9 @@
      889.2
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     1381.7,
-     1144.4
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1456.7,
-     1285.7
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "pose model 0.80",
    "difficult": false,
    "flags": {}
   }

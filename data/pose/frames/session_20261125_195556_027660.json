@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     735.0,
-     333.7
+     765.4,
+     287.5
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.78",
+   "description": "BladeNet 0.98",
    "difficult": false,
    "flags": {}
   },
@@ -22,13 +22,13 @@
    "label": "tip",
    "points": [
     [
-     705.0,
-     333.7
+     757.5,
+     275.5
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.78",
+   "description": "BladeNet 0.98",
    "difficult": false,
    "flags": {}
   },
@@ -36,13 +36,13 @@
    "label": "hilt",
    "points": [
     [
-     485.0,
-     278.9
+     483.4,
+     271.8
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.85",
+   "description": "BladeNet 0.96",
    "difficult": false,
    "flags": {}
   },
@@ -50,13 +50,13 @@
    "label": "tip",
    "points": [
     [
-     485.0,
-     264.0
+     493.5,
+     260.5
     ]
    ],
    "group_id": 2,
    "shape_type": "point",
-   "description": "BladeNet 0.85",
+   "description": "BladeNet 0.96",
    "difficult": false,
    "flags": {}
   },
@@ -64,36 +64,8 @@
    "label": "hilt",
    "points": [
     [
-     760.0,
-     293.9
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "point",
-   "description": "BladeNet 0.79",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     755.0,
-     278.9
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "point",
-   "description": "BladeNet 0.79",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     190.0,
-     403.4
+     195.6,
+     411.4
     ]
    ],
    "group_id": 99,
@@ -106,8 +78,8 @@
    "label": "tip",
    "points": [
     [
-     5.0,
-     488.1
+     1.6,
+     503.4
     ]
    ],
    "group_id": 99,

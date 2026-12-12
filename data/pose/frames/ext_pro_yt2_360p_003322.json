@@ -3,40 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     1148,
-     651
-    ],
-    [
-     1407,
-     962
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     1274.0,
-     705.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "ext_pro_yt2_360p_003322.jpg",
  "imageData": null,
  "imageHeight": 1440,

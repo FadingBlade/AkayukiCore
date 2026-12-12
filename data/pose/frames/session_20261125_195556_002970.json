@@ -5,11 +5,99 @@
  },
  "shapes": [
   {
+   "label": "fighter_unknown",
+   "points": [
+    [
+     0.0,
+     198.8
+    ],
+    [
+     29.9,
+     333.4
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "rectangle",
+   "description": "pose model 0.38",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "left_hand",
+   "points": [
+    [
+     13.2,
+     284.3
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "pose model 0.38",
+   "difficult": false,
+   "flags": {}
+  },
+  {
    "label": "hilt",
    "points": [
     [
-     400.0,
-     363.6
+     28.0,
+     293.9
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.98",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     50.4,
+     305.5
+    ]
+   ],
+   "group_id": 1,
+   "shape_type": "point",
+   "description": "BladeNet 0.98",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     461.6,
+     278.9
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.85",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     442.9,
+     294.3
+    ]
+   ],
+   "group_id": 2,
+   "shape_type": "point",
+   "description": "BladeNet 0.85",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     397.5,
+     361.5
     ]
    ],
    "group_id": 99,
@@ -22,8 +110,8 @@
    "label": "tip",
    "points": [
     [
-     270.0,
-     373.6
+     271.5,
+     376.9
     ]
    ],
    "group_id": 99,

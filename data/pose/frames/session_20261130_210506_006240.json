@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     465.0,
-     298.8
+     840.8,
+     257.5
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "BladeNet 0.87",
    "difficult": false,
    "flags": {}
   },
@@ -22,73 +22,13 @@
    "label": "tip",
    "points": [
     [
-     485.0,
-     283.9
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     828.0,
-     247.0
-    ],
-    [
-     882.0,
-     313.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     857.0,
-     262.0
+     842.2,
+     230.8
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     856.0,
-     283.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     860.0,
-     300.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "claude",
+   "description": "BladeNet 0.87",
    "difficult": false,
    "flags": {}
   },
@@ -96,13 +36,13 @@
    "label": "hilt",
    "points": [
     [
-     832.0,
-     284.0
+     469.9,
+     295.8
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "claude",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   },
@@ -110,13 +50,13 @@
    "label": "tip",
    "points": [
     [
-     806.0,
-     314.0
+     484.9,
+     278.5
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "claude",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   }

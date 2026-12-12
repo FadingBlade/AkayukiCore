@@ -65,7 +65,7 @@
    "flags": {}
   },
   {
-   "label": "right_hand",
+   "label": "left_hand",
    "points": [
     [
      1240.2,
@@ -74,7 +74,7 @@
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "claude",
+   "description": "pose model 0.26",
    "difficult": false,
    "flags": {}
   },
@@ -82,13 +82,13 @@
    "label": "hilt",
    "points": [
     [
-     1236.1,
-     701.7
+     1240.1,
+     698.5
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.86",
+   "description": "BladeNet 0.94",
    "difficult": false,
    "flags": {}
   },
@@ -96,13 +96,13 @@
    "label": "tip",
    "points": [
     [
-     1196.2,
-     688.5
+     1179.3,
+     681.5
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.86",
+   "description": "BladeNet 0.94",
    "difficult": false,
    "flags": {}
   },
@@ -110,8 +110,8 @@
    "label": "hilt",
    "points": [
     [
-     1143.1,
-     1019.5
+     1153.4,
+     1025.8
     ]
    ],
    "group_id": 99,
@@ -124,8 +124,8 @@
    "label": "tip",
    "points": [
     [
-     1116.5,
-     1138.7
+     1104.5,
+     1142.5
     ]
    ],
    "group_id": 99,

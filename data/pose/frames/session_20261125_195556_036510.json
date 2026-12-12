@@ -3,68 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "hilt",
-   "points": [
-    [
-     244.6,
-     282.5
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     164.1,
-     305.8
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     378,
-     197
-    ],
-    [
-     592,
-     518
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     452.0,
-     262.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "session_20261125_195556_036510.jpg",
  "imageData": null,
  "imageHeight": 518,

@@ -3,68 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "hilt",
-   "points": [
-    [
-     1360.0,
-     872.3
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1426.7,
-     941.5
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     1185,
-     705
-    ],
-    [
-     1400,
-     1000
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     1282.0,
-     760.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "ext_pro_yt3_360p_004950.jpg",
  "imageData": null,
  "imageHeight": 1440,

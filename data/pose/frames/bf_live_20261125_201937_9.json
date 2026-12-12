@@ -3,40 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     405,
-     187
-    ],
-    [
-     598,
-     518
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     475.0,
-     262.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "bf_live_20261125_201937_9.jpg",
  "imageData": null,
  "imageHeight": 518,

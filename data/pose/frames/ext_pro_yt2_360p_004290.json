@@ -3,36 +3,7 @@
  "flags": {
   "checked": false
  },
- "shapes": [
-  {
-   "label": "hilt",
-   "points": [
-    [
-     1524.2,
-     762.1
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.84",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     1541.6,
-     762.1
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.84",
-   "difficult": false,
-   "flags": {}
-  }
- ],
+ "shapes": [],
  "imagePath": "ext_pro_yt2_360p_004290.jpg",
  "imageData": null,
  "imageHeight": 1440,

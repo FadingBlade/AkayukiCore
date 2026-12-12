@@ -8,36 +8,8 @@
    "label": "hilt",
    "points": [
     [
-     165.0,
-     383.5
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.75",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     205.0,
-     363.6
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "BladeNet 0.75",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     530.0,
-     313.8
+     500.6,
+     316.1
     ]
    ],
    "group_id": 99,
@@ -50,8 +22,8 @@
    "label": "tip",
    "points": [
     [
-     450.0,
-     308.8
+     462.0,
+     308.9
     ]
    ],
    "group_id": 99,

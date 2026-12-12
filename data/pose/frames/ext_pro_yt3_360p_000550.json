@@ -5,48 +5,30 @@
  },
  "shapes": [
   {
-   "label": "fighter_unknown",
+   "label": "hilt",
    "points": [
     [
-     401.2,
-     510.3
-    ],
-    [
-     503.3,
-     686.7
+     1182.0,
+     776.0
     ]
    ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "pose model 0.43",
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   },
   {
-   "label": "chest",
+   "label": "tip",
    "points": [
     [
-     455.7,
-     543.9
+     1161.0,
+     743.0
     ]
    ],
-   "group_id": 1,
+   "group_id": 99,
    "shape_type": "point",
-   "description": "pose model 0.43",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "hips",
-   "points": [
-    [
-     464.0,
-     605.8
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "pose model 0.43",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   }

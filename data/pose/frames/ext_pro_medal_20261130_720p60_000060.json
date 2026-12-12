@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     1344.5,
-     765.2
+     1356.0,
+     874.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.79",
+   "description": "BladeNet 0.92",
    "difficult": false,
    "flags": {}
   },
@@ -22,13 +22,41 @@
    "label": "tip",
    "points": [
     [
-     1379.2,
-     740.9
+     1406.0,
+     966.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.79",
+   "description": "BladeNet 0.92",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1358.0,
+     755.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1448.0,
+     713.0
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   }

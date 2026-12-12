@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     1545.6,
-     719.2
+     1365.0,
+     773.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.67",
+   "description": "BladeNet 0.68",
    "difficult": false,
    "flags": {}
   },
@@ -22,13 +22,13 @@
    "label": "tip",
    "points": [
     [
-     1434.7,
-     771.5
+     1553.0,
+     707.0
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet 0.67",
+   "description": "BladeNet 0.68",
    "difficult": false,
    "flags": {}
   }

@@ -91,34 +91,6 @@
    "description": "pose model 0.73",
    "difficult": false,
    "flags": {}
-  },
-  {
-   "label": "hilt",
-   "points": [
-    [
-     795.0,
-     398.5
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.63",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "tip",
-   "points": [
-    [
-     765.0,
-     398.5
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "point",
-   "description": "BladeNet 0.63",
-   "difficult": false,
-   "flags": {}
   }
  ],
  "imagePath": "session_20261125_195556_017280.jpg",

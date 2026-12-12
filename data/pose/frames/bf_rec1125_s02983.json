@@ -65,24 +65,6 @@
    "flags": {}
   },
   {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     0.1,
-     136.5
-    ],
-    [
-     11.2,
-     261.1
-    ]
-   ],
-   "group_id": 2,
-   "shape_type": "rectangle",
-   "description": "pose model 0.33",
-   "difficult": false,
-   "flags": {}
-  },
-  {
    "label": "hilt",
    "points": [
     [

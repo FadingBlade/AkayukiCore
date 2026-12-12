@@ -8,8 +8,8 @@
    "label": "hilt",
    "points": [
     [
-     295.0,
-     403.4
+     296.6,
+     403.1
     ]
    ],
    "group_id": 99,
@@ -22,45 +22,13 @@
    "label": "tip",
    "points": [
     [
-     125.0,
-     478.2
+     135.8,
+     491.0
     ]
    ],
    "group_id": 99,
    "shape_type": "point",
    "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     117,
-     222
-    ],
-    [
-     282,
-     430
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     225.0,
-     250.0
-    ]
-   ],
-   "group_id": 3,
-   "shape_type": "point",
-   "description": "claude 90%",
    "difficult": false,
    "flags": {}
   }

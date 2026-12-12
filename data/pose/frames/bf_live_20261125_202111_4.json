@@ -59,52 +59,6 @@
    "description": "labels.json (you)",
    "difficult": false,
    "flags": {}
-  },
-  {
-   "label": "fighter_unknown",
-   "points": [
-    [
-     280,
-     195
-    ],
-    [
-     562,
-     450
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     475.0,
-     270.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     297.0,
-     270.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
   }
  ],
  "imagePath": "bf_live_20261125_202111_4.jpg",

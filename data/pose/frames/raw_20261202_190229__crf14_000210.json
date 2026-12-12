@@ -8,13 +8,13 @@
    "label": "hilt",
    "points": [
     [
-     1940.6,
-     794.4
+     1134.4,
+     777.3
     ]
    ],
-   "group_id": 99,
+   "group_id": 1,
    "shape_type": "point",
-   "description": "BladeNet (your blade)",
+   "description": "BladeNet 0.98",
    "difficult": false,
    "flags": {}
   },
@@ -22,87 +22,13 @@
    "label": "tip",
    "points": [
     [
-     1754.5,
-     715.0
-    ]
-   ],
-   "group_id": 99,
-   "shape_type": "point",
-   "description": "BladeNet (your blade)",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "fighter_katana_dual",
-   "points": [
-    [
-     1128.0,
-     628.0
-    ],
-    [
-     1397.0,
-     860.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "rectangle",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "head",
-   "points": [
-    [
-     1272.0,
-     672.0
+     1047.7,
+     862.1
     ]
    ],
    "group_id": 1,
    "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "chest",
-   "points": [
-    [
-     1266.0,
-     735.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "right_hand",
-   "points": [
-    [
-     1150.0,
-     765.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "claude 90%",
-   "difficult": false,
-   "flags": {}
-  },
-  {
-   "label": "left_hand",
-   "points": [
-    [
-     1385.0,
-     762.0
-    ]
-   ],
-   "group_id": 1,
-   "shape_type": "point",
-   "description": "claude 90%",
+   "description": "BladeNet 0.98",
    "difficult": false,
    "flags": {}
   },
@@ -110,13 +36,13 @@
    "label": "hilt",
    "points": [
     [
-     1142.0,
-     775.0
+     1384.7,
+     783.3
     ]
    ],
-   "group_id": 1,
+   "group_id": 2,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "BladeNet 0.88",
    "difficult": false,
    "flags": {}
   },
@@ -124,13 +50,69 @@
    "label": "tip",
    "points": [
     [
-     1041.0,
-     865.0
+     1479.4,
+     864.1
     ]
    ],
-   "group_id": 1,
+   "group_id": 2,
    "shape_type": "point",
-   "description": "claude 90%",
+   "description": "BladeNet 0.88",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1268.0,
+     687.5
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "BladeNet 0.54",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1263.0,
+     645.6
+    ]
+   ],
+   "group_id": 3,
+   "shape_type": "point",
+   "description": "BladeNet 0.54",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "hilt",
+   "points": [
+    [
+     1942.9,
+     797.3
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
+   "difficult": false,
+   "flags": {}
+  },
+  {
+   "label": "tip",
+   "points": [
+    [
+     1763.5,
+     718.4
+    ]
+   ],
+   "group_id": 99,
+   "shape_type": "point",
+   "description": "BladeNet (your blade)",
    "difficult": false,
    "flags": {}
   }
