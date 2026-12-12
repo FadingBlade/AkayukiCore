@@ -254,6 +254,19 @@ with tempfile.TemporaryDirectory() as td:
     mp4.write_bytes(keep)
     B.SPLIT_MODE = "frozen"
 
+    # Windows checkout with core.autocrlf=true: text files arrive with CRLF and must still verify
+    (P.HELDOUT / f"session_{HS}.hud_events.json").write_text('{"events": []}\n', encoding="utf-8", newline="\n")
+    H.record_new(post=lambda *a: None)
+    keep_fb_bytes = fb.read_bytes()
+    for f in (fb, P.HELDOUT / f"session_{HS}.hud_events.json"):
+        f.write_bytes(f.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    check(H.verify() == [], "CRLF copies of the held-out JSON files (git autocrlf on Windows) still verify")
+    (P.HELDOUT / f"session_{HS}.hud_events.json").write_bytes(b'{"events": [1]}\r\n')
+    check(not H.verify() == [], "...but a real change to one still refuses")
+    (P.HELDOUT / f"session_{HS}.hud_events.json").write_bytes(b'{"events": []}\n')
+    fb.write_bytes(keep_fb_bytes)
+    check(H.verify() == [], "...and the LF originals verify again")
+
     # LFS pointer: a clone without the video still checks by the pointer's oid
     import hashlib
     real = hashlib.sha256(keep).hexdigest()

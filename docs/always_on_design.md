@@ -945,6 +945,14 @@ The five open questions were answered on 11 Dec 2026 (table at the top). Where e
 | M0 | done (12 Dec 2026) | `claude/project-thread-rli839` | notes below |
 | M1 | next | | label store, source tags, footage allowlist |
 
+**Checked on your Windows PC (12 Dec):** t48 passes on `.venv-live` 3.13.17 and `.venv-lab` 3.15.2.
+GPU `evaluate_like_coach`: F1 0.314 (precision 0.282) in both modes; the cloud CPU run gave 0.312 (one
+blade differs between CPU and GPU). Frozen mode first refused there because `core.autocrlf=true` checks
+`hud_events.json` out with CRLF; text files are now hashed with CRLF read as LF (t48 covers it).
+**For M4:** the installed `blade_net.pt` trained on 46 frames from the held-out session, so scores read
+through it on that session (duel v2/v3) are slightly optimistic for every model alike. M4's first fair
+baseline is a BladeNet trained in frozen mode.
+
 ### M0 notes (12 Dec 2026)
 
 - **What it adds:** `tools/akayuki_heldout.py` (`freeze`, `check`, `status`, `record-new`),

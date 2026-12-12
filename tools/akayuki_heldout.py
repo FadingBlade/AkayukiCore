@@ -79,12 +79,19 @@ def _lfs_oid(path):
     return m.group(1) if m else None
 
 
+TEXT_EXT = (".json", ".csv", ".txt", ".md")
+
+
 def file_hash(path):
-    """sha256 of the file's content (from its LFS pointer if the clone has only the pointer)"""
+    """sha256 of the file's content (from its LFS pointer if the clone has only the pointer).
+    Text files are hashed with CRLF read as LF: git on Windows (core.autocrlf=true) checks them out
+    with CRLF, and the hash must be the same on every PC."""
     path = pathlib.Path(path)
     oid = _lfs_oid(path)
     if oid:
         return oid
+    if path.suffix.lower() in TEXT_EXT:
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
