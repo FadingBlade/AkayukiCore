@@ -578,9 +578,13 @@ def _with_nearness(items):
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
           workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None,
-          eval_every=5, log=None, hue=None):
+          eval_every=5, log=None, hue=None, seed=0, exclude=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
-    that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py"""
+    that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py.
+    seed: random seed (the promotion rule trains two). exclude: leave frames whose name starts with
+    this out of training (None: the ext_* decision in training_filters.json, akayuki_promote.py).
+    SPLIT_MODE "frozen": the best epoch and the threshold are chosen on a calibration slice of the
+    training frames (held out of training too), never on the held-out frames (design 4.1)."""
     path = P.save_path(path or NET_PATH)              # a shipped model pack stays as shipped
     compile_mode = TRAIN_COMPILE if compile_mode is None else compile_mode
     blur = BLUR_P if blur is None else blur
@@ -596,9 +600,23 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
         post(f"Only {len(items)} labelled frames. Label at least ~100 (300 is better) with:  "
              "python tools/akayuki_label.py")
         return None
-    random.seed(0)
-    torch.manual_seed(0)
+    random.seed(seed)
+    torch.manual_seed(seed)
     val, tr = split(items)
+    if exclude is None:
+        try:
+            import akayuki_promote as PR
+            exclude = None if PR.ext_filter().get("use", True) else "ext_"
+        except Exception:  # noqa: BLE001
+            exclude = None
+    n_excl = 0
+    if exclude:
+        n_excl = sum(1 for it in tr if it[0].name.startswith(exclude))
+        tr = [it for it in tr if not it[0].name.startswith(exclude)]
+    check = val                                    # what picks the best epoch and the threshold
+    if SPLIT_MODE == "frozen":
+        check, tr = calibration_split(tr)
+    n_lab_tr = len(tr)
     tr = tr + [it for it in tr if it[1]]          # enemy blades are rare: show those frames twice
     pseudo = pseudo_dataset() if use_pseudo else []
     tr += pseudo
@@ -609,18 +627,21 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     n_out = 7 if n_near >= 50 else N_OUT
     # only the held-out frames are kept in memory (for the checks every 5 epochs); training
     # frames are read and prepared by the loader's worker processes
-    imgs = _cache({it[0] for it in val})
-    mots = _motion_cache({it[0] for it in val}, imgs) if motion else {}
+    imgs = _cache({it[0] for it in check})
+    mots = _motion_cache({it[0] for it in check}, imgs) if motion else {}
     n_mot = sum(1 for it in items + pseudo if (MOTION_DIR / (it[0].stem + ".png")).exists()) if motion else 0
     n_bl = sum(len(it[1]) for it in items)
     n_own = sum(1 for it in items if it[2])
-    post(f"Training BladeNet {IN_W}x{IN_H}{' + motion' if motion else ''} on {len(items) - len(val)} frames "
+    post(f"Training BladeNet {IN_W}x{IN_H}{' + motion' if motion else ''} on {n_lab_tr} frames "
          f"({n_bl} enemy blades, {n_own} of your blade in {len(items)} frames)"
          + (f" + {len(pseudo)} self-trained frames" if pseudo else "")
          + (f"; {n_mot} frames have a motion map" if motion else "")
          + (f"; nearness taught on {n_near} enemy sword showings" if n_out >= 7 else "")
          + (f"; {hue * 100:.0f}% of frames recoloured (blade skins)" if hue else "")
-         + f", checking on {len(val)} held-out frames, on {DEV}")
+         + (f"; {n_excl} frames starting {exclude!r} left out" if n_excl else "")
+         + (f", checking on {len(check)} calibration frames (training side; {len(val)} frozen held-out "
+            f"frames untouched)" if check is not val else f", checking on {len(val)} held-out frames")
+         + f", seed {seed}, on {DEV}")
     try:
         loader = _loader(tr, batch, motion, workers, n_out, blur, hue)
         it0 = iter(loader)                       # start the workers now (fails here, not mid-run)
@@ -681,7 +702,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
         t_train = time.perf_counter() - t_ep
         mtr = None
         if (ep + 1) % eval_every == 0 or ep == epochs - 1:
-            mtr = evaluate(net, val, imgs, mots=mots)
+            mtr = evaluate(net, check, imgs, mots=mots)
             post(f"  epoch {ep + 1}/{epochs}  loss {float(tot) / steps:.4f}  held-out: found "
                  f"{mtr['recall'] * 100:.0f}% of enemy blades, {mtr['precision'] * 100:.0f}% of finds "
                  f"were real, hilt/tip right {mtr['orient'] * 100:.0f}%, your blade "
@@ -695,9 +716,10 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
                         "score": None if mtr is None else mtr["f1"] + 0.25 * mtr["own"],
                         "f1": None if mtr is None else mtr["f1"], "own": None if mtr is None else mtr["own"]})
     net.load_state_dict(best_state)
-    thr, m = tune_threshold(net, val, imgs, mots)
+    thr, m = tune_threshold(net, check, imgs, mots)
     P.save_model({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
-                "n_val": len(val), "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
+                "n_val": len(val), "n_cal": len(check) if check is not val else 0, "seed": seed,
+                "exclude": exclude, "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
                 "precision": m["precision"], "recall": m["recall"], "thr": thr,
                 "in_size": (IN_W, IN_H), "crops": True, "n_motion": len(mots), "hue_p": hue}, path)
     use_e = "the coach will use it for enemy blades" if m["f1"] >= MIN_F1 else \
@@ -707,6 +729,21 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
          f"real {m['precision'] * 100:.0f}%) at threshold {thr:.2f}, your blade right "
          f"{m['own'] * 100:.0f}%. {use_e}; {use_o}.")
     return net
+
+
+def calibration_split(tr, block=6, every=6):
+    """-> (calibration, rest) of training items: whole runs of `block` neighbours, 1 run in `every`
+    (split()'s old rule, applied to the training side). Clip frames (1/6 s apart) always train."""
+    items = sorted(tr, key=lambda it: it[0].name)
+    cal, rest = [], []
+    k = 0
+    for it in items:
+        if it[0].name.startswith("clip_"):
+            rest.append(it)
+            continue
+        (cal if (k // block) % every == every // 2 else rest).append(it)
+        k += 1
+    return cal, rest
 
 
 def tune_threshold(net, items, imgs=None, mots=None):
@@ -981,11 +1018,13 @@ def _match(pred, labs, tol=0.04):
     return hits, orient, len(labs) - len(short), len(pred) - neutral
 
 
-def evaluate(net, items, imgs=None, thr=0.5, mots=None):
+def evaluate(net, items, imgs=None, thr=0.5, mots=None, rows=False):
     """held-out scores; a motion network gets each frame's motion map when there is one
-    (mots: {path: map}; None = load from data/blade_frames/motion)"""
+    (mots: {path: map}; None = load from data/blade_frames/motion). rows=True: also "rows", one
+    {name, tp, n_pred, n_lab, own_ok, own_n} per frame (the promotion rule's bootstrap)"""
     tp = n_pred = n_lab = ori = 0
     own_ok = own_n = 0
+    per = []
     use_mot = getattr(net, "n_in", 3) == 4
 
     def mot(p):
@@ -1004,16 +1043,24 @@ def evaluate(net, items, imgs=None, thr=0.5, mots=None):
             n_pred += npred
             n_lab += nl
             own = it[2] if len(it) > 2 else None
+            o_n = o_ok = 0
             if own and math.hypot(own[2] - own[0], own[3] - own[1]) >= MIN_LEN:
-                own_n += 1
+                o_n = 1
                 if own_p is not None:
                     d, flip = _seg_err(own_p, own)
-                    own_ok += d <= 0.1 and not flip
+                    o_ok = int(d <= 0.1 and not flip)
+            own_n += o_n
+            own_ok += o_ok
+            if rows:
+                per.append({"name": it[0].name, "tp": h, "n_pred": npred, "n_lab": nl, "own_ok": o_ok, "own_n": o_n})
     prec = tp / n_pred if n_pred else 0.0
     rec = tp / n_lab if n_lab else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-    return {"precision": prec, "recall": rec, "f1": f1, "orient": ori / tp if tp else 0.0,
-            "own": own_ok / own_n if own_n else 0.0, "n_lab": n_lab, "n_pred": n_pred}
+    out = {"precision": prec, "recall": rec, "f1": f1, "orient": ori / tp if tp else 0.0,
+           "own": own_ok / own_n if own_n else 0.0, "n_lab": n_lab, "n_pred": n_pred}
+    if rows:
+        out["rows"] = per
+    return out
 
 
 def _blade_err(a, b):
@@ -1186,11 +1233,12 @@ class BladeDetector:
         return en
 
 
-def evaluate_like_coach(path=None, runner=None, names=None):
+def evaluate_like_coach(path=None, runner=None, names=None, rows=False):
     """Held-out score of a BladeNet file read the way the coach reads live: the vision's
     working image + close-ups of far enemies (by their name tags). -> {f1, recall, precision}
     names: score only the held-out frames with these file names (night school: the frames that
-    neither the old nor the new model trained on). None = all held-out frames, as before."""
+    neither the old nor the new model trained on). None = all held-out frames, as before.
+    rows=True: also "rows", one {name, tp, n_pred, n_lab} per frame (the promotion rule's bootstrap)."""
     if SPLIT_MODE == "frozen":
         import akayuki_heldout as H
         H.require_intact()                    # a changed held-out set: scores wouldn't compare
@@ -1203,17 +1251,23 @@ def evaluate_like_coach(path=None, runner=None, names=None):
         names = set(names)
         val = [it for it in val if it[0].name in names]
     tp = n_pred = n_lab = 0
+    per = []
     for p, bl, own, _ in val:
         f = np.asarray(Image.open(p).convert("RGB"))
         img, h, w = reader._prep(f)
         hud, _ = reader.masks(h, w)
-        names = reader._names(img[0], img[1], img[2], hud, w, h)
-        en = det.find_tensor(img, reader._enemy_crops(f, names))
+        tags = reader._names(img[0], img[1], img[2], hud, w, h)
+        en = det.find_tensor(img, reader._enemy_crops(f, tags))
         a, o, n, k = _match(en, bl)
         tp, n_pred, n_lab = tp + a, n_pred + k, n_lab + n
+        if rows:
+            per.append({"name": p.name, "tp": a, "n_pred": k, "n_lab": n})
     pr, rc = tp / max(n_pred, 1), tp / max(n_lab, 1)
-    return {"f1": 2 * pr * rc / max(pr + rc, 1e-9), "recall": rc, "precision": pr, "n": n_lab,
-            "frames": len(val)}
+    out = {"f1": 2 * pr * rc / max(pr + rc, 1e-9), "recall": rc, "precision": pr, "n": n_lab,
+           "frames": len(val)}
+    if rows:
+        out["rows"] = per
+    return out
 
 
 def load_detector(require_good=True):

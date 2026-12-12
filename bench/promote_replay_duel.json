@@ -1,0 +1,188 @@
+{
+ "heldout": "session_20261126_011156.npz",
+ "windows": 2514,
+ "epochs": 12,
+ "champion": "models/duel_v2/duel.pt",
+ "champion_scores": {
+  "impact_auc": 0.7211348560849696,
+  "hit_auc": 0.6839114626413013
+ },
+ "rule": {
+  "min_gain": 0.005,
+  "guard_margin": 0.05,
+  "block": 240,
+  "n_boot": 1000,
+  "min_evidence": 50
+ },
+ "challengers": {
+  "v2 (same recipe, new seeds)": {
+   "version": "v2",
+   "seeds": [
+    1,
+    2
+   ],
+   "train_s": 29.3,
+   "decision": "keep",
+   "why": "seed 0: no clear gain: -0.013, 95 % CI -0.023..-0.003 (needs to be above 0); gain -0.013 under the minimum +0.005 | seed 1: no clear gain: -0.005, 95 % CI -0.017..+0.008 (needs to be above 0); gain -0.005 under the minimum +0.005",
+   "per_seed": [
+    {
+     "old": 0.7211348560849696,
+     "new": 0.7086338042082386,
+     "gain": -0.012501051876731006,
+     "lo": -0.02311770987217573,
+     "hi": -0.0034217805517226755,
+     "fails": [
+      "no clear gain: -0.013, 95 % CI -0.023..-0.003 (needs to be above 0)",
+      "gain -0.013 under the minimum +0.005"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.6718577681279294,
+       "worse_hi": 0.029011747956877013,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "old": 0.7211348560849696,
+     "new": 0.7165424537448641,
+     "gain": -0.004592402340105495,
+     "lo": -0.017368682658763956,
+     "hi": 0.008242470578189129,
+     "fails": [
+      "no clear gain: -0.005, 95 % CI -0.017..+0.008 (needs to be above 0)",
+      "gain -0.005 under the minimum +0.005"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.6698545629997242,
+       "worse_hi": 0.030194424251415553,
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  "v1": {
+   "version": "v1",
+   "seeds": [
+    0,
+    1
+   ],
+   "train_s": 27.8,
+   "decision": "keep",
+   "why": "seed 0: no clear gain: -0.001, 95 % CI -0.006..+0.005 (needs to be above 0); gain -0.001 under the minimum +0.005 | seed 1: no clear gain: -0.013, 95 % CI -0.025..-0.004 (needs to be above 0); gain -0.013 under the minimum +0.005",
+   "per_seed": [
+    {
+     "old": 0.7211348560849696,
+     "new": 0.7201213957215142,
+     "gain": -0.0010134603634553985,
+     "lo": -0.006019242697674851,
+     "hi": 0.005035421039241253,
+     "fails": [
+      "no clear gain: -0.001, 95 % CI -0.006..+0.005 (needs to be above 0)",
+      "gain -0.001 under the minimum +0.005"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.683708988144472,
+       "worse_hi": 0.021800788699856834,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "old": 0.7211348560849696,
+     "new": 0.7077118113866113,
+     "gain": -0.01342304469835831,
+     "lo": -0.024597368604382542,
+     "hi": -0.003951278343166737,
+     "fails": [
+      "no clear gain: -0.013, 95 % CI -0.025..-0.004 (needs to be above 0)",
+      "gain -0.013 under the minimum +0.005"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.6687474152191895,
+       "worse_hi": 0.03308834488411961,
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  "v2drop": {
+   "version": "v2drop",
+   "seeds": [
+    0,
+    1
+   ],
+   "train_s": 30.2,
+   "decision": "keep",
+   "why": "seed 0: no clear gain: +0.008, 95 % CI -0.007..+0.024 (needs to be above 0); hit_auc on all may be worse: old - new up to +0.093 (margin 0.050; 0.684 -> 0.635) | seed 1: no clear gain: +0.009, 95 % CI -0.015..+0.033 (needs to be above 0); hit_auc on all may be worse: old - new up to +0.120 (margin 0.050; 0.684 -> 0.613)",
+   "per_seed": [
+    {
+     "old": 0.7211348560849696,
+     "new": 0.729057408687953,
+     "gain": 0.007922552602983357,
+     "lo": -0.006546088927408869,
+     "hi": 0.02402724237298471,
+     "fails": [
+      "no clear gain: +0.008, 95 % CI -0.007..+0.024 (needs to be above 0)",
+      "hit_auc on all may be worse: old - new up to +0.093 (margin 0.050; 0.684 -> 0.635)"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.6347209298318169,
+       "worse_hi": 0.0932136309335383,
+       "ok": false
+      }
+     ]
+    },
+    {
+     "old": 0.7211348560849696,
+     "new": 0.7297130480277768,
+     "gain": 0.008578191942807178,
+     "lo": -0.014512410762090635,
+     "hi": 0.032673182380098344,
+     "fails": [
+      "no clear gain: +0.009, 95 % CI -0.015..+0.033 (needs to be above 0)",
+      "hit_auc on all may be worse: old - new up to +0.120 (margin 0.050; 0.684 -> 0.613)"
+     ],
+     "guards": [
+      {
+       "metric": "hit_auc",
+       "slice": "all",
+       "n": 2514,
+       "old": 0.6839114626413013,
+       "new": 0.6126016680452164,
+       "worse_hi": 0.1196186369915151,
+       "ok": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "v2_stays": true
+}
