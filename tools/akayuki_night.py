@@ -303,8 +303,23 @@ def step_selftrain():
     return f"{added or 0} frames labelled by BladeNet itself (half weight in training)"
 
 
+GATE = "v1"     # --gate v2: BladeNet / RangeNet go through the promotion rule (akayuki_promote.py, M4)
+
+
+def _gate_v2(role):
+    """the stricter promotion rule (always-on design 4.2): two frozen-mode challengers in version folders,
+    paired bootstrap, slice guards; installs only if both seeds pass"""
+    import akayuki_promote as PR
+    res = PR.gate(role, post=lambda m: print(m, flush=True))
+    return ("installed: " if res["decision"] == "install" else "kept the old one: ") + res["why"]
+
+
 def step_rangenet():
     import akayuki_range as R
+    if GATE == "v2":
+        R.build_data()
+        R.build_video_data()
+        return _gate_v2("range")
     R.build_data()
     R.build_video_data()
     cand = P.DEBUG / "range_net_candidate.pt"
@@ -339,6 +354,8 @@ def step_rangenet():
 
 
 def step_bladenet():
+    if GATE == "v2":
+        return _gate_v2("blade")
     import akayuki_bladenet as B
     cand = P.DEBUG / "blade_net_candidate.pt"
     P.DEBUG.mkdir(exist_ok=True)
@@ -609,9 +626,14 @@ def main():
                     help='run only this step (e.g. "BladeNet retraining") and exit: 0 done, 2 skipped, 1 failed, '
                          '4 GPU error (used by the always-on loop, akayuki_always.py)')
     ap.add_argument("--result", metavar="FILE", default=None, help="with --step: write the step's result here")
+    ap.add_argument("--gate", choices=("v1", "v2"), default="v1",
+                    help="v2: BladeNet and RangeNet are replaced only under the stricter promotion rule "
+                         "(two seeds, bootstrap CI above 0, frozen held-out set; akayuki_promote.py). "
+                         "Default v1: as before")
     a = ap.parse_args()
-    global COACH_GATE
+    global COACH_GATE, GATE
     COACH_GATE = not a.no_coach_gate
+    GATE = a.gate
     if a.step:
         sys.exit(run_step(a.step, force=a.force, min_free_gb=a.min_free_gb, result=a.result, quick=a.quick))
     if a.schedule:

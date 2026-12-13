@@ -945,8 +945,8 @@ The five open questions were answered on 11 Dec 2026 (table at the top). Where e
 | M0 | done (12 Dec 2026) | `claude/project-thread-rli839` | notes below |
 | M1 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 11) | notes below |
 | M2 | done (12 Dec 2026) | `claude/project-thread-rli839` (PR after 12) | notes below |
-| M3 | code done (12 Dec 2026); real GPU run to do on your PC | `claude/project-thread-rli839` (PR after 13) | notes below |
-| M4 | next | | champion / challenger, versioned models (waits for `akayuki_duel.py` sibling edits) |
+| M3 | done (12 Dec 2026; your real GPU run passed) | `claude/project-thread-rli839` (PR 14) | notes below |
+| M4 | code done (12 Dec 2026); the ext_* test and the BladeNet check need your GPU | `claude/project-thread-rli839` (PR after 14) | notes below |
 
 **Checked on your Windows PC (12 Dec):** t48 passes on `.venv-live` 3.13.17 and `.venv-lab` 3.15.2.
 GPU `evaluate_like_coach`: F1 0.314 (precision 0.282) in both modes; the cloud CPU run gave 0.312 (one
@@ -1068,3 +1068,49 @@ baseline is a BladeNet trained in frozen mode.
   and t44 still pass on both.
 - **Measured by (needs your GPU; not run here):** one supervised run of night's steps. See the PR for
   the exact commands.
+- **Your real run (12 Dec, 20:31-21:58):** all 7 steps done, no GPU error, no yield; GPU peak 70 C /
+  188 W in BladeNet training. BladeNet installed (F1 0.40 vs 0.31 on the 151 frozen frames). RangeNet
+  kept every time: its own 53-name held-out list has no frame in common with the frozen set (M4 below).
+
+### M4 notes (12 Dec 2026)
+
+- **What it adds:** `tools/akayuki_promote.py`: the promotion rule (paired block bootstrap, 1000
+  resamples, two seeds, evidence minimum, slice / guard checks, bench gate), version folders
+  `models/<name>_v<k>/` (k counts existing folders such as `duel_v2`, so the next duel is `duel_v3`
+  here and `duel_v4` on your PC, where `duel_v3` exists),
+  `models/champions.json`, `reports/always/metrics_history.jsonl`, rollback, pruning of rejected
+  weights (newest 5 kept, `metrics.json` always kept), and the ext_* decision file
+  `data/blade_frames/training_filters.json`. Night school: `--gate v2` runs BladeNet and RangeNet
+  through it; the default stays v1 (`akayuki_always.NIGHT_GATE` passes it to the loop's jobs).
+- **Training changes (frozen mode only; moving mode is unchanged):** `seed=` on BladeNet and RangeNet
+  `train()`; BladeNet picks its best epoch **and its threshold** on a calibration slice of the training
+  frames (1 run of 6 in 6, held out of training too), never on the frozen frames. RangeNet keeps its
+  last epoch (`CALIB = False`): measured on the 68 swords neither model trained on, last epoch gave
+  rank corr 0.785 / 0.794 (2 seeds), the calibration slice 0.753 / 0.761. BladeNet's `exclude=` and
+  the ext_* filter leave frames out of training only; they stay in `labels.json` and in the held-out
+  scoring.
+- **Guards:** BladeNet: your-blade accuracy (rule 4's example) and F1 on each slice (own footage / pro
+  video). Sword model: hit AUC. Margin 0.05 for all three: with 96 held-out hits, an *equal* hit AUC
+  already gives an upper bound of +0.022, so the first setting (0.02) would block every challenger.
+- **Duel replay (`bench/promote_replay_duel.py`, cloud CPU, `.json` next to it):** champion
+  `models/duel_v2/duel.pt` (impact AUC 0.721, hit 0.684 on 2514 held-out windows). Challengers, 2 seeds
+  each: v2 retrained (gain -0.013 / -0.005), v1 (-0.001 / -0.013), v2drop (+0.008 / +0.009 but CI from
+  -0.007 / -0.015, and hit AUC 0.635 / 0.613). All kept: **v2 stays**. `duel_v3` / `duel_v3c` exist
+  only on your PC (untracked): `--skip-train --files models/duel_v3/duel.pt models/duel_v3c/duel.pt`
+  judges them against v2 as they are (one model each, so rule 2 isn't checked; a file this repo's
+  DuelNet can't load is reported as such).
+- **PR 15 review fix:** `ext-test`'s "with" run passes `exclude=""` (leave nothing out), not `None`
+  (follow `training_filters.json`): after an "off" decision, a re-test would otherwise have compared
+  without vs without. An unclear result switches the labels off, and the decision text says so.
+- **RangeNet's new starting point (cloud CPU, measured):** 104 frozen held-out swords in 78 frames in
+  this clone. The old `range_net.pt` scores 0.845 there, but it trained on them. Fair check on the
+  old model's own 53 held-out names (68 swords; the new models were trained without them too): old
+  0.821, frozen retrains 0.785 / 0.794 (gain -0.035, CI -0.136..+0.045; -0.027, CI -0.115..+0.055).
+  Not distinguishable from the old one; `baseline range` installs the better seed and keeps the old
+  one in `backups/models/`. 16 samples in `samples.json` point at frames not in this clone (one
+  `self_ext_*`), so your PC's numbers will differ a little.
+- **Not done here:** the BladeNet `gate blade --dry-run` and the ext_* test train BladeNet 2 and 4
+  times (136 s per epoch on cloud CPU): commands in the PR. `akayuki_duel.py` candidates aren't moved
+  to version folders yet (its sibling edits haven't landed); the coach / sword model keep night's
+  current gate.
+- **Tests:** t52 passes on 3.13.18 and 3.15.0b4; t31, t32, t36, t44, t48-t51 still pass on both.

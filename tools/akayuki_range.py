@@ -277,6 +277,14 @@ def _split_frozen(samples):
     return tr, val
 
 
+def calibration_split(tr, block=6, every=6):
+    """-> (calibration, rest) of training swords: all swords of a frame stay together; whole runs of
+    `block` neighbouring frames, 1 run in `every`, by frame name (BladeNet's old split rule)"""
+    names = sorted({s[3] for s in tr})
+    cal_names = {n for k, n in enumerate(names) if (k // block) % every == every // 2}
+    return [s for s in tr if s[3] in cal_names], [s for s in tr if s[3] not in cal_names]
+
+
 # --------------------------------------------------------------------------- train
 def _batch(samples, cache, augment):
     import cv2
@@ -303,7 +311,8 @@ def _batch(samples, cache, augment):
             torch.tensor(ys, dtype=torch.float32))
 
 
-def evaluate(net, val, cache, dev):
+def evaluate(net, val, cache, dev, preds=False):
+    """held-out scores; preds=True: also "preds", the nearness given to each sword (in val order)"""
     import akayuki_depth as D
     net.eval()
     pr = []
@@ -314,30 +323,50 @@ def evaluate(net, val, cache, dev):
     y = np.array([s[2] for s in val])
     pr = np.array(pr)
     ra, rb = np.argsort(np.argsort(pr)), np.argsort(np.argsort(y))
-    return {"rank_corr": float(np.corrcoef(ra, rb)[0, 1]) if len(y) > 2 else 0.0,
-            "mae": float(np.abs(pr - y).mean()),
-            "same_class": float(np.mean([D.near_class(a) == D.near_class(b) for a, b in zip(pr, y)])),
-            "n": len(y)}
+    out = {"rank_corr": float(np.corrcoef(ra, rb)[0, 1]) if len(y) > 2 else 0.0,
+           "mae": float(np.abs(pr - y).mean()) if len(y) else 0.0,
+           "same_class": float(np.mean([D.near_class(a) == D.near_class(b) for a, b in zip(pr, y)])) if len(y) else 0.0,
+           "n": len(y)}
+    if preds:
+        out["preds"] = pr.tolist()
+    return out
 
 
-def train(epochs=60, post=print, path=None, eval_every=5, log=None):
+CALIB = False    # frozen mode: True = pick the best epoch on a calibration slice; False = keep the last epoch.
+# Measured 12 Dec (cloud CPU, 2 seeds, scored on the 68 swords of the old model's own held-out frames,
+# which neither model trained on): last epoch rank corr 0.785 / 0.794, calibration slice 0.753 / 0.761.
+
+
+def train(epochs=60, post=print, path=None, eval_every=5, log=None, seed=0, calib=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
-    that gets one dict per epoch (seconds, held-out scores) for tools/akayuki_epochs.py"""
+    that gets one dict per epoch (seconds, held-out scores) for tools/akayuki_epochs.py.
+    seed: random seed (the promotion rule trains two). BladeNet SPLIT_MODE "frozen": the best epoch is
+    chosen on a calibration slice of the training swords (left out of training), never on the frozen
+    held-out swords (design 4.1)."""
     path = P.save_path(pathlib.Path(path) if path else NET_PATH)   # a shipped model pack stays as shipped
     samples = _all_samples()
     if len(samples) < 200:
         post(f"Only {len(samples)} swords with a depth teacher value: run  python tools/akayuki_range.py data")
         return None
-    random.seed(0)
-    torch.manual_seed(0)
+    random.seed(seed)
+    torch.manual_seed(seed)
     tr, val = _split(samples)
+    import akayuki_bladenet as B
+    check, where = val, "in BladeNet's held-out frames"
+    last_epoch = False
+    if B.SPLIT_MODE == "frozen":
+        if CALIB if calib is None else calib:
+            check, tr = calibration_split(tr)
+            where = f"of the training side for calibration ({len(val)} frozen held-out swords untouched)"
+        else:      # no epoch picking at all: the last epoch is kept; held-out scores are only reported
+            last_epoch, where = True, "frozen held-out swords (reported only; the last epoch is kept)"
     dev = P.torch_device()
     net = RangeNet().to(dev)
     opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-4)
     steps = math.ceil(len(tr) / 64)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=epochs * steps)
     cache = {}
-    post(f"Training RangeNet on {len(tr)} swords, checking on {len(val)} in BladeNet's held-out frames, on {dev}")
+    post(f"Training RangeNet on {len(tr)} swords, checking on {len(check)} {where}, seed {seed}, on {dev}")
     best, best_state, last = -9.0, None, None
     for ep in range(epochs):
         t_ep = time.perf_counter()
@@ -353,10 +382,10 @@ def train(epochs=60, post=print, path=None, eval_every=5, log=None):
         t_train = time.perf_counter() - t_ep
         m = None
         if (ep + 1) % eval_every == 0 or ep == epochs - 1:
-            m = evaluate(net, val, cache, dev)
+            m = evaluate(net, check, cache, dev)
             post(f"  epoch {ep + 1}/{epochs}  held-out: rank corr {m['rank_corr']:+.2f}, mean |diff| {m['mae']:.3f}, "
                  f"same near/mid/far {m['same_class'] * 100:.0f}%")
-            if m["rank_corr"] > best and ep + 1 >= epochs // 3:
+            if last_epoch or (m["rank_corr"] > best and ep + 1 >= epochs // 3):
                 best = m["rank_corr"]
                 best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
                 last = m
@@ -364,7 +393,8 @@ def train(epochs=60, post=print, path=None, eval_every=5, log=None):
             log.append({"epoch": ep + 1, "seconds": t_train,
                         "score": None if m is None else m["rank_corr"],
                         "mae": None if m is None else m["mae"]})
-    P.save_model({"state": best_state, "held_out": last, "n_train": len(tr), "crop": CROP, "size": SIZE}, path)
+    P.save_model({"state": best_state, "held_out": last, "n_train": len(tr), "crop": CROP, "size": SIZE,
+                  "seed": seed, "n_cal": len(check) if check is not val else 0}, path)
     post(f"Saved {path.name}: held-out rank corr {last['rank_corr']:+.2f}, same near/mid/far "
          f"{last['same_class'] * 100:.0f}% (vs the depth teacher, {last['n']} swords).")
     return last

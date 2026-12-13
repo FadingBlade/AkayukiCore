@@ -381,10 +381,13 @@ def enqueue(title, kind, cmd, key, deps=(), session=None, why=""):
     return j
 
 
+NIGHT_GATE = "v1"     # "v2": BladeNet / RangeNet steps use the promotion rule (akayuki_promote.py, M4)
+
+
 def night_cmd(title, job_id):
     cmd = [lab_python(), str(HERE / "akayuki_night.py"), "--step", title,
            "--result", str(P.ALWAYS_STAGE / job_id / "result.json")]
-    return cmd + (["--force"] if FORCE else [])
+    return cmd + (["--force"] if FORCE else []) + (["--gate", NIGHT_GATE] if NIGHT_GATE != "v1" else [])
 
 
 def queue_chain(chain, why):
