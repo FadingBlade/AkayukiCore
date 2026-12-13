@@ -582,7 +582,8 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
     that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py.
     seed: random seed (the promotion rule trains two). exclude: leave frames whose name starts with
-    this out of training (None: the ext_* decision in training_filters.json, akayuki_promote.py).
+    this out of training; "" = leave nothing out; None = follow the ext_* decision in
+    training_filters.json (akayuki_promote.py).
     SPLIT_MODE "frozen": the best epoch and the threshold are chosen on a calibration slice of the
     training frames (held out of training too), never on the held-out frames (design 4.1)."""
     path = P.save_path(path or NET_PATH)              # a shipped model pack stays as shipped

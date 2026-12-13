@@ -1076,7 +1076,8 @@ baseline is a BladeNet trained in frozen mode.
 
 - **What it adds:** `tools/akayuki_promote.py`: the promotion rule (paired block bootstrap, 1000
   resamples, two seeds, evidence minimum, slice / guard checks, bench gate), version folders
-  `models/<name>_v<k>/` (k counts existing folders such as `duel_v2`, so the next duel is `duel_v3`),
+  `models/<name>_v<k>/` (k counts existing folders such as `duel_v2`, so the next duel is `duel_v3`
+  here and `duel_v4` on your PC, where `duel_v3` exists),
   `models/champions.json`, `reports/always/metrics_history.jsonl`, rollback, pruning of rejected
   weights (newest 5 kept, `metrics.json` always kept), and the ext_* decision file
   `data/blade_frames/training_filters.json`. Night school: `--gate v2` runs BladeNet and RangeNet
@@ -1094,8 +1095,13 @@ baseline is a BladeNet trained in frozen mode.
 - **Duel replay (`bench/promote_replay_duel.py`, cloud CPU, `.json` next to it):** champion
   `models/duel_v2/duel.pt` (impact AUC 0.721, hit 0.684 on 2514 held-out windows). Challengers, 2 seeds
   each: v2 retrained (gain -0.013 / -0.005), v1 (-0.001 / -0.013), v2drop (+0.008 / +0.009 but CI from
-  -0.007 / -0.015, and hit AUC 0.635 / 0.613). All kept: **v2 stays**. `duel_v3` / `duel_v3c` and
-  `bench/duel_v3_compare*.json` named in this design aren't in the repo, so that replay waits for them.
+  -0.007 / -0.015, and hit AUC 0.635 / 0.613). All kept: **v2 stays**. `duel_v3` / `duel_v3c` exist
+  only on your PC (untracked): `--skip-train --files models/duel_v3/duel.pt models/duel_v3c/duel.pt`
+  judges them against v2 as they are (one model each, so rule 2 isn't checked; a file this repo's
+  DuelNet can't load is reported as such).
+- **PR 15 review fix:** `ext-test`'s "with" run passes `exclude=""` (leave nothing out), not `None`
+  (follow `training_filters.json`): after an "off" decision, a re-test would otherwise have compared
+  without vs without. An unclear result switches the labels off, and the decision text says so.
 - **RangeNet's new starting point (cloud CPU, measured):** 104 frozen held-out swords in 78 frames in
   this clone. The old `range_net.pt` scores 0.845 there, but it trained on them. Fair check on the
   old model's own 53 held-out names (68 swords; the new models were trained without them too): old

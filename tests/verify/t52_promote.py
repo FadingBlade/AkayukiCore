@@ -260,6 +260,30 @@ with tempfile.TemporaryDirectory() as td:
     check(f["use"] is False and f["retest_when_hand_labels_reach"] == 501
           and not PR.ext_retest_due(480) and PR.ext_retest_due(500),
           "switched off by a decision; re-test due once hand labels grow by 25 %")
+    # a re-test after an "off" decision still trains "with" WITH the ext_* frames (PR 15 review)
+    seen = []
+
+    def ext_train(folder, seed, epochs, post, exclude=None):
+        seen.append(exclude)
+        return fake_train(folder, seed, epochs, post)
+    PR._train_blade = ext_train
+    PLAN = {0: BASE, 1: BASE}
+    saved_rows = PR.blade_rows
+    PR.blade_rows = lambda path=None: [r for r in BASE]
+    import types
+    real_b = sys.modules.get("akayuki_bladenet")         # ext_test counts hand labels via B.dataset()
+    sys.modules["akayuki_bladenet"] = types.SimpleNamespace(dataset=lambda: BASE)
+    try:
+        PR.ext_test(post=quiet)
+    finally:
+        if real_b is None:
+            del sys.modules["akayuki_bladenet"]
+        else:
+            sys.modules["akayuki_bladenet"] = real_b
+    PR.blade_rows, PR._train_blade = saved_rows, fake_train
+    check(seen == ["ext_", "ext_", "", ""] and PR.ext_filter()["use"] is False
+          and "unclear result switches them off" in PR.ext_filter()["why"],
+          "re-test after an 'off' decision: 'with' runs exclude nothing (not the filter); unclear = off, and it says so")
     PR.filters_path().unlink()
 
 for k, v in SAVED.items():

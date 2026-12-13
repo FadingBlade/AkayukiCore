@@ -231,7 +231,7 @@ def paired_bootstrap(old_rows, new_rows, metric, block=6, n_boot=N_BOOT, seed=0,
 
 
 def judge(role, old_rows, new_rows_by_seed, guards=(), slice_of=None, min_gain=None, min_evidence=None,
-          guard_margin=None, block=None, n_boot=N_BOOT):
+          guard_margin=None, block=None, n_boot=N_BOOT, min_seeds=2):
     """the promotion rule (design 4.2, rules 1-4) for one champion and its challengers (one row list per
     seed, each paired with old_rows). guards: extra metric names checked "not worse" (rule 4);
     slice_of(row) -> slice name: the primary metric and the guards are also checked per slice.
@@ -247,7 +247,7 @@ def judge(role, old_rows, new_rows_by_seed, guards=(), slice_of=None, min_gain=N
     if out["evidence"] < need:
         return {**out, "decision": "keep",
                 "why": f"not enough held-out data: {out['evidence']} (need {need})"}
-    if len(new_rows_by_seed) < 2:
+    if len(new_rows_by_seed) < min_seeds:       # min_seeds=1 only for replays of files already made
         return {**out, "decision": "keep", "why": f"needs two seeds, got {len(new_rows_by_seed)}"}
     slices = {}
     if slice_of is not None:
@@ -675,7 +675,9 @@ def ext_test(seeds=SEEDS, epochs=120, post=print):
     _frozen()
     n_hand = len(B.dataset())
     sets = {}
-    for variant, exclude in (("without", "ext_"), ("with", None)):
+    # "with" passes exclude="" (exclude nothing), never None: None would follow training_filters.json, so a
+    # re-test after an "off" decision would train "with" without the ext_* frames too (PR 15 review)
+    for variant, exclude in (("without", "ext_"), ("with", "")):
         rows = []
         for seed in seeds:
             folder = new_version("blade_net")
@@ -711,7 +713,8 @@ def ext_test(seeds=SEEDS, epochs=120, post=print):
     passed = len(per_seed) >= 2 and all(s["passed"] for s in per_seed)
     numbers = {"with": [blade_f1(r) for r in sets["with"]], "without": [blade_f1(r) for r in sets["without"]],
                "seeds": [{k: s.get(k) for k in ("gain", "lo", "hi", "n", "fails")} for s in per_seed]}
-    why = ("ext_* labels help on your footage: " if passed else "ext_* labels don't clearly help: ") + "; ".join(
+    why = ("ext_* labels help on your footage: " if passed else
+           "ext_* labels don't clearly help (an unclear result switches them off, decision 1): ") + "; ".join(
         f"seed {seeds[k]} F1 {numbers['without'][k]:.3f} -> {numbers['with'][k]:.3f}"
         + (f" (CI {s['lo']:+.3f}..{s['hi']:+.3f})" if s.get("lo") is not None else "")
         for k, s in enumerate(per_seed))
