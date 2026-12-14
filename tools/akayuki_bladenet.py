@@ -578,12 +578,14 @@ def _with_nearness(items):
 
 def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=None, motion=None,
           workers=None, lr=None, nearness=None, blur=None, near_weight=None, compile_mode=None,
-          eval_every=5, log=None, hue=None, seed=0, exclude=None):
+          eval_every=5, log=None, hue=None, seed=0, exclude=None, pseudo=None):
     """eval_every: epochs between held-out checks (the best check is the one saved); log: a list
     that gets one dict per epoch (seconds, loss, held-out scores) for tools/akayuki_epochs.py.
-    seed: random seed (the promotion rule trains two). exclude: leave frames whose name starts with
-    this out of training; "" = leave nothing out; None = follow the ext_* decision in
-    training_filters.json (akayuki_promote.py).
+    seed: random seed (the promotion rule trains two). exclude: hand-labelled frames left out of training:
+    "pro video" = frames from other people's videos (ext_* and self_ext_*, akayuki_heldout.is_own_footage),
+    any other text = names starting with it, "" = nothing, None = follow the ext_* decision in
+    training_filters.json (akayuki_promote.py). pseudo: the self-trained frames to use (None: read them now;
+    the promotion tools pass one fixed list so every run of a comparison gets the same ones).
     SPLIT_MODE "frozen": the best epoch and the threshold are chosen on a calibration slice of the
     training frames (held out of training too), never on the held-out frames (design 4.1)."""
     path = P.save_path(path or NET_PATH)              # a shipped model pack stays as shipped
@@ -607,19 +609,20 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     if exclude is None:
         try:
             import akayuki_promote as PR
-            exclude = None if PR.ext_filter().get("use", True) else "ext_"
+            exclude = None if PR.ext_filter().get("use", True) else PR.EXT_EXCLUDE
         except Exception:  # noqa: BLE001
             exclude = None
     n_excl = 0
     if exclude:
-        n_excl = sum(1 for it in tr if it[0].name.startswith(exclude))
-        tr = [it for it in tr if not it[0].name.startswith(exclude)]
+        import akayuki_promote as PR
+        n_excl = sum(1 for it in tr if PR.is_excluded(it[0].name, exclude))
+        tr = [it for it in tr if not PR.is_excluded(it[0].name, exclude)]
     check = val                                    # what picks the best epoch and the threshold
     if SPLIT_MODE == "frozen":
         check, tr = calibration_split(tr)
     n_lab_tr = len(tr)
     tr = tr + [it for it in tr if it[1]]          # enemy blades are rare: show those frames twice
-    pseudo = pseudo_dataset() if use_pseudo else []
+    pseudo = (pseudo_dataset() if pseudo is None else list(pseudo)) if use_pseudo else []
     tr += pseudo
     # how near each enemy sword is (7th output) where the depth teacher has read the frame
     n_near = 0
@@ -639,7 +642,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
          + (f"; {n_mot} frames have a motion map" if motion else "")
          + (f"; nearness taught on {n_near} enemy sword showings" if n_out >= 7 else "")
          + (f"; {hue * 100:.0f}% of frames recoloured (blade skins)" if hue else "")
-         + (f"; {n_excl} frames starting {exclude!r} left out" if n_excl else "")
+         + (f"; {n_excl} frames left out ({exclude!r})" if n_excl else "")
          + (f", checking on {len(check)} calibration frames (training side; {len(val)} frozen held-out "
             f"frames untouched)" if check is not val else f", checking on {len(val)} held-out frames")
          + f", seed {seed}, on {DEV}")
@@ -720,7 +723,7 @@ def train(epochs=120, post=print, batch=None, path=None, use_pseudo=True, size=N
     thr, m = tune_threshold(net, check, imgs, mots)
     P.save_model({"state": best_state, "n_out": n_out, "n_in": N_IN, "n_train": len(items) - len(val),
                 "n_val": len(val), "n_cal": len(check) if check is not val else 0, "seed": seed,
-                "exclude": exclude, "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
+                "exclude": exclude, "n_excluded": n_excl, "n_pseudo": len(pseudo), "f1": m["f1"], "own": m["own"],
                 "precision": m["precision"], "recall": m["recall"], "thr": thr,
                 "in_size": (IN_W, IN_H), "crops": True, "n_motion": len(mots), "hue_p": hue}, path)
     use_e = "the coach will use it for enemy blades" if m["f1"] >= MIN_F1 else \

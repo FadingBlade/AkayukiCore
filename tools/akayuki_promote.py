@@ -32,8 +32,12 @@ Every evaluation is one line in reports/always/metrics_history.jsonl (append-onl
     python tools/akayuki_promote.py gate range [--dry-run] the same for RangeNet
     python tools/akayuki_promote.py baseline range         one-time new starting point (see below)
     python tools/akayuki_promote.py ext-test [--epochs 120] decision 1: BladeNet with / without your
-                                                           81 ext_* hand labels, scored on your own
+                                                           hand labels on pro-video frames (81,
+                                                           named self_ext_*), scored on your own
                                                            footage's held-out frames
+
+gate, baseline and ext-test hold the GPU lease (reports/always/gpu.lease) while they run, as night
+school does, so the always-on loop doesn't train at the same time.
 
 baseline: the installed model can't be scored fairly when it trained on today's frozen held-out frames
 (RangeNet: its own 53-name held-out list has no frame in common with the frozen set). `baseline` trains
@@ -73,6 +77,7 @@ MIN_SLICE = 30            # a slice with fewer rows than this isn't guarded (too
 KEEP_REJECTED = 5         # weights of rejected challengers kept per model (metrics.json kept forever)
 PRUNE_REJECTED = True     # False: never delete rejected weights
 EXT_RETEST_GROWTH = 0.25  # re-test the ext_* decision when your hand labels grow by this share
+EXT_EXCLUDE = "pro video" # BladeNet train(exclude=...): frames from other people's videos (ext_* AND self_ext_*)
 
 ROLES = {   # role -> version-folder name, file name, primary metric
     "blade": {"name": "blade_net", "file": "blade_net.pt", "metric": "f1"},
@@ -492,6 +497,18 @@ def prune_rejected(name, keep=None):
 
 
 # ------------------------------------------------------------------- ext_* labels (decision 1)
+def is_excluded(name, exclude):
+    """BladeNet's training-set filter. "pro video": a frame from other people's videos, whatever its
+    prefix (your 81 hand labels there are self_ext_*: a plain "ext_" prefix matched none, PR 15 run);
+    any other text: a name prefix; "" / None: nothing"""
+    if not exclude:
+        return False
+    if exclude == EXT_EXCLUDE:
+        import akayuki_heldout as H
+        return not H.is_own_footage(name)
+    return pathlib.Path(name).name.startswith(exclude)
+
+
 def ext_filter():
     """{"use": bool, ...}: are your ext_* hand labels (pro videos) in BladeNet's training set?
     Default (not tested yet): in, as before."""
@@ -556,12 +573,34 @@ def _frozen():
     H.require_intact()
 
 
-def _train_blade(folder, seed, epochs, post, exclude=None):
+def _train_blade(folder, seed, epochs, post, exclude=None, pseudo=None):
     import akayuki_bladenet as B
     path = folder / ROLES["blade"]["file"]
-    if B.train(epochs=epochs, path=path, post=post, seed=seed, exclude=exclude) is None:
+    if B.train(epochs=epochs, path=path, post=post, seed=seed, exclude=exclude, pseudo=pseudo) is None:
         return None
     return path
+
+
+def _ck_info(path):
+    """what a BladeNet file says about its training (n_excluded, n_pseudo, n_train)"""
+    import torch
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    return {k: ck.get(k) for k in ("n_excluded", "n_pseudo", "n_train", "exclude")}
+
+
+def _pseudo_list():
+    import akayuki_bladenet as B
+    return B.pseudo_dataset()
+
+
+def _labels_state():
+    return (_sha1(P.FRAMES / "labels.json"), _sha1(P.FRAMES / "labels_pseudo.json"))
+
+
+def _expected_excluded(B):
+    """hand-labelled pro-video frames on the training side (what "without" must leave out)"""
+    val, tr = B.split(B.dataset())
+    return sum(1 for it in tr if is_excluded(it[0].name, EXT_EXCLUDE))
 
 
 def _train_range(folder, seed, epochs, post):
@@ -668,34 +707,58 @@ def baseline(role, seeds=SEEDS, epochs=None, post=print):
 
 
 def ext_test(seeds=SEEDS, epochs=120, post=print):
-    """decision 1: BladeNet with vs without your ext_* hand labels (2 seeds each; self_ext_* pseudo
-    labels are out of both, M1), scored on the frozen held-out frames from your own footage only.
-    "with" must pass the promotion rule against "without" to keep the labels in training."""
+    """decision 1: BladeNet with vs without your hand labels on pro-video frames (81 of them, named
+    self_ext_*; 2 seeds each; the pro-video PSEUDO labels are stale since M1, so out of both), scored on
+    the frozen held-out frames from your own footage only. "with" must pass the promotion rule against
+    "without" to keep the labels in training. Every run gets the same fixed self-trained frames. No
+    decision is recorded unless "without" really left the frames out, "with" kept them, and neither
+    label file changed during the test."""
     import akayuki_bladenet as B
     _frozen()
     n_hand = len(B.dataset())
-    sets = {}
+    expect = _expected_excluded(B)
+    if not expect:
+        raise SystemExit("no hand-labelled pro-video frames on the training side: nothing to test")
+    labels0 = _labels_state()
+    pseudo = _pseudo_list()                      # one fixed list for all four runs
+    post(f"[ext test] {expect} hand-labelled pro-video frames on the training side; "
+         f"{len(pseudo)} self-trained frames in every run")
+    sets, problems = {}, []
     # "with" passes exclude="" (exclude nothing), never None: None would follow training_filters.json, so a
-    # re-test after an "off" decision would train "with" without the ext_* frames too (PR 15 review)
-    for variant, exclude in (("without", "ext_"), ("with", "")):
+    # re-test after an "off" decision would train "with" without them too (PR 15 review)
+    for variant, exclude in (("without", EXT_EXCLUDE), ("with", "")):
         rows = []
         for seed in seeds:
             folder = new_version("blade_net")
-            post(f"[ext test] {variant} ext_* labels, seed {seed} -> {folder.name}")
-            path = _train_blade(folder, seed, epochs, post, exclude=exclude)
+            post(f"[ext test] {variant} the pro-video hand labels, seed {seed} -> {folder.name}")
+            path = _train_blade(folder, seed, epochs, post, exclude=exclude, pseudo=pseudo)
             if path is None:
                 raise SystemExit("not enough labelled frames to train")
+            info = _ck_info(path)
+            want = expect if variant == "without" else 0
+            if info.get("n_excluded") != want:
+                problems.append(f"{folder.name} ({variant}) left out {info.get('n_excluded')} frames, expected {want}")
+            if info.get("n_pseudo") != len(pseudo):
+                problems.append(f"{folder.name} trained on {info.get('n_pseudo')} self-trained frames, not {len(pseudo)}")
             r = [x for x in blade_rows(path) if blade_slice(x) == "own footage"]
             rows.append(r)
             finish_version(folder, {"role": "blade", "metric": "f1", "seed": seed, "epochs": epochs,
-                                    "experiment": f"ext_* hand labels: {variant}",
+                                    "experiment": f"pro-video hand labels: {variant}", "train": info,
                                     "heldout": {"new": blade_f1(r), "n": len(r), "slice": "own footage"},
                                     "decision": "keep", "why": "ext_* label experiment (never installed)"},
                            heldout_names=[x["name"] for x in r],
-                           manifest=train_manifest(seed, epochs, {"exclude": exclude}))
+                           manifest=train_manifest(seed, epochs, {"exclude": exclude, **info}))
             record("blade_net", folder.name, "experiment", "f1", blade_f1(r), len(r), "experiment",
-                   slice_="own footage", variant=variant, seed=seed)
+                   slice_="own footage", variant=variant, seed=seed, n_excluded=info.get("n_excluded"),
+                   n_pseudo=info.get("n_pseudo"))
         sets[variant] = rows
+    if _labels_state() != labels0:
+        problems.append("labels.json or labels_pseudo.json changed during the test (labeller or self-labelling ran)")
+    if problems:
+        why = "test invalid, no decision recorded: " + "; ".join(problems)
+        record("blade_net", None, "decision", "f1", None, None, "invalid", why=why)
+        post(f"[ext test] {why}")
+        return None, {"problems": problems}
     # the promotion rule with "without" as the champion: each seed's "with" model against the "without"
     # model of the same seed (paired rows), rules 1-3; both seeds must pass
     per_seed = []
@@ -713,8 +776,8 @@ def ext_test(seeds=SEEDS, epochs=120, post=print):
     passed = len(per_seed) >= 2 and all(s["passed"] for s in per_seed)
     numbers = {"with": [blade_f1(r) for r in sets["with"]], "without": [blade_f1(r) for r in sets["without"]],
                "seeds": [{k: s.get(k) for k in ("gain", "lo", "hi", "n", "fails")} for s in per_seed]}
-    why = ("ext_* labels help on your footage: " if passed else
-           "ext_* labels don't clearly help (an unclear result switches them off, decision 1): ") + "; ".join(
+    why = ("pro-video hand labels help on your footage: " if passed else
+           "pro-video hand labels don't clearly help (an unclear result switches them off, decision 1): ") + "; ".join(
         f"seed {seeds[k]} F1 {numbers['without'][k]:.3f} -> {numbers['with'][k]:.3f}"
         + (f" (CI {s['lo']:+.3f}..{s['hi']:+.3f})" if s.get("lo") is not None else "")
         for k, s in enumerate(per_seed))
@@ -760,6 +823,19 @@ def main():
     e.add_argument("--epochs", type=int, default=120)
     e.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     a = ap.parse_args()
+    if a.cmd in ("gate", "baseline", "ext-test") and not os.environ.get("AKAYUKI_JOB"):
+        import akayuki_always as ALWAYS          # the GPU lease the loop and night school use (M3)
+        if not ALWAYS.take_lease(f"akayuki_promote {a.cmd}"):
+            raise SystemExit(f"Another program holds the GPU lease ({ALWAYS.lease_path()}): the always-on loop or "
+                             "night school is training. Try again when it's done.")
+        try:
+            return _run(a)
+        finally:
+            ALWAYS.release_lease()
+    return _run(a)
+
+
+def _run(a):
     if a.cmd == "status":
         status()
     elif a.cmd == "history":
