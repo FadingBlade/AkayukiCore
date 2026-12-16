@@ -1102,6 +1102,17 @@ baseline is a BladeNet trained in frozen mode.
 - **PR 15 review fix:** `ext-test`'s "with" run passes `exclude=""` (leave nothing out), not `None`
   (follow `training_filters.json`): after an "off" decision, a re-test would otherwise have compared
   without vs without. An unclear result switches the labels off, and the decision text says so.
+- **Your GPU run (14 Dec) and its fixes:** `gate blade --dry-run` kept the current BladeNet (seed 0
+  F1 0.350, CI -0.061..+0.121, and the your-blade guard; seed 1 0.415 passed). `ext-test` was a no-op:
+  your 81 pro-video hand labels are named `self_ext_*`, so `exclude="ext_"` matched none, and one
+  "with" run got 602 self-trained frames instead of 537. Fixed: the filter is now "pro video"
+  (`akayuki_heldout.is_own_footage`: `ext_*` and `self_ext_*`; 63 of the 81 are on the training side,
+  18 held out); all four runs get one fixed self-trained list; the decision is recorded only if each
+  "without" run's checkpoint says it left out exactly those 63, each "with" run left out 0, all used
+  the same self-trained count, and neither label file changed during the test (otherwise "invalid" in
+  the history, `training_filters.json` untouched). `gate`, `baseline` and `ext-test` now hold the GPU
+  lease, so the loop can't run self-labelling or training at the same time (a likely cause of the 602).
+  Cloud smoke run at 1 epoch: 63 left out in both "without" runs, 537 self-trained frames in all four.
 - **RangeNet's new starting point (cloud CPU, measured):** 104 frozen held-out swords in 78 frames in
   this clone. The old `range_net.pt` scores 0.845 there, but it trained on them. Fair check on the
   old model's own 53 held-out names (68 swords; the new models were trained without them too): old

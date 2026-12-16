@@ -260,30 +260,62 @@ with tempfile.TemporaryDirectory() as td:
     check(f["use"] is False and f["retest_when_hand_labels_reach"] == 501
           and not PR.ext_retest_due(480) and PR.ext_retest_due(500),
           "switched off by a decision; re-test due once hand labels grow by 25 %")
-    # a re-test after an "off" decision still trains "with" WITH the ext_* frames (PR 15 review)
-    seen = []
-
-    def ext_train(folder, seed, epochs, post, exclude=None):
-        seen.append(exclude)
-        return fake_train(folder, seed, epochs, post)
-    PR._train_blade = ext_train
-    PLAN = {0: BASE, 1: BASE}
-    saved_rows = PR.blade_rows
-    PR.blade_rows = lambda path=None: [r for r in BASE]
+    # ext test: the right frames are left out, every run checked; a re-test after an "off" decision still
+    # trains "with" WITH them (PR 15 reviews)
+    check(PR.is_excluded("self_ext_pro_yt3_360p_000045.jpg", PR.EXT_EXCLUDE)
+          and PR.is_excluded("ext_clip_0003.jpg", PR.EXT_EXCLUDE)
+          and not PR.is_excluded("live_20261201_000001.jpg", PR.EXT_EXCLUDE)
+          and not PR.is_excluded("self_session_20261201_101010_000004.jpg", PR.EXT_EXCLUDE)
+          and not PR.is_excluded("self_ext_pro_yt3_360p_000045.jpg", "")
+          and not PR.is_excluded("self_ext_pro_yt3_360p_000045.jpg", "ext_"),
+          "pro-video filter catches self_ext_* and ext_* hand labels, not your own footage (a bare 'ext_' prefix missed self_ext_*)")
     import types
+    seen, state = [], {"labels": ("a", "b"), "lie": False}
+
+    def ext_train(folder, seed, epochs, post, exclude=None, pseudo=None):
+        seen.append((exclude, len(pseudo)))
+        if exclude == "" and seed == SEEDS_[-1] and state.get("bump"):
+            state["labels"] = ("a", "changed")
+        p = fake_train(folder, seed, epochs, post)
+        info[str(p)] = {"n_excluded": 0 if state["lie"] else (63 if exclude else 0), "n_pseudo": len(pseudo)}
+        return p
+    SEEDS_ = PR.SEEDS
+    info = {}
+    saved_fns = {k: getattr(PR, k) for k in ("_train_blade", "blade_rows", "_ck_info", "_pseudo_list",
+                                              "_labels_state", "_expected_excluded")}
+    PR._train_blade = ext_train
+    PR.blade_rows = lambda path=None: [dict(r) for r in BASE]
+    PR._ck_info = lambda path: info[str(path)]
+    PR._pseudo_list = lambda: ["p"] * 537
+    PR._labels_state = lambda: state["labels"]
+    PR._expected_excluded = lambda B: 63
+    PLAN = {0: BASE, 1: BASE}
     real_b = sys.modules.get("akayuki_bladenet")         # ext_test counts hand labels via B.dataset()
     sys.modules["akayuki_bladenet"] = types.SimpleNamespace(dataset=lambda: BASE)
     try:
-        PR.ext_test(post=quiet)
+        passed, _ = PR.ext_test(post=quiet)
+        check(seen == [("pro video", 537)] * 2 + [("", 537)] * 2 and passed is False
+              and PR.ext_filter()["use"] is False and "unclear result switches them off" in PR.ext_filter()["why"],
+              "re-test after an 'off' decision: 'with' leaves nothing out, all 4 runs get the same 537 self-trained frames; unclear = off")
+        before = PR.filters_path().read_text()
+        state["lie"] = True
+        res, info2 = PR.ext_test(post=quiet)
+        check(res is None and PR.filters_path().read_text() == before and "left out 0 frames" in info2["problems"][0],
+              "a 'without' run that left nothing out: test invalid, no decision recorded")
+        state.update(lie=False, bump=True)
+        res, info2 = PR.ext_test(post=quiet)
+        check(res is None and PR.filters_path().read_text() == before and "changed during the test" in info2["problems"][-1],
+              "a label file that changes during the test: invalid, no decision recorded")
+        check(PR.history()[-1]["decision"] == "invalid", "...and the invalid test is in the history")
     finally:
         if real_b is None:
             del sys.modules["akayuki_bladenet"]
         else:
             sys.modules["akayuki_bladenet"] = real_b
-    PR.blade_rows, PR._train_blade = saved_rows, fake_train
-    check(seen == ["ext_", "ext_", "", ""] and PR.ext_filter()["use"] is False
-          and "unclear result switches them off" in PR.ext_filter()["why"],
-          "re-test after an 'off' decision: 'with' runs exclude nothing (not the filter); unclear = off, and it says so")
+        for k, v in saved_fns.items():
+            setattr(PR, k, v)
+    PR._train_blade = fake_train
+    PR.blade_rows = lambda path=None: score[str(pathlib.Path(path or P.BLADE_NET))]
     PR.filters_path().unlink()
 
 for k, v in SAVED.items():
@@ -308,6 +340,10 @@ if len(items) >= 100:
     frozen = set(H.frozen_names())
     check(cal and not any(it[0].name in frozen for it in cal) and not {it[0].name for it in cal} & {it[0].name for it in rest},
           f"calibration slice ({len(cal)} frames) is on the training side, apart from the rest ({len(rest)})")
+    n_pro = PR._expected_excluded(B)
+    n_pro_all = sum(1 for it in items if not H.is_own_footage(it[0].name))
+    check(n_pro > 0 and n_pro <= n_pro_all, f"ext test's 'without' arm has frames to leave out here: {n_pro} of the "
+          f"{n_pro_all} pro-video hand labels are on the training side")
     torch.manual_seed(0)
     B.set_format(*B.TRAIN_SIZE, 3)
     net = B.BladeNet(B.N_OUT, 3).to(B.DEV).eval()
