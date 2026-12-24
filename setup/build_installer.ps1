@@ -15,24 +15,70 @@ if (-not $gitCommand) {
     throw "Git for Windows is required. Install Git with Git LFS, then run this script from the repository."
 }
 $git = $gitCommand.Source
-$rootFromGit = & $git -C $repoRoot rev-parse --show-toplevel
-if ($LASTEXITCODE -ne 0 -or -not $rootFromGit) {
+
+function Invoke-NativeCapture {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [Parameter(Mandatory = $true)][string[]]$ArgumentList
+    )
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        $output = & $FilePath @ArgumentList 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+    $outputLines = @($output | Where-Object { $null -ne $_ })
+    return [pscustomobject]@{ ExitCode = $exitCode; Output = $outputLines }
+}
+
+function Invoke-Checked {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [Parameter(Mandatory = $true)][string[]]$ArgumentList,
+        [Parameter(Mandatory = $true)][string]$Name
+    )
+    $result = Invoke-NativeCapture -FilePath $FilePath -ArgumentList $ArgumentList
+    foreach ($line in $result.Output) {
+        Write-Output $line
+    }
+    if ($result.ExitCode -ne 0) {
+        throw "$Name failed with exit code $($result.ExitCode)."
+    }
+}
+
+$rootResult = Invoke-NativeCapture -FilePath $git -ArgumentList @("-C", $repoRoot, "rev-parse", "--show-toplevel")
+if ($rootResult.ExitCode -ne 0 -or -not $rootResult.Output) {
     throw "This script must run from a Git checkout."
 }
-$repoRoot = (Resolve-Path $rootFromGit.Trim()).Path
-$commit = & $git -C $repoRoot rev-parse --short HEAD
-if ($LASTEXITCODE -ne 0) {
+$repoRoot = (Resolve-Path ($rootResult.Output | Select-Object -Last 1).ToString().Trim()).Path
+$commitResult = Invoke-NativeCapture -FilePath $git -ArgumentList @("-C", $repoRoot, "rev-parse", "--short", "HEAD")
+if ($commitResult.ExitCode -ne 0 -or -not $commitResult.Output) {
     throw "Couldn't determine the checked-out commit."
 }
-$null = & $git -C $repoRoot lfs version 2>&1
-if ($LASTEXITCODE -ne 0) {
+$commit = ($commitResult.Output | Select-Object -Last 1).ToString().Trim()
+$lfsResult = Invoke-NativeCapture -FilePath $git -ArgumentList @("-C", $repoRoot, "lfs", "version")
+if ($lfsResult.ExitCode -ne 0) {
     throw "Git LFS is required. Install Git LFS from https://git-lfs.com, then rerun this script."
 }
 
 if (-not $Version) {
-    $tag = & $git -C $repoRoot describe --tags --exact-match HEAD 2>$null
-    if ($LASTEXITCODE -eq 0 -and $tag) {
-        $Version = $tag.Trim() -replace '^v', ''
+    $tagResult = Invoke-NativeCapture -FilePath $git -ArgumentList @("-C", $repoRoot, "tag", "--points-at", "HEAD")
+    if ($tagResult.ExitCode -ne 0) {
+        throw "Couldn't inspect tags on the checked-out commit."
+    }
+    $versionTags = @()
+    foreach ($tagName in $tagResult.Output) {
+        $tagName = $tagName.ToString().Trim()
+        if ($tagName -match '^v[0-9]') {
+            $versionTags += $tagName
+        }
+    }
+    if ($versionTags.Count -gt 1) {
+        throw "Multiple version tags point at this commit; pass -Version to choose one."
+    } elseif ($versionTags.Count -eq 1) {
+        $Version = $versionTags[0] -replace '^v', ''
     } else {
         $Version = "1.0.0-dev"
     }
@@ -54,18 +100,6 @@ if (Test-Path -LiteralPath $OutputPath) {
     }
     if (-not $Force) {
         throw "Output already exists: $OutputPath. Use -Force to replace it."
-    }
-}
-
-function Invoke-Checked {
-    param(
-        [Parameter(Mandatory = $true)][string]$FilePath,
-        [Parameter(Mandatory = $true)][string[]]$ArgumentList,
-        [Parameter(Mandatory = $true)][string]$Name
-    )
-    & $FilePath @ArgumentList 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Name failed with exit code $LASTEXITCODE."
     }
 }
 
@@ -96,10 +130,11 @@ function Find-Iscc {
 function Find-Python313 {
     $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
     if ($launcher) {
-        $python = & $launcher.Source -3.13 -c `
-            "import sys; assert sys.maxsize > 2**32; print(sys.executable)" 2>&1
-        if ($LASTEXITCODE -eq 0 -and $python) {
-            return $python.ToString().Trim()
+        $probe = Invoke-NativeCapture -FilePath $launcher.Source -ArgumentList @(
+            "-3.13", "-c", "import sys; assert sys.maxsize > 2**32; print(sys.executable)"
+        )
+        if ($probe.ExitCode -eq 0 -and $probe.Output) {
+            return ($probe.Output | Select-Object -Last 1).ToString().Trim()
         }
     }
 
@@ -121,10 +156,11 @@ function Find-Python313 {
         if (-not (Test-Path -LiteralPath $candidate)) {
             continue
         }
-        $python = & $candidate -c `
-            "import sys; assert sys.version_info[:2] == (3, 13) and sys.maxsize > 2**32; print(sys.executable)" 2>&1
-        if ($LASTEXITCODE -eq 0 -and $python) {
-            return $python.ToString().Trim()
+        $probe = Invoke-NativeCapture -FilePath $candidate -ArgumentList @(
+            "-c", "import sys; assert sys.version_info[:2] == (3, 13) and sys.maxsize > 2**32; print(sys.executable)"
+        )
+        if ($probe.ExitCode -eq 0 -and $probe.Output) {
+            return ($probe.Output | Select-Object -Last 1).ToString().Trim()
         }
     }
     return $null
@@ -153,7 +189,6 @@ if (-not $iscc) {
     }
 }
 
-$pythonLauncher = $null
 if (-not $SkipTests) {
     $pythonExe = Find-Python313
     if (-not $pythonExe) {
@@ -274,8 +309,10 @@ try {
         }
     }
     if ($worktreeAdded) {
-        & $git -C $repoRoot worktree remove --force $buildRoot 2>&1
-        if ($LASTEXITCODE -ne 0) {
+        $removeResult = Invoke-NativeCapture -FilePath $git -ArgumentList @(
+            "-C", $repoRoot, "worktree", "remove", "--force", $buildRoot
+        )
+        if ($removeResult.ExitCode -ne 0) {
             Write-Warning "Build worktree cleanup failed; remove the temporary worktree at $buildRoot manually."
         }
     }
