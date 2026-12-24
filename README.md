@@ -112,6 +112,17 @@ The Windows installer is defined by `setup/installer.iss` and built by
 `.github/workflows/installer.yml` on a `v*` tag. A tag is not a validated release until its Windows
 workflow succeeds and the installer has been tested on a clean Windows machine.
 
+To build it locally from a Git checkout on Windows, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File setup\build_installer.ps1
+```
+
+The script builds the checked-out commit in an isolated temporary worktree, fetches the required
+Git LFS assets, runs the focused checks, installs Inno Setup 6 with `winget` if needed, and writes
+`dist\AKAYUKI-Setup.exe`. It requires Git LFS and Python 3.13 (64-bit) for checks; use `-SkipTests`
+to omit those checks, or `-Force` to replace an existing output file.
+
 ### Further documentation
 
 - [Game controls and facts](docs/game_notes.md)

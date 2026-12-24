@@ -28,7 +28,7 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Files]
 Source: "..\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; \
-  Excludes: ".git\*,.github\*,.venv*\*,data\*,bench\*,backups\*,reports\*,pose\*,studio\*,weights\*,tests\*,dist\*,debug\*,assets\*,models\*,launcher_settings.json"
+  Excludes: ".git\*,.github\*,.venv*\*,data\*,bench\*,backups\*,reports\*,pose\*,studio\*,weights\*,tests\*,dist\*,debug\*,assets\*,models\*,setup\build_installer.ps1,launcher_settings.json"
 Source: "..\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall; \
   Excludes: "dot_profile.json,game_knowledge.json"
 Source: "..\assets\game_knowledge.json"; DestDir: "{app}\assets"; Flags: onlyifdoesntexist uninsneveruninstall

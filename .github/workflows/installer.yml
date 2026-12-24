@@ -33,12 +33,14 @@ jobs:
       - name: Verify installer script syntax
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            (Resolve-Path "setup\install.ps1"), [ref]$tokens, [ref]$errors
-          ) | Out-Null
-          if ($errors.Count) { throw ($errors | Out-String) }
+          foreach ($file in @("setup\install.ps1", "setup\build_installer.ps1")) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $file), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count) { throw "$file`n$($errors | Out-String)" }
+          }
 
       - name: Download runtime models and templates
         shell: pwsh
