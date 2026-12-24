@@ -26,7 +26,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $null = & $git -C $repoRoot lfs version 2>&1
 if ($LASTEXITCODE -ne 0) {
-    throw "Git LFS is required. Install Git LFS for Windows, then rerun this script."
+    throw "Git LFS is required. Install Git LFS from https://git-lfs.com, then rerun this script."
 }
 
 if (-not $Version) {
@@ -93,6 +93,43 @@ function Find-Iscc {
     return $null
 }
 
+function Find-Python313 {
+    $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
+    if ($launcher) {
+        $python = & $launcher.Source -3.13 -c `
+            "import sys; assert sys.maxsize > 2**32; print(sys.executable)" 2>&1
+        if ($LASTEXITCODE -eq 0 -and $python) {
+            return $python.ToString().Trim()
+        }
+    }
+
+    $candidates = @(
+        (Join-Path $repoRoot "python313\python.exe"),
+        (Join-Path $repoRoot ".venv-live\Scripts\python.exe")
+    )
+    if ($env:LOCALAPPDATA) {
+        $candidates += Join-Path $env:LOCALAPPDATA "Programs\Python\Python313\python.exe"
+    }
+    if ($env:ProgramFiles) {
+        $candidates += Join-Path $env:ProgramFiles "Python313\python.exe"
+    }
+    $pathPython = Get-Command python.exe -ErrorAction SilentlyContinue
+    if ($pathPython -and $pathPython.Source -notmatch "\\WindowsApps\\") {
+        $candidates += $pathPython.Source
+    }
+    foreach ($candidate in $candidates) {
+        if (-not (Test-Path -LiteralPath $candidate)) {
+            continue
+        }
+        $python = & $candidate -c `
+            "import sys; assert sys.version_info[:2] == (3, 13) and sys.maxsize > 2**32; print(sys.executable)" 2>&1
+        if ($LASTEXITCODE -eq 0 -and $python) {
+            return $python.ToString().Trim()
+        }
+    }
+    return $null
+}
+
 $iscc = Find-Iscc
 if (-not $iscc) {
     $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
@@ -100,10 +137,16 @@ if (-not $iscc) {
         throw "Inno Setup 6 is missing. Install it from https://jrsoftware.org/isinfo.php, then rerun this script."
     }
     Write-Host "Installing Inno Setup 6 with winget..."
-    Invoke-Checked -FilePath $winget.Source -ArgumentList @(
-        "install", "--id", "JRSoftware.InnoSetup", "--exact",
-        "--accept-source-agreements", "--accept-package-agreements"
-    ) -Name "winget Inno Setup install"
+    try {
+        Invoke-Checked -FilePath $winget.Source -ArgumentList @(
+            "install", "--id", "JRSoftware.InnoSetup", "--exact",
+            "--accept-source-agreements", "--accept-package-agreements"
+        ) -Name "winget Inno Setup install"
+    } catch {
+        $manualInstall = "Automatic Inno Setup installation failed. Install Inno Setup 6 manually from " +
+            "https://jrsoftware.org/isinfo.php and rerun."
+        throw "$manualInstall Details: $($_.Exception.Message)"
+    }
     $iscc = Find-Iscc
     if (-not $iscc) {
         throw "Inno Setup installed, but ISCC.exe could not be found. Open a new terminal and rerun this script."
@@ -112,13 +155,9 @@ if (-not $iscc) {
 
 $pythonLauncher = $null
 if (-not $SkipTests) {
-    $pythonLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
-    if (-not $pythonLauncher) {
-        throw "Python 3.13 (64-bit) and the py launcher are required for checks; use -SkipTests to build without them."
-    }
-    & $pythonLauncher.Source -3.13 -c "import sys; assert sys.maxsize > 2**32" 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "Python 3.13 (64-bit) was not found. Install it or rerun with -SkipTests."
+    $pythonExe = Find-Python313
+    if (-not $pythonExe) {
+        throw "Python 3.13 (64-bit) was not found via py.exe, python.exe, python313\, or .venv-live\. Use -SkipTests to build without checks."
     }
 }
 
@@ -164,8 +203,8 @@ try {
 
     if (-not $SkipTests) {
         New-Item -ItemType Directory -Path $testRoot | Out-Null
-        Invoke-Checked -FilePath $pythonLauncher.Source -ArgumentList @(
-            "-3.13", "-m", "venv", $testRoot
+        Invoke-Checked -FilePath $pythonExe -ArgumentList @(
+            "-m", "venv", $testRoot
         ) -Name "Create temporary test environment"
         $testPython = Join-Path $testRoot "Scripts\python.exe"
         Invoke-Checked -FilePath $testPython -ArgumentList @(
