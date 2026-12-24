@@ -23,7 +23,7 @@ function Invoke-NativeCapture {
     )
     $previousPreference = $ErrorActionPreference
     try {
-        $ErrorActionPreference = "Continue"
+        $ErrorActionPreference = "SilentlyContinue"
         $output = & $FilePath @ArgumentList 2>&1
         $exitCode = $LASTEXITCODE
     } finally {
@@ -39,12 +39,18 @@ function Invoke-Checked {
         [Parameter(Mandatory = $true)][string[]]$ArgumentList,
         [Parameter(Mandatory = $true)][string]$Name
     )
+    Write-Host "$Name..."
     $result = Invoke-NativeCapture -FilePath $FilePath -ArgumentList $ArgumentList
     foreach ($line in $result.Output) {
-        Write-Output $line
+        if ($line -is [System.Management.Automation.ErrorRecord]) {
+            Write-Host $line.ToString()
+        } else {
+            Write-Output $line
+        }
     }
     if ($result.ExitCode -ne 0) {
-        throw "$Name failed with exit code $($result.ExitCode)."
+        $details = ($result.Output | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+        throw "$Name failed with exit code $($result.ExitCode).`n$details"
     }
 }
 
@@ -208,7 +214,7 @@ try {
     Write-Host "Building committed revision $commit (uncommitted source changes are not included)."
     $env:GIT_LFS_SKIP_SMUDGE = "1"
     Invoke-Checked -FilePath $git -ArgumentList @(
-        "-C", $repoRoot, "worktree", "add", "--detach", $buildRoot, "HEAD"
+        "-C", $repoRoot, "worktree", "add", "--quiet", "--detach", $buildRoot, "HEAD"
     ) -Name "Create isolated build worktree"
     $worktreeAdded = $true
     $env:GIT_LFS_SKIP_SMUDGE = $oldSkipSmudge
