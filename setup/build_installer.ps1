@@ -189,10 +189,12 @@ if (-not $iscc) {
     }
 }
 
-if (-not $SkipTests) {
+$runTests = -not $SkipTests
+if ($runTests) {
     $pythonExe = Find-Python313
     if (-not $pythonExe) {
-        throw "Python 3.13 (64-bit) was not found via py.exe, python.exe, python313\, or .venv-live\. Use -SkipTests to build without checks."
+        Write-Warning "Python 3.13 (64-bit) was not found; skipping checks and continuing with the installer build."
+        $runTests = $false
     }
 }
 
@@ -236,7 +238,7 @@ try {
         }
     }
 
-    if (-not $SkipTests) {
+    if ($runTests) {
         New-Item -ItemType Directory -Path $testRoot | Out-Null
         Invoke-Checked -FilePath $pythonExe -ArgumentList @(
             "-m", "venv", $testRoot

@@ -120,10 +120,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File setup\build_installer.ps1
 
 The script builds the checked-out commit in an isolated temporary worktree, fetches the required
 Git LFS assets, runs the focused checks, installs Inno Setup 6 with `winget` if needed, and writes
-`dist\AKAYUKI-Setup.exe`. It requires Git LFS and Python 3.13 (64-bit) for checks; use `-SkipTests`
-to omit those checks. It searches the Python launcher, common Python install paths, and the project
-environments; if `winget` is unavailable, install Inno Setup 6 manually. Use `-Force` to replace an
-existing output file.
+`dist\AKAYUKI-Setup.exe`. It requires Git LFS. Checks run in a temporary environment when Python
+3.13 (64-bit) is found through the launcher, common install paths, or project environments; otherwise
+it warns and continues without checks. Use `-SkipTests` to skip them explicitly. If `winget` is
+unavailable, install Inno Setup 6 manually. Use `-Force` to replace an existing output file.
 
 ### Further documentation
 
