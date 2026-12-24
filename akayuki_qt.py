@@ -24,6 +24,7 @@ coach's and the bot's own hotkeys. The model picker (top right, Ctrl+M) chooses 
 every tool started from here uses (tools/akayuki_models.py). If PySide6 isn't in the Python that started this file, it
 restarts itself in .venv-live, and opens the classic launcher if that isn't possible either.
 """
+import html
 import math
 import os
 import pathlib
@@ -83,25 +84,52 @@ HERO = ("coach", "label", "health")      # the three big quick-start tiles
 SETTINGS_FILE = pathlib.Path(os.environ.get("AKAYUKI_SETTINGS") or ROOT / "launcher_settings.json")  # not in git
 SETTINGS_DEFAULT = {"snow": True, "glass": False, "titlebar": False, "check_updates": False, "setup_seen": False,
                     "game_settings_ok": False, "pinned": [], "recent": [], "update_checked": 0, "update": None}
+SETTINGS_ERROR = None
 
 
 def load_settings():
+    global SETTINGS_ERROR
     import json
+    SETTINGS_ERROR = None
     try:
         got = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         got = {}
-    return {**SETTINGS_DEFAULT, **(got if isinstance(got, dict) else {})}
+    except (OSError, ValueError) as e:
+        SETTINGS_ERROR = f"Couldn't read launcher settings; defaults are in use ({type(e).__name__})."
+        got = {}
+    if not isinstance(got, dict):
+        SETTINGS_ERROR = "Launcher settings aren't a JSON object; defaults are in use."
+        got = {}
+
+    def invalid(default):
+        global SETTINGS_ERROR
+        SETTINGS_ERROR = SETTINGS_ERROR or "Some launcher settings were invalid; defaults were used."
+        return default
+
+    clean = {}
+    for key, default in SETTINGS_DEFAULT.items():
+        value = got.get(key, default)
+        if key in ("pinned", "recent"):
+            clean[key] = list(value) if isinstance(value, list) and all(isinstance(x, str) for x in value) \
+                else invalid(list(default))
+        elif key == "update":
+            clean[key] = value if value is None or isinstance(value, dict) else invalid(None)
+        elif key == "update_checked":
+            valid_time = (type(value) is int and 0 <= value <= 10**12) or \
+                (type(value) is float and math.isfinite(value) and 0 <= value <= 10**12)
+            clean[key] = value if valid_time else invalid(0)
+        else:
+            clean[key] = value if type(value) is type(default) else invalid(default)
+    return clean
 
 
 def save_settings(st):
     import json
-    try:
-        tmp = SETTINGS_FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(st, indent=1), encoding="utf-8")
-        tmp.replace(SETTINGS_FILE)
-    except OSError:
-        pass                              # read-only folder: the launcher still works, it just forgets
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SETTINGS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=1), encoding="utf-8")
+    tmp.replace(SETTINGS_FILE)
 FLOAT_FLAGS = {"--minutes", "--seconds"}  # the other Number options are whole numbers
 GROUP_OF = {c.key: g for g in GROUPS for c in g[4]}
 SHORT = {"play": "Play", "train": "Train", "check": "Check", "laptop": "Laptop", "reports": "Reports"}
@@ -251,6 +279,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
         QPushButton {{ border: 1px solid rgba(255,255,255,85); background: rgba(0,0,0,40); padding: 5px 16px;
                        border-radius: 6px; }}
         QPushButton:focus {{ outline: none; border-color: {SAKURA}; }}
+        QPushButton:disabled {{ color: {FAINT}; border-color: rgba(255,255,255,22);
+                                background: rgba(0,0,0,20); }}
         QPushButton[kind="run"] {{ background: {BLOOD}; border-color: {BLOOD}; color: white; }}
         QPushButton[kind="stop"] {{ background: {BLOOD_D}; border-color: {BLOOD}; color: white; }}
         QPushButton[kind="open"] {{ background: rgba(216,182,106,40); border-color: {GOLD}; }}
@@ -276,6 +306,7 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
         QLineEdit {{ background: rgba(0,0,0,70); border: 1px solid rgba(255,255,255,42); padding: 5px 10px;
                      selection-background-color: {BLOOD}; border-radius: 8px; }}
         QLineEdit:focus {{ border-color: {SAKURA}; }}
+        QLineEdit:disabled {{ color: {FAINT}; }}
         QListWidget {{ background: transparent; border: none; outline: none; }}
         QListWidget::item {{ border: none; padding: 0; }}
         QListWidget::item:hover {{ background: rgba(231,133,159,18); }}
@@ -657,6 +688,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.setObjectName("tile")
             self.setProperty("main", "true" if main else "false")
             self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            self.setAccessibleName(f"{card.title}. Open options")
             self.setMinimumHeight(158)
             self.setToolTip("Click for the options. Run uses the options as they are set.")
             lay = QVBoxLayout(self)
@@ -666,7 +699,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             s = label(sub.upper(), "semi", 8, spacing=118)
             s.setStyleSheet(f"color: {SAKURA};")
             lay.addWidget(s)
-            lay.addWidget(label(card.title, "thin", 17))
+            self.title_label = label(card.title, "thin", 15.5, wrap=True)
+            lay.addWidget(self.title_label)
             lay.addWidget(label(card.desc, "ui", 9, "dim", wrap=True))
             lay.addStretch(1)
             row = QHBoxLayout()
@@ -683,19 +717,27 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             if e.button() == Qt.MouseButton.LeftButton:
                 self.on_open(self.card)
 
+        def keyPressEvent(self, e):
+            if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+                self.on_open(self.card)
+                e.accept()
+                return
+            super().keyPressEvent(e)
+
         def paintEvent(self, e):
             super().paintEvent(e)
             p = QPainter(self)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
             p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
             h = self._h
-            if h > 0.01:                      # hover: the edge lights up and a soft sheen fades in
+            if h > 0.01 or self.hasFocus():   # hover/focus: the edge lights up and a soft sheen fades in
                 r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
                 g = QLinearGradient(0, 0, 0, self.height())
-                g.setColorAt(0, QColor(255, 255, 255, int(16 * h)))
+                focus = self.hasFocus()
+                g.setColorAt(0, QColor(255, 255, 255, int(16 * max(h, 0.6 if focus else 0))))
                 g.setColorAt(0.5, QColor(255, 255, 255, 0))
                 edge = QColor(SAKURA if self.main else SNOW)
-                edge.setAlpha(int((150 if self.main else 70) * h))
+                edge.setAlpha(int((150 if self.main else 70) * max(h, 0.8 if focus else 0)))
                 p.setPen(QPen(edge, 1))
                 p.setBrush(QBrush(g))
                 p.drawRoundedRect(r, 12, 12)
@@ -773,16 +815,24 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.setObjectName("toast")
             self.setFont(font("ui", 9.5))
             self.setTextFormat(Qt.TextFormat.RichText)
+            self.setWordWrap(True)
+            self.setAccessibleName("AKAYUKI notification")
             self.hide()
             self.timer = QTimer(self)
             self.timer.setSingleShot(True)
             self.timer.timeout.connect(lambda: fade(self, 1, 0, 320, IN, self.hide))
 
         def pop(self, text, color=SAKURA, secs=3.2):
-            self.setText(f"<span style='color:{color}'>●</span>&nbsp;&nbsp;{text}")
-            self.adjustSize()
+            text = str(text)
+            if len(text) > 300:
+                text = text[:297] + "…"
+            self.setText(f"<span style='color:{color}'>●</span>&nbsp;&nbsp;{html.escape(text)}")
             par = self.parentWidget()
-            self.move(par.width() - self.width() - 30, par.height() - self.height() - 46)
+            self.setMaximumWidth(max(180, par.width() - 16))
+            self.adjustSize()
+            x = max(8, min(par.width() - self.width() - 8, par.width() - self.width() - 30))
+            y = max(8, par.height() - self.height() - 46)
+            self.move(x, y)
             self.show()
             self.raise_()
             fade(self, 0, 1, 180)
@@ -895,9 +945,18 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.scrim = QWidget(parent)
             self.scrim.hide()
             self.scrim.mousePressEvent = lambda _e: self.close_menu()
-            self.lay = QVBoxLayout(self)
+            outer = QVBoxLayout(self)
+            outer.setContentsMargins(0, 0, 0, 0)
+            self.scroll = QScrollArea(self)
+            self.scroll.setWidgetResizable(True)
+            self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+            self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            content = QWidget()
+            self.lay = QVBoxLayout(content)
             self.lay.setContentsMargins(0, 12, 0, 10)
             self.lay.setSpacing(2)
+            self.scroll.setWidget(content)
+            outer.addWidget(self.scroll)
             self.rows = []
             self.hide()
 
@@ -952,15 +1011,20 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             foot.addWidget(button("Install zip…", "flat", self.host.install_dialog, 8))
             foot.addWidget(button("Folder", "flat", lambda: open_path(M.P.MODELS), 8))
             self.lay.addLayout(foot)
-            self.setFixedWidth(410)
             self.adjustSize()
 
         def open_at(self, anchor):
             self.rebuild()
             par = self.parentWidget()
+            self.setFixedWidth(max(1, min(410, par.width() - 20)))
+            self.setMaximumHeight(max(1, par.height() - 20))
+            self.adjustSize()
             tl = anchor.mapTo(par, QPoint(0, 0))
             x = max(10, min(tl.x() + anchor.width() - self.width(), par.width() - self.width() - 10))
             y = tl.y() + anchor.height() + 8
+            if y + self.height() > par.height() - 10:
+                y = tl.y() - self.height() - 8
+            y = max(10, min(y, par.height() - self.height() - 10))
             self.scrim.setGeometry(par.rect())
             self.scrim.show()
             self.scrim.raise_()
@@ -1033,8 +1097,16 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.sheet_run = None
             self.tick = 0.0
             self.setWindowTitle("AKAYUKI · 赤雪 · launcher")
-            self.resize(1500, 920)
-            self.setMinimumSize(1020, 660)
+            screen = app.primaryScreen()
+            available = screen.availableGeometry() if screen else None
+            width = min(1500, max(1, available.width() - 32)) if available else 1500
+            height = min(920, max(1, available.height() - 32)) if available else 920
+            self.setMinimumSize(min(1020, width), min(660, height))
+            if available:
+                self.setGeometry(available.x() + (available.width() - width) // 2,
+                                 available.y() + (available.height() - height) // 2, width, height)
+            else:
+                self.resize(width, height)
 
             self.settings = settings
             self.tasks = queue.Queue()            # (callback, result) from background threads
@@ -1063,6 +1135,7 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             tb.setSpacing(0)
             k = label("赤雪  ·  STEEL BLOSSOMS RED  ·  COACH", "kanji", 10, spacing=112)
             k.setStyleSheet(f"color: {SAKURA};")
+            self.brand_kicker = k
             tb.addWidget(k)
             t = label("AKAYUKI", "thin", 27, weight=QFont.Weight.ExtraLight, spacing=150)
             tb.addWidget(t)
@@ -1073,11 +1146,17 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             sb.setAlignment(Qt.AlignmentFlag.AlignBottom)
             self.chip = button("", "chip", self.toggle_models, 9)
             self.chip.setToolTip("The model every tool started from here uses  (Ctrl+M)")
+            self.chip.setAccessibleName("Choose the model pack used for new runs")
+            self.chip.setMinimumWidth(120)
+            self.chip.setMaximumWidth(230)
             sb.addWidget(self.chip, 0, Qt.AlignmentFlag.AlignBottom)
             self.search = QLineEdit()
             self.search.setPlaceholderText('Find a tool…   e.g. "calib", "night", "bench"      Ctrl+K')
+            self.search.setAccessibleName("Find tools")
             self.search.setClearButtonEnabled(True)
-            self.search.setMinimumWidth(360)
+            self.search.setMinimumWidth(160)
+            self.search.setMaximumWidth(420)
+            self.search.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             self.search.setFont(font("ui", 9.5))
             self.search.textChanged.connect(self.apply_filter)
             self.search.returnPressed.connect(self.search_enter)
@@ -1086,14 +1165,15 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             outer.addLayout(head)
 
             # three quick-start tiles
-            hero = QHBoxLayout()
+            self.hero_widget = QWidget()
+            hero = QHBoxLayout(self.hero_widget)
             hero.setSpacing(14)
             for i, key in enumerate(HERO):
                 card = next(c for c in ALL_CARDS if c.key == key)
                 tile = Tile(card, i == 0, self.open_sheet, self.run_card)
                 self.tiles[key] = tile
                 hero.addWidget(tile, 13 if i == 0 else 10)
-            outer.addLayout(hero)
+            outer.addWidget(self.hero_widget)
 
             # lower: all tools | console
             split = self.split = QSplitter(Qt.Orientation.Horizontal)
@@ -1104,7 +1184,18 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             tl = QVBoxLayout(tools)
             tl.setContentsMargins(0, 0, 0, 0)
             tl.setSpacing(0)
+            self.filter_scroll = QScrollArea()
+            self.filter_scroll.setWidgetResizable(True)
+            self.filter_scroll.setFrameShape(QFrame.Shape.NoFrame)
+            self.filter_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+            self.filter_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.filter_scroll.setStyleSheet(
+                "QScrollArea, QScrollArea QWidget { background-color: transparent; border: none; }")
+            self.filter_scroll.viewport().setAutoFillBackground(False)
+            self.filter_scroll.viewport().setStyleSheet("background-color: transparent;")
             self.fbw = QWidget()
+            self.fbw.setAutoFillBackground(False)
+            self.fbw.setStyleSheet("background-color: transparent;")
             fb = QHBoxLayout(self.fbw)
             fb.setContentsMargins(6, 2, 6, 0)
             fb.setSpacing(0)
@@ -1121,8 +1212,12 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                 self.filters.addButton(b, i)
                 fb.addWidget(b)
             fb.addStretch(1)
+            self.fbw.setMinimumSize(self.fbw.sizeHint())
+            self.filter_scroll.setFixedHeight(self.fbw.sizeHint().height() +
+                                              self.filter_scroll.horizontalScrollBar().sizeHint().height())
+            self.filter_scroll.setWidget(self.fbw)
             self.filters.idClicked.connect(lambda *_: (self.apply_filter(), self.place_underline()))
-            tl.addWidget(self.fbw)
+            tl.addWidget(self.filter_scroll)
             line = QFrame()
             line.setFixedHeight(1)
             line.setStyleSheet("background: rgba(255,255,255,20);")
@@ -1208,9 +1303,10 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             outer.addWidget(split, 1)
 
             # status bar: both Pythons, the hotkeys, snow
-            sbar = QHBoxLayout()
+            sbar = self.status_layout = QHBoxLayout()
             sbar.setContentsMargins(0, 2, 0, 6)
             sbar.setSpacing(18)
+            self.env_labels = []
             for env in ("live", "lab"):
                 name, ver, what = ENVS[env]
                 ok = env_python(env)[1]
@@ -1220,13 +1316,16 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                             "ui", 8.5)
                 lab.setToolTip(f"{name}{where}: {what}" + ("" if ok else f". Missing: tools use {env_python(env)[0]}"))
                 lab.setTextFormat(Qt.TextFormat.RichText)
+                self.env_labels.append(lab)
                 sbar.addWidget(lab)
             self.model_lab = label("", "ui", 8.5)
             self.model_lab.setTextFormat(Qt.TextFormat.RichText)
+            self.model_lab.setAccessibleName("Active model pack")
             sbar.addWidget(self.model_lab)
             sbar.addStretch(1)
             keys = label("F7 HUD  ·  F8 / F9 marks  ·  F10 stop", "ui", 8.5, "dim")
             keys.setToolTip("Stop here = Ctrl+C for the tool: the coach still trains and writes its report")
+            self.status_keys = keys
             sbar.addWidget(keys)
             self.update_b = button("", "flat", self.open_update, 8.5)
             self.update_b.setStyleSheet(f"color: {GOLD};")
@@ -1237,7 +1336,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             self.snow_b = button("", "flat", self.toggle_snow, 8.5)
             sbar.addWidget(self.snow_b)
             sbar.addWidget(button("⚙  Settings", "flat", self.open_settings, 8.5))
-            sbar.addWidget(label(f"v{M.APP_VERSION}", "ui", 8.5, "faint"))
+            self.version_label = label(f"v{M.APP_VERSION}", "ui", 8.5, "faint")
+            sbar.addWidget(self.version_label)
             outer.addLayout(sbar)
             self.hero_region()
             self.paint_snow_button()
@@ -1256,8 +1356,11 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             sl.addWidget(self.sheet_scroll)
 
             self.toast = Toast(self.bg)
+            if SETTINGS_ERROR:
+                self.toast.pop(SETTINGS_ERROR, WARN, 7)
             self.menu = ModelMenu(self.bg, self.pick_model, self)
             self.paint_chip()
+            self.apply_responsive_layout()
             QShortcut(QKeySequence("Ctrl+M"), self, activated=self.toggle_models)
             QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_search)
             QShortcut(QKeySequence("Ctrl+F"), self, activated=self.focus_search)
@@ -1294,11 +1397,36 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
 
         def resizeEvent(self, e):
             super().resizeEvent(e)
+            if hasattr(self, "status_layout"):
+                self.apply_responsive_layout()
             QTimer.singleShot(0, self.hero_region)
             QTimer.singleShot(0, lambda: self.place_underline(False))
             self.place_sheet()
             if self.menu.isVisible():
                 self.menu.close_menu()
+
+        def apply_responsive_layout(self, width=None, height=None):
+            width = self.width() if width is None else width
+            height = self.height() if height is None else height
+            compact = width < 1100
+            stacked = width < 900
+            self.brand_kicker.setVisible(not compact)
+            self.search.setMinimumWidth(150 if compact else 320)
+            self.search.setPlaceholderText("Find a tool…   Ctrl+K" if compact else
+                                           'Find a tool…   e.g. "calib", "night", "bench"      Ctrl+K')
+            self.hero_widget.setVisible(width >= 720 and height >= 660)
+            self.split.setOrientation(Qt.Orientation.Vertical if stacked else Qt.Orientation.Horizontal)
+            self.split.setStretchFactor(0, 1 if stacked else 4)
+            self.split.setStretchFactor(1, 1 if stacked else 6)
+            if stacked and self.split.height() > 0:
+                self.split.setSizes([max(1, int(self.split.height() * 0.45)),
+                                     max(1, int(self.split.height() * 0.55))])
+            for item in self.env_labels:
+                item.setVisible(not stacked)
+            self.model_lab.setVisible(not compact)
+            self.status_keys.setVisible(not compact)
+            self.version_label.setVisible(not compact)
+            self.status_layout.setSpacing(8 if compact else 18)
 
         def showEvent(self, e):
             super().showEvent(e)
@@ -1355,17 +1483,17 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                 self.toast.pop(f"Using {pk.name} here; couldn't save the choice ({e.__class__.__name__})", WARN)
             else:
                 busy = any(j.status in ("starting", "running", "stopping") for j in self.jobs)
-                self.toast.pop(f"Now using <b>{pk.name}</b>" + (" for new runs" if busy else ""))
+                self.toast.pop(f"Now using {pk.name}" + (" for new runs" if busy else ""))
             self.paint_chip()
 
         def place_sheet(self):
             if not self.sheet.isVisible():
                 return
-            w = max(420, min(520, int(self.bg.width() * 0.36)))
+            w = min(max(1, self.bg.width() - 16), max(360, min(520, int(self.bg.width() * 0.36))))
             t = self.tiles.get(HERO[0])
             top = max(0, t.geometry().top() - 4) if t is not None else 74
             bottom = self.split.geometry().bottom() + 1 if self.split.isVisible() else self.bg.height()
-            self.sheet.setGeometry(self.bg.width() - w, top, w, max(200, bottom - top))   # status bar stays visible
+            self.sheet.setGeometry(max(0, self.bg.width() - w - 8), top, w, max(200, bottom - top))
 
         def paint_snow_button(self):
             self.snow_b.setText("❄  snow: on" if self.bg.snow else "❄  snow: off")
@@ -1377,7 +1505,11 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
 
         def save(self, changes):
             self.settings.update(changes)
-            save_settings(self.settings)
+            try:
+                save_settings(self.settings)
+            except OSError as e:
+                self.toast.pop(f"Couldn't save launcher settings ({type(e).__name__}); changes last until exit.",
+                               WARN, 6)
 
         # ------------------------------------------------ background work (installs, downloads, update check)
         def run_bg(self, fn, done, *args):
@@ -1419,7 +1551,7 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             if isinstance(r, Exception):
                 self.toast.pop(f"Not installed: {r}", WARN, 6)
                 return
-            self.toast.pop(f"Installed <b>{r.name}</b> {r.version}. Pick it with the model chip (Ctrl+M).", GOOD, 5)
+            self.toast.pop(f"Installed {r.name} {r.version}. Pick it with the model chip (Ctrl+M).", GOOD, 5)
             self.paint_setup_button()
 
         def get_pack(self, asset):
@@ -1490,7 +1622,10 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
             top.addWidget(label(kicker.upper(), "semi", 8, "dim", spacing=118))
             top.addStretch(1)
             body.top = top
-            top.addWidget(button("✕", "flat", self.close_sheet, 11))
+            close = button("✕", "flat", self.close_sheet, 11)
+            close.setAccessibleName("Close panel")
+            close.setToolTip("Close panel (Esc)")
+            top.addWidget(close)
             lay.addLayout(top)
             lay.addWidget(label(title, "thin", 20))
             return body, lay
@@ -1534,8 +1669,8 @@ def run_ui(shot=None, snow=True, motion=True, online=True):
                             if on != self.bg.snow else None, "Pauses by itself while the game has focus.")
             self.switch_row(lay, "Check GitHub for updates and new model packs", st["check_updates"],
                             lambda on: self.save({"check_updates": on}),
-                            "Once a day at most: one anonymous request to the releases page. Nothing is sent about "
-                            "you. Off by default: it only finds something once the GitHub repo is public and has releases.")
+                            "Once a day at most: checks the AKAYUKI and model-pack release pages. No personal data "
+                            "is sent. Off by default; results appear when public releases are available.")
             lay.addSpacing(6)
             lay.addWidget(label("WINDOW  (applies next time the launcher opens)", "semi", 7.5, "faint", spacing=118))
             self.switch_row(lay, "Launcher's own title bar", st["titlebar"], lambda on: self.save({"titlebar": on}),

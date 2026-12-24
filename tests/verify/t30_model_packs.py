@@ -12,9 +12,11 @@ existing folder; zip -> install round trip; unsafe zips refused; reset keeps you
 the update check reads a (local, fake) releases page. If PySide6 is installed: the picker opens, lists the packs, switches (models/active.json
 + AKAYUKI_MODEL for the tools it starts), refuses a pack it can't use, and Esc closes it; --no-motion works.
 """
+import atexit
 import json
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import time
@@ -38,6 +40,7 @@ def check(ok, what):
 
 
 tmp = pathlib.Path(tempfile.mkdtemp(prefix="akayuki_packs_"))
+atexit.register(shutil.rmtree, tmp, ignore_errors=True)
 P.MODELS, P.ACTIVE_MODEL_FILE = tmp, tmp / "active.json"
 P.DIST, P.BACKUPS = tmp / "_dist", tmp / "_backups"
 os.environ["AKAYUKI_SETTINGS"] = str(tmp / "launcher_settings.json")
@@ -137,6 +140,7 @@ try:
 except ValueError as e:
     check("already installed" in str(e), "install refuses a pack that is already installed")
 other = pathlib.Path(tempfile.mkdtemp())
+atexit.register(shutil.rmtree, other, ignore_errors=True)
 with zipfile.ZipFile(other / "new.modelpack.zip", "w") as z:
     z.writestr("akayuki_v4/model.json", json.dumps({"id": "akayuki-4", "name": "Akayuki 4", "version": "4.0",
                                                      "files": {"coach": "model.pt"}}))
@@ -172,11 +176,16 @@ rel = {"tag_name": "v9.1.0", "html_url": "https://example.invalid/r",
                   {"name": "akayuki_v2.modelpack.zip", "browser_download_url": "https://example.invalid/b.zip", "size": 9},
                   {"name": "notes.txt", "browser_download_url": "https://example.invalid/n", "size": 1},
                   {"name": "plain.modelpack.zip", "browser_download_url": "http://example.invalid/p.zip", "size": 1}]}
+app_rel = {"tag_name": "v1.2.0", "html_url": "https://github.com/FadingBlade/Akayuki-AI/releases/tag/v1.2.0",
+           "assets": []}
+model_rel = {"tag_name": "v5.0", "html_url": "https://github.com/korpf002313-jpg/akayuki-ai/releases/tag/v5.0",
+             "assets": rel["assets"]}
 
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        body = json.dumps(rel).encode()
+        release = {"/app": app_rel, "/models": model_rel}.get(self.path, rel)
+        body = json.dumps(release).encode()
         self.send_response(200)
         self.end_headers()
         self.wfile.write(body)
@@ -191,10 +200,20 @@ os.environ["AKAYUKI_UPDATE_URL"] = f"http://127.0.0.1:{srv.server_port}/latest"
 u = M.check_update()
 check(u and u["newer"] and u["version"] == "9.1.0" and [a["name"] for a in u["packs"]] == ["akayuki_v5.modelpack.zip"],
       f"update check: newer version + only new https packs ({u})")
+os.environ.pop("AKAYUKI_UPDATE_URL")
+os.environ["AKAYUKI_APP_UPDATE_URL"] = f"http://127.0.0.1:{srv.server_port}/app"
+os.environ["AKAYUKI_MODEL_PACK_URL"] = f"http://127.0.0.1:{srv.server_port}/models"
+u = M.check_update()
+check(u and u["version"] == "1.2.0" and u["newer"] and "FadingBlade" in u["url"]
+      and [a["name"] for a in u["packs"]] == ["akayuki_v5.modelpack.zip"],
+      f"separate app and model-pack release sources ({u})")
+os.environ.pop("AKAYUKI_APP_UPDATE_URL")
+os.environ.pop("AKAYUKI_MODEL_PACK_URL")
 os.environ["AKAYUKI_UPDATE_URL"] = "http://127.0.0.1:9/none"
 check(M.check_update(timeout=1) is None, "update check offline: None, no error")
 os.environ.pop("AKAYUKI_UPDATE_URL")
 srv.shutdown()
+srv.server_close()
 
 # ---- 5. the launcher's picker
 try:

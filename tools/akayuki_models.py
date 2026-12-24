@@ -47,7 +47,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import akayuki_paths as P  # noqa: E402
 
 APP_VERSION = "1.0.0"          # bump when a release changes what the networks look like
-UPDATE_REPO = "korpf002313-jpg/akayuki-ai"   # where releases (and .modelpack.zip assets) are published
+APP_UPDATE_REPO = "FadingBlade/Akayuki-AI"
+MODEL_PACK_REPO = "korpf002313-jpg/akayuki-ai"
+UPDATE_REPO = MODEL_PACK_REPO               # compatibility for scripts importing the old constant
 PACK_ZIP = ".modelpack.zip"
 MAX_PACK_BYTES = 4 * 1024 ** 3                # refuse bigger zips (and zip bombs)
 MAX_PACK_FILES = 200
@@ -325,25 +327,40 @@ def reset(pid):
     return dest
 
 
-def check_update(timeout=4.0):
-    """the newest GitHub release: {"version", "newer", "url", "packs": [{"name", "url", "size"}]} or None
-    (offline, private repo, rate limit...). Sends nothing about you: one anonymous GET."""
-    url = os.environ.get("AKAYUKI_UPDATE_URL") or f"https://api.github.com/repos/{UPDATE_REPO}/releases/latest"
+def _latest_release(url, timeout):
     try:
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
                                                    "User-Agent": "akayuki-launcher"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            rel = json.loads(r.read(2_000_000).decode("utf-8"))
+            release = json.loads(r.read(2_000_000).decode("utf-8"))
     except Exception:
         return None
-    if not isinstance(rel, dict) or not rel.get("tag_name"):
+    return release if isinstance(release, dict) and release.get("tag_name") else None
+
+
+def check_update(timeout=4.0):
+    """Check app and model-pack releases separately; return version, URL, and unseen packs or None.
+    The legacy URL override is useful for mirrors and local tests. Sends no personal data."""
+    legacy_url = os.environ.get("AKAYUKI_UPDATE_URL")
+    if legacy_url:
+        app_release = model_release = _latest_release(legacy_url, timeout)
+    else:
+        app_url = os.environ.get("AKAYUKI_APP_UPDATE_URL") or \
+            f"https://api.github.com/repos/{APP_UPDATE_REPO}/releases/latest"
+        model_url = os.environ.get("AKAYUKI_MODEL_PACK_URL") or \
+            f"https://api.github.com/repos/{MODEL_PACK_REPO}/releases/latest"
+        app_release = _latest_release(app_url, timeout)
+        model_release = _latest_release(model_url, timeout)
+    if app_release is None and model_release is None:
         return None
-    ver = str(rel["tag_name"]).lstrip("vV")
+    ver = str(app_release["tag_name"]).lstrip("vV") if app_release else APP_VERSION
     have = {k.folder.name for k in packs() if k.folder is not None}
+    assets = (model_release.get("assets") or []) if model_release else []
     pk = [{"name": a.get("name", ""), "url": a.get("browser_download_url", ""), "size": int(a.get("size") or 0)}
-          for a in rel.get("assets") or [] if str(a.get("name", "")).endswith(PACK_ZIP)]
+          for a in assets if isinstance(a, dict) and str(a.get("name", "")).endswith(PACK_ZIP)]
     pk = [a for a in pk if a["url"].startswith("https://") and a["name"][:-len(PACK_ZIP)] not in have]
-    return {"version": ver, "newer": vtuple(ver) > vtuple(APP_VERSION), "url": rel.get("html_url", ""),
+    return {"version": ver, "newer": vtuple(ver) > vtuple(APP_VERSION),
+            "url": app_release.get("html_url", "") if app_release else "",
             "packs": pk}
 
 

@@ -64,6 +64,11 @@ QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Y
 app = QApplication.instance() or QApplication([])
 aq.run_ui(snow=True)
 w = aq.run_ui.window
+screen = app.primaryScreen()
+if screen:
+    available = screen.availableGeometry()
+    check(w.width() <= available.width() and w.height() <= available.height(),
+          "initial launcher fits the available screen")
 w.resize(1500, 920)
 w.show()
 QApplication.processEvents()

@@ -17,17 +17,28 @@ REM so it is removed again and headless reinstalled (they share the cv2 folder).
 cd /d "%~dp0.."
 
 REM ---- Python
-where py >nul 2>nul
-if errorlevel 1 (
-  echo Python's "py" launcher was not found. Install Python 3.13 from https://www.python.org/downloads/windows/
-  echo ^(64-bit installer; leave "py launcher" ticked^), then run this again.
-  goto :fail
+if defined AKAYUKI_PY313 (
+  set "PY313="%AKAYUKI_PY313%""
+  if not exist "%AKAYUKI_PY313%" (
+    echo The configured Python 3.13 was not found: %AKAYUKI_PY313%
+    goto :fail
+  )
+) else (
+  where py >nul 2>nul
+  if errorlevel 1 (
+    echo Python's "py" launcher was not found. Install Python 3.13 from https://www.python.org/downloads/windows/
+    echo ^(64-bit installer; leave "py launcher" ticked^), then run this again.
+    goto :fail
+  )
+  set "PY313=py -3.13"
 )
-py -3.13 -c "import sys; assert sys.maxsize > 2**32" >nul 2>nul
+%PY313% -c "import sys; assert sys.maxsize > 2**32" >nul 2>nul
 if errorlevel 1 (
   echo Python 3.13 ^(64-bit^) was not found. Install it from https://www.python.org/downloads/windows/ and run this again.
-  echo Installed versions:
-  py -0
+  if not defined AKAYUKI_PY313 (
+    echo Installed versions:
+    py -0
+  )
   goto :fail
 )
 
@@ -75,14 +86,26 @@ echo PyTorch build for this PC: %GPU%
 
 REM ---- .venv-live (Python 3.13)
 if not exist .venv-live\akayuki_ok (
-  if not exist .venv-live\Scripts\python.exe py -3.13 -m venv .venv-live || goto :fail
-  .venv-live\Scripts\python -m pip install -r setup\requirements-live.txt %TORCH_IDX% || goto :fail
-  if "%GPU%"=="cuda" (
+  if not exist .venv-live\Scripts\python.exe %PY313% -m venv .venv-live || goto :fail
+  .venv-live\Scripts\python -m pip install -r setup\requirements-live.txt !TORCH_IDX!
+  if errorlevel 1 (
+    if "!GPU!"=="cuda" (
+      echo CUDA dependency installation failed. Retrying with CPU PyTorch.
+      set "GPU=cpu"
+      set "TORCH_IDX="
+      .venv-live\Scripts\python -m pip uninstall -y torch || goto :fail
+      .venv-live\Scripts\python -m pip install -r setup\requirements-live.txt !TORCH_IDX! || goto :fail
+    ) else (
+      goto :fail
+    )
+  )
+  if "!GPU!"=="cuda" (
     .venv-live\Scripts\python -m pip install -r setup\requirements-tensorrt.txt || echo ^(TensorRT is optional ^(pose engine^): skipped^)
   ) else (
-    .venv-live\Scripts\python -m pip install onnxruntime-directml==1.24.4 || goto :fail
+    .venv-live\Scripts\python -m pip install onnxruntime-directml==1.24.4
+    if errorlevel 1 echo DirectML could not be installed. The coach will use PyTorch on the CPU instead.
   )
-  echo %GPU%> .venv-live\akayuki_ok
+  echo !GPU!> .venv-live\akayuki_ok
 )
 
 REM ---- .venv-lab (Python 3.15, optional)
@@ -102,11 +125,11 @@ if exist .venv-live\Scripts\python.exe .venv-live\Scripts\python tools\akayuki_c
 if exist .venv-lab\Scripts\python.exe .venv-lab\Scripts\python tools\akayuki_check.py --quick
 echo.
 echo Done. Start the launcher with:  py akayuki.py
-pause
+if not "%AKAYUKI_NO_PAUSE%"=="1" pause
 exit /b 0
 
 :fail
 echo.
 echo Setup did not finish. Fix the problem above and run setup\setup_envs.bat again: it carries on where it stopped.
-pause
+if not "%AKAYUKI_NO_PAUSE%"=="1" pause
 exit /b 1
